@@ -1,6 +1,6 @@
 # Phase 4 — Home UX/UI Design Direction
 
-**Status:** Proposed — owner approval required before implementation.  
+**Status:** High-level Brand First + Play-First direction approved by owner on 2026-12-18; detailed visual proposal still requires owner review.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Planning branch:** `feature/phase-4-home-redesign-planning`
 
@@ -8,9 +8,9 @@
 
 The Home screen is the first expression of 1Z. It must introduce the shared-phone party experience and make two different launch games equally understandable. The existing Hero artwork is card/crown-led, so the brand risks being perceived as a King's Cup-only product. Decorative English labels and unused mobile artwork space also compete with the primary action.
 
-## 2. Proposed direction: Brand First, Play-First navigation
+## 2. Approved high-level direction: Brand First, Play-First navigation
 
-The recommended direction combines:
+The owner approved this high-level direction. The detailed concepts below remain design proposals for visual review:
 
 - **Brand First:** The Hero artwork and visual composition represent 1Z as a whole, rather than illustrating one game's mechanic.
 - **Play-First navigation:** The next action and the two game choices remain obvious and quick to reach.
@@ -122,4 +122,4 @@ The owner must review the following before implementation:
 - Mobile Hero height and how much of the game-selection section should be visible on initial load.
 - Desktop composition.
 
-Until these decisions are approved, this document remains a proposal and no Home code should be changed.
+The high-level direction is approved. The detailed decisions above still require owner approval; no Home production code should be changed until that review is complete.
