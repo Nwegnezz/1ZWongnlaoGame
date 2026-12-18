@@ -50,7 +50,16 @@ export function HeroGameCarousel({
   );
   const isPaused = isHovered || isFocused || isTouching;
 
-  const slides = games.length > 1 ? [...games, ...games, ...games] : games;
+  const loopCopies = ["before", "middle", "after"] as const;
+  const slides =
+    games.length > 1
+      ? loopCopies.flatMap((copy) =>
+          games.map((game) => ({
+            game,
+            key: `${copy}-${game.id}`,
+          })),
+        )
+      : games.map((game) => ({ game, key: game.id }));
 
   const scrollToSlide = useCallback((index: number, behavior: ScrollBehavior) => {
     const viewport = viewportRef.current;
@@ -222,9 +231,8 @@ export function HeroGameCarousel({
   const activeGameId = activeGame?.id;
 
   return (
-    <div
+    <section
       className="hero-game-carousel"
-      role="region"
       aria-label="เลือกเกม"
       aria-roledescription="carousel"
       onMouseEnter={() => setIsHovered(true)}
@@ -242,14 +250,14 @@ export function HeroGameCarousel({
     >
       <div className="hero-game-strip" ref={viewportRef} onScroll={handleScroll}>
         <div className="hero-game-track" ref={trackRef}>
-          {slides.map((game, index) => {
+          {slides.map(({ game, key }, index) => {
             const isLoopDuplicate =
               games.length > 1 && (index < games.length || index >= games.length * 2);
 
             return (
               <div
                 className="hero-game-slide"
-                key={`${index}-${game.id}`}
+                key={key}
                 aria-hidden={isLoopDuplicate || undefined}
               >
                 <button
@@ -271,6 +279,6 @@ export function HeroGameCarousel({
         </div>
       </div>
       <div className="hero-game-overlay" aria-hidden="true" />
-    </div>
+    </section>
   );
 }
