@@ -4,6 +4,7 @@ import { LandscapeNotice } from "./components/LandscapeNotice";
 import { RuntimeDiagnostics } from "./components/RuntimeDiagnostics";
 import { getGameById, type GameId } from "./data/games";
 import { KingsCupPage } from "./games/kings-cup/KingsCupPage";
+import { SpinWheelPage } from "./games/spin-wheel/SpinWheelPage";
 import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
 import { gamePath, parseRoute, type AppRoute } from "./route";
@@ -49,6 +50,8 @@ export default function App() {
       <LandscapeNotice />
       {activeGame?.id === "kings-cup" ? (
         <KingsCupPage onBack={onBackToHome} />
+      ) : activeGame?.id === "spin-wheel" ? (
+        <SpinWheelPage onBack={onBackToHome} />
       ) : activeGame ? (
         <GamePage game={activeGame} onBack={onBackToHome} />
       ) : (
