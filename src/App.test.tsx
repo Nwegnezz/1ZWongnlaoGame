@@ -24,6 +24,35 @@ function setHeroSlideOffsets(slides: HTMLElement[], slideWidth: number) {
   });
 }
 
+function disableNativeScrollEnd() {
+  const removedDescriptors: Array<{
+    prototype: object;
+    descriptor: PropertyDescriptor;
+  }> = [];
+  let prototype: object | null = HTMLDivElement.prototype;
+
+  while (prototype) {
+    const descriptor = Object.getOwnPropertyDescriptor(prototype, "onscrollend");
+
+    if (descriptor) {
+      if (!descriptor.configurable) {
+        throw new Error("Cannot disable native scrollend in this test environment");
+      }
+
+      Reflect.deleteProperty(prototype, "onscrollend");
+      removedDescriptors.push({ prototype, descriptor });
+    }
+
+    prototype = Object.getPrototypeOf(prototype);
+  }
+
+  return () => {
+    removedDescriptors.reverse().forEach(({ prototype, descriptor }) => {
+      Object.defineProperty(prototype, "onscrollend", descriptor);
+    });
+  };
+}
+
 describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -116,6 +145,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   });
 
   it("uses a long, resettable inactivity fallback only when scrollend is unavailable", () => {
+    const restoreNativeScrollEnd = disableNativeScrollEnd();
     vi.useFakeTimers();
 
     try {
@@ -126,6 +156,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
       const slides = Array.from(track.children) as HTMLElement[];
 
+      expect("onscrollend" in strip).toBe(false);
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
       Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
       setHeroSlideOffsets(slides, 400);
@@ -152,6 +183,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       expect(strip.scrollLeft).toBe(800);
     } finally {
       vi.useRealTimers();
+      restoreNativeScrollEnd();
     }
   });
 
@@ -196,6 +228,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   });
 
   it("does not recenter under an active touch and retries after touch-end", () => {
+    const restoreNativeScrollEnd = disableNativeScrollEnd();
     vi.useFakeTimers();
 
     try {
@@ -206,6 +239,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
       const slides = Array.from(track.children) as HTMLElement[];
 
+      expect("onscrollend" in strip).toBe(false);
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
       Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
       setHeroSlideOffsets(slides, 400);
@@ -228,6 +262,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       expect(strip.scrollLeft).toBe(800);
     } finally {
       vi.useRealTimers();
+      restoreNativeScrollEnd();
     }
   });
 
