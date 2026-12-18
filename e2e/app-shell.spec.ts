@@ -53,7 +53,7 @@ test("game shell stays within both supported desktop viewports", async ({ page }
     { width: 1920, height: 1080 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto("/games/spin-wheel");
+    await page.goto("/games/kings-cup");
     const metrics = await page.locator(".game-screen").evaluate((element) => ({
       scrollWidth: element.scrollWidth,
       scrollHeight: element.scrollHeight,
