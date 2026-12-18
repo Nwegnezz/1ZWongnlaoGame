@@ -1,6 +1,6 @@
 # Phase 4 — Home Visual Exploration
 
-**Status:** Editable visual proposal — Hero concept and mobile Hero proportions approved. The owner authorized direct code implementation of the two game covers on 2026-12-18; the existing Figma cover artwork remains untouched and superseded.  
+**Status:** The Hero-only horizontal game-card carousel direction was approved on 2026-12-18. The active game's data updates the Hero supporting copy while the main headline remains fixed. The owner approved a narrow autoplay exception for this game-discovery strip; all other Home changes remain subject to separate approval.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Related design direction:** `docs/phase-4/DESIGN-DIRECTION.md`  
 **Planning branch:** `feature/phase-4-home-redesign-planning`
@@ -31,7 +31,7 @@ The Hero illustration represents a shared phone and hands reaching toward it. It
 ### Desktop
 
 - Brand Lockup at the top.
-- Two-column Hero: Thai headline and supporting copy on the left; shared-phone illustration on the right.
+- Hero copy with the stable Thai headline and game-specific supporting copy, followed by a separate horizontal strip of game cards. The strip uses the existing cover artwork and game titles; it does not overlap text.
 - One primary action that points to game selection.
 - A two-card game selection row.
 - A restrained footer.
@@ -40,7 +40,7 @@ The Hero illustration represents a shared phone and hands reaching toward it. It
 
 - Compact Brand Lockup.
 - Thai Hero headline and supporting copy.
-- Reduced but purposefully sized shared-phone illustration.
+- A horizontally scrollable game-card strip with the current game's cover and title; the active game's supporting text changes in sync.
 - One primary action.
 - Stacked King's Cup and Spin Wheel cards.
 - Minimal footer.
@@ -122,7 +122,7 @@ The implementation branch `feature/phase-4-home-card-artwork` now contains two o
 
 The Figma file and its frames were created successfully. A final visual screenshot review could not be completed because the Figma Starter plan's MCP call limit was reached. The code implementation therefore uses the owner's written, explicit art direction and must not be represented as a Figma-reviewed design or as having passed visual UAT.
 
-The owner has approved the Hero concept and mobile Hero size and authorized only the two cover illustrations to be implemented directly in code. Remaining review and UAT items:
+The owner has superseded the earlier static shared-phone Hero illustration direction with a data-driven horizontal game-card carousel beneath the Hero copy. The headline remains fixed; the active card's eyebrow and description change with the active game. Autoplay is an owner-approved exception restricted to that carousel. The earlier narrow artwork-only authorization is expanded to include the Hero carousel, its responsive styling, interaction, focused tests, and Phase 4 documentation. Remaining review and UAT items:
 1. Visual review of the code-rendered King's Cup playing-card cover with its internal crown.
 2. Visual review of the code-rendered Spin Wheel with segments, a center hub, and a fixed pointer.
 3. Exact supporting copy.
