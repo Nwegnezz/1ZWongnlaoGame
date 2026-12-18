@@ -37,6 +37,7 @@ Bundled typefaces:
 
 ## Icon and illustration
 - Choose one icon family per context; consistent stroke and optical size.
+- App UI icons use shared inline SVG primitives from `src/components/Icon.tsx`; avoid Unicode dingbats or text glyphs for icons because operating-system font fallback changes their shape. Keep paths, stroke, and sizing controlled by the shared component and CSS.
 - Phosphor and Lucide are references; avoid mixing icon styles in one control group.
 - Favor original doodles/CSS shapes or approved artwork over generic stock illustration.
 - Decorative art must not be the only carrier of essential instructions.
