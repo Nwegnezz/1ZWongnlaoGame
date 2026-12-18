@@ -70,8 +70,9 @@ Let a group quickly write its own set of outcomes, hand the same phone around, a
 ## 6. Result presentation
 
 - Keep the wheel on screen after it stops.
-- Keep the winning segment visually selected (for example, higher contrast, an outline, or a restrained highlight).
-- Show the full winning text in a readable center treatment inside the wheel. The full text must not depend on tiny segment lettering.
+- Keep the winning segment visually selected with a clear marker/highlight treatment in addition to color (for example, a strong outline or restrained print-style mark).
+- Segment faces use visual markers rather than entry text: distinguish wedges with the approved Printed 1Z palette and restrained symbols or print marks. Do not force compact labels into wedges.
+- Show the full winning text in a readable center treatment inside the wheel, independent of entry count or segment size.
 - Do not cover the pointer or obscure which segment won.
 - Do not create a separate result page, modal, or second spin button.
 - The central control remains the only spin target; its label may change from “หมุน” to “หมุนอีกครั้ง” after a result.
@@ -107,6 +108,7 @@ Let a group quickly write its own set of outcomes, hand the same phone around, a
 - [ ] Storage failure is communicated without disabling in-memory play or silently losing existing saved data.
 - [ ] The setup editor can scroll for large lists; the wheel gameplay screen remains viewport-bound.
 - [ ] The wheel creates one equal-angle segment for every valid option.
+- [ ] Segment faces use visual markers rather than entry text, and the winning segment is distinguishable without relying on color alone.
 - [ ] The full winning text is readable in the wheel center even when the number of segments is large.
 - [ ] Tapping the center control starts exactly one spin.
 - [ ] No separate spin button appears.
@@ -122,11 +124,14 @@ Let a group quickly write its own set of outcomes, hand the same phone around, a
 
 ## 10. Owner decisions still required before implementation
 
-The following product behaviors have been decided. Remaining approval is primarily visual and implementation-specific:
+The owner has approved the visual direction documented in `DESIGN-DIRECTION.md`:
 
-1. Approve the proposed printed 1Z wheel visual direction in `DESIGN-DIRECTION.md`, or request a flatter/minimal alternative.
-2. Decide whether segment faces should show compact labels when space permits, or use visual segment markers only while the center displays the complete winning text.
-3. Confirm the exact setup-to-wheel transition copy and the secondary edit-options label during design review.
+- Printed 1Z tactile wheel direction using the established palette.
+- Segment treatment B: visual markers on the wedges; complete winning text in the wheel center. Wedge differentiation must not rely on color alone.
+
+One design detail remains for review before implementation: confirm the exact setup-to-wheel transition copy and the secondary edit-options label.
+
+Implementation is still not authorized until the owner explicitly approves the completed Phase 3 specification and design.
 
 The 40-character limit uses user-perceived grapheme clusters. Implementation must choose and test a reliable grapheme segmentation method on the supported browsers before acceptance.
 
