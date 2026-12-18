@@ -9,7 +9,7 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 ## 1. Home content and hierarchy
 
 - [ ] The exact approved headline “พร้อมยัง วงนี้ใครจะซวย?” is present.
-- [ ] Supporting copy accurately describes both King's Cup and Spin Wheel.
+- [ ] The active Hero eyebrow and supporting description match the selected game's data and change with the active card.
 - [ ] No copy implies that Spin Wheel requires no setup.
 - [ ] A first-time visitor can identify the product and primary next action within 1–2 seconds.
 - [ ] Hero, primary action, and game-selection heading have a clear hierarchy.
@@ -67,7 +67,7 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Safe-area insets are respected.
 - [ ] No horizontal overflow appears.
 - [ ] Home can scroll vertically normally.
-- [ ] No unnecessary empty layout space remains around the Hero artwork.
+- [ ] Hero copy and carousel use space intentionally without clipping or leaving unnecessary blank space.
 - [ ] Hero artwork/cards are not clipped or obscured.
 - [ ] Horizontal card-strip swiping works without introducing page-level horizontal overflow.
 - [ ] The active game's Thai supporting text changes with the card and wraps without clipping.
