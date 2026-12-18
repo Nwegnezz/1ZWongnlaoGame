@@ -143,7 +143,7 @@ The Home game cards must have clearly different visual identities and must commu
 - Keep “พร้อมยัง วงนี้ใครจะซวย?” unchanged across every slide. Keep the existing Hero CTA and its destination unchanged.
 - Activating a Hero card opens the matching existing game route; it must not alter the game setup, rules, mechanics, persistence, or route implementation.
 - Allow manual horizontal touch/trackpad scrolling within the strip. The strip must not cause page-level horizontal overflow.
-- Autoplay is an explicit owner-approved exception to the general no-decorative-autoplay rule, limited to this meaningful game-discovery strip. Pause while hovered, keyboard-focused, or being touched. Do not auto-advance while the document is hidden.
+- Autoplay is an explicit owner-approved exception to the general no-decorative-autoplay rule, limited to this meaningful game-discovery strip. Provide a visible 44×44 CSS px minimum pause/resume control; also pause while hovered, keyboard-focused, or being touched. Do not auto-advance while the document is hidden.
 - When `prefers-reduced-motion: reduce` is active, disable automatic movement and smooth scrolling; manual scrolling and card activation remain available.
 - Provide accessible card names and visible focus/pressed states. Do not announce every automatic slide repeatedly through a live region.
 - Preserve Home vertical scrolling, safe areas, and desktop target viewports.
