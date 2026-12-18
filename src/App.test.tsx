@@ -15,6 +15,19 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" })).toBeTruthy();
   });
 
+  it("shows the shared-phone group touch illustration in the Home Hero", () => {
+    render(<App />);
+
+    const heroArtwork = document.querySelector(".hero-group-art");
+    expect(heroArtwork).toBeTruthy();
+    expect(heroArtwork?.getAttribute("aria-hidden")).toBe("true");
+    expect(heroArtwork?.querySelector(".hero-phone-body")).toBeTruthy();
+    expect(heroArtwork?.querySelector(".hero-phone-screen")).toBeTruthy();
+    expect(heroArtwork?.querySelectorAll(".hero-touch-finger")).toHaveLength(4);
+    expect(heroArtwork?.querySelectorAll(".hero-fingertip")).toHaveLength(4);
+    expect(heroArtwork?.querySelector(".hero-card")).toBeNull();
+  });
+
   it("shows distinct King's Cup card and Spin Wheel cover artwork", () => {
     render(<App />);
 
