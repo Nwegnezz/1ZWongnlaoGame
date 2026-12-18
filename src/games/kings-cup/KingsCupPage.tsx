@@ -53,9 +53,9 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
           aria-valuemax={52}
           aria-valuenow={drawnCount}
         >
-          <span style={{ width: \`\${(drawnCount / 52) * 100}%\` }} />
+          <span style={{ width: `${(drawnCount / 52) * 100}%` }} />
         </div>
-        <div className="kings-cup-king-counter" aria-label={\`King \${session.kingCount} จาก 4 ใบ\`}>
+        <div className="kings-cup-king-counter" aria-label={`King ${session.kingCount} จาก 4 ใบ`}>
           <span>KING</span>
           {Array.from({ length: 4 }, (_, index) => (
             <Icon key={index} name="crown" size={15} className={index < session.kingCount ? "is-collected" : ""} />
@@ -79,7 +79,7 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
           {currentRule ? (
             <>
               <p className="eyebrow kings-cup-rule-eyebrow">
-                {currentCard?.rank === "K" ? \`KING \${session.kingCount} / 4\` : \`CARD \${drawnCount} / 52\`}
+                {currentCard?.rank === "K" ? `KING ${session.kingCount} / 4` : `CARD ${drawnCount} / 52`}
               </p>
               <h1 className="kings-cup-rule-title">{currentRule.title}</h1>
               <p className="kings-cup-rule-instruction">{currentRule.instruction}</p>

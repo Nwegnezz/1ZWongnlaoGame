@@ -12,37 +12,25 @@ A mobile-first, single-device pass-and-play party game for groups of consenting 
 - Phase 3 is reserved for Spin Wheel gameplay.
 
 ## Requirements
-
 - Node.js 22 or newer
 - npm 10 or newer
 
 ## Local development (PowerShell)
-
-\`\`\`powershell
-npm install
-npm run dev
-\`\`\`
+    npm install
+    npm run dev
 
 ## Quality checks
-
-\`\`\`powershell
-npm run typecheck
-npm run lint
-npm run test
-npm run build
-\`\`\`
+    npm run typecheck
+    npm run lint
+    npm run test
+    npm run build
 
 Run the browser tests after installing Playwright Chromium:
-
-\`\`\`powershell
-npx playwright install chromium
-npm run test:e2e
-\`\`\`
+    npx playwright install chromium
+    npm run test:e2e
 
 ## Project rules and specifications
-
 These documents are authoritative for every phase:
-
 - [Master Design Rules](docs/design/MASTER-DESIGN-RULES.md)
 - [Design System](docs/design/DESIGN-SYSTEM.md)
 - [Anti-AI Design Guidelines](docs/design/ANTI-AI-DESIGN-GUIDELINES.md)
@@ -53,8 +41,7 @@ These documents are authoritative for every phase:
 - [Phase 2 Research and Design Rationale](docs/phase-2/RESEARCH-AND-DESIGN-RATIONALE.md)
 
 ## Git workflow
-
-- Phase 1 baseline: \`feature/phase-1-foundation-app-shell\`.
-- Phase 2 working branch: \`feature/phase-2-kings-cup-gameplay\`, based on the Phase 1 branch.
+- Phase 1 baseline: feature/phase-1-foundation-app-shell.
+- Phase 2 working branch: feature/phase-2-kings-cup-gameplay, based on the Phase 1 branch.
 - Phase 2 must pass automated checks and owner UAT on iPhone 17 Pro Max and desktop before explicit Phase 2 approval.
 - Do not merge, create a release tag, or begin Phase 3 before that approval.

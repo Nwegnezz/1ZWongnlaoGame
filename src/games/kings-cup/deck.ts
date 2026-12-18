@@ -13,7 +13,7 @@ export type PlayingCard = {
 export function createOrderedDeck(): PlayingCard[] {
   return CARD_SUITS.flatMap((suit) =>
     CARD_RANKS.map((rank) => ({
-      id: \`\${rank}-\${suit}\`,
+      id: `${rank}-${suit}`,
       rank,
       suit,
     })),

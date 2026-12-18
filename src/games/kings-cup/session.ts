@@ -85,7 +85,7 @@ function isCard(value: unknown): value is PlayingCard {
     CARD_RANKS.includes(card.rank as CardRank) &&
     typeof card.suit === "string" &&
     CARD_SUITS.includes(card.suit as (typeof CARD_SUITS)[number]) &&
-    card.id === \`\${card.rank}-\${card.suit}\`
+    card.id === `${card.rank}-${card.suit}`
   );
 }
 

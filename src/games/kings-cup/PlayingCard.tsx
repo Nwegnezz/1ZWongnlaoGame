@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "../../components/Icon";
 import type { PlayingCard as PlayingCardData } from "./deck";
 import { CardSuitIcon } from "./CardSuitIcon";
@@ -20,7 +21,7 @@ export function PlayingCard({ card, isFaceUp, isFinished, onActivate }: PlayingC
       ? "ไพ่ที่เปิดแล้ว แตะหรือปัดขึ้นเพื่อเก็บและส่งต่อ"
       : "ไพ่คว่ำ แตะหรือปัดขึ้นเพื่อเปิดหน้าไพ่";
 
-  const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (isFinished || event.button > 0) return;
     swipeTriggered.current = false;
     pointerStart.current = {
@@ -35,7 +36,7 @@ export function PlayingCard({ card, isFaceUp, isFinished, onActivate }: PlayingC
     }
   };
 
-  const handlePointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const handlePointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const start = pointerStart.current;
     pointerStart.current = null;
     if (!start || start.pointerId !== event.pointerId || isFinished) return;
@@ -65,7 +66,7 @@ export function PlayingCard({ card, isFaceUp, isFinished, onActivate }: PlayingC
     <div className="playing-card-stack">
       <button
         type="button"
-        className={\`playing-card \${isFaceUp ? "is-flipped" : ""} \${isFinished ? "is-finished" : ""}\`}
+        className={`playing-card ${isFaceUp ? "is-flipped" : ""} ${isFinished ? "is-finished" : ""}`}
         aria-label={accessibleLabel}
         aria-pressed={isFaceUp}
         disabled={isFinished}
@@ -102,7 +103,7 @@ export function PlayingCard({ card, isFaceUp, isFinished, onActivate }: PlayingC
             <span className="card-back-prompt">แตะหรือปัดขึ้น</span>
           </span>
 
-          <span className={\`playing-card-face playing-card-face--front \${redSuit ? "is-red" : ""}\`}>
+          <span className={`playing-card-face playing-card-face--front ${redSuit ? "is-red" : ""}`}>
             {rank && suit ? (
               <>
                 <span className="card-corner card-corner--top">

@@ -12,6 +12,8 @@
 }
 
 .kings-cup-progress-copy {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   align-items: center;
   gap: 13px;
@@ -29,6 +31,8 @@
 }
 
 .kings-cup-progress-track {
+  grid-column: 1;
+  grid-row: 2;
   height: 3px;
   overflow: hidden;
   border-radius: 2px;
@@ -524,7 +528,11 @@
   .playing-card.is-flipped .playing-card-inner { transform: none; }
   .playing-card-face--back { opacity: 1; transition: opacity 120ms ease; }
   .playing-card.is-flipped .playing-card-face--back { opacity: 0; }
-  .playing-card-face--front { opacity: 0; transition: opacity 120ms ease; }
+  .playing-card-face--front {
+    opacity: 0;
+    transform: none;
+    transition: opacity 120ms ease;
+  }
   .playing-card.is-flipped .playing-card-face--front { opacity: 1; }
   .kings-cup-finish-panel { animation: none; }
   .kings-cup-progress-track span { transition: none; }

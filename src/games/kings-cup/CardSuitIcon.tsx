@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { CardSuit } from "./deck";
 
 type CardSuitIconProps = {
@@ -6,7 +7,7 @@ type CardSuitIconProps = {
 };
 
 export function CardSuitIcon({ suit, size = 24 }: CardSuitIconProps) {
-  let shape;
+  let shape: ReactNode;
 
   switch (suit) {
     case "hearts":
@@ -39,7 +40,7 @@ export function CardSuitIcon({ suit, size = 24 }: CardSuitIconProps) {
     <svg
       aria-hidden="true"
       focusable="false"
-      className={\`card-suit card-suit--\${suit}\`}
+      className={`card-suit card-suit--${suit}`}
       width={size}
       height={size}
       viewBox="0 0 24 24"
