@@ -1,3 +1,5 @@
+import { Icon } from "./Icon";
+
 type ConfirmDialogProps = {
   title: string;
   description: string;
@@ -24,7 +26,7 @@ export function ConfirmDialog({
         aria-labelledby="confirm-title"
         aria-describedby="confirm-description"
       >
-        <span className="dialog-spark" aria-hidden="true">✳</span>
+        <Icon name="sparkle" size={27} className="dialog-spark" />
         <h2 id="confirm-title">{title}</h2>
         <p id="confirm-description">{description}</p>
         <div className="dialog-actions">
