@@ -1,6 +1,6 @@
 # Phase 4 — Home UX/UI Design Direction
 
-**Status:** High-level Brand First + Play-First direction approved by owner on 2026-12-18; detailed visual proposal still requires owner review.  
+**Status:** High-level Brand First + Play-First direction and the two game-cover concepts approved on 2026-12-18. The owner separately authorized direct code implementation of only the static cover artwork on 2026-12-18; the rest of the detailed Home proposal still requires review.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Planning branch:** `feature/phase-4-home-redesign-planning`
 
@@ -125,4 +125,4 @@ The owner must review the following before implementation:
 - Mobile Hero height and how much of the game-selection section should be visible on initial load.
 - Desktop composition.
 
-The owner approved the Hero concept and mobile Hero size on 2026-12-18. The owner also approved the two game-cover concepts at the brief level: King's Cup must read as a playing card with a crown inside; Spin Wheel must read as a segmented wheel with a hub and pointer. The present Figma cover illustrations have not yet been revised to match this decision. Final artwork, copy, card surfaces, and full responsive compositions still require review. No Home production code should be changed until the revised visual design is approved.
+The owner approved the Hero concept and mobile Hero size on 2026-12-18. The owner also approved the two game-cover concepts: King's Cup must read as a physical playing card with a crown inside; Spin Wheel must read as a segmented wheel with a hub and fixed pointer. After the Figma Starter-plan tool limit prevented the artwork edit, the owner explicitly instructed direct implementation of these two static covers in Home code on 2026-12-18. This authorization is limited to the two cover illustrations and their presentation styles/tests. The Figma draft remains unchanged and is not the implementation source for these covers. Exact copy, other card surfaces, remaining Home composition, responsive refinements, and UAT still require review.
