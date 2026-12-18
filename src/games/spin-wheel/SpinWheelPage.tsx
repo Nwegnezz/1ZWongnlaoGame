@@ -1,0 +1,370 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "../../components/Icon";
+import {
+  getWheelEntryGraphemeCount,
+  getWheelTargetRotation,
+  selectWheelWinnerIndex,
+  validateWheelEntries
+} from "./model";
+import { loadWheelEntries, saveWheelEntries } from "./storage";
+import "./spin-wheel.css";
+
+const SEGMENT_COLORS = ["#F2EBDD", "#E4B64F", "#B95740", "#777A53", "#E7DDC8"] as const;
+
+type WheelView = "setup" | "wheel";
+
+function createWheelGradient(entryCount: number): string {
+  const angle = 360 / entryCount;
+  const stops = Array.from({ length: entryCount }, (_, index) => {
+    const color = SEGMENT_COLORS[index % SEGMENT_COLORS.length];
+    return color + " " + (index * angle) + "deg " + ((index + 1) * angle) + "deg";
+  });
+  return "conic-gradient(from 0deg, " + stops.join(", ") + ")";
+}
+
+function createSpokePath(entryCount: number): string {
+  return Array.from({ length: entryCount }, (_, index) => {
+    const angle = ((index * 360 / entryCount) - 90) * Math.PI / 180;
+    const x = 100 + Math.cos(angle) * 99;
+    const y = 100 + Math.sin(angle) * 99;
+    return "M 100 100 L " + x.toFixed(3) + " " + y.toFixed(3);
+  }).join(" ");
+}
+
+function createMarkerPaths(entryCount: number): { solid: string; cross: string } {
+  const radius = Math.max(0.55, Math.min(3.2, 14 / Math.sqrt(entryCount)));
+  const markDistance = 70;
+  const solid: string[] = [];
+  const cross: string[] = [];
+
+  for (let index = 0; index < entryCount; index += 1) {
+    const angle = ((index + 0.5) * 360 / entryCount - 90) * Math.PI / 180;
+    const x = 100 + Math.cos(angle) * markDistance;
+    const y = 100 + Math.sin(angle) * markDistance;
+
+    if (index % 3 === 0) {
+      solid.push(
+        "M " + (x - radius).toFixed(3) + " " + y.toFixed(3) + " " +
+        "A " + radius + " " + radius + " 0 1 0 " + (x + radius).toFixed(3) + " " + y.toFixed(3) + " " +
+        "A " + radius + " " + radius + " 0 1 0 " + (x - radius).toFixed(3) + " " + y.toFixed(3) + " Z"
+      );
+    } else if (index % 3 === 1) {
+      solid.push(
+        "M " + x.toFixed(3) + " " + (y - radius * 1.2).toFixed(3) + " " +
+        "L " + (x + radius * 1.2).toFixed(3) + " " + y.toFixed(3) + " " +
+        "L " + x.toFixed(3) + " " + (y + radius * 1.2).toFixed(3) + " " +
+        "L " + (x - radius * 1.2).toFixed(3) + " " + y.toFixed(3) + " Z"
+      );
+    } else {
+      cross.push(
+        "M " + (x - radius).toFixed(3) + " " + (y - radius).toFixed(3) + " " +
+        "L " + (x + radius).toFixed(3) + " " + (y + radius).toFixed(3) + " " +
+        "M " + (x + radius).toFixed(3) + " " + (y - radius).toFixed(3) + " " +
+        "L " + (x - radius).toFixed(3) + " " + (y + radius).toFixed(3)
+      );
+    }
+  }
+
+  return { solid: solid.join(" "), cross: cross.join(" ") };
+}
+
+function createWinnerPath(winnerIndex: number, entryCount: number): string {
+  const angle = 360 / entryCount;
+  const start = (winnerIndex * angle - 90) * Math.PI / 180;
+  const end = ((winnerIndex + 1) * angle - 90) * Math.PI / 180;
+  const startX = 100 + Math.cos(start) * 99;
+  const startY = 100 + Math.sin(start) * 99;
+  const endX = 100 + Math.cos(end) * 99;
+  const endY = 100 + Math.sin(end) * 99;
+  const largeArc = angle > 180 ? 1 : 0;
+
+  return "M 100 100 L " + startX.toFixed(3) + " " + startY.toFixed(3) + " " +
+    "A 99 99 0 " + largeArc + " 1 " + endX.toFixed(3) + " " + endY.toFixed(3) + " Z";
+}
+
+export function SpinWheelPage({ onBack }: { onBack: () => void }) {
+  const initialStorage = useMemo(() => loadWheelEntries(), []);
+  const [entries, setEntries] = useState<string[]>(initialStorage.entries);
+  const [storageAvailable, setStorageAvailable] = useState(initialStorage.storageAvailable);
+  const [view, setView] = useState<WheelView>("setup");
+  const [rotation, setRotation] = useState(0);
+  const [winnerIndex, setWinnerIndex] = useState<number | null>(null);
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const pendingWinnerRef = useRef<number | null>(null);
+  const spinTimeoutRef = useRef<number | null>(null);
+
+  const validation = useMemo(() => validateWheelEntries(entries), [entries]);
+  const wheelGradient = useMemo(() => (
+    entries.length >= 2 ? createWheelGradient(entries.length) : ""
+  ), [entries.length]);
+  const spokePath = useMemo(() => createSpokePath(entries.length), [entries.length]);
+  const markerPaths = useMemo(() => createMarkerPaths(entries.length), [entries.length]);
+  const winnerPath = useMemo(() => (
+    winnerIndex === null ? "" : createWinnerPath(winnerIndex, entries.length)
+  ), [winnerIndex, entries.length]);
+  const winner = winnerIndex === null ? null : entries[winnerIndex] ?? null;
+
+  useEffect(() => {
+    if (!validation.valid) return;
+    const saved = saveWheelEntries(entries);
+    setStorageAvailable((current) => current === saved ? current : saved);
+  }, [entries, validation.valid]);
+
+  useEffect(() => () => {
+    if (spinTimeoutRef.current !== null) {
+      window.clearTimeout(spinTimeoutRef.current);
+    }
+  }, []);
+
+  const addEntry = () => setEntries((current) => [...current, ""]);
+
+  const updateEntry = (index: number, value: string) => {
+    setEntries((current) => current.map((entry, entryIndex) => (
+      entryIndex === index ? value : entry
+    )));
+  };
+
+  const removeEntry = (index: number) => {
+    setEntries((current) => current.filter((_, entryIndex) => entryIndex !== index));
+  };
+
+  const openWheel = () => {
+    if (!validation.valid) return;
+    setWinnerIndex(null);
+    setAnnouncement("");
+    setRotation(0);
+    setView("wheel");
+  };
+
+  const returnToSetup = () => {
+    if (isSpinning) return;
+    setWinnerIndex(null);
+    setAnnouncement("");
+    setRotation(0);
+    setView("setup");
+  };
+
+  const finishSpin = () => {
+    const selected = pendingWinnerRef.current;
+    if (selected === null) return;
+
+    pendingWinnerRef.current = null;
+    if (spinTimeoutRef.current !== null) {
+      window.clearTimeout(spinTimeoutRef.current);
+      spinTimeoutRef.current = null;
+    }
+    setWinnerIndex(selected);
+    setIsSpinning(false);
+    setAnnouncement("ผลที่ได้คือ " + entries[selected]);
+  };
+
+  const startSpin = () => {
+    if (isSpinning || entries.length < 2 || pendingWinnerRef.current !== null) return;
+
+    const selected = selectWheelWinnerIndex(entries.length);
+    const targetRotation = getWheelTargetRotation(rotation, selected, entries.length);
+    pendingWinnerRef.current = selected;
+    setWinnerIndex(null);
+    setAnnouncement("");
+    setIsSpinning(true);
+    setRotation(targetRotation);
+
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (reducedMotion) {
+      pendingWinnerRef.current = null;
+      setWinnerIndex(selected);
+      setIsSpinning(false);
+      setAnnouncement("ผลที่ได้คือ " + entries[selected]);
+      return;
+    }
+
+    spinTimeoutRef.current = window.setTimeout(finishSpin, 4950);
+  };
+
+  if (view === "setup") {
+    return (
+      <main className="spin-wheel-setup-screen">
+        <header className="game-topbar spin-wheel-topbar">
+          <button type="button" className="back-button" onClick={onBack} aria-label="กลับหน้าแรก">
+            <Icon name="arrow-left" size={20} />
+            <span>หน้าแรก</span>
+          </button>
+          <span className="game-topbar-brand">1Z / SPIN WHEEL</span>
+        </header>
+
+        <section className="spin-wheel-setup-content" aria-labelledby="spin-wheel-setup-title">
+          <p className="eyebrow spin-wheel-eyebrow">MAKE YOUR OWN WHEEL</p>
+          <h1 id="spin-wheel-setup-title">ใส่ตัวเลือกของวงนี้</h1>
+          <p className="spin-wheel-setup-intro">เขียนรายการของตัวเอง อย่างน้อย 2 ข้อ แล้วให้วงล้อเลือกให้</p>
+
+          <div className="spin-wheel-list-heading">
+            <span>ตัวเลือกของเรา</span>
+            <span className="spin-wheel-entry-count">{entries.length} รายการ</span>
+          </div>
+
+          {entries.length === 0 && (
+            <div className="spin-wheel-empty-state">
+              <span className="spin-wheel-empty-mark" aria-hidden="true">1Z</span>
+              <p>วงล้อยังว่างอยู่</p>
+              <span>เพิ่มตัวเลือกแรกของวงนี้ได้เลย</span>
+            </div>
+          )}
+
+          <div className="spin-wheel-entry-list">
+            {entries.map((entry, index) => {
+              const error = validation.errors[index];
+              const count = getWheelEntryGraphemeCount(entry);
+              const inputId = "spin-wheel-entry-" + (index + 1);
+
+              return (
+                <div className="spin-wheel-entry-row" key={index}>
+                  <label className="spin-wheel-entry-number" htmlFor={inputId}>
+                    {String(index + 1).padStart(2, "0")}
+                  </label>
+                  <div className="spin-wheel-entry-field">
+                    <input
+                      id={inputId}
+                      type="text"
+                      value={entry}
+                      onChange={(event) => updateEntry(index, event.currentTarget.value)}
+                      placeholder={"ตัวเลือกที่ " + (index + 1)}
+                      aria-invalid={Boolean(error)}
+                      aria-describedby={inputId + "-meta"}
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    <div className={"spin-wheel-entry-meta" + (error ? " has-error" : "")} id={inputId + "-meta"}>
+                      <span>{error ?? "ใส่ได้ไม่เกิน 40 ตัวอักษร"}</span>
+                      <span className="spin-wheel-character-count">{count}/40</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="spin-wheel-remove-button"
+                    onClick={() => removeEntry(index)}
+                    aria-label={"ลบตัวเลือก " + (index + 1)}
+                  >
+                    ลบ
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          <button type="button" className="spin-wheel-add-button" onClick={addEntry}>
+            <Icon name="plus" size={18} />
+            <span>เพิ่มตัวเลือก</span>
+          </button>
+
+          {validation.hasTooFewEntries && entries.length > 0 && (
+            <p className="spin-wheel-validation-note" role="status">เพิ่มตัวเลือกที่ไม่ซ้ำกันอย่างน้อย 2 ข้อเพื่อไปต่อ</p>
+          )}
+
+          {!storageAvailable && (
+            <p className="spin-wheel-storage-note" role="status">
+              เบราว์เซอร์นี้บันทึกรายการไว้ไม่ได้ แต่ยังเล่นต่อได้ในครั้งนี้
+            </p>
+          )}
+
+          <button
+            type="button"
+            className="button button--primary spin-wheel-continue-button"
+            onClick={openWheel}
+            disabled={!validation.valid}
+          >
+            <span>ไปที่วงล้อ</span>
+            <Icon name="arrow-up-right" size={18} />
+          </button>
+        </section>
+
+        <footer className="spin-wheel-setup-footer">
+          <span>ทุกช่องมีโอกาสเท่ากัน</span>
+          <span>สูงสุด 40 ตัวอักษร / ข้อ</span>
+        </footer>
+      </main>
+    );
+  }
+
+  return (
+    <main className="spin-wheel-play-screen">
+      <header className="game-topbar spin-wheel-topbar">
+        <button type="button" className="back-button" onClick={onBack} aria-label="กลับหน้าแรก">
+          <Icon name="arrow-left" size={20} />
+          <span>หน้าแรก</span>
+        </button>
+        <span className="game-topbar-brand">1Z / SPIN WHEEL</span>
+      </header>
+
+      <section className="spin-wheel-stage" aria-label="วงล้อสุ่มตัวเลือก">
+        <div className="spin-wheel-object">
+          <div className="spin-wheel-pointer" aria-hidden="true">
+            <span />
+          </div>
+
+          <div className="spin-wheel-frame">
+            <div
+              className={"spin-wheel-rotor" + (isSpinning ? " is-spinning" : "")}
+              style={{ transform: "rotate(" + rotation + "deg)" }}
+              onTransitionEnd={(event) => {
+                if (event.currentTarget === event.target && event.propertyName === "transform") {
+                  finishSpin();
+                }
+              }}
+            >
+              <div className="spin-wheel-disc" style={{ background: wheelGradient }} />
+              <svg className="spin-wheel-graphics" viewBox="0 0 200 200" aria-hidden="true">
+                <path className="spin-wheel-spokes" d={spokePath} />
+                <path className="spin-wheel-solid-marks" d={markerPaths.solid} />
+                <path className="spin-wheel-cross-marks" d={markerPaths.cross} />
+                {winnerPath && <path className="spin-wheel-winner" d={winnerPath} />}
+              </svg>
+            </div>
+
+            <button
+              type="button"
+              className={"spin-wheel-center-button" + (isSpinning ? " is-spinning" : "") + (winner ? " has-winner" : "")}
+              onClick={startSpin}
+              disabled={isSpinning}
+              aria-label={
+                isSpinning
+                  ? "วงล้อกำลังหมุน"
+                  : winner
+                    ? "ผลลัพธ์ " + winner + " แตะเพื่อหมุนอีกครั้ง"
+                    : "แตะตรงกลางเพื่อหมุนวงล้อ"
+              }
+            >
+              <span className="spin-wheel-center-result">
+                {isSpinning ? "กำลังหมุน" : winner ?? "1Z"}
+              </span>
+              <span className="spin-wheel-center-action">
+                {isSpinning ? "รอสักครู่" : winner ? "แตะเพื่อหมุนอีกครั้ง" : "แตะเพื่อหมุน"}
+              </span>
+            </button>
+          </div>
+
+          <span className="spin-wheel-ring-caption" aria-hidden="true">ONE WHEEL · ONE CHANCE</span>
+        </div>
+        <p className="visually-hidden" aria-live="polite" aria-atomic="true">{announcement}</p>
+      </section>
+
+      <footer className="spin-wheel-play-footer">
+        {!storageAvailable && (
+          <p className="spin-wheel-storage-note" role="status">
+            รายการยังเล่นได้ แต่บันทึกไว้สำหรับครั้งหน้าไม่ได้
+          </p>
+        )}
+        <button
+          type="button"
+          className="spin-wheel-edit-button"
+          onClick={returnToSetup}
+          disabled={isSpinning}
+        >
+          <Icon name="arrow-left" size={16} />
+          <span>แก้ตัวเลือก</span>
+        </button>
+        <p>ผลลัพธ์เดิมมีสิทธิ์ออกซ้ำได้</p>
+      </footer>
+    </main>
+  );
+}
