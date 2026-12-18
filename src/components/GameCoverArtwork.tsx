@@ -69,7 +69,7 @@ export function GameCoverArtwork({ kind }: GameCoverArtworkProps) {
       focusable="false"
       viewBox="0 0 168 176"
     >
-      <g transform="rotate(5 84 97)">
+      <g transform="rotate(-22.5 84 97)">
         <path
           className="game-cover__segment game-cover__segment--mustard"
           d="M84 97 84 33A64 64 0 0 1 129.25 51.75Z"
