@@ -216,7 +216,7 @@ button:focus-visible, a:focus-visible {
 .game-card {
   position: relative;
   display: flex;
-  min-height: 230px;
+  min-height: 304px;
   flex-direction: column;
   align-items: flex-start;
   overflow: hidden;
@@ -231,22 +231,41 @@ button:focus-visible, a:focus-visible {
 .game-card:active { transform: translateY(-1px); }
 .game-card--mustard { color: var(--ink); background: var(--mustard); }
 .game-card--brick { color: var(--paper); background: var(--brick); }
-.game-card-index { opacity: 0.62; }
-.game-card-symbol {
+.game-card-index { position: relative; z-index: 1; opacity: 0.62; }
+.game-card-cover {
   position: absolute;
+  z-index: 0;
   top: 4px;
-  right: 24px;
-  width: 110px;
-  height: 110px;
-  opacity: 0.2;
-  transform: rotate(9deg);
+  right: 14px;
+  width: 158px;
+  height: 166px;
+  overflow: visible;
+  pointer-events: none;
 }
-.game-card-symbol svg { width: 100%; height: 100%; stroke-width: 1.35; }
-.game-card-copy { display: flex; max-width: 78%; flex-direction: column; align-items: flex-start; margin-top: auto; padding-top: 25px; }
+.game-cover__card-shadow { fill: rgb(25 24 20 / 30%); }
+.game-cover__card-face { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.game-cover__card-frame { fill: none; stroke: var(--paper-deep); stroke-width: 1.4; }
+.game-cover__card-corner { fill: var(--brick); font-family: var(--font-display); font-size: 18px; }
+.game-cover__card-corner--reverse { transform: rotate(180deg); transform-box: fill-box; transform-origin: center; }
+.game-cover__crown { fill: var(--mustard); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.game-cover__crown-base { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+.game-cover__crown-jewel { fill: var(--brick); stroke: var(--ink); stroke-width: 1.2; }
+.game-cover__card-detail { fill: none; stroke: var(--paper-deep); stroke-width: 2; stroke-linecap: round; }
+.game-cover__segment { stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+.game-cover__segment--mustard { fill: var(--mustard); }
+.game-cover__segment--paper { fill: var(--paper); }
+.game-cover__segment--olive { fill: var(--olive); }
+.game-cover__segment--paper-deep { fill: var(--paper-deep); }
+.game-cover__wheel-rim { fill: none; stroke: var(--ink); stroke-width: 4; }
+.game-cover__wheel-track { fill: none; stroke: var(--text-light); stroke-width: 1.25; stroke-dasharray: 2 5; }
+.game-cover__pointer { fill: var(--mustard); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.game-cover__hub { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
+.game-cover__hub-center { fill: var(--brick); stroke: var(--ink); stroke-width: 2; }
+.game-card-copy { position: relative; z-index: 1; display: flex; max-width: 82%; flex-direction: column; align-items: flex-start; margin-top: auto; padding-top: 128px; }
 .game-card-eyebrow { margin-bottom: 5px; font-size: 11px; font-weight: 700; opacity: 0.72; }
 .game-card-title { font-family: var(--font-display); font-size: clamp(23px, 3vw, 32px); line-height: 1.25; }
 .game-card-description { margin-top: 5px; font-size: 12px; line-height: 1.5; opacity: 0.78; }
-.game-card-action { display: flex; align-items: center; gap: 9px; margin-top: 14px; border-bottom: 1px solid currentcolor; padding-bottom: 3px; font-size: 12px; font-weight: 800; }
+.game-card-action { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; margin-top: 14px; border-bottom: 1px solid currentcolor; padding-bottom: 3px; font-size: 12px; font-weight: 800; }
 .game-card-action svg { flex: none; }
 .home-footer {
   display: flex;
@@ -362,7 +381,9 @@ button:focus-visible, a:focus-visible {
   .hero-stamp { left: 0; width: 70px; height: 70px; font-size: 14px; }
   .hero-card-label { font-size: 23px; }
   .game-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .game-card { min-height: 190px; }
+  .game-card { min-height: 280px; padding: 19px 20px 17px; }
+  .game-card-cover { top: 6px; right: 12px; width: 136px; height: 142px; }
+  .game-card-copy { max-width: 86%; padding-top: 110px; }
   .home-footer { gap: 12px; font-size: 9px; }
 }
 @media (max-width: 390px) {
