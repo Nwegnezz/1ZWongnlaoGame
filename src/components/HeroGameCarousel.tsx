@@ -165,22 +165,32 @@ export function HeroGameCarousel({
       )}
       <div className="hero-game-strip" ref={viewportRef} onScroll={handleScroll}>
         <div className="hero-game-track" ref={trackRef}>
-          {slides.map((game, index) => (
-            <div className="hero-game-slide" key={`${index}-${game.id}`}>
-              <button
-                type="button"
-                className={`hero-game-card hero-game-card--${game.accent}${index === activeIndex ? " is-active" : ""}`}
-                aria-label={`เปิดเกม ${game.title}`}
-                aria-current={
-                  game.id === activeGameId && index === activeIndex ? "true" : undefined
-                }
-                onClick={() => onOpenGame(game.id)}
+          {slides.map((game, index) => {
+            const isLoopDuplicate =
+              games.length > 1 && (index < games.length || index >= games.length * 2);
+
+            return (
+              <div
+                className="hero-game-slide"
+                key={`${index}-${game.id}`}
+                aria-hidden={isLoopDuplicate || undefined}
               >
-                <span className="hero-game-card-title">{game.title}</span>
-                <GameCoverArtwork kind={game.cover} />
-              </button>
-            </div>
-          ))}
+                <button
+                  type="button"
+                  tabIndex={isLoopDuplicate ? -1 : undefined}
+                  className={`hero-game-card hero-game-card--${game.accent}${index === activeIndex ? " is-active" : ""}`}
+                  aria-label={`เปิดเกม ${game.title}`}
+                  aria-current={
+                    game.id === activeGameId && index === activeIndex ? "true" : undefined
+                  }
+                  onClick={() => onOpenGame(game.id)}
+                >
+                  <span className="hero-game-card-title">{game.title}</span>
+                  <GameCoverArtwork kind={game.cover} />
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
