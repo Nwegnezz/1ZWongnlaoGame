@@ -7,9 +7,10 @@ export type WheelEntryValidation = {
   hasTooFewEntries: boolean;
 };
 
-const graphemeSegmenter = typeof Intl !== "undefined" && "Segmenter" in Intl
-  ? new Intl.Segmenter("th", { granularity: "grapheme" })
-  : null;
+const graphemeSegmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter("th", { granularity: "grapheme" })
+    : null;
 
 const THAI_PREPOSED_VOWELS = new Set(["เ", "แ", "โ", "ใ", "ไ"]);
 const THAI_TRAILING_VOWELS = new Set(["ะ", "า", "ำ", "ๅ"]);
@@ -29,8 +30,8 @@ function countVisibleGraphemes(segments: string[]): number {
     }
 
     const previousIndex = mergedSegments.length - 1;
-    const previousHasThaiConsonant = previousIndex >= 0
-      && /[ก-ฮ]/u.test(mergedSegments[previousIndex]);
+    const previousHasThaiConsonant =
+      previousIndex >= 0 && /[ก-ฮ]/u.test(mergedSegments[previousIndex]);
 
     if (THAI_TRAILING_VOWELS.has(segment) && previousHasThaiConsonant) {
       mergedSegments[previousIndex] += segment;
@@ -53,8 +54,9 @@ function fallbackGraphemeSegments(value: string): string[] {
   for (const character of codePoints) {
     const codePoint = character.codePointAt(0) ?? 0;
     const isMark = /\p{Mark}/u.test(character);
-    const isVariationSelector = (codePoint >= 0xfe00 && codePoint <= 0xfe0f)
-      || (codePoint >= 0xe0100 && codePoint <= 0xe01ef);
+    const isVariationSelector =
+      (codePoint >= 0xfe00 && codePoint <= 0xfe0f) ||
+      (codePoint >= 0xe0100 && codePoint <= 0xe01ef);
     const isEmojiModifier = codePoint >= 0x1f3fb && codePoint <= 0x1f3ff;
     const isJoiner = codePoint === 0x200d;
     const isRegionalIndicator = codePoint >= 0x1f1e6 && codePoint <= 0x1f1ff;
@@ -134,13 +136,13 @@ export function validateWheelEntries(entries: string[]): WheelEntryValidation {
     valid: !hasTooFewEntries && errors.every((error) => error === null),
     errors,
     validCount,
-    hasTooFewEntries
+    hasTooFewEntries,
   };
 }
 
 export function selectWheelWinnerIndex(
   entryCount: number,
-  random: () => number = Math.random
+  random: () => number = Math.random,
 ): number {
   if (!Number.isInteger(entryCount) || entryCount < 1) {
     throw new RangeError("A wheel requires at least one entry to select a winner.");
@@ -158,7 +160,7 @@ export function getWheelTargetRotation(
   currentRotation: number,
   winnerIndex: number,
   entryCount: number,
-  extraTurns = 5
+  extraTurns = 5,
 ): number {
   if (!Number.isFinite(currentRotation)) {
     throw new RangeError("Current wheel rotation must be finite.");

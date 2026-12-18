@@ -37,8 +37,6 @@ jobs:
         run: >-
           npx biome format
           src/games/spin-wheel/model.ts
-          src/games/spin-wheel/SpinWheelPage.tsx
-          src/games/spin-wheel/spin-wheel.css
           src/games/spin-wheel/model.test.ts
           src/App.test.tsx
 

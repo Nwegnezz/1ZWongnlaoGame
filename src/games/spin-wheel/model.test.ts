@@ -5,7 +5,7 @@ import {
   normalizeWheelEntry,
   parseWheelBulkEntries,
   selectWheelWinnerIndex,
-  validateWheelEntries
+  validateWheelEntries,
 } from "./model";
 
 describe("Spin Wheel entry validation", () => {
@@ -30,19 +30,16 @@ describe("Spin Wheel entry validation", () => {
   });
 
   it("splits bulk text by newlines, skips blank lines and strips list prefixes", () => {
-    expect(parseWheelBulkEntries(
-      "1. ดื่ม 1 อึก\r\n2) คนซ้ายมือดื่ม 2 อึก\n\n- เลือกเพื่อนมาดื่มด้วย\n• ทั้งวงยกแก้ว"
-    )).toEqual([
-      "ดื่ม 1 อึก",
-      "คนซ้ายมือดื่ม 2 อึก",
-      "เลือกเพื่อนมาดื่มด้วย",
-      "ทั้งวงยกแก้ว"
-    ]);
+    expect(
+      parseWheelBulkEntries("1. ดื่ม 1 อึก\r\n2) คนซ้ายมือดื่ม 2 อึก\n\n- เลือกเพื่อนมาดื่มด้วย\n• ทั้งวงยกแก้ว"),
+    ).toEqual(["ดื่ม 1 อึก", "คนซ้ายมือดื่ม 2 อึก", "เลือกเพื่อนมาดื่มด้วย", "ทั้งวงยกแก้ว"]);
   });
 
   it("does not split words or punctuation inside a task", () => {
-    expect(parseWheelBulkEntries("เลือกเพื่อน 1 คน - แล้วให้ดื่ม\nรอดตัว!"))
-      .toEqual(["เลือกเพื่อน 1 คน - แล้วให้ดื่ม", "รอดตัว!"]);
+    expect(parseWheelBulkEntries("เลือกเพื่อน 1 คน - แล้วให้ดื่ม\nรอดตัว!")).toEqual([
+      "เลือกเพื่อน 1 คน - แล้วให้ดื่ม",
+      "รอดตัว!",
+    ]);
   });
 
   it("returns no entries for blank-only pasted text", () => {
