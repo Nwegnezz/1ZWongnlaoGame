@@ -44,6 +44,7 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Shapes and textures are purposeful, not repeated generic card/pill patterns.
 - [ ] No generic stock art, neon gradients, gratuitous glassmorphism, or random 3D blobs.
 - [ ] Hero autoplay is limited to the owner-approved meaningful game-choice carousel; it does not delay card activation or the Hero CTA.
+- [ ] A visible, keyboard-operable pause/resume control stops and resumes Hero autoplay.
 - [ ] Autoplay pauses while hovered, keyboard-focused, or being touched, and does not run while the document is hidden.
 - [ ] With `prefers-reduced-motion: reduce`, Hero autoplay and smooth scrolling are disabled; manual horizontal scrolling and card activation still work.
 - [ ] English copy and micro-labels are retained only when useful or clearly part of brand identity.
