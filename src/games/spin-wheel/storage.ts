@@ -8,24 +8,33 @@ export type LoadedWheelEntries = {
 };
 
 export function loadWheelEntries(): LoadedWheelEntries {
+  let stored: string | null;
+
   try {
-    const stored = window.localStorage.getItem(SPIN_WHEEL_STORAGE_KEY);
-    if (!stored) return { entries: [], storageAvailable: true };
-
-    const parsed: unknown = JSON.parse(stored);
-    if (!Array.isArray(parsed) || !parsed.every((entry) => typeof entry === "string")) {
-      return { entries: [], storageAvailable: true };
-    }
-
-    const entries = parsed.map(normalizeWheelEntry);
-    if (!validateWheelEntries(entries).valid) {
-      return { entries: [], storageAvailable: true };
-    }
-
-    return { entries, storageAvailable: true };
+    stored = window.localStorage.getItem(SPIN_WHEEL_STORAGE_KEY);
   } catch {
     return { entries: [], storageAvailable: false };
   }
+
+  if (!stored) return { entries: [], storageAvailable: true };
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stored);
+  } catch {
+    return { entries: [], storageAvailable: true };
+  }
+
+  if (!Array.isArray(parsed) || !parsed.every((entry) => typeof entry === "string")) {
+    return { entries: [], storageAvailable: true };
+  }
+
+  const entries = parsed.map(normalizeWheelEntry);
+  if (!validateWheelEntries(entries).valid) {
+    return { entries: [], storageAvailable: true };
+  }
+
+  return { entries, storageAvailable: true };
 }
 
 export function saveWheelEntries(entries: string[]): boolean {
