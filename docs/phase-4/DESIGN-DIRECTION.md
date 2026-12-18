@@ -92,7 +92,7 @@ The Brick card needs a contrast-safe treatment. Possible approaches include chan
 - Hero CTA scrolls to game choice, with an accessible focus/keyboard path.
 - Game-card pressed/focus states are visible.
 - **Approved Hero carousel exception (2026-12-18):** automatic horizontal movement is permitted only for the data-driven game-choice strip beneath the Hero copy. The carousel must communicate actual available games, update the active game's existing eyebrow/description, and never delay or block the CTA or card activation.
-- Pause autoplay while the user hovers, focuses, or touches the strip; allow manual horizontal scrolling.
+- Provide a visible, keyboard-operable pause/resume control for the autoplay strip. Also pause while the user hovers, focuses, or touches the strip; allow manual horizontal scrolling.
 - Disable autoplay and smooth scrolling when `prefers-reduced-motion: reduce` is active.
 - Do not add unrelated ambient motion or autoplay to other Home elements.
 - Keep game-card pressed/focus states visible.
