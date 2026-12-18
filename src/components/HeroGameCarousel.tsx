@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Icon } from "./Icon";
 import { GameCoverArtwork } from "./GameCoverArtwork";
 import { games, type GameDefinition, type GameId } from "../data/games";
 
@@ -16,13 +17,19 @@ export function HeroGameCarousel({
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
+  const prefersReducedMotionState = useState(
     () =>
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  const prefersReducedMotion = prefersReducedMotionState[0];
+  const setPrefersReducedMotion = prefersReducedMotionState[1];
+  const isPaused = isManuallyPaused || isHovered || isFocused || isTouching;
 
   const slides = games.length > 1 ? [...games, games[0]] : games;
 
@@ -94,9 +101,11 @@ export function HeroGameCarousel({
     return () => mediaQuery.removeListener?.(handleChange);
   }, []);
 
+  const activeGame = games[activeIndex] ?? games[0];
+
   useEffect(() => {
-    onActiveGameChange(games[activeIndex] ?? games[0]);
-  }, [activeIndex, onActiveGameChange]);
+    if (activeGame) onActiveGameChange(activeGame);
+  }, [activeGame, onActiveGameChange]);
 
   useEffect(() => {
     if (games.length < 2 || isPaused || prefersReducedMotion) return;
@@ -109,30 +118,47 @@ export function HeroGameCarousel({
     return () => window.clearInterval(intervalId);
   }, [activeIndex, isPaused, prefersReducedMotion, scrollToSlide]);
 
-  const activeGameId = games[activeIndex]?.id;
+  const activeGameId = activeGame?.id;
 
   return (
-    <div
-      className="hero-game-strip"
-      ref={viewportRef}
-      role="region"
-      aria-label="เลือกเกม"
-      aria-roledescription="carousel"
-      onScroll={handleScroll}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocusCapture={() => setIsPaused(true)}
-      onBlurCapture={(event) => {
-        const nextTarget = event.relatedTarget;
-        if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
-          setIsPaused(false);
-        }
-      }}
-      onTouchStart={() => setIsPaused(true)}
-      onTouchEnd={() => setIsPaused(false)}
-      onTouchCancel={() => setIsPaused(false)}
-    >
-      <div className="hero-game-track" ref={trackRef}>
+    <div className="hero-game-carousel">
+      {games.length > 1 && !prefersReducedMotion && (
+        <div className="hero-carousel-controls">
+          <button
+            type="button"
+            className="hero-carousel-toggle"
+            aria-label={
+              isManuallyPaused ? "เล่นการเลื่อนการ์ดเกม" : "หยุดการเลื่อนการ์ดเกม"
+            }
+            aria-pressed={isManuallyPaused}
+            onClick={() => setIsManuallyPaused((paused) => !paused)}
+          >
+            <Icon name={isManuallyPaused ? "play" : "pause"} size={14} />
+            <span>{isManuallyPaused ? "เล่นต่อ" : "หยุดเลื่อน"}</span>
+          </button>
+        </div>
+      )}
+      <div
+        className="hero-game-strip"
+        ref={viewportRef}
+        role="region"
+        aria-label="เลือกเกม"
+        aria-roledescription="carousel"
+        onScroll={handleScroll}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocusCapture={() => setIsFocused(true)}
+        onBlurCapture={(event) => {
+          const nextTarget = event.relatedTarget;
+          if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+            setIsFocused(false);
+          }
+        }}
+        onTouchStart={() => setIsTouching(true)}
+        onTouchEnd={() => setIsTouching(false)}
+        onTouchCancel={() => setIsTouching(false)}
+      >
+        <div className="hero-game-track" ref={trackRef}>
         {slides.map((game, index) => (
           <div className="hero-game-slide" key={`${index}-${game.id}`}>
             <button
@@ -147,6 +173,7 @@ export function HeroGameCarousel({
             </button>
           </div>
         ))}
+        </div>
       </div>
     </div>
   );
