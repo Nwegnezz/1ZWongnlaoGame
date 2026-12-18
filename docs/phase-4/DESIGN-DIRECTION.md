@@ -40,7 +40,10 @@ This is not a request to add more ornament. Every visual element must help estab
 ### Game selection
 
 - Preserve the current two game entries and their existing route behavior.
-- Make King's Cup and Spin Wheel feel like two expressions of the same 1Z brand, while retaining distinct visual identities.
+- Make King's Cup and Spin Wheel feel like two expressions of the same 1Z brand, while retaining unmistakably different visual identities.
+- **King's Cup cover:** a recognizable physical playing card as the main object, with a crown emblem placed inside the card face. Use bespoke printed detail, not a generic casino/poker treatment.
+- **Spin Wheel cover:** a recognizable circular spinning wheel with radial wedge divisions, a center hub, and a fixed pointer/indicator. Do not use a refresh-arrow icon as a substitute for a wheel.
+- Give each cover a different silhouette and composition: rectangular card object for King's Cup, circular segmented wheel for Spin Wheel. Do not reuse one generic card template with a different icon.
 - Keep both game names and short Thai descriptions prominent.
 - Remove decorative number/index labels unless they provide useful orientation.
 - Avoid low-contrast small text. Do not use text opacity as decoration if it breaks contrast.
@@ -122,4 +125,4 @@ The owner must review the following before implementation:
 - Mobile Hero height and how much of the game-selection section should be visible on initial load.
 - Desktop composition.
 
-The high-level direction is approved. The detailed decisions above still require owner approval; no Home production code should be changed until that review is complete.
+The owner approved the Hero concept and mobile Hero size on 2026-12-18. The owner also approved the two game-cover concepts at the brief level: King's Cup must read as a playing card with a crown inside; Spin Wheel must read as a segmented wheel with a hub and pointer. The present Figma cover illustrations have not yet been revised to match this decision. Final artwork, copy, card surfaces, and full responsive compositions still require review. No Home production code should be changed until the revised visual design is approved.
