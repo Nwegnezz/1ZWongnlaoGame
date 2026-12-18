@@ -1,6 +1,6 @@
 # Phase 4 — Home UX/UI Redesign
 
-**Status:** Owner approved the Phase 4 planning scope and high-level Brand First + Play-First direction on 2026-12-18. On 2026-12-18, the owner separately authorized direct production-code implementation of only the two static Home game-cover illustrations after the Figma artwork edit was blocked by the Starter-plan tool limit. The remaining Home redesign scope still requires separate review.  
+**Status:** Owner approved the Phase 4 planning scope and high-level Brand First + Play-First direction on 2026-12-18. On 2026-12-18, the owner approved a Hero-only data-driven horizontal game-card carousel with a narrow autoplay exception, plus the previously approved static game-cover illustrations. All remaining Home redesign work outside this Hero scope still requires separate review.  
 **Implementation branch:** `feature/phase-4-home-card-artwork`  
 **Planning branch:** `feature/phase-4-home-redesign-planning`  
 **Base:** `feature/phase-3-spin-wheel-implementation` at `9f79ddcb0bbca71344952d951e8cbe0841b647e4`  
@@ -61,10 +61,11 @@ The Home screen should feel like a distinctive 1Z-designed party-game entry poin
 
 Owner-approved high-level direction: **Brand First with Play-First navigation**. The owner later authorized implementation in code of only the static game-cover illustrations described in section 7.1. This narrow authorization does not approve the remaining Home artwork, exact supporting copy, detailed card surfaces, or full responsive composition.
 
-- The Hero should represent the 1Z experience and shared group play, not one specific game.
-- Keep the exact approved headline.
-- Rewrite the supporting line so it accurately describes the shared-phone experience without claiming that every game has no setup.
-- Keep a clear Hero action that moves the user to the game choices.
+- The Hero should represent the 1Z experience through the actual available game choices rather than a single game's mechanic.
+- Keep the exact approved headline static: “พร้อมยัง วงนี้ใครจะซวย?”.
+- Place a separate horizontal strip of game cards below the Hero copy, with cover artwork and title on each card; it must not overlap text.
+- The strip automatically advances through the data-driven game list in order and loops. The active game's eyebrow and description update from its existing definition while the headline remains unchanged.
+- Tapping a Hero game card opens that existing game's route. The primary Hero CTA remains unchanged and scrolls to the separate game-selection section.
 - Keep both game cards prominent, understandable, and visually distinct.
 - Game cards should communicate each game's actual premise without adding unapproved gameplay details.
 - The first-screen composition should reduce unnecessary empty layout space and avoid pushing game choices down for decorative reasons.
@@ -98,8 +99,9 @@ This is a recommendation, not an approved visual design. Final composition, exac
 
 - A first-time visitor can identify the product as a shared-phone party game and understand the primary next action within 1–2 seconds.
 - The exact Home headline remains “พร้อมยัง วงนี้ใครจะซวย?”
-- Supporting copy must be true for both King's Cup and Spin Wheel.
+- The active Hero supporting copy must describe the currently active game and come from that game's data definition; it must not imply a shared setup flow that is false for another game.
 - Do not use “NO SETUP. JUST PLAY.” or equivalent wording that falsely implies no setup for every game.
+- The Hero headline remains static while game-specific eyebrow/description and card emphasis move with the active Hero card.
 - Both game cards remain visible in the Home page content and clearly open their existing games.
 - Game descriptions must describe the actual games without promising features or rules not specified in their Technical Specifications.
 - The Hero CTA must navigate to the game-selection section and work with keyboard and assistive technology.
@@ -131,6 +133,20 @@ The Home game cards must have clearly different visual identities and must commu
 - Provide visible keyboard focus, pressed feedback, and practical touch targets.
 - Motion must communicate interaction, remain interruptible, and respect `prefers-reduced-motion`.
 - Keep Home scrolling vertical and prevent horizontal overflow.
+
+### 7.2 Hero game-card carousel
+
+- The carousel is part of the Hero only and is a horizontal strip below the Hero copy, separated from and never layered over the headline, supporting text, or CTA.
+- Render each available game from the existing `games` data collection. Do not hardcode King's Cup and Spin Wheel as the only carousel entries.
+- Each card includes the existing `GameCoverArtwork` for that game's `cover` kind and its game title. Do not generate alternate cover art or change the Game Cards section artwork as part of this Hero task.
+- Automatically advance one game at a time in the order of `games`, looping continuously. The current/centered card drives the Hero eyebrow and supporting description from the same game's `eyebrow` and `description` fields.
+- Keep “พร้อมยัง วงนี้ใครจะซวย?” unchanged across every slide. Keep the existing Hero CTA and its destination unchanged.
+- Activating a Hero card opens the matching existing game route; it must not alter the game setup, rules, mechanics, persistence, or route implementation.
+- Allow manual horizontal touch/trackpad scrolling within the strip. The strip must not cause page-level horizontal overflow.
+- Autoplay is an explicit owner-approved exception to the general no-decorative-autoplay rule, limited to this meaningful game-discovery strip. Pause while hovered, keyboard-focused, or being touched. Do not auto-advance while the document is hidden.
+- When `prefers-reduced-motion: reduce` is active, disable automatic movement and smooth scrolling; manual scrolling and card activation remain available.
+- Provide accessible card names and visible focus/pressed states. Do not announce every automatic slide repeatedly through a live region.
+- Preserve Home vertical scrolling, safe areas, and desktop target viewports.
 
 ## 8. Responsive requirements
 
