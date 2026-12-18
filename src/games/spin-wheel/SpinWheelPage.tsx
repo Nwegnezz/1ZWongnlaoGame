@@ -3,6 +3,7 @@ import { Icon } from "../../components/Icon";
 import {
   getWheelEntryGraphemeCount,
   getWheelTargetRotation,
+  normalizeWheelEntry,
   selectWheelWinnerIndex,
   validateWheelEntries
 } from "./model";
@@ -131,6 +132,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
 
   const openWheel = () => {
     if (!validation.valid) return;
+    setEntries((current) => current.map(normalizeWheelEntry));
     setWinnerIndex(null);
     setAnnouncement("");
     setRotation(0);
