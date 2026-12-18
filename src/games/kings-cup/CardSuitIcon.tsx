@@ -19,10 +19,10 @@ export function CardSuitIcon({ suit, size = 24 }: CardSuitIconProps) {
     case "clubs":
       shape = (
         <>
+          <path d="M9.8 9.5h4.4l-.7 10h2V22H8.5v-2.5h2l-.7-10Z" />
           <circle cx="12" cy="7" r="4.1" />
           <circle cx="6.8" cy="13" r="4.1" />
           <circle cx="17.2" cy="13" r="4.1" />
-          <path d="M12 14v7M8.7 21h6.6" />
         </>
       );
       break;
