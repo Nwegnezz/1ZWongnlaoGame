@@ -147,10 +147,27 @@ button:focus-visible, a:focus-visible {
 .button--quiet { color: var(--text-dark); background: var(--paper-deep); }
 .hero-cta { min-width: 152px; }
 .hero-cta svg { flex: none; }
+.hero-game-carousel { width: min(1160px, 100%); margin: 0 auto; }
+.hero-carousel-controls { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.hero-carousel-toggle {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(242 235 221 / 28%);
+  border-radius: 4px;
+  padding: 0 12px;
+  color: var(--paper);
+  background: var(--ink-soft);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
 .hero-game-strip {
   --hero-game-card-width: clamp(320px, 40vw, 460px);
-  width: min(1160px, 100%);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 8px 0 16px;
@@ -189,6 +206,7 @@ button:focus-visible, a:focus-visible {
 }
 .hero-game-card:hover { transform: translateY(-3px); box-shadow: 8px 9px 0 rgb(0 0 0 / 20%); }
 .hero-game-card:active { transform: translateY(-1px); }
+.hero-game-card.is-active { box-shadow: 8px 9px 0 rgb(0 0 0 / 22%); }
 .hero-game-card--mustard { background: var(--mustard); }
 .hero-game-card--brick { border-color: var(--brick); background: var(--paper-deep); }
 .hero-game-card-title {
