@@ -27,8 +27,9 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(within(hero).getAllByRole("button")).toHaveLength(
       games.length + (games.length > 1 ? 1 : 0),
     );
-    expect(screen.getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
-    expect(screen.getByText(games[0].description)).toBeTruthy();
+    const heroCopy = document.querySelector(".hero-copy") as HTMLElement;
+    expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
+    expect(within(heroCopy).getByText(games[0].description)).toBeTruthy();
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
     Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 296 });
@@ -39,9 +40,9 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     fireEvent.scroll(strip);
 
-    expect(screen.getByText(games[1].eyebrow)).toBeTruthy();
-    expect(screen.getByText(games[1].description)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
+    expect(within(heroCopy).getByText(games[1].eyebrow)).toBeTruthy();
+    expect(within(heroCopy).getByText(games[1].description)).toBeTruthy();
+    expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
   });
 
   it("opens the matching game when a Hero game card is tapped", () => {
