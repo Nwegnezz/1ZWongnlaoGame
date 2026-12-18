@@ -42,7 +42,7 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
         <span className="game-topbar-brand">1Z / KING'S CUP</span>
       </header>
 
-      <div className="kings-cup-progress" role="group" aria-label="ความคืบหน้าสำรับ">
+      <section className="kings-cup-progress" aria-label="ความคืบหน้าสำรับ">
         <div className="kings-cup-progress-copy">
           <span>เปิดแล้ว <strong>{drawnCount} / 52</strong></span>
           <span className="kings-cup-remaining">เหลือ {remainingCount} ใบ</span>
@@ -63,7 +63,7 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
             <Icon key={marker} name="crown" size={15} className={index < session.kingCount ? "is-collected" : ""} />
           ))}
         </div>
-      </div>
+      </section>
 
       <section className="kings-cup-main" aria-label="พื้นที่เล่น King's Cup">
         <div className="kings-cup-card-column">
