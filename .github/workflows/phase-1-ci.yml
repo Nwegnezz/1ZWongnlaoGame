@@ -5,7 +5,6 @@ on:
     branches:
       - main
       - feature/phase-1-foundation-app-shell
-      - feature/phase-2-kings-cup-gameplay
   pull_request:
     branches:
       - main
