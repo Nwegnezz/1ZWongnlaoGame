@@ -1,3 +1,5 @@
+const KING_MARKERS = ["king-1", "king-2", "king-3", "king-4"] as const;
+
 import { useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Icon } from "../../components/Icon";
@@ -40,7 +42,7 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
         <span className="game-topbar-brand">1Z / KING'S CUP</span>
       </header>
 
-      <div className="kings-cup-progress" aria-label="ความคืบหน้าสำรับ">
+      <div className="kings-cup-progress" role="group" aria-label="ความคืบหน้าสำรับ">
         <div className="kings-cup-progress-copy">
           <span>เปิดแล้ว <strong>{drawnCount} / 52</strong></span>
           <span className="kings-cup-remaining">เหลือ {remainingCount} ใบ</span>
@@ -55,10 +57,10 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
         >
           <span style={{ width: `${(drawnCount / 52) * 100}%` }} />
         </div>
-        <div className="kings-cup-king-counter" aria-label={`King ${session.kingCount} จาก 4 ใบ`}>
-          <span>KING</span>
-          {Array.from({ length: 4 }, (_, index) => (
-            <Icon key={index} name="crown" size={15} className={index < session.kingCount ? "is-collected" : ""} />
+        <div className="kings-cup-king-counter" role="img" aria-label={`King ${session.kingCount} จาก 4 ใบ`}>
+          <span aria-hidden="true">KING</span>
+          {KING_MARKERS.map((marker, index) => (
+            <Icon key={marker} name="crown" size={15} className={index < session.kingCount ? "is-collected" : ""} />
           ))}
         </div>
       </div>
