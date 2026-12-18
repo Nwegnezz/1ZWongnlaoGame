@@ -4,6 +4,7 @@ import {
   getWheelEntryGraphemeCount,
   getWheelTargetRotation,
   normalizeWheelEntry,
+  parseWheelBulkEntries,
   selectWheelWinnerIndex,
   validateWheelEntries
 } from "./model";
@@ -14,6 +15,7 @@ const SEGMENT_COLORS = ["#F2EBDD", "#E4B64F", "#B95740", "#777A53", "#E7DDC8"] a
 
 type WheelView = "setup" | "wheel";
 type WheelEntryDraft = { id: number; value: string };
+type BulkImportMode = "append" | "replace";
 
 function createWheelGradient(entryCount: number): string {
   const angle = 360 / entryCount;
@@ -90,9 +92,28 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const pendingWinnerRef = useRef<number | null>(null);
   const spinTimeoutRef = useRef<number | null>(null);
   const spinRoundRef = useRef(0);
+  const [bulkText, setBulkText] = useState("");
+  const [bulkMode, setBulkMode] = useState<BulkImportMode>("append");
+  const [bulkPreviewItems, setBulkPreviewItems] = useState<WheelEntryDraft[]>([]);
+  const [bulkPreviewVisible, setBulkPreviewVisible] = useState(false);
+  const [bulkMessage, setBulkMessage] = useState("");
 
   const entryValues = useMemo(() => entries.map((entry) => entry.value), [entries]);
   const validation = useMemo(() => validateWheelEntries(entryValues), [entryValues]);
+  const bulkBaseEntries = bulkMode === "append" ? entryValues : [];
+  const bulkPreviewValidation = useMemo(
+    () => validateWheelEntries([...bulkBaseEntries, ...bulkPreviewItems.map((entry) => entry.value)]),
+    [entryValues, bulkMode, bulkPreviewItems]
+  );
+  const bulkPreviewErrors = bulkPreviewItems.map((_, index) => (
+    bulkPreviewValidation.errors[bulkBaseEntries.length + index] ?? null
+  ));
+  const bulkExistingErrorCount = bulkPreviewValidation.errors
+    .slice(0, bulkBaseEntries.length)
+    .filter(Boolean).length;
+  const bulkCanImport = bulkPreviewVisible
+    && bulkPreviewItems.length > 0
+    && bulkPreviewValidation.valid;
   const wheelGradient = useMemo(() => (
     view === "wheel" && entries.length >= 2 ? createWheelGradient(entries.length) : ""
   ), [view, entries.length]);
@@ -133,6 +154,60 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
 
   const removeEntry = (id: number) => {
     setEntries((current) => current.filter((entry) => entry.id !== id));
+  };
+
+  const buildBulkPreview = () => {
+    const parsedEntries = parseWheelBulkEntries(bulkText);
+
+    if (parsedEntries.length === 0) {
+      setBulkPreviewItems([]);
+      setBulkPreviewVisible(false);
+      setBulkMessage("ยังไม่พบภารกิจ ลองวางข้อความที่มีอย่างน้อยหนึ่งบรรทัด");
+      return;
+    }
+
+    setBulkPreviewItems(parsedEntries.map((value) => ({
+      id: nextEntryIdRef.current++,
+      value
+    })));
+    setBulkPreviewVisible(true);
+    setBulkMessage("");
+  };
+
+  const updateBulkEntry = (id: number, value: string) => {
+    setBulkPreviewItems((current) => current.map((entry) => (
+      entry.id === id ? { ...entry, value } : entry
+    )));
+  };
+
+  const removeBulkEntry = (id: number) => {
+    setBulkPreviewItems((current) => current.filter((entry) => entry.id !== id));
+  };
+
+  const cancelBulkPreview = () => {
+    setBulkPreviewVisible(false);
+    setBulkMessage("");
+  };
+
+  const confirmBulkImport = () => {
+    if (!bulkCanImport) return;
+
+    const importedEntries = bulkPreviewItems.map((entry) => ({
+      ...entry,
+      value: normalizeWheelEntry(entry.value)
+    }));
+
+    if (bulkMode === "append") {
+      setEntries((current) => [...current, ...importedEntries]);
+    } else {
+      setEntries(importedEntries);
+    }
+
+    setBulkMessage("นำเข้า " + importedEntries.length + " ภารกิจแล้ว");
+    setBulkText("");
+    setBulkPreviewItems([]);
+    setBulkPreviewVisible(false);
+    setBulkMode("append");
   };
 
   const openWheel = () => {
@@ -206,6 +281,160 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
           <p className="eyebrow spin-wheel-eyebrow">MAKE YOUR OWN WHEEL</p>
           <h1 id="spin-wheel-setup-title">ใส่ตัวเลือกของวงนี้</h1>
           <p className="spin-wheel-setup-intro">เขียนรายการของตัวเอง อย่างน้อย 2 ข้อ แล้วให้วงล้อเลือกให้</p>
+
+          <section className="spin-wheel-bulk-import" aria-labelledby="spin-wheel-bulk-title">
+            <div className="spin-wheel-bulk-heading">
+              <p className="spin-wheel-bulk-kicker">เขียนทีเดียว เล่นได้ทั้งวง</p>
+              <h2 id="spin-wheel-bulk-title">เพิ่มภารกิจเป็นชุด</h2>
+              <p>คัดลอกจาก Notes หรือแชต แล้ววางได้เลย บรรทัดละ 1 ภารกิจ</p>
+            </div>
+
+            <label className="spin-wheel-bulk-label" htmlFor="spin-wheel-bulk-input">
+              วางภารกิจของวงนี้
+            </label>
+            <textarea
+              id="spin-wheel-bulk-input"
+              className="spin-wheel-bulk-textarea"
+              value={bulkText}
+              onChange={(event) => {
+                setBulkText(event.currentTarget.value);
+                setBulkPreviewVisible(false);
+                setBulkPreviewItems([]);
+                setBulkMessage("");
+              }}
+              placeholder={"1. ดื่ม 1 อึก\\n2. คนซ้ายมือดื่ม 2 อึก\\n- เลือกเพื่อนมาดื่มด้วย"}
+              rows={5}
+              spellCheck={false}
+              aria-describedby="spin-wheel-bulk-help"
+            />
+            <p className="spin-wheel-bulk-help" id="spin-wheel-bulk-help">
+              ขึ้นบรรทัดใหม่คือภารกิจใหม่ เว้นบรรทัดว่างได้ ระบบจะตัดเลขข้อและเครื่องหมายหัวข้อให้
+            </p>
+            <button
+              type="button"
+              className="spin-wheel-bulk-review-button"
+              onClick={buildBulkPreview}
+              disabled={!bulkText.trim()}
+            >
+              <Icon name="list-checks" size={18} />
+              <span>ตรวจและแยกรายการ</span>
+            </button>
+
+            {bulkMessage && (
+              <p className="spin-wheel-bulk-message" role="status">{bulkMessage}</p>
+            )}
+
+            {bulkPreviewVisible && (
+              <section className="spin-wheel-bulk-preview" aria-labelledby="spin-wheel-bulk-preview-title">
+                <div className="spin-wheel-bulk-preview-heading">
+                  <div>
+                    <p className="spin-wheel-bulk-kicker">ตรวจให้ครบก่อนเข้าวง</p>
+                    <h3 id="spin-wheel-bulk-preview-title">รายการที่แยกได้</h3>
+                  </div>
+                  <span>{bulkPreviewItems.length} รายการใหม่</span>
+                </div>
+
+                <fieldset className="spin-wheel-import-mode">
+                  <legend>จัดการกับรายการเดิม</legend>
+                  <label>
+                    <input
+                      type="radio"
+                      name="spin-wheel-import-mode"
+                      value="append"
+                      checked={bulkMode === "append"}
+                      onChange={() => setBulkMode("append")}
+                    />
+                    <span>เพิ่มต่อท้าย</span>
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      name="spin-wheel-import-mode"
+                      value="replace"
+                      checked={bulkMode === "replace"}
+                      onChange={() => setBulkMode("replace")}
+                    />
+                    <span>แทนที่ทั้งหมด</span>
+                  </label>
+                </fieldset>
+
+                {bulkMode === "replace" && (
+                  <p className="spin-wheel-import-warning">
+                    รายการเดิมจะถูกแทนที่เมื่อกดยืนยันเท่านั้น
+                  </p>
+                )}
+                {bulkExistingErrorCount > 0 && (
+                  <p className="spin-wheel-import-error" role="alert">
+                    แก้รายการเดิมที่ยังไม่ถูกต้องก่อนนำเข้าชุดใหม่
+                  </p>
+                )}
+
+                <div className="spin-wheel-bulk-preview-list">
+                  {bulkPreviewItems.map((entry, index) => {
+                    const error = bulkPreviewErrors[index];
+                    const count = getWheelEntryGraphemeCount(entry.value);
+                    const inputId = "spin-wheel-bulk-entry-" + entry.id;
+
+                    return (
+                      <div className="spin-wheel-bulk-preview-row" key={entry.id}>
+                        <span className="spin-wheel-bulk-preview-number">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <div className="spin-wheel-bulk-preview-field">
+                          <input
+                            id={inputId}
+                            type="text"
+                            value={entry.value}
+                            onChange={(event) => updateBulkEntry(entry.id, event.currentTarget.value)}
+                            aria-label={"ภารกิจใหม่ " + (index + 1)}
+                            aria-invalid={Boolean(error)}
+                            aria-describedby={inputId + "-meta"}
+                            autoComplete="off"
+                            spellCheck={false}
+                          />
+                          <div className={"spin-wheel-bulk-preview-meta" + (error ? " has-error" : "")} id={inputId + "-meta"}>
+                            <span>{error ?? "พร้อมนำเข้า"}</span>
+                            <span>{count}/40</span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="spin-wheel-bulk-remove-button"
+                          onClick={() => removeBulkEntry(entry.id)}
+                          aria-label={"ลบภารกิจใหม่ " + (index + 1)}
+                        >
+                          ลบ
+                        </button>
+                      </div>
+                    );
+                  })}
+                  {bulkPreviewItems.length === 0 && (
+                    <p className="spin-wheel-bulk-empty">ไม่มีรายการในชุดนี้แล้ว</p>
+                  )}
+                </div>
+
+                {!bulkPreviewValidation.valid && bulkPreviewItems.length > 0 && bulkPreviewErrors.every((error) => error === null) && bulkExistingErrorCount === 0 && (
+                  <p className="spin-wheel-import-error" role="status">
+                    ต้องมีอย่างน้อย 2 ภารกิจที่ไม่ซ้ำกันและถูกต้อง
+                  </p>
+                )}
+
+                <div className="spin-wheel-bulk-actions">
+                  <button type="button" className="spin-wheel-bulk-cancel-button" onClick={cancelBulkPreview}>
+                    กลับไปแก้ข้อความ
+                  </button>
+                  <button
+                    type="button"
+                    className="spin-wheel-bulk-confirm-button"
+                    onClick={confirmBulkImport}
+                    disabled={!bulkCanImport}
+                  >
+                    นำเข้า {bulkPreviewItems.length} รายการ
+                  </button>
+                </div>
+              </section>
+            )}
+          </section>
 
           <div className="spin-wheel-list-heading">
             <span>ตัวเลือกของเรา</span>

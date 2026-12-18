@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getWheelEntryGraphemeCount,
   getWheelTargetRotation,
+  parseWheelBulkEntries,
   normalizeWheelEntry,
   selectWheelWinnerIndex,
   validateWheelEntries
@@ -10,13 +11,39 @@ import {
 describe("Spin Wheel entry validation", () => {
   it("counts Thai grapheme clusters, including combining marks and preposed vowels", () => {
     expect(getWheelEntryGraphemeCount("กี่")).toBe(1);
-    expect(getWheelEntryGraphemeCount("เก่ง")).toBe(3);
+    expect(getWheelEntryGraphemeCount("เก่ง")).toBe(2);
+    expect(getWheelEntryGraphemeCount("ใคร")).toBe(2);
+    expect(getWheelEntryGraphemeCount("ไก่")).toBe(2);
     expect(getWheelEntryGraphemeCount("สวัสดี")).toBe(4);
   });
 
-  it("allows exactly 40 graphemes and rejects 41", () => {
+  it("allows exactly 40 visible Thai graphemes and rejects 41", () => {
     expect(validateWheelEntries(["ก".repeat(40), "ข"]).valid).toBe(true);
     expect(validateWheelEntries(["ก".repeat(41), "ข"]).errors[0]).toBe("ยาวเกิน 40 ตัวอักษร");
+    expect(getWheelEntryGraphemeCount("เก่ง".repeat(20))).toBe(40);
+    expect(getWheelEntryGraphemeCount("เก่ง".repeat(21))).toBe(42);
+    expect(validateWheelEntries(["เก่ง".repeat(20), "ข"]).valid).toBe(true);
+    expect(validateWheelEntries(["เก่ง".repeat(21), "ข"]).errors[0]).toBe("ยาวเกิน 40 ตัวอักษร");
+  });
+
+  it("splits bulk text by newlines, skips blank lines and strips list prefixes", () => {
+    expect(parseWheelBulkEntries(
+      "1. ดื่ม 1 อึก\\r\\n2) คนซ้ายมือดื่ม 2 อึก\\n\\n- เลือกเพื่อนมาดื่มด้วย\\n• ทั้งวงยกแก้ว"
+    )).toEqual([
+      "ดื่ม 1 อึก",
+      "คนซ้ายมือดื่ม 2 อึก",
+      "เลือกเพื่อนมาดื่มด้วย",
+      "ทั้งวงยกแก้ว"
+    ]);
+  });
+
+  it("does not split words or punctuation inside a task", () => {
+    expect(parseWheelBulkEntries("เลือกเพื่อน 1 คน - แล้วให้ดื่ม\\nรอดตัว!"))
+      .toEqual(["เลือกเพื่อน 1 คน - แล้วให้ดื่ม", "รอดตัว!"]);
+  });
+
+  it("returns no entries for blank-only pasted text", () => {
+    expect(parseWheelBulkEntries("\\n  \\n\\n")).toEqual([]);
   });
 
   it("requires at least two non-empty unique entries", () => {

@@ -31,6 +31,9 @@ Let a group quickly write its own set of outcomes, hand the same phone around, a
 1. Open Spin Wheel from the existing Home card.
 2. Show a separate setup state with the locally saved option list, if one exists.
 3. Let players add, edit, and remove their own options. The setup list can scroll to accommodate a large number of entries.
+4. Let players paste a multiline list in one action. Each non-empty line becomes one candidate entry; blank lines are ignored and leading numbering/bullet markers are removed.
+5. Preview every parsed entry before committing. Allow the owner to append to the current list or replace it, and to edit or remove invalid candidates.
+6. Keep the existing one-at-a-time editor available alongside bulk paste.
 4. Require at least two valid, non-empty, unique entries before continuing.
 5. Enforce the 40-grapheme limit without silently truncating text.
 6. Save the valid option list locally. If storage is unavailable or quota is reached, keep the current in-memory setup usable and communicate that it cannot be saved for a later visit.
@@ -67,6 +70,18 @@ Let a group quickly write its own set of outcomes, hand the same phone around, a
 - The editor may scroll vertically for large lists. This does not change the no-scroll requirement for the gameplay screen.
 - The implementation must not silently discard entries if a device/browser resource limit is reached. Report the limitation clearly and keep existing saved data safe.
 
+## 5.1 Bulk paste import
+
+- Provide a multiline paste area so a group can copy a batch of tasks from Notes, chat, or another text source.
+- A line break creates a new entry. Blank lines are ignored. Spaces inside a line remain part of that entry; whitespace is never used as an entry separator.
+- Strip common leading list markers such as `1.`, `2)`, `-`, and `•` without changing the rest of the task text.
+- Before changing the existing list, show a preview of every parsed entry.
+- The owner chooses **append to current entries** (default) or **replace all current entries**. Existing entries remain unchanged until the owner confirms the preview.
+- Validate the combined candidate list using the same 40-visible-grapheme, blank-entry, and duplicate rules as the one-at-a-time editor. Duplicates are checked against existing entries in append mode and within the pasted batch in both modes.
+- Show each invalid entry and its reason. Allow editing or removing preview entries; do not silently skip invalid entries or import only a subset.
+- Confirm import only when the resulting wheel has at least two valid, unique entries. After confirmation, the existing local persistence behavior applies.
+- The one-at-a-time add/edit/remove controls remain available.
+
 ## 6. Result presentation
 
 - Keep the wheel on screen after it stops.
@@ -101,6 +116,10 @@ Let a group quickly write its own set of outcomes, hand the same phone around, a
 - [ ] Spin Wheel opens from the existing Home card.
 - [ ] No preset category list or default outcomes are imposed.
 - [ ] User can add, edit, and remove options in a separate setup state.
+- [ ] User can paste multiline tasks, with each non-empty line becoming one task and common list prefixes removed.
+- [ ] Bulk import previews all candidate entries before mutation and supports append or replace.
+- [ ] Invalid bulk entries can be edited or removed; no partial or silent import occurs.
+- [ ] One-at-a-time entry editing remains available.
 - [ ] Minimum 2 valid options is enforced; there is no app-imposed maximum count.
 - [ ] Each option is limited to 40 user-perceived characters (grapheme clusters), including correct Thai character counting.
 - [ ] Empty options and duplicate text (after trimming and Unicode normalization) are rejected.
@@ -135,7 +154,7 @@ The final setup and wheel navigation labels have also been confirmed:
 
 All currently listed product and visual decisions are resolved. The owner explicitly approved implementation on 2026-12-18. Work is authorized on the dedicated implementation branch; merging or release remains subject to CI, desktop and iPhone UAT, and a separate explicit merge approval.
 
-The 40-character limit uses Unicode extended grapheme clusters counted with `Intl.Segmenter` where available. Thai combining marks attach to their base grapheme; preposed vowels may form their own grapheme cluster under Unicode segmentation (for example, `เก่ง` segments into three clusters). Do not count UTF-16 code units or silently truncate. A fallback is included for supported browsers that lack `Intl.Segmenter`.
+The 40-character limit uses visible grapheme units counted with `Intl.Segmenter` where available. Thai combining vowels and tone marks stay with their base consonant; preposed vowels (`เ แ โ ใ ไ`) are grouped with the following consonant cluster instead of counting as separate visible characters. For example, `เก่ง` counts as two visible grapheme units. Do not count UTF-16 code units or silently truncate. A fallback is included for browsers that lack `Intl.Segmenter`.
 
 ## 11. Explicitly deferred
 

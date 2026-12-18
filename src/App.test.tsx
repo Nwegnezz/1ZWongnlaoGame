@@ -59,6 +59,75 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(screen.getByRole("button", { name: "แก้ตัวเลือก" })).toBeTruthy();
   });
 
+  it("previews and appends multiple pasted tasks while preserving the manual editor", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
+    fireEvent.change(screen.getByLabelText("02"), { target: { value: "สอง" } });
+
+    fireEvent.change(screen.getByLabelText("วางภารกิจของวงนี้"), {
+      target: { value: "1. สาม\\n\\n- สี่" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "ตรวจและแยกรายการ" }));
+
+    expect(screen.getByRole("heading", { name: "รายการที่แยกได้" })).toBeTruthy();
+    expect((screen.getByLabelText("ภารกิจใหม่ 1") as HTMLInputElement).value).toBe("สาม");
+    expect((screen.getByLabelText("ภารกิจใหม่ 2") as HTMLInputElement).value).toBe("สี่");
+    expect(screen.getByRole("button", { name: "นำเข้า 2 รายการ" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "นำเข้า 2 รายการ" }));
+    expect((screen.getByLabelText("01") as HTMLInputElement).value).toBe("หนึ่ง");
+    expect((screen.getByLabelText("02") as HTMLInputElement).value).toBe("สอง");
+    expect((screen.getByLabelText("03") as HTMLInputElement).value).toBe("สาม");
+    expect((screen.getByLabelText("04") as HTMLInputElement).value).toBe("สี่");
+  });
+
+  it("marks duplicates in bulk preview and allows correction before import", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
+    fireEvent.change(screen.getByLabelText("02"), { target: { value: "สอง" } });
+
+    fireEvent.change(screen.getByLabelText("วางภารกิจของวงนี้"), {
+      target: { value: "หนึ่ง\\nสาม" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "ตรวจและแยกรายการ" }));
+
+    expect(screen.getByText("ตัวเลือกนี้ซ้ำกับรายการก่อนหน้า")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "นำเข้า 2 รายการ" }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.change(screen.getByLabelText("ภารกิจใหม่ 1"), { target: { value: "ใหม่" } });
+    expect((screen.getByRole("button", { name: "นำเข้า 2 รายการ" }) as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "นำเข้า 2 รายการ" }));
+
+    expect((screen.getByLabelText("03") as HTMLInputElement).value).toBe("ใหม่");
+    expect((screen.getByLabelText("04") as HTMLInputElement).value).toBe("สาม");
+  });
+
+  it("can replace the existing list only after preview confirmation", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.change(screen.getByLabelText("01"), { target: { value: "เดิมหนึ่ง" } });
+    fireEvent.change(screen.getByLabelText("02"), { target: { value: "เดิมสอง" } });
+
+    fireEvent.change(screen.getByLabelText("วางภารกิจของวงนี้"), {
+      target: { value: "ใหม่หนึ่ง\\nใหม่สอง" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "ตรวจและแยกรายการ" }));
+    fireEvent.click(screen.getByLabelText("แทนที่ทั้งหมด"));
+
+    expect((screen.getByLabelText("01") as HTMLInputElement).value).toBe("เดิมหนึ่ง");
+    fireEvent.click(screen.getByRole("button", { name: "นำเข้า 2 รายการ" }));
+    expect((screen.getByLabelText("01") as HTMLInputElement).value).toBe("ใหม่หนึ่ง");
+    expect((screen.getByLabelText("02") as HTMLInputElement).value).toBe("ใหม่สอง");
+  });
+
   it("stops on the selected result, blocks double spins, and keeps the winner on the wheel", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));

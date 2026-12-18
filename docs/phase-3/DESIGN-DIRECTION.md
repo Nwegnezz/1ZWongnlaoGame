@@ -23,7 +23,11 @@ The wheel must make user-entered options feel like physical parts of one shared 
 ### Setup state
 - A distinct setup screen appears before the wheel.
 - Restore the option list saved on the same device and allow the group to add, edit, and remove rows.
-- Each option appears as a simple editable row with a remove action; the list itself can scroll vertically.
+- The primary entry path is a paper-like multiline workspace for pasting a whole set of tasks. Use a restrained ink rule and offset print shadow to make it feel like a purposeful 1Z writing surface, not a dashboard form.
+- Each non-empty line becomes one task; explain the newline rule in short natural Thai copy.
+- Preview candidates in an editorial numbered list with inline validation, not a repeated stack of generic cards.
+- Make append (default) and replace choices clear, and preserve current options until import is explicitly confirmed.
+- Keep the existing one-at-a-time editable rows with remove actions; the list itself can scroll vertically.
 - Provide one clear add-option affordance and a continue action that is enabled only when at least two valid unique entries exist.
 - Enforce 40 user-perceived characters per entry, reject blank and duplicate text, and show validation without silently truncating content.
 - Do not impose a product-level maximum row count. Because browser/device resources are finite, handle exceptional storage or rendering limits explicitly rather than pretending capacity is infinite.

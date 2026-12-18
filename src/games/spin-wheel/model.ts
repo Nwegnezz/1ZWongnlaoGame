@@ -11,9 +11,29 @@ const graphemeSegmenter = typeof Intl !== "undefined" && "Segmenter" in Intl
   ? new Intl.Segmenter("th", { granularity: "grapheme" })
   : null;
 
-function fallbackGraphemeCount(value: string): number {
-  const codePoints = Array.from(value);
+const THAI_PREPOSED_VOWELS = new Set(["เ", "แ", "โ", "ใ", "ไ"]);
+
+function countVisibleGraphemes(segments: string[]): number {
   let count = 0;
+
+  for (let index = 0; index < segments.length; index += 1) {
+    if (THAI_PREPOSED_VOWELS.has(segments[index]) && index + 1 < segments.length) {
+      // A preposed Thai vowel belongs to the following consonant cluster.
+      count += 1;
+      index += 1;
+      continue;
+    }
+
+    count += 1;
+  }
+
+  return count;
+}
+
+function fallbackGraphemeSegments(value: string): string[] {
+  const codePoints = Array.from(value);
+  const segments: string[] = [];
+  let current = "";
   let joinNext = false;
   let regionalIndicatorCount = 0;
 
@@ -26,14 +46,15 @@ function fallbackGraphemeCount(value: string): number {
     const isJoiner = codePoint === 0x200d;
     const isRegionalIndicator = codePoint >= 0x1f1e6 && codePoint <= 0x1f1ff;
 
-    if (count === 0) {
-      count = 1;
+    if (!current) {
+      current = character;
     } else if (isMark || isVariationSelector || isEmojiModifier || isJoiner || joinNext) {
-      // Thai vowels/tone marks, emoji modifiers, and joined emoji stay with their base.
+      current += character;
     } else if (isRegionalIndicator && regionalIndicatorCount % 2 === 1) {
-      // Two regional indicators form one flag grapheme.
+      current += character;
     } else {
-      count += 1;
+      segments.push(current);
+      current = character;
     }
 
     if (isRegionalIndicator) regionalIndicatorCount += 1;
@@ -42,14 +63,25 @@ function fallbackGraphemeCount(value: string): number {
     joinNext = isJoiner;
   }
 
-  return count;
+  if (current) segments.push(current);
+  return segments;
 }
 
 export function getWheelEntryGraphemeCount(value: string): number {
-  if (graphemeSegmenter) {
-    return Array.from(graphemeSegmenter.segment(value)).length;
-  }
-  return fallbackGraphemeCount(value);
+  const segments = graphemeSegmenter
+    ? Array.from(graphemeSegmenter.segment(value), (part) => part.segment)
+    : fallbackGraphemeSegments(value);
+
+  return countVisibleGraphemes(segments);
+}
+
+const BULLET_PREFIX_PATTERN = /^\s*(?:(?:\d+\s*[.)、:])|[-*•‣▪◦–—])\s*/u;
+
+export function parseWheelBulkEntries(value: string): string[] {
+  return value
+    .split(/\r\n?|\n/u)
+    .map((line) => normalizeWheelEntry(line.replace(BULLET_PREFIX_PATTERN, "")))
+    .filter((line) => line.length > 0);
 }
 
 export function normalizeWheelEntry(value: string): string {
