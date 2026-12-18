@@ -24,7 +24,7 @@ The visual exploration uses:
 - A 1Z color-token collection and a 4px spacing-token set.
 - Large brand and action targets, Thai-first copy, purposeful print-like surfaces, and restrained original illustration.
 
-The Hero illustration represents a shared phone and hands reaching toward it. It intentionally avoids making a playing card or wheel the main 1Z brand symbol.
+The Hero now uses a horizontal, data-driven strip of real game cards beneath the stable brand headline. The active game's eyebrow and description change with the centered card; the strip uses the existing cover artwork and game titles.
 
 ## 3. Current proposal structure
 
@@ -84,7 +84,7 @@ The game cards remain presentation components only. They do not change game rout
 
 ## 7. Owner-approved game-cover direction — 2026-12-18
 
-The owner approved the Hero concept/composition and the mobile Hero size/proportions. The initial game-cover graphics are **not approved** and must be replaced with these distinct designs:
+The owner approved distinct game-cover identities. The earlier static Hero illustration and fixed mobile Hero proportions were superseded by the later Hero carousel approval. The game-cover artwork itself must continue to meet these distinct identities:
 
 ### King's Cup
 
@@ -116,19 +116,12 @@ The Figma file still contains the first-pass generic crown and circular-arrow ma
 
 Figma: https://www.figma.com/design/trWefj9fZwSSerJfSXBLkz
 
-The implementation branch `feature/phase-4-home-card-artwork` now contains two original inline SVG cover illustrations: a physical card with an internal crown for King's Cup, and a segmented wheel with a hub and fixed pointer for Spin Wheel. The Figma draft remains unchanged. The code covers are static Home artwork only; no gameplay, routes, setup, or mechanics are changed. Their visual rendering and responsive layout still require review and owner UAT.
+The implementation branch `feature/phase-4-home-card-artwork` contains two original inline SVG game covers and a Hero-only data-driven horizontal carousel that uses those covers and existing game titles. The Hero headline stays fixed; the active game's eyebrow and description update from the data collection. The strip loops automatically in both directions, supports manual horizontal scrolling and a pause/resume control, and disables autoplay for reduced-motion users. The Figma draft remains unchanged. No game mechanics, routes, setup, or persistence were changed. Local automated checks and owner visual UAT for the latest implementation remain outstanding.
 
 ## 7. Review limitations and next approval gate
 
 The Figma file and its frames were created successfully. A final visual screenshot review could not be completed because the Figma Starter plan's MCP call limit was reached. The code implementation therefore uses the owner's written, explicit art direction and must not be represented as a Figma-reviewed design or as having passed visual UAT.
 
-The owner has superseded the earlier static shared-phone Hero illustration direction with a data-driven horizontal game-card carousel beneath the Hero copy. The headline remains fixed; the active card's eyebrow and description change with the active game. Autoplay is an owner-approved exception restricted to that carousel. The earlier narrow artwork-only authorization is expanded to include the Hero carousel, its responsive styling, interaction, focused tests, and Phase 4 documentation. Remaining review and UAT items:
-1. Visual review of the code-rendered King's Cup playing-card cover with its internal crown.
-2. Visual review of the code-rendered Spin Wheel with segments, a center hub, and a fixed pointer.
-3. Exact supporting copy.
-4. Desktop and mobile composition.
-5. Contrast-safe card surface and text treatments.
-6. Whether the full cards are sufficiently discoverable on the initial mobile viewport.
-7. Footer content and necessity.
+The owner has approved the Hero-only carousel behavior described above; this expands the earlier code authorization to include its responsive layout, interaction, pause/motion behavior, focused tests, and Phase 4 documentation. Remaining review and UAT items for this scope are the Mobile and Desktop rendering, card visibility and active-copy sync, keyboard/touch behavior, pause/resume behavior, reduced-motion behavior, page overflow, and preservation of the Hero CTA. Decisions about Header, Footer, the separate Game Cards section, and other Home redesign details remain outside this approval and require a separate review.
 
 The Home UAT Checklist remains the validation source. Do not treat a passing code test or the implementation itself as owner UAT. No global Design System token, game screen, route, or game mechanic may be changed under this narrow authorization.
