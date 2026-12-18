@@ -146,33 +146,58 @@ button:focus-visible, a:focus-visible {
 .hero-cta { min-width: 152px; }
 .hero-cta svg { flex: none; }
 .hero-art { position: relative; width: min(100%, 420px); height: 350px; justify-self: center; margin: 0 10px 30px 0; }
-.hero-card {
+.hero-group-art {
   position: absolute;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 190px;
-  height: 270px;
-  border: 2px solid var(--ink);
-  border-radius: 13px;
-  padding: 20px;
-  box-shadow: 8px 9px 0 rgb(0 0 0 / 23%);
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-.hero-card--back {
-  top: 50px;
-  left: 68px;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink);
-  background: var(--brick);
-  font-family: var(--font-display);
-  font-size: 46px;
-  transform: rotate(-15deg);
+.hero-group-ring {
+  fill: none;
+  stroke: var(--paper-deep);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 8;
+  opacity: 0.72;
 }
-.hero-card--front { top: 22px; left: 154px; color: var(--ink); background: var(--paper); transform: rotate(8deg); }
-.hero-card-crown { flex: none; }
-.hero-card-label { align-self: center; font-family: var(--font-display); font-size: 28px; line-height: 1.1; text-align: center; }
-.hero-card-star { align-self: flex-end; color: var(--brick); flex: none; }
+.hero-group-ring-dot { fill: var(--mustard); stroke: var(--ink); stroke-width: 2; }
+.hero-arm-outline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 48;
+  stroke-linecap: round;
+}
+.hero-arm-fill { fill: none; stroke-width: 39; stroke-linecap: round; }
+.hero-arm-fill--mustard { stroke: var(--mustard); }
+.hero-arm-fill--brick { stroke: var(--brick); }
+.hero-arm-fill--olive { stroke: var(--olive); }
+.hero-arm-fill--paper { stroke: var(--paper-deep); }
+.hero-arm-cuff { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.hero-phone-shadow { fill: rgb(0 0 0 / 30%); }
+.hero-phone-body { fill: var(--ink-soft); stroke: var(--paper-deep); stroke-width: 3; }
+.hero-phone-screen { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.hero-phone-speaker { fill: var(--ink); }
+.hero-phone-camera { fill: var(--brick); stroke: var(--ink); stroke-width: 1.2; }
+.hero-touch-ripple { fill: none; stroke: var(--brick); stroke-width: 2; stroke-dasharray: 3 5; opacity: 0.78; }
+.hero-touch-ripple--inner { stroke: var(--mustard); stroke-dasharray: none; opacity: 0.9; }
+.hero-touch-finger-outline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 24;
+  stroke-linecap: round;
+}
+.hero-touch-finger { fill: none; stroke-width: 16; stroke-linecap: round; }
+.hero-touch-finger--mustard { stroke: var(--mustard); }
+.hero-touch-finger--brick { stroke: var(--brick); }
+.hero-touch-finger--olive { stroke: var(--olive); }
+.hero-touch-finger--paper { stroke: var(--paper-deep); }
+.hero-fingertip { stroke: var(--ink); stroke-width: 2.5; }
+.hero-fingertip--mustard { fill: var(--mustard); }
+.hero-fingertip--brick { fill: var(--brick); }
+.hero-fingertip--olive { fill: var(--olive); }
+.hero-fingertip--paper { fill: var(--paper-deep); }
+.hero-touch-center { fill: var(--mustard); stroke: var(--ink); stroke-width: 2; }
 .hero-stamp {
   position: absolute;
   z-index: 3;
