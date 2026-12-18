@@ -1,6 +1,6 @@
 # Phase 4 — Home UX/UI Design Direction
 
-**Status:** High-level Brand First + Play-First direction and the two game-cover concepts approved on 2026-12-18. The owner separately authorized direct code implementation of only the static cover artwork on 2026-12-18; the rest of the detailed Home proposal still requires review.  
+**Status:** Brand First + Play-First direction, game-cover concepts, and a data-driven Hero game carousel approved on 2026-12-18. The owner explicitly approved automatic horizontal card movement in the Hero as a narrow exception to the general no-decorative-autoplay rule. All non-Hero Home redesign items remain outside this authorization.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Planning branch:** `feature/phase-4-home-redesign-planning`
 
@@ -29,13 +29,15 @@ This is not a request to add more ornament. Every visual element must help estab
 
 ### Hero
 
-- Preserve the required headline: **“พร้อมยัง วงนี้ใครจะซวย?”**
-- Use a short, natural Thai supporting line that remains accurate for both games.
-- Remove “NO SETUP. JUST PLAY.” because Spin Wheel has a setup step.
-- Replace the card-and-crown-specific visual with a bespoke brand motif for shared group play.
-- The motif must not imply a third game or introduce a new gameplay mechanic.
-- Keep one obvious CTA that scrolls to the game choices.
-- Mobile artwork dimensions must be reflected in actual layout dimensions; do not shrink it with transform while retaining the old large layout box.
+- Preserve the required headline exactly: **“พร้อมยัง วงนี้ใครจะซวย?”** It remains visually stable while the carousel advances.
+- Replace the previous static group-touch illustration with a horizontal strip of game cards beneath the Hero copy. The strip must not cross, obscure, or sit behind readable headline/description/CTA text.
+- Each Hero card shows the existing game's cover artwork and game title. Game entries and order come from the data-driven `games` collection; do not hardcode the current two games.
+- The active/centered game determines the Hero eyebrow and supporting description. Read both from that game's existing data fields; the headline and main CTA remain unchanged.
+- The Hero game strip automatically advances one card at a time and loops through the available game definitions. Its motion is an intentional game-discovery interaction, not decorative background animation.
+- Tapping any visible game card opens that game's existing route. The Hero CTA continues to scroll to the separate Game Cards section.
+- Use the accurate, game-specific Thai descriptions. Do not restore “NO SETUP. JUST PLAY.” because Spin Wheel has a setup step.
+- Support native horizontal touch/trackpad scrolling so players can inspect the strip manually; keep the page itself free of horizontal overflow.
+- Respect reduced motion by disabling autoplay and smooth scrolling while leaving manual scrolling and card activation available.
 
 ### Game selection
 
@@ -89,14 +91,17 @@ The Brick card needs a contrast-safe treatment. Possible approaches include chan
 
 - Hero CTA scrolls to game choice, with an accessible focus/keyboard path.
 - Game-card pressed/focus states are visible.
-- Avoid decorative autoplay or motion that delays game selection.
-- Respect reduced motion.
+- **Approved Hero carousel exception (2026-12-18):** automatic horizontal movement is permitted only for the data-driven game-choice strip beneath the Hero copy. The carousel must communicate actual available games, update the active game's existing eyebrow/description, and never delay or block the CTA or card activation.
+- Pause autoplay while the user hovers, focuses, or touches the strip; allow manual horizontal scrolling.
+- Disable autoplay and smooth scrolling when `prefers-reduced-motion: reduce` is active.
+- Do not add unrelated ambient motion or autoplay to other Home elements.
+- Keep game-card pressed/focus states visible.
 
 ## 5. H-01 to H-06 resolution map
 
 | Finding | Design response | Verification |
 | --- | --- | --- |
-| H-01 Hero is card-led | Create one 1Z-level group-play motif, not a game-specific illustration | At a glance the Hero represents the whole app |
+| H-01 Hero is card-led | Use a data-driven horizontal strip of real game choices below the stable brand headline; the active game's copy changes with the card | At a glance the Hero represents the shared 1Z game experience and the selected card matches its copy |
 | H-02 “NO SETUP” is misleading | Replace with truthful Thai copy for both games | Copy accurately describes both flows |
 | H-03 Brick contrast | Rework foreground/background pairing using approved tokens | Calculate rendered contrast for each text style |
 | H-04 mobile dead space | Rebuild mobile layout sizing; no scale-only shrink | Compare actual element box to visible artwork |
@@ -125,4 +130,4 @@ The owner must review the following before implementation:
 - Mobile Hero height and how much of the game-selection section should be visible on initial load.
 - Desktop composition.
 
-The owner approved the Hero concept and mobile Hero size on 2026-12-18. The owner also approved the two game-cover concepts: King's Cup must read as a physical playing card with a crown inside; Spin Wheel must read as a segmented wheel with a hub and fixed pointer. After the Figma Starter-plan tool limit prevented the artwork edit, the owner explicitly instructed direct implementation of these two static covers in Home code on 2026-12-18. This authorization is limited to the two cover illustrations and their presentation styles/tests. The Figma draft remains unchanged and is not the implementation source for these covers. Exact copy, other card surfaces, remaining Home composition, responsive refinements, and UAT still require review.
+The owner approved the Hero headline and the card-cover concepts on 2026-12-18. On 2026-12-18, the owner additionally approved the following Hero-only redesign: keep the headline “พร้อมยัง วงนี้ใครจะซวย?” static; show a horizontal strip of game cards beneath the Hero copy; put each game's existing cover and title on its card; automatically advance through the data-driven game list and loop; update the Hero eyebrow and supporting description from the active game's data; and open the existing game when its card is tapped. The owner explicitly accepts this Hero-only autoplay exception to the general prohibition on decorative autoplay. Autoplay must pause during hover/focus/touch and must be disabled for reduced-motion users; manual horizontal scrolling remains available. The Hero CTA still scrolls to the separate Game Cards section. This does not authorize changes to game-card section styling, header, footer, game mechanics, routes, or any other Home region. The previous Figma artwork was not edited; the code implementation must be judged against these written repository decisions and owner UAT.
