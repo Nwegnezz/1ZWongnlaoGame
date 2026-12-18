@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import type { ReactNode, SVGProps } from "react";
 
 export type IconName =
   | "crown"
@@ -15,7 +15,7 @@ type IconProps = SVGProps<SVGSVGElement> & {
 };
 
 export function Icon({ name, size = 24, className, ...props }: IconProps) {
-  let artwork;
+  let artwork: ReactNode;
 
   switch (name) {
     case "crown":
