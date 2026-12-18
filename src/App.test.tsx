@@ -167,7 +167,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("uses shared SVG icons on the home and Spin Wheel setup screens", () => {
     render(<App />);
-    const gameCard = screen.getByRole("button", { name: "เปิดเกม Spin Wheel" });
+    const gameCard = getGameLaunchButton("Spin Wheel");
     expect(gameCard.querySelector(".game-card-action svg")).toBeTruthy();
 
     fireEvent.click(gameCard);
@@ -179,7 +179,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("opens King's Cup and reveals by interacting with the card itself", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม King's Cup" }));
+    fireEvent.click(getGameLaunchButton("King's Cup"));
 
     const faceDownCard = screen.getByRole("button", { name: /ไพ่คว่ำ/ });
     expect(faceDownCard).toBeTruthy();
@@ -192,7 +192,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("requires two valid unique entries before opening the wheel", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     const continueButton = screen.getByRole("button", { name: "ไปที่วงล้อ" });
     expect((continueButton as HTMLButtonElement).disabled).toBe(true);
 
@@ -211,7 +211,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("previews and appends multiple pasted tasks while preserving the manual editor", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
@@ -236,7 +236,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("marks duplicates in bulk preview and allows correction before import", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
@@ -264,7 +264,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("can replace the existing list only after preview confirmation", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "เดิมหนึ่ง" } });
@@ -284,7 +284,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("stops on the selected result, blocks double spins, and keeps the winner on the wheel", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
@@ -309,7 +309,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("returns to setup to edit entries without losing the current list", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
@@ -323,7 +323,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("asks before leaving the Spin Wheel and supports cancelling", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "กลับหน้าแรก" }));
     const dialog = screen.getByRole("alertdialog");
     expect(dialog).toBeTruthy();
@@ -334,7 +334,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("returns home after explicit confirmation from Spin Wheel", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "กลับหน้าแรก" }));
     const dialog = screen.getByRole("alertdialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "กลับหน้าแรก" }));
