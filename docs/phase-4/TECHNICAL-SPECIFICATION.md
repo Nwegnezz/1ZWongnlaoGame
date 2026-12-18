@@ -1,6 +1,6 @@
 # Phase 4 — Home UX/UI Redesign
 
-**Status:** Draft proposal — implementation is not authorized until the owner approves the Design Direction and Technical Specification.  
+**Status:** Owner approved the Phase 4 planning scope and high-level Brand First + Play-First direction on 2026-12-18. Detailed visual design and implementation remain gated by separate review.  
 **Planning branch:** `feature/phase-4-home-redesign-planning`  
 **Base:** `feature/phase-3-spin-wheel-implementation` at `9f79ddcb0bbca71344952d951e8cbe0841b647e4`  
 **Scope:** The first Home screen shown when opening 1Z WonglaoGame.  
@@ -58,7 +58,7 @@ The Home screen should feel like a distinctive 1Z-designed party-game entry poin
 
 ## 4. Proposed design strategy
 
-Recommended direction: **Brand First with Play-First navigation**.
+Owner-approved high-level direction: **Brand First with Play-First navigation**. This approval authorizes detailed Home visual exploration only; it does not approve any final artwork, exact supporting copy, detailed game-card treatment, or production code.
 
 - The Hero should represent the 1Z experience and shared group play, not one specific game.
 - Keep the exact approved headline.
@@ -168,16 +168,28 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 - [ ] Automated checks pass on the final implementation commit.
 - [ ] Owner UAT passes on iPhone 17 Pro Max and Desktop.
 
-## 11. Approval gate
+## 11. Approval gate and recorded decision
 
-Current state: proposal only.
+### Owner decision — 2026-12-18
 
-Implementation is not authorized until the owner reviews and explicitly approves:
+The owner approved:
+- The Phase 4 Home redesign planning scope.
+- The high-level **Brand First with Play-First navigation** strategy.
+- Proceeding to detailed Home visual exploration for owner review.
 
-1. The proposed Brand First with Play-First navigation strategy.
-2. The Home Design Direction, including the actual Hero concept and visual composition.
-3. The exact supporting copy.
-4. The game-card visual approach.
-5. The final acceptance criteria and UAT checklist.
+This approval does **not** authorize:
+- Production-code implementation.
+- Changes to global Design System tokens.
+- Changes to King's Cup or Spin Wheel screens, mechanics, rules, or routes.
+- Merge, release, or changes to PR #1 / PR #3.
+
+### Remaining design approval
+
+Before production implementation, the owner must review and explicitly approve:
+1. The actual Hero artwork concept and composition.
+2. The exact supporting copy.
+3. The game-card visual treatment, especially a contrast-safe Brick treatment.
+4. Mobile and desktop compositions.
+5. The finalized Home acceptance criteria and UAT checklist.
 
 Do not merge, tag, release, or change PR #1 / PR #3 as part of this planning task.
