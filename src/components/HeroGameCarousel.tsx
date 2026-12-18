@@ -72,8 +72,9 @@ export function HeroGameCarousel({
     });
 
     if (nearestIndex >= games.length * 2) {
-      scrollToSlide(games.length, "auto");
-      setActiveIndex(games.length);
+      const loopedIndex = nearestIndex - games.length;
+      scrollToSlide(loopedIndex, "auto");
+      setActiveIndex(loopedIndex);
       return;
     }
 
