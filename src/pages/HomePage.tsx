@@ -1,4 +1,5 @@
 import { games, type GameId } from "../data/games";
+import { Icon } from "../components/Icon";
 
 type HomePageProps = { onOpenGame: (gameId: GameId) => void };
 
@@ -19,19 +20,19 @@ export function HomePage({ onOpenGame }: HomePageProps) {
           <h1 id="home-title">พร้อมยัง<br /><span>วงนี้ใครจะซวย?</span></h1>
           <p className="hero-description">ส่งมือถือเข้ากลางวง แล้วปล่อยให้เกมจัดการที่เหลือ</p>
           <a className="button button--primary hero-cta" href="#games">
-            <span>เลือกเกมเลย</span><span aria-hidden="true">↘</span>
+            <span>เลือกเกมเลย</span><Icon name="arrow-down-right" size={18} />
           </a>
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="hero-stamp">เล่นกัน<br />ทั้งวง!</div>
           <div className="hero-card hero-card--back">1Z</div>
           <div className="hero-card hero-card--front">
-            <span className="hero-card-crown">♛</span>
+            <Icon name="crown" size={44} className="hero-card-crown" />
             <span className="hero-card-label">YOUR<br />TURN</span>
-            <span className="hero-card-star">✳</span>
+            <Icon name="sparkle" size={28} className="hero-card-star" />
           </div>
-          <span className="hero-orbit hero-orbit--one">✳</span>
-          <span className="hero-orbit hero-orbit--two">✦</span>
+          <Icon name="sparkle" size={28} className="hero-orbit hero-orbit--one" />
+          <Icon name="twinkle" size={34} className="hero-orbit hero-orbit--two" />
           <span className="hero-caption">NO SETUP. JUST PLAY.</span>
         </div>
       </section>
@@ -51,13 +52,13 @@ export function HomePage({ onOpenGame }: HomePageProps) {
               aria-label={`เปิดเกม ${game.title}`}
             >
               <span className="game-card-index">0{index + 1} / GAME</span>
-              <span className="game-card-symbol" aria-hidden="true">{game.symbol}</span>
+              <span className="game-card-symbol"><Icon name={game.icon} size={104} /></span>
               <span className="game-card-copy">
                 <span className="game-card-eyebrow">{game.eyebrow}</span>
                 <span className="game-card-title">{game.title}</span>
                 <span className="game-card-description">{game.description}</span>
               </span>
-              <span className="game-card-action">เปิดเกม <span aria-hidden="true">↗</span></span>
+              <span className="game-card-action">เปิดเกม <Icon name="arrow-up-right" size={16} /></span>
             </button>
           ))}
         </div>
