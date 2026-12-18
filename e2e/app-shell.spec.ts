@@ -4,7 +4,6 @@ test("home cards open the game shell and the exit confirmation works", async ({
   page,
 }, testInfo) => {
   const diagnostics: string[] = [];
-
   page.on("console", (message) => {
     if (message.type() === "error" || message.type() === "warning") {
       diagnostics.push(`console.${message.type()}: ${message.text()}`);
@@ -44,15 +43,28 @@ test("home cards open the game shell and the exit confirmation works", async ({
   expect(diagnostics, `Unexpected diagnostics: ${diagnostics.join("\n")}`).toEqual([]);
 });
 
-test("game shell remains within desktop viewport bounds", async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto("/games/spin-wheel");
-  const metrics = await page.locator(".game-screen").evaluate((element) => ({
-    scrollWidth: element.scrollWidth,
-    scrollHeight: element.scrollHeight,
-    clientWidth: element.clientWidth,
-    clientHeight: element.clientHeight,
-  }));
-  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
-  expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight);
+test("game shell stays within both supported desktop viewports", async ({ page }) => {
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 1920, height: 1080 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/games/spin-wheel");
+    const metrics = await page.locator(".game-screen").evaluate((element) => ({
+      scrollWidth: element.scrollWidth,
+      scrollHeight: element.scrollHeight,
+      clientWidth: element.clientWidth,
+      clientHeight: element.clientHeight,
+    }));
+    expect(metrics.scrollWidth, `Horizontal overflow at ${viewport.width}×${viewport.height}`)
+      .toBeLessThanOrEqual(metrics.clientWidth);
+    expect(metrics.scrollHeight, `Vertical overflow at ${viewport.width}×${viewport.height}`)
+      .toBeLessThanOrEqual(metrics.clientHeight);
+  }
+});
+
+test("narrow mobile landscape shows the rotate-device notice", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  await expect(page.getByRole("status")).toContainText("กลับมาแนวตั้งกันเถอะ");
 });

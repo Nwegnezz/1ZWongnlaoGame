@@ -1,5 +1,5 @@
 :root {
-  font-family: "Anuphan Variable", "Anuphan Variable", "Anuphan", "Noto Sans Thai", Tahoma, sans-serif;
+  font-family: "Anuphan Variable", "Anuphan", "Noto Sans Thai", Tahoma, sans-serif;
   color: #f8f3e8;
   background: #191814;
   font-synthesis: none;
@@ -16,7 +16,7 @@
   --text-dark: #24221d;
   --line-dark: rgb(248 243 232 / 16%);
   --font-display: "Chonburi", "Noto Serif Thai", Georgia, serif;
-  --font-body: "Anuphan Variable", "Anuphan Variable", "Anuphan", "Noto Sans Thai", Tahoma, sans-serif;
+  --font-body: "Anuphan Variable", "Anuphan", "Noto Sans Thai", Tahoma, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);

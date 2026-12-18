@@ -41,6 +41,13 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Verify PWA output
+        run: |
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -s dist/apple-touch-icon.png
+          find dist/assets -type f \\( -name '*.woff2' -o -name '*.woff' \\) | grep -q .
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
