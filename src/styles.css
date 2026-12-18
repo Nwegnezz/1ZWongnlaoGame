@@ -419,11 +419,7 @@ button:focus-visible, a:focus-visible {
   .hero-copy h1 { font-size: clamp(39px, 11vw, 58px); }
   .hero-description { max-width: 310px; margin-top: 15px; font-size: 13px; }
   .hero-art { width: min(100%, 330px); height: 230px; margin: 0 auto 22px; transform: scale(0.78); transform-origin: center top; }
-  .hero-card { width: 158px; height: 218px; padding: 15px; }
-  .hero-card--back { left: 44px; font-size: 37px; }
-  .hero-card--front { left: 140px; }
   .hero-stamp { left: 0; width: 70px; height: 70px; font-size: 14px; }
-  .hero-card-label { font-size: 23px; }
   .game-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .game-card { min-height: 224px; grid-template-columns: minmax(0, 1fr) minmax(108px, 38%); column-gap: 12px; padding: 18px 18px 16px; }
   .game-card-cover { width: min(100%, 136px); max-height: 142px; }
