@@ -84,6 +84,7 @@ export function PlayingCard({ card, isFaceUp, isFinished, onActivate }: PlayingC
         <span className="playing-card-inner">
           <span className="playing-card-face playing-card-face--back" aria-hidden="true">
             <svg className="card-back-ornament" viewBox="0 0 180 260" fill="none">
+              <title>ลวดลายด้านหลังไพ่ 1Z</title>
               <rect x="7" y="7" width="166" height="246" rx="9" stroke="currentColor" strokeWidth="1.4" />
               <rect x="15" y="15" width="150" height="230" rx="5" stroke="currentColor" strokeWidth=".7" opacity=".65" />
               <path d="M90 24 111 45 90 66 69 45 90 24ZM90 194 111 215 90 236 69 215 90 194Z" stroke="currentColor" strokeWidth="1.3" />
