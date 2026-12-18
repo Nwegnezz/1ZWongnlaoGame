@@ -316,9 +316,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
               className={`spin-wheel-rotor${isSpinning ? " is-spinning" : ""}`}
               style={{ transform: `rotate(${rotation}deg)` }}
               onTransitionEnd={(event) => {
-                if (event.currentTarget === event.target && event.propertyName === "transform") {
-                  finishSpin();
-                }
+                if (event.currentTarget === event.target) finishSpin();
               }}
             >
               <div className="spin-wheel-disc" style={{ background: wheelGradient }} />
