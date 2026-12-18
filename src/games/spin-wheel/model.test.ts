@@ -75,7 +75,7 @@ describe("Spin Wheel selection", () => {
     for (let count = 2; count <= 120; count += 1) {
       for (const winnerIndex of [0, Math.floor(count / 2), count - 1]) {
         const target = getWheelTargetRotation(725, winnerIndex, count);
-        const center = ((target + ((winnerIndex + 0.5) * 360 / count)) % 360 + 360) % 360;
+        const center = (((target + ((winnerIndex + 0.5) * 360) / count) % 360) + 360) % 360;
         expect(Math.min(center, 360 - center)).toBeLessThan(1e-8);
       }
     }

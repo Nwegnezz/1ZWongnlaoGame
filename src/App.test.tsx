@@ -152,7 +152,9 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     const resultButton = screen.getByRole("button", { name: /ผลลัพธ์ .*แตะเพื่อหมุนอีกครั้ง/ });
     expect((resultButton as HTMLButtonElement).disabled).toBe(false);
     expect(resultButton.textContent).toMatch(/หนึ่ง|สอง/);
-    expect((screen.getByRole("button", { name: "แก้ตัวเลือก" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "แก้ตัวเลือก" }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
   });
 
   it("returns to setup to edit entries without losing the current list", () => {
