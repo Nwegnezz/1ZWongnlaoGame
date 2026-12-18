@@ -101,7 +101,7 @@ button:focus-visible, a:focus-visible {
   margin: 48px auto 42px;
   border-bottom: 1px solid var(--line-dark);
   padding: clamp(48px, 6vw, 72px) 0;
-  overflow: hidden;
+  overflow: visible;
 }
 .hero-copy {
   position: relative;
@@ -160,15 +160,17 @@ button:focus-visible, a:focus-visible {
 .hero-game-carousel {
   position: absolute;
   z-index: 0;
-  inset: 0;
-  width: 100%;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
   height: 100%;
   margin: 0;
   overflow: hidden;
   isolation: isolate;
+  transform: translateX(-50%);
 }
 .hero-game-strip {
-  --hero-game-card-width: min(84%, 980px);
+  --hero-game-card-width: 100vw;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -190,14 +192,14 @@ button:focus-visible, a:focus-visible {
   height: 100%;
   min-height: 100%;
   align-items: stretch;
-  padding-inline: max(0px, calc((100% - var(--hero-game-card-width)) / 2));
+  padding-inline: 0;
 }
 .hero-game-slide {
   flex: 0 0 var(--hero-game-card-width);
   width: var(--hero-game-card-width);
   height: 100%;
-  margin-right: 16px;
-  scroll-snap-align: center;
+  margin-right: 0;
+  scroll-snap-align: start;
 }
 .hero-game-card {
   position: relative;
@@ -208,8 +210,8 @@ button:focus-visible, a:focus-visible {
   align-items: center;
   justify-content: flex-end;
   gap: 18px;
-  border: 2px solid rgb(25 24 20 / 24%);
-  border-radius: 10px;
+  border: 2px solid transparent;
+  border-radius: 0;
   padding: clamp(24px, 3.4vw, 48px);
   color: var(--ink);
   background-clip: padding-box;
@@ -222,7 +224,7 @@ button:focus-visible, a:focus-visible {
 .hero-game-card:active { border-color: var(--paper); }
 .hero-game-card.is-active { border-color: rgb(228 182 79 / 72%); }
 .hero-game-card--mustard { background: var(--mustard); }
-.hero-game-card--brick { border-color: var(--brick); background: var(--paper-deep); }
+.hero-game-card--brick { border-color: transparent; background: var(--paper-deep); }
 .hero-game-card-title {
   position: absolute;
   z-index: 2;
@@ -451,8 +453,7 @@ button:focus-visible, a:focus-visible {
   .hero-eyebrow { margin-bottom: 14px; }
   .hero-copy h1 { font-size: clamp(39px, 10.5vw, 58px); }
   .hero-description { min-height: 3.2em; max-width: 350px; margin: 12px 0 18px; font-size: 14px; }
-  .hero-game-strip { --hero-game-card-width: min(92%, 440px); }
-  .hero-game-slide { margin-right: 12px; }
+  .hero-game-strip { --hero-game-card-width: 100vw; }
   .hero-game-card { gap: 10px; padding: 18px; }
   .hero-game-card-title { right: 20px; bottom: 24px; max-width: 56%; font-size: clamp(20px, 5.6vw, 26px); }
   .hero-game-card .game-card-cover { width: min(52%, 220px); max-width: 220px; max-height: 62%; margin-right: 0; }

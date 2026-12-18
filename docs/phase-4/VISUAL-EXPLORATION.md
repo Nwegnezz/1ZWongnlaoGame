@@ -24,14 +24,14 @@ The visual exploration uses:
 - A 1Z color-token collection and a 4px spacing-token set.
 - Large brand and action targets, Thai-first copy, purposeful print-like surfaces, and restrained original illustration.
 
-The Hero now uses a full-height, horizontal data-driven game-card carousel as its background layer. The cards fill the Hero from top edge to bottom edge behind the fixed headline, active-game copy, and CTA. An Ink-based dark gradient is strongest on the left beneath the copy and becomes lighter toward the right.
+The Hero now uses a full-height, full-bleed horizontal data-driven game-card carousel as its background layer. The cards fill the Hero vertically and span edge-to-edge across the viewport, one viewport-wide slide at a time with no blank side gutters. The fixed headline, active-game copy, and CTA remain aligned to the existing centered content container. An Ink-based dark gradient is strongest on the left beneath the copy and becomes lighter toward the right.
 
 ## 3. Current proposal structure
 
 ### Desktop
 
 - Brand Lockup at the top.
-- A full-height horizontal game-card background fills the Hero section behind the stable Thai headline, active-game supporting copy, and CTA. An Ink-based left-to-right gradient darkens the cards most strongly beneath the copy on the left.
+- A full-height, full-bleed game-card background fills the Hero section edge-to-edge behind the stable Thai headline, active-game supporting copy, and CTA. Each slide spans the complete viewport with no side gaps; the foreground copy/CTA remain aligned to the centered content container. An Ink-based left-to-right gradient darkens the cards most strongly beneath the copy on the left.
 - One primary action that points to game selection.
 - A two-card game selection row.
 - A restrained footer.
@@ -40,7 +40,7 @@ The Hero now uses a full-height, horizontal data-driven game-card carousel as it
 
 - Compact Brand Lockup.
 - Thai Hero headline and supporting copy.
-- A full-height horizontally scrollable game-card background fills the Hero behind the foreground headline, active-game supporting text, and CTA; the left side is darkest beneath the copy.
+- A full-height, horizontally scrollable game-card background fills the Hero from the phone's left edge to its right edge behind the foreground headline, active-game supporting text, and CTA. Each slide is full viewport width with no blank side gutters, while the copy and CTA stay in the centered content container; the left side is darkest beneath the copy.
 - One primary action.
 - Stacked King's Cup and Spin Wheel cards.
 - Minimal footer.
@@ -116,7 +116,7 @@ The Figma file still contains the first-pass generic crown and circular-arrow ma
 
 Figma: https://www.figma.com/design/trWefj9fZwSSerJfSXBLkz
 
-The implementation branch `feature/phase-4-home-card-artwork` contains two original inline SVG game covers and a Hero-only data-driven horizontal carousel that uses those covers and existing game titles. The approved presentation fills the complete Hero section with the moving cards as a background layer, keeps the fixed headline and active game's data-driven eyebrow/description/CTA in the foreground, and places an Ink-based gradient above the cards that is darkest on the left. The strip loops automatically, supports manual horizontal scrolling, pauses on hover/focus/touch and while the document is hidden, and has no manual pause/resume button. Reduced-motion disables autoplay and smooth scrolling. The Figma draft remains unchanged. No game mechanics, routes, setup, or persistence were changed. Local automated checks and owner visual UAT for this latest presentation remain outstanding.
+The implementation branch `feature/phase-4-home-card-artwork` contains two original inline SVG game covers and a Hero-only data-driven horizontal carousel that uses those covers and existing game titles. The approved presentation fills the complete Hero section with the moving cards as a full-bleed background layer spanning the viewport edge-to-edge, with one viewport-wide slide at a time and no side gutters or slide gaps. The fixed headline and active game's data-driven eyebrow/description/CTA remain aligned to the centered content container in their existing position. An Ink-based gradient above the cards is darkest on the left. The strip loops automatically, supports manual horizontal scrolling, pauses on hover/focus/touch and while the document is hidden, and has no manual pause/resume button. Reduced-motion disables autoplay and smooth scrolling. The Figma draft remains unchanged. No game mechanics, routes, setup, or persistence were changed. Local automated checks and owner visual UAT for this latest presentation remain outstanding.
 
 ## 7. Review limitations and next approval gate
 

@@ -137,7 +137,9 @@ The Home game cards must have clearly different visual identities and must commu
 
 ### 7.2 Hero game-card carousel
 
-- The data-driven carousel is the full Hero background layer. Its cards and horizontal track must fill the Hero section from the top edge to the bottom edge; the strip must not remain as a separate content row beneath the copy.
+- The data-driven carousel is the full Hero background layer. Its cards and horizontal track must fill the Hero section from the top edge to the bottom edge and extend edge-to-edge across the full viewport width (`100vw`), outside the centered content container; the strip must not remain as a separate content row beneath the copy.
+- Each slide spans the full viewport width with no horizontal gutter, blank side rail, or gap between consecutive slides. A slide moves fully from one viewport edge to the other before the next one occupies the same full-width background area.
+- Keep the Hero headline, active-game copy, and CTA aligned to the existing centered page container and preserve their current position/maximum content width; only the background carousel breaks out to full-bleed width.
 - Place the moving cards behind every Hero text element and the primary CTA. Keep the Hero copy and CTA in a foreground layer above the carousel.
 - Render every available game from the existing `games` data collection in its current order. Do not hardcode King's Cup and Spin Wheel as the only carousel entries.
 - Each background card includes the existing `GameCoverArtwork` for that game's `cover` kind and its game title. Do not generate alternate cover art or change the separate Game Cards section artwork as part of this Hero task.
@@ -181,7 +183,9 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 - [ ] Home retains Hero + Play + Game Cards.
 - [ ] The exact required headline remains present and never changes between carousel slides.
 - [ ] The Hero represents the 1Z game brand through the available game choices rather than one game alone.
-- [ ] The data-driven Hero carousel fills the entire Hero section from top edge to bottom edge.
+- [ ] The data-driven Hero carousel fills the entire Hero section from top edge to bottom edge and the full viewport width, edge-to-edge outside the content container.
+- [ ] Every carousel slide spans the viewport width with no black side gutters or blank gaps between slides.
+- [ ] Hero headline, active-game copy, and CTA retain their original centered-container alignment and position; only the background layer is full-bleed.
 - [ ] The moving game cards form a background layer behind all Hero copy and the primary CTA; the copy remains in the foreground.
 - [ ] A dark Ink-based gradient covers the moving cards, with visibly stronger darkness on the left than on the right.
 - [ ] The headline, active game's eyebrow/description, and CTA remain clearly readable over the rendered background and meet applicable contrast requirements.
@@ -228,7 +232,9 @@ The two card illustrations in the current Figma draft are superseded. Because th
 On 2026-12-18, the owner rejected the earlier static group-touch Hero artwork and approved a data-driven Hero game-card carousel. The first approved arrangement placed the horizontal strip below the Hero copy. The owner later explicitly superseded that arrangement and confirmed these changes:
 
 - Keep “พร้อมยัง วงนี้ใครจะซวย?” static across all slides.
-- Expand the moving game-card strip to fill the Hero section from its top edge to its bottom edge as a full-height background layer behind all Hero text and the CTA.
+- Expand the moving game-card strip to fill the Hero section from its top edge to its bottom edge and break the background layer out to full viewport width, edge-to-edge beyond the centered content container.
+- Make each slide exactly one viewport wide and remove the blank side gutters and inter-slide gaps, so the moving background occupies the entire visible width at every point in the loop.
+- Keep the Hero headline, active game's eyebrow/description, and CTA in the existing centered content container at the same alignment; only the background carousel may extend outside it.
 - Add an Ink-based dark gradient overlay on top of the moving cards; keep the left side beneath the copy darker than the right to preserve readable foreground text and CTA.
 - Keep each card's existing cover art and game title, sourced from the data-driven game list.
 - Automatically advance through the data-driven game list and loop; update the Hero eyebrow and description from the active game's existing data.

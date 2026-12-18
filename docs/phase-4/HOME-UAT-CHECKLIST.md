@@ -22,7 +22,9 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 
 
 - [ ] The Hero headline remains exactly “พร้อมยัง วงนี้ใครจะซวย?” across every carousel slide.
-- [ ] The moving Hero game cards fill the full Hero section height from top edge to bottom edge as a background layer behind all copy and the CTA.
+- [ ] The moving Hero game cards fill the full Hero section height and full viewport width from the left screen edge to the right screen edge, outside the centered content container.
+- [ ] Each slide spans exactly the full viewport width; there are no black side gutters, blank side rails, or gaps between slides.
+- [ ] Hero headline, active-game copy, and CTA retain their existing centered-container alignment and position; only the background layer is full-bleed.
 - [ ] Hero copy and CTA remain clearly above the cards in the foreground.
 - [ ] Each Hero card uses the game's existing cover artwork and title.
 - [ ] The carousel follows the data-driven game list and loops without omitting or reordering games.
@@ -70,7 +72,9 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Safe-area insets are respected.
 - [ ] No horizontal overflow appears.
 - [ ] Home can scroll vertically normally.
-- [ ] The full-height Hero background fills its section without clipping the foreground copy or CTA.
+- [ ] The full-height Hero background fills its section edge-to-edge across the viewport without clipping the foreground copy or CTA.
+- [ ] No black side gutters or gaps appear while the background cards advance or during manual horizontal scrolling.
+- [ ] Hero headline and CTA remain aligned to the centered content container rather than stretching to the screen edges.
 - [ ] The left-to-right gradient keeps Thai headline and supporting text legible at the viewport width.
 - [ ] Horizontal background-card swiping works without introducing page-level horizontal overflow.
 - [ ] The active game's Thai supporting text changes with the card and wraps without clipping.
@@ -101,7 +105,8 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Content does not become excessively stretched.
 - [ ] Brand and game-choice hierarchy remains clear.
 - [ ] Artwork and typography remain proportionate.
-- [ ] The full-height Hero background shows the moving game-card choices without crowding or reducing the foreground copy and CTA contrast.
+- [ ] The full-height Hero background spans the full viewport width with no empty side margins, while the foreground copy and CTA remain in the centered content container.
+- [ ] The moving card track transitions from viewport edge to viewport edge without exposing blank strips between slides.
 
 ## 7. Functional regression
 
