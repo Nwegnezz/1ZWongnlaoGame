@@ -38,7 +38,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   it("uses shared SVG icons on the home and Spin Wheel setup screens", () => {
     render(<App />);
     const gameCard = screen.getByRole("button", { name: "เปิดเกม Spin Wheel" });
-    expect(gameCard.querySelector("svg")).toBeTruthy();
+    expect(gameCard.querySelector(".game-card-action svg")).toBeTruthy();
 
     fireEvent.click(gameCard);
     const backButton = screen.getByRole("button", { name: "กลับหน้าแรก" });
