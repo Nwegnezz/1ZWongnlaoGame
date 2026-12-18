@@ -1,6 +1,6 @@
 # Phase 3 — Spin Wheel Design Direction
 
-**Status:** Direction proposal for owner review. No implementation is authorized by this document alone.
+**Status:** Printed 1Z visual direction approved by the owner for Phase 3 planning. This document does not authorize implementation by itself.
 
 ## Design problem
 
@@ -13,7 +13,9 @@ The wheel must make user-entered options feel like physical parts of one shared 
 - Avoid generic casino styling: no neon gradients, glossy glass, poker-table felt, roulette-room gold trim, or unrelated slot-machine decoration.
 - Use a fixed pointer at the top of the wheel and a central control integrated into the wheel itself.
 - Alternate a small number of high-contrast 1Z surface colors across segments. Keep text contrast readable; color must not be the only way to identify the winning segment.
-- Give each segment a legible label or short identifier. Because player-entered Thai text can be long, show the complete winning entry in the center result treatment after the stop. Never silently truncate the underlying option.
+- Use the approved **visual-marker-only (B)** treatment on segment faces: distinguish wedges with the 1Z color palette and restrained symbols or print marks; do not force text labels into wedges, even when a small label might technically fit.
+- Color must not be the only way to distinguish segments or the winner. Use a clear visual marker/highlight treatment in addition to color.
+- Show the complete winning entry in the center result treatment after the stop. Never silently truncate the underlying option.
 - Highlight the winning segment with a clear outline/contrast change while keeping the pointer visible.
 
 ## Layout proposal
@@ -35,7 +37,8 @@ The wheel must make user-entered options feel like physical parts of one shared 
 - One central button is the only action that starts a spin.
 - The same central button changes its visual label/state after the first result but remains the same interaction target.
 - A small edit-options control returns to the separate setup screen; it must be visually secondary and clearly distinct from the spin target.
-- For large entry counts, segment lettering may become too small to read. Do not force tiny labels into every wedge; keep segments visually distinct and show the complete selected text in the wheel center after stopping.
+- Segment faces use visual markers rather than entry text. Keep wedges visually distinct through restrained 1Z color, symbols, or print marks; never rely on color alone.
+- Show the complete selected text in the wheel center after stopping, regardless of entry count.
 - The complete result is displayed in the wheel center after the wheel stops.
 
 ## Motion proposal
@@ -53,17 +56,13 @@ The wheel must make user-entered options feel like physical parts of one shared 
 - Prioritize full readability of the selected result over fitting long sentences inside narrow wedges.
 - Keep setup copy short and conversational. Do not add instructional paragraphs if a short label and preview can explain the interaction.
 
-## Review questions for the owner
+## Owner-approved direction
 
-Product behavior already confirmed:
-- Minimum 2 entries, no product-imposed maximum.
-- 40 user-perceived characters per entry.
-- Reject duplicate entries after trimming and Unicode normalization.
-- Save and restore the option list locally on the same device.
-- Separate setup screen with a secondary “แก้ตัวเลือก” route from the wheel screen.
-- Sound and vibration remain deferred.
+- **Printed 1Z:** Use the tactile printed-object direction with the established Warm Charcoal, Paper, Mustard, Brick, and restrained Olive palette. Avoid generic casino styling.
+- **Segment treatment B:** Segment faces use visual markers (color, restrained symbols, or print marks) rather than text labels. The complete winning text appears in the wheel center.
+- Product behavior remains as confirmed in the technical specification: minimum 2 entries, no product-imposed maximum, 40 user-perceived characters per entry, duplicate input rejected after trimming and Unicode normalization, local save/restore, separate setup, and sound/vibration deferred.
 
-Visual choices still awaiting owner approval:
-- Is the printed 1Z wheel direction right, or should the wheel be flatter and more minimal?
-- Should segment faces show compact labels only when space permits, or use visual markers while the full selected text appears in the center?
+## Remaining design detail for owner review
+
+- Confirm exact setup-to-wheel transition copy and the secondary edit-options label during design review.
 
