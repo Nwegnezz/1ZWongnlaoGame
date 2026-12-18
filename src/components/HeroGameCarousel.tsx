@@ -8,7 +8,7 @@ type HeroGameCarouselProps = {
 };
 
 const AUTOPLAY_INTERVAL_MS = 5200;
-const SCROLL_END_FALLBACK_MS = 250;
+const SCROLL_END_FALLBACK_MS = 800;
 
 function getNearestSlideIndex(viewport: HTMLDivElement, track: HTMLDivElement) {
   let nearestIndex = 0;
@@ -34,6 +34,7 @@ export function HeroGameCarousel({
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const scrollEndTimeoutRef = useRef<number | null>(null);
+  const supportsNativeScrollEndRef = useRef(false);
   const isTouchingRef = useRef(false);
   const isScrollSettlingRef = useRef(false);
   const initialSlideIndex = games.length > 1 ? games.length : 0;
@@ -116,6 +117,10 @@ export function HeroGameCarousel({
   }, []);
 
   const scheduleScrollEndFallback = useCallback(() => {
+    // Native scrollend includes touch release and momentum completion. Never
+    // race it with a guessed timeout on browsers that support the event.
+    if (supportsNativeScrollEndRef.current || isTouchingRef.current) return;
+
     if (scrollEndTimeoutRef.current !== null) {
       window.clearTimeout(scrollEndTimeoutRef.current);
     }
@@ -155,10 +160,15 @@ export function HeroGameCarousel({
     const viewport = viewportRef.current;
     if (!viewport) return;
 
-    // Safari versions that support scrollend give us the exact end of
-    // momentum scrolling. The inactivity fallback covers older WebKit.
+    // Safari added Element scrollend in 26.2. Feature-detect the element
+    // instead of assuming a particular iOS/PWA version.
+    supportsNativeScrollEndRef.current = "onscrollend" in viewport;
     viewport.addEventListener("scrollend", handleScrollEnd);
-    return () => viewport.removeEventListener("scrollend", handleScrollEnd);
+
+    return () => {
+      viewport.removeEventListener("scrollend", handleScrollEnd);
+      supportsNativeScrollEndRef.current = false;
+    };
   }, [handleScrollEnd]);
 
   useEffect(() => {

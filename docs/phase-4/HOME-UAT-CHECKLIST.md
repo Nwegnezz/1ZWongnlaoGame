@@ -79,6 +79,7 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Horizontal background-card swiping works without introducing page-level horizontal overflow.
 - [ ] In the installed iOS PWA, repeatedly swipe the Hero carousel in both directions across the loop boundary; after each release, it settles on one full-width game card rather than stopping between two games.
 - [ ] The loop does not jump or recenter while momentum scrolling is still active; the equivalent slide is restored only after scrolling settles.
+- [ ] Where Element scrollend is supported, no inactivity timer races the native event; on older WebKit, the fallback waits for 800 ms without further scroll updates and never runs while a finger is still touching the screen.
 - [ ] The active game's Thai supporting text changes with the card and wraps without clipping.
 - [ ] Headline and supporting copy wrap naturally in Thai.
 - [ ] Hero CTA scrolls the game-selection section into view.

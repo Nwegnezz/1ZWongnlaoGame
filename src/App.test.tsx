@@ -116,7 +116,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(strip.scrollLeft).toBe(356);
   });
 
-  it("uses the scroll inactivity fallback when scrollend is unavailable", () => {
+  it("uses a long, resettable inactivity fallback only when scrollend is unavailable", () => {
     vi.useFakeTimers();
 
     try {
@@ -138,13 +138,69 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       fireEvent.scroll(strip);
       expect(strip.scrollLeft).toBe(0);
 
+      // A short quiet gap during momentum must not trigger the loop reset.
       act(() => {
-        vi.advanceTimersByTime(250);
+        vi.advanceTimersByTime(800);
       });
+      expect(strip.scrollLeft).toBe(0);
 
+      // A later scroll event restarts the full inactivity window.
+      fireEvent.scroll(strip);
+      act(() => {
+        vi.advanceTimersByTime(700);
+      });
+      expect(strip.scrollLeft).toBe(0);
+
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
       expect(strip.scrollLeft).toBe(356);
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it("uses native scrollend without scheduling a fallback timer when supported", () => {
+    const prototype = HTMLDivElement.prototype;
+    const originalDescriptor = Object.getOwnPropertyDescriptor(prototype, "onscrollend");
+    Object.defineProperty(prototype, "onscrollend", {
+      configurable: true,
+      value: null,
+    });
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
+      Object.defineProperty(slides[games.length], "offsetLeft", {
+        configurable: true,
+        value: 356,
+      });
+
+      fireEvent.scroll(strip);
+
+      act(() => {
+        vi.advanceTimersByTime(1600);
+      });
+      expect(strip.scrollLeft).toBe(0);
+
+      fireEvent(strip, new Event("scrollend"));
+      expect(strip.scrollLeft).toBe(356);
+    } finally {
+      vi.useRealTimers();
+      if (originalDescriptor) {
+        Object.defineProperty(prototype, "onscrollend", originalDescriptor);
+      } else {
+        delete (prototype as HTMLDivElement & { onscrollend?: unknown }).onscrollend;
+      }
     }
   });
 
@@ -176,7 +232,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       fireEvent.touchEnd(hero);
 
       act(() => {
-        vi.advanceTimersByTime(250);
+        vi.advanceTimersByTime(800);
       });
 
       expect(strip.scrollLeft).toBe(356);
