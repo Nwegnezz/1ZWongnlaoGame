@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Icon } from "./Icon";
 import { GameCoverArtwork } from "./GameCoverArtwork";
 import { games, type GameDefinition, type GameId } from "../data/games";
 
@@ -21,14 +20,12 @@ export function HeroGameCarousel({
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isTouching, setIsTouching] = useState(false);
-  const prefersReducedMotionState = useState(
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     () =>
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const prefersReducedMotion = prefersReducedMotionState[0];
-  const setPrefersReducedMotion = prefersReducedMotionState[1];
   const isPaused = isManuallyPaused || isHovered || isFocused || isTouching;
 
   const slides = games.length > 1 ? [...games, games[0]] : games;
@@ -133,7 +130,6 @@ export function HeroGameCarousel({
             aria-pressed={isManuallyPaused}
             onClick={() => setIsManuallyPaused((paused) => !paused)}
           >
-            <Icon name={isManuallyPaused ? "play" : "pause"} size={14} />
             <span>{isManuallyPaused ? "เล่นต่อ" : "หยุดเลื่อน"}</span>
           </button>
         </div>
