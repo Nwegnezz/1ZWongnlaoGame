@@ -1,0 +1,127 @@
+# Phase 4 — Home Redesign UAT Checklist
+
+**Status:** Draft — to be finalized after the Home Design Direction is approved.  
+**Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
+**Related design direction:** `docs/phase-4/DESIGN-DIRECTION.md`
+
+This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-UAT.md`.
+
+## 1. Home content and hierarchy
+
+- [ ] The exact approved headline “พร้อมยัง วงนี้ใครจะซวย?” is present.
+- [ ] Supporting copy accurately describes both King's Cup and Spin Wheel.
+- [ ] No copy implies that Spin Wheel requires no setup.
+- [ ] A first-time visitor can identify the product and primary next action within 1–2 seconds.
+- [ ] Hero, primary action, and game-selection heading have a clear hierarchy.
+- [ ] Decorative captions do not compete with the main action.
+- [ ] Thai is the default language and the tone is natural and colloquial.
+
+## 2. Brand and visual quality
+
+- [ ] The Hero represents the 1Z shared-phone group experience rather than only one game.
+- [ ] King's Cup cover is immediately recognizable as a physical playing card.
+- [ ] A bespoke crown emblem is visibly contained inside the King's Cup card face.
+- [ ] Spin Wheel cover is immediately recognizable as a circular wheel designed to spin.
+- [ ] Spin Wheel artwork includes readable radial segments, a center hub, and a fixed pointer/indicator.
+- [ ] King's Cup and Spin Wheel have visibly different silhouettes and compositions, not the same generic card with different icons.
+- [ ] The two artworks communicate their game identities before the user reads the game titles.
+- [ ] The cover artwork uses original 1Z print-inspired vector shapes and approved palette tokens.
+- [ ] The Spin Wheel artwork does not imply fixed/default outcomes or change its player-configured nature.
+- [ ] The King's Cup artwork avoids Unicode suit glyphs and generic glossy casino/poker styling.
+- [ ] Hero artwork is original to 1Z or constructed intentionally from approved CSS/SVG details.
+- [ ] The design follows the approved Ink, Ink Soft, Paper, Paper Deep, Mustard, Brick, and restrained Olive palette.
+- [ ] Typography uses Chonburi and Anuphan consistently with the Design System.
+- [ ] Spacing follows the 4px rhythm.
+- [ ] Shapes and textures are purposeful, not repeated generic card/pill patterns.
+- [ ] No generic stock art, neon gradients, gratuitous glassmorphism, random 3D blobs, or decorative autoplay motion.
+- [ ] English copy and micro-labels are retained only when useful or clearly part of brand identity.
+
+## 3. Contrast and accessibility
+
+- [ ] Normal text combinations meet at least 4.5:1 contrast.
+- [ ] Large text and applicable UI/non-text boundaries meet their applicable 3:1 contrast requirement.
+- [ ] Contrast checks include rendered opacity, not only base token values.
+- [ ] Thai vowels, tone marks, line height, and wrapping are legible on physical iPhone.
+- [ ] Brand Lockup clickable area is at least 44×44 CSS px.
+- [ ] Hero CTA and both game cards have comfortable target sizes.
+- [ ] All interactive elements show visible keyboard focus and pressed states.
+- [ ] Game cards have correct accessible names and are keyboard operable.
+- [ ] Decorative artwork is hidden from assistive technology when it conveys no essential meaning.
+- [ ] Reduced-motion preference is respected.
+
+## 4. Mobile — iPhone 17 Pro Max Safari portrait
+
+- [ ] Safe-area insets are respected.
+- [ ] No horizontal overflow appears.
+- [ ] Home can scroll vertically normally.
+- [ ] No unnecessary empty layout space remains around the Hero artwork.
+- [ ] Hero art is not clipped or obscured.
+- [ ] Headline and supporting copy wrap naturally in Thai.
+- [ ] Hero CTA scrolls the game-selection section into view.
+- [ ] Both game choices are discoverable without confusing visual hierarchy.
+- [ ] Game cards remain comfortably tappable.
+- [ ] The first screen does not force excessive scrolling merely to reach the game choices.
+- [ ] Actual thumb reach and interaction comfort are checked on device.
+
+## 5. Mobile landscape
+
+- [ ] The existing landscape instruction appears on narrow mobile devices.
+- [ ] The redesign does not prevent the orientation instruction from appearing.
+- [ ] No new control is hidden behind browser/system UI.
+
+## 6. Desktop
+
+### 1366×768
+
+- [ ] No clipped heading, artwork, CTA, game card, or footer content.
+- [ ] The game choices remain visually prominent.
+- [ ] Navigation and card interactions work with mouse and keyboard.
+
+### 1920×1080
+
+- [ ] The composition uses the available width intentionally.
+- [ ] Content does not become excessively stretched.
+- [ ] Brand and game-choice hierarchy remains clear.
+- [ ] Artwork and typography remain proportionate.
+
+## 7. Functional regression
+
+- [ ] King's Cup card opens the existing King's Cup route.
+- [ ] Spin Wheel card opens the existing Spin Wheel route.
+- [ ] The Hero CTA only navigates to the game-choice section.
+- [ ] Browser back behavior remains correct.
+- [ ] Game back control still shows the exit confirmation.
+- [ ] Canceling exit leaves the player in the game.
+- [ ] Confirming exit returns to Home.
+- [ ] Game definitions remain data-driven.
+- [ ] No gameplay rules, setup flows, or random-selection behavior have changed.
+
+## 8. Installed PWA and offline
+
+- [ ] Installed PWA keeps the existing icon, theme, and standalone launch.
+- [ ] Reloading the installed app returns to the Home screen correctly.
+- [ ] After a successful first load, the app shell and Home navigation remain available offline as specified by the repository UAT document.
+- [ ] No new runtime error or failed resource load is introduced by the redesign.
+
+## 9. Automated checks and evidence
+
+- [ ] Applicable Biome formatting check passes.
+- [ ] Biome lint passes.
+- [ ] TypeScript typecheck passes.
+- [ ] Unit tests pass.
+- [ ] Production build passes.
+- [ ] PWA output checks pass.
+- [ ] Existing tests are preserved; focused Home tests are added or updated.
+- [ ] E2E is run only according to the repository's current workflow policy.
+- [ ] No console errors, unhandled rejections, or failed critical resources remain.
+- [ ] Record browser/OS version, viewport, exact steps, expected and actual results, and screenshots/video where useful.
+- [ ] Physical iPhone 17 Pro Max UAT is completed by the owner.
+- [ ] Desktop UAT is completed by the owner.
+
+## 10. Sign-off
+
+- [ ] Owner approves the final Home visual design.
+- [ ] Owner confirms all acceptance criteria relevant to the approved scope.
+- [ ] Owner explicitly authorizes merge in a separate instruction.
+
+A screenshot review, automated test, or prior Phase 3 UAT does not substitute for this Home-specific UAT.
