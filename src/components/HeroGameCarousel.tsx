@@ -130,7 +130,24 @@ export function HeroGameCarousel({
   const activeGameId = activeGame?.id;
 
   return (
-    <div className="hero-game-carousel">
+    <div
+      className="hero-game-carousel"
+      role="region"
+      aria-label="เลือกเกม"
+      aria-roledescription="carousel"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocusCapture={() => setIsFocused(true)}
+      onBlurCapture={(event) => {
+        const nextTarget = event.relatedTarget;
+        if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+          setIsFocused(false);
+        }
+      }}
+      onTouchStart={() => setIsTouching(true)}
+      onTouchEnd={() => setIsTouching(false)}
+      onTouchCancel={() => setIsTouching(false)}
+    >
       {games.length > 1 && !prefersReducedMotion && (
         <div className="hero-carousel-controls">
           <button
@@ -146,26 +163,7 @@ export function HeroGameCarousel({
           </button>
         </div>
       )}
-      <div
-        className="hero-game-strip"
-        ref={viewportRef}
-        role="region"
-        aria-label="เลือกเกม"
-        aria-roledescription="carousel"
-        onScroll={handleScroll}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onFocusCapture={() => setIsFocused(true)}
-        onBlurCapture={(event) => {
-          const nextTarget = event.relatedTarget;
-          if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
-            setIsFocused(false);
-          }
-        }}
-        onTouchStart={() => setIsTouching(true)}
-        onTouchEnd={() => setIsTouching(false)}
-        onTouchCancel={() => setIsTouching(false)}
-      >
+      <div className="hero-game-strip" ref={viewportRef} onScroll={handleScroll}>
         <div className="hero-game-track" ref={trackRef}>
           {slides.map((game, index) => (
             <div className="hero-game-slide" key={`${index}-${game.id}`}>
