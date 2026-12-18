@@ -32,9 +32,9 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
     const slides = Array.from(track.children) as HTMLElement[];
 
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     expect(within(hero).getAllByRole("button")).toHaveLength(
-      games.length * (games.length > 1 ? 3 : 1) +
-        (games.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0),
+      games.length * (games.length > 1 ? 3 : 1) + (games.length > 1 && !reducedMotion ? 1 : 0),
     );
     const heroCopy = document.querySelector(".hero-copy") as HTMLElement;
     expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
