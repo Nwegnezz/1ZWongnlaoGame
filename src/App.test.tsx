@@ -24,6 +24,19 @@ describe("Phase 1 app shell", () => {
     expect(screen.getByRole("heading", { name: "King's Cup" })).toBeTruthy();
   });
 
+  it("uses shared SVG icons on the home and game screens", () => {
+    window.history.replaceState({}, "", "/");
+    render(<App />);
+
+    const kingCard = screen.getByRole("button", { name: "เปิดเกม King's Cup" });
+    expect(kingCard.querySelector("svg")).toBeTruthy();
+
+    fireEvent.click(kingCard);
+    const backButton = screen.getByRole("button", { name: "กลับหน้าแรก" });
+    expect(backButton.querySelector("svg")).toBeTruthy();
+    expect(document.querySelector(".game-shell-art svg")).toBeTruthy();
+  });
+
   it("returns home after explicit confirmation", () => {
     window.history.replaceState({}, "", "/");
     render(<App />);
