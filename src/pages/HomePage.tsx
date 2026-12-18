@@ -1,6 +1,7 @@
 import { games, type GameId } from "../data/games";
 import { Icon } from "../components/Icon";
 import { GameCoverArtwork } from "../components/GameCoverArtwork";
+import { HeroGroupTouchArtwork } from "../components/HeroGroupTouchArtwork";
 
 type HomePageProps = { onOpenGame: (gameId: GameId) => void };
 
@@ -26,12 +27,7 @@ export function HomePage({ onOpenGame }: HomePageProps) {
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="hero-stamp">เล่นกัน<br />ทั้งวง!</div>
-          <div className="hero-card hero-card--back">1Z</div>
-          <div className="hero-card hero-card--front">
-            <Icon name="crown" size={44} className="hero-card-crown" />
-            <span className="hero-card-label">YOUR<br />TURN</span>
-            <Icon name="sparkle" size={28} className="hero-card-star" />
-          </div>
+          <HeroGroupTouchArtwork />
           <Icon name="sparkle" size={28} className="hero-orbit hero-orbit--one" />
           <Icon name="twinkle" size={34} className="hero-orbit hero-orbit--two" />
           <span className="hero-caption">NO SETUP. JUST PLAY.</span>
