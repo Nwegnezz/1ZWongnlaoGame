@@ -1,6 +1,6 @@
 # Phase 4 — Home Visual Exploration
 
-**Status:** Initial editable visual proposal — owner review required.  
+**Status:** Editable visual proposal — Hero concept and mobile Hero proportions approved; game-cover artwork revision required following owner decision on 2026-12-18.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Related design direction:** `docs/phase-4/DESIGN-DIRECTION.md`  
 **Planning branch:** `feature/phase-4-home-redesign-planning`
@@ -82,16 +82,53 @@ Local editable components currently include:
 
 The game cards remain presentation components only. They do not change game routes, setup steps, game rules, or mechanics.
 
+## 7. Owner-approved game-cover direction — 2026-12-18
+
+The owner approved the Hero concept/composition and the mobile Hero size/proportions. The initial game-cover graphics are **not approved** and must be replaced with these distinct designs:
+
+### King's Cup
+
+- Main object: an unmistakable physical playing card silhouette.
+- Inside the card face: a clearly visible bespoke crown emblem.
+- The crown must sit inside the card rather than float beside it as a generic icon.
+- Use custom printed-card geometry and 1Z tactile detailing, avoiding casino/poker clichés.
+- Do not rely on Unicode suit characters or platform-dependent glyphs.
+
+### Spin Wheel
+
+- Main object: an unmistakable circular wheel.
+- Show radial wedge/segment divisions, a visible central hub, and a fixed pointer/indicator.
+- The illustration should suggest an actual wheel that can spin, not a circular arrow, reload icon, or generic circle.
+- Do not put fixed outcome text into the wedges or imply predefined options; the real wheel creates its segments from player-provided entries.
+
+### Required distinction
+
+- King's Cup uses a rectangular playing-card silhouette with a crown inside.
+- Spin Wheel uses a circular segmented wheel with a hub and pointer.
+- They must have different compositions and recognizable game-specific objects, not one repeated generic card layout with interchangeable icons.
+- Both remain part of the same 1Z brand through approved palette, typography, tactile print language, and level of craft.
+
+These cover images are static representations on the Home page only; no gameplay, setup, routing, or interaction behavior changes are authorized by this decision.
+
+## 8. Current implementation status and limitation
+
+The Figma file still contains the first-pass generic crown and circular-arrow marks for the game cards. They do not satisfy the owner's latest cover-art direction and are explicitly superseded. The Figma MCP call limit on the Starter plan prevented the card artwork from being edited in this session. Do not treat the current card graphics as complete or approved.
+
+Figma: https://www.figma.com/design/trWefj9fZwSSerJfSXBLkz
+
+The revised cover artwork and a fresh composition review remain outstanding. Production code remains unchanged.
+
 ## 7. Review limitations and next approval gate
 
 The Figma file and its frames were created successfully. A final visual screenshot review could not be completed in this session because the Figma Starter plan's MCP call limit was reached. Therefore, do not treat this document as a claim that all visual defects have been checked or that the design has passed UAT.
 
-Before implementation, the owner must inspect the editable Figma frames and approve:
-1. Hero artwork concept and composition.
-2. Exact supporting copy.
-3. Desktop and mobile hierarchy and spacing.
-4. Both game-card treatments, especially Spin Wheel's Paper Deep + Brick accent.
-5. Whether both cards are discoverable at the initial mobile viewport without making the Hero feel cramped.
-6. Footer content and whether it is necessary.
+The owner has approved the Hero concept and mobile Hero size. Remaining visual approval:
+1. Revised King's Cup playing-card cover with an internal crown emblem.
+2. Revised Spin Wheel cover with a clearly segmented wheel, center hub, and fixed pointer.
+3. Exact supporting copy.
+4. Desktop and mobile composition after the game-cover revisions.
+5. Contrast-safe card surface and text treatments.
+6. Whether the full cards are sufficiently discoverable on the initial mobile viewport.
+7. Footer content and necessity.
 
-After approval, update the Design Direction and Home UAT Checklist as necessary. No production code, global Design System token, game screen, route, or game mechanic may be changed under this visual exploration alone.
+After the revised artwork is available, update this document and the Home UAT Checklist. No production code, global Design System token, game screen, route, or game mechanic may be changed under this visual exploration alone.
