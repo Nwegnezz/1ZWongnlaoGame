@@ -28,8 +28,8 @@ export function ConfirmDialog({
         <h2 id="confirm-title">{title}</h2>
         <p id="confirm-description">{description}</p>
         <div className="dialog-actions">
-          <button className="button button--quiet" onClick={onCancel}>{cancelLabel}</button>
-          <button className="button button--primary" onClick={onConfirm}>{confirmLabel}</button>
+          <button type="button" className="button button--quiet" onClick={onCancel}>{cancelLabel}</button>
+          <button type="button" className="button button--primary" onClick={onConfirm}>{confirmLabel}</button>
         </div>
       </section>
     </div>

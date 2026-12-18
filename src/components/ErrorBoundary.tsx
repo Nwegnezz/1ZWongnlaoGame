@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <span className="eyebrow">1Z / เจออะไรสะดุดนิดหน่อย</span>
           <h1>ขอเริ่มหน้านี้ใหม่อีกทีนะ</h1>
           <p>หน้าจอเกิดข้อผิดพลาด แต่ข้อมูลเกมยังไม่ได้ถูกส่งออกไปไหน</p>
-          <button className="button button--primary" onClick={() => window.location.assign("/")}>
+          <button type="button" className="button button--primary" onClick={() => window.location.assign("/")}>
             กลับหน้าแรก
           </button>
         </main>

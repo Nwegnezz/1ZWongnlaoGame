@@ -13,5 +13,5 @@ export function parseRoute(pathname: string): AppRoute {
 }
 
 export function gamePath(gameId: GameId): string {
-  return "/games/" + gameId;
+  return `/games/${gameId}`;
 }

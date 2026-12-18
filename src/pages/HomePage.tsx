@@ -44,10 +44,11 @@ export function HomePage({ onOpenGame }: HomePageProps) {
         <div className="game-grid">
           {games.map((game, index) => (
             <button
-              className={"game-card game-card--" + game.accent}
+              type="button"
+              className={`game-card game-card--${game.accent}`}
               key={game.id}
               onClick={() => onOpenGame(game.id)}
-              aria-label={"เปิดเกม " + game.title}
+              aria-label={`เปิดเกม ${game.title}`}
             >
               <span className="game-card-index">0{index + 1} / GAME</span>
               <span className="game-card-symbol" aria-hidden="true">{game.symbol}</span>

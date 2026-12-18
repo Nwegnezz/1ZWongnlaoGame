@@ -6,7 +6,7 @@ declare global {
 
 function safeText(value: unknown): string {
   let text: string;
-  if (value instanceof Error) text = value.name + ": " + value.message;
+  if (value instanceof Error) text = `${value.name}: ${value.message}`;
   else if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") text = String(value);
   else if (value === null) text = "null";
   else text = Object.prototype.toString.call(value);
@@ -65,7 +65,7 @@ export function installRuntimeDiagnostics(): () => void {
 
   reportDiagnostic("diagnostics.ready", {
     mode: import.meta.env.MODE,
-    viewport: window.innerWidth + "x" + window.innerHeight,
+    viewport: `${window.innerWidth}x${window.innerHeight}`,
     online: navigator.onLine
   });
 

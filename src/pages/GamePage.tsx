@@ -4,9 +4,9 @@ type GamePageProps = { game: GameDefinition; onBack: () => void };
 
 export function GamePage({ game, onBack }: GamePageProps) {
   return (
-    <main className={"game-screen game-screen--" + game.accent}>
+    <main className={`game-screen game-screen--${game.accent}`}>
       <header className="game-topbar">
-        <button className="back-button" onClick={onBack} aria-label="กลับหน้าแรก">
+        <button type="button" className="back-button" onClick={onBack} aria-label="กลับหน้าแรก">
           <span aria-hidden="true">←</span><span>หน้าแรก</span>
         </button>
         <span className="game-topbar-brand">1Z / วงเหล้า</span>
