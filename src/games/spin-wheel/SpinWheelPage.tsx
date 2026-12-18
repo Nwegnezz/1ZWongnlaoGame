@@ -102,7 +102,10 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const validation = useMemo(() => validateWheelEntries(entryValues), [entryValues]);
   const bulkBaseEntries = bulkMode === "append" ? entryValues : [];
   const bulkPreviewValidation = useMemo(
-    () => validateWheelEntries([...bulkBaseEntries, ...bulkPreviewItems.map((entry) => entry.value)]),
+    () => validateWheelEntries([
+      ...(bulkMode === "append" ? entryValues : []),
+      ...bulkPreviewItems.map((entry) => entry.value)
+    ]),
     [entryValues, bulkMode, bulkPreviewItems]
   );
   const bulkPreviewErrors = bulkPreviewItems.map((_, index) => (

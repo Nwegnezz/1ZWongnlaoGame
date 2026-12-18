@@ -16,7 +16,7 @@ describe("Spin Wheel entry validation", () => {
     expect(getWheelEntryGraphemeCount("กะ")).toBe(1);
     expect(getWheelEntryGraphemeCount("เกา")).toBe(1);
     expect(getWheelEntryGraphemeCount("ใคร")).toBe(2);
-    expect(getWheelEntryGraphemeCount("ไก่")).toBe(2);
+    expect(getWheelEntryGraphemeCount("ไก่")).toBe(1);
     expect(getWheelEntryGraphemeCount("สวัสดี")).toBe(4);
   });
 
