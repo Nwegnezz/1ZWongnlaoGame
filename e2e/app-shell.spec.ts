@@ -1,19 +1,22 @@
 import { expect, test } from "@playwright/test";
 
-test("home cards open the game shell and the exit confirmation works", async ({ page }, testInfo) => {
+test("home cards open the game shell and the exit confirmation works", async ({
+  page,
+}, testInfo) => {
   const diagnostics: string[] = [];
+
   page.on("console", (message) => {
     if (message.type() === "error" || message.type() === "warning") {
-      diagnostics.push("console." + message.type() + ": " + message.text());
+      diagnostics.push(`console.${message.type()}: ${message.text()}`);
     }
   });
-  page.on("pageerror", (error) => diagnostics.push("pageerror: " + error.message));
+  page.on("pageerror", (error) => diagnostics.push(`pageerror: ${error.message}`));
   page.on("requestfailed", (request) => {
-    diagnostics.push("requestfailed: " + request.method() + " " + new URL(request.url()).origin);
+    diagnostics.push(`requestfailed: ${request.method()} ${new URL(request.url()).origin}`);
   });
   page.on("response", (response) => {
     if (response.status() >= 400) {
-      diagnostics.push("http." + response.status() + ": " + new URL(response.url()).origin);
+      diagnostics.push(`http.${response.status()}: ${new URL(response.url()).origin}`);
     }
   });
 
@@ -24,16 +27,21 @@ test("home cards open the game shell and the exit confirmation works", async ({ 
   await page.getByRole("button", { name: "เปิดเกม King's Cup" }).click();
   await expect(page.getByRole("heading", { name: "King's Cup" })).toBeVisible();
   await page.getByRole("button", { name: "กลับหน้าแรก" }).click();
+
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "กลับหน้าแรก" }).click();
   await expect(page.getByRole("heading", { name: "คืนนี้เล่นอะไรดี?" })).toBeVisible();
 
   await testInfo.attach("browser-diagnostics.json", {
-    body: JSON.stringify({ browser: testInfo.project.name, viewport: page.viewportSize(), diagnostics }, null, 2),
-    contentType: "application/json"
+    body: JSON.stringify(
+      { browser: testInfo.project.name, viewport: page.viewportSize(), diagnostics },
+      null,
+      2,
+    ),
+    contentType: "application/json",
   });
-  expect(diagnostics, "Unexpected diagnostics: " + diagnostics.join("\n")).toEqual([]);
+  expect(diagnostics, `Unexpected diagnostics: ${diagnostics.join("\n")}`).toEqual([]);
 });
 
 test("game shell remains within desktop viewport bounds", async ({ page }) => {
@@ -43,7 +51,7 @@ test("game shell remains within desktop viewport bounds", async ({ page }) => {
     scrollWidth: element.scrollWidth,
     scrollHeight: element.scrollHeight,
     clientWidth: element.clientWidth,
-    clientHeight: element.clientHeight
+    clientHeight: element.clientHeight,
   }));
   expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
   expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight);
