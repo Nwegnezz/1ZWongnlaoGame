@@ -1,3 +1,5 @@
+import type { IconName } from "../components/Icon";
+
 export type GameId = "kings-cup" | "spin-wheel";
 
 export type GameDefinition = {
@@ -5,7 +7,7 @@ export type GameDefinition = {
   title: string;
   eyebrow: string;
   description: string;
-  symbol: string;
+  icon: IconName;
   accent: "mustard" | "brick";
   shellNote: string;
 };
@@ -16,7 +18,7 @@ export const games: GameDefinition[] = [
     title: "King's Cup",
     eyebrow: "เกมไพ่ในตำนาน",
     description: "เปิดไพ่ทีละใบ แล้วมาดูกันว่าใครจะโดนกฎวงนี้",
-    symbol: "♛",
+    icon: "crown",
     accent: "mustard",
     shellNote: "โต๊ะไพ่พร้อมแล้ว — ระบบเปิดไพ่และกติกาจะมาใน Phase 2"
   },
@@ -25,7 +27,7 @@ export const games: GameDefinition[] = [
     title: "Spin Wheel",
     eyebrow: "วงล้อชี้ชะตา",
     description: "หมุนวงล้อหนึ่งที แล้วลุ้นไปพร้อมกันทั้งวง",
-    symbol: "↻",
+    icon: "rotate",
     accent: "brick",
     shellNote: "วงล้อพร้อมแล้ว — ระบบหมุนและชุดคำสั่งจะมาใน Phase 3"
   }
