@@ -1,13 +1,15 @@
-name: Phase 1 CI
+name: 1Z App Quality CI
 
 on:
   push:
     branches:
       - main
       - feature/phase-1-foundation-app-shell
+      - feature/phase-2-kings-cup-gameplay
   pull_request:
     branches:
       - main
+      - feature/phase-1-foundation-app-shell
 
 permissions:
   contents: read
