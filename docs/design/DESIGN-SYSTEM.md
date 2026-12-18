@@ -21,10 +21,11 @@
 Avoid introducing new accent colors without checking hierarchy, contrast, and consistency.
 
 ## Typography
-Target direction:
-- Display: Chonburi-like expressive Thai display face.
-- Body and controls: Anuphan-like readable Thai sans.
-- Do not fetch fonts remotely as the only font source: it breaks offline use. Before bundling any font, confirm its license and include local WOFF2 files. Until then, system-safe fallbacks are used.
+Bundled typefaces:
+- Display: Chonburi 400, self-hosted through `@fontsource/chonburi`.
+- Body and controls: Anuphan Variable 100–700, self-hosted through `@fontsource-variable/anuphan`.
+- Both packages use the SIL Open Font License 1.1. Their CSS and WOFF2 assets are bundled by Vite, so the app does not depend on a live Google Fonts request after installation.
+- Check Thai vowels, tone marks, line height, and small-size legibility on actual devices.
 - Validate Thai vowels, tone marks, line height, and small-size legibility on actual devices.
 
 ## Spacing and shape
