@@ -129,9 +129,11 @@ The owner has approved the visual direction documented in `DESIGN-DIRECTION.md`:
 - Printed 1Z tactile wheel direction using the established palette.
 - Segment treatment B: visual markers on the wedges; complete winning text in the wheel center. Wedge differentiation must not rely on color alone.
 
-One design detail remains for review before implementation: confirm the exact setup-to-wheel transition copy and the secondary edit-options label.
+The final setup and wheel navigation labels have also been confirmed:
+- Setup-to-wheel action: **“ไปที่วงล้อ”**.
+- Secondary wheel-screen action to return to setup: **“แก้ตัวเลือก”**.
 
-Implementation is still not authorized until the owner explicitly approves the completed Phase 3 specification and design.
+All currently listed product and visual decisions are now resolved. The completed Phase 3 specification and design are ready for the owner's final approval. Implementation remains unauthorized until that explicit approval is given.
 
 The 40-character limit uses user-perceived grapheme clusters. Implementation must choose and test a reliable grapheme segmentation method on the supported browsers before acceptance.
 
