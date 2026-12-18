@@ -148,6 +148,42 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     }
   });
 
+  it("does not recenter under an active touch and retries after touch-end", () => {
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
+      Object.defineProperty(slides[games.length], "offsetLeft", {
+        configurable: true,
+        value: 356,
+      });
+
+      fireEvent.touchStart(hero);
+      fireEvent.scroll(strip);
+      fireEvent(strip, new Event("scrollend"));
+
+      expect(strip.scrollLeft).toBe(0);
+
+      fireEvent.touchEnd(hero);
+
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
+
+      expect(strip.scrollLeft).toBe(356);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it("automatically advances the Hero strip one card at a time", () => {
     vi.useFakeTimers();

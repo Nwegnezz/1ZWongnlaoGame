@@ -36,7 +36,6 @@ export function HeroGameCarousel({
   const scrollEndTimeoutRef = useRef<number | null>(null);
   const isTouchingRef = useRef(false);
   const isScrollSettlingRef = useRef(false);
-  const isRecenteringRef = useRef(false);
   const initialSlideIndex = games.length > 1 ? games.length : 0;
   const [activeIndex, setActiveIndex] = useState(initialSlideIndex);
   const [isHovered, setIsHovered] = useState(false);
@@ -105,7 +104,6 @@ export function HeroGameCarousel({
         const targetLeft = targetSlide.offsetLeft;
 
         if (Math.abs(viewport.scrollLeft - targetLeft) > 1) {
-          isRecenteringRef.current = true;
           viewport.scrollLeft = targetLeft;
         }
       } else {
@@ -133,12 +131,6 @@ export function HeroGameCarousel({
     const track = trackRef.current;
 
     if (!viewport || !track || viewport.clientWidth <= 0) return;
-
-    // Ignore the scroll event caused by the equivalent-slide loop reset.
-    if (isRecenteringRef.current) {
-      isRecenteringRef.current = false;
-      return;
-    }
 
     isScrollSettlingRef.current = true;
     scheduleScrollEndFallback();
