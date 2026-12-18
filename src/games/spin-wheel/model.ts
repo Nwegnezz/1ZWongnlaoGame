@@ -1,0 +1,137 @@
+export const MAX_WHEEL_ENTRY_GRAPHEMES = 40;
+
+export type WheelEntryValidation = {
+  valid: boolean;
+  errors: Array<string | null>;
+  validCount: number;
+  hasTooFewEntries: boolean;
+};
+
+const graphemeSegmenter = typeof Intl !== "undefined" && "Segmenter" in Intl
+  ? new Intl.Segmenter("th", { granularity: "grapheme" })
+  : null;
+
+function fallbackGraphemeCount(value: string): number {
+  const codePoints = Array.from(value);
+  let count = 0;
+  let joinNext = false;
+  let regionalIndicatorCount = 0;
+
+  for (const character of codePoints) {
+    const codePoint = character.codePointAt(0) ?? 0;
+    const isMark = /\p{Mark}/u.test(character);
+    const isVariationSelector = (codePoint >= 0xfe00 && codePoint <= 0xfe0f)
+      || (codePoint >= 0xe0100 && codePoint <= 0xe01ef);
+    const isEmojiModifier = codePoint >= 0x1f3fb && codePoint <= 0x1f3ff;
+    const isJoiner = codePoint === 0x200d;
+    const isRegionalIndicator = codePoint >= 0x1f1e6 && codePoint <= 0x1f1ff;
+
+    if (count === 0) {
+      count = 1;
+    } else if (isMark || isVariationSelector || isEmojiModifier || isJoiner || joinNext) {
+      // Thai vowels/tone marks, emoji modifiers, and joined emoji stay with their base.
+    } else if (isRegionalIndicator && regionalIndicatorCount % 2 === 1) {
+      // Two regional indicators form one flag grapheme.
+    } else {
+      count += 1;
+    }
+
+    if (isRegionalIndicator) regionalIndicatorCount += 1;
+    else if (!isMark && !isVariationSelector) regionalIndicatorCount = 0;
+
+    joinNext = isJoiner;
+  }
+
+  return count;
+}
+
+export function getWheelEntryGraphemeCount(value: string): number {
+  if (graphemeSegmenter) {
+    return Array.from(graphemeSegmenter.segment(value)).length;
+  }
+  return fallbackGraphemeCount(value);
+}
+
+export function normalizeWheelEntry(value: string): string {
+  return value.trim().normalize("NFC");
+}
+
+export function validateWheelEntries(entries: string[]): WheelEntryValidation {
+  const errors: Array<string | null> = [];
+  const seen = new Set<string>();
+  let validCount = 0;
+
+  for (const value of entries) {
+    const normalized = normalizeWheelEntry(value);
+
+    if (!normalized) {
+      errors.push("กรุณาใส่ตัวเลือก");
+      continue;
+    }
+
+    if (getWheelEntryGraphemeCount(normalized) > MAX_WHEEL_ENTRY_GRAPHEMES) {
+      errors.push("ยาวเกิน 40 ตัวอักษร");
+      continue;
+    }
+
+    if (seen.has(normalized)) {
+      errors.push("ตัวเลือกนี้ซ้ำกับรายการก่อนหน้า");
+      continue;
+    }
+
+    seen.add(normalized);
+    validCount += 1;
+    errors.push(null);
+  }
+
+  const hasTooFewEntries = entries.length < 2 || validCount < 2;
+  return {
+    valid: !hasTooFewEntries && errors.every((error) => error === null),
+    errors,
+    validCount,
+    hasTooFewEntries
+  };
+}
+
+export function selectWheelWinnerIndex(
+  entryCount: number,
+  random: () => number = Math.random
+): number {
+  if (!Number.isInteger(entryCount) || entryCount < 1) {
+    throw new RangeError("A wheel requires at least one entry to select a winner.");
+  }
+
+  const value = random();
+  if (!Number.isFinite(value) || value < 0 || value >= 1) {
+    throw new RangeError("The random source must return a number in the range [0, 1).");
+  }
+
+  return Math.floor(value * entryCount);
+}
+
+export function getWheelTargetRotation(
+  currentRotation: number,
+  winnerIndex: number,
+  entryCount: number,
+  extraTurns = 5
+): number {
+  if (!Number.isFinite(currentRotation)) {
+    throw new RangeError("Current wheel rotation must be finite.");
+  }
+  if (!Number.isInteger(entryCount) || entryCount < 2) {
+    throw new RangeError("A wheel requires at least two entries.");
+  }
+  if (!Number.isInteger(winnerIndex) || winnerIndex < 0 || winnerIndex >= entryCount) {
+    throw new RangeError("Winner index is outside the wheel entry range.");
+  }
+  if (!Number.isInteger(extraTurns) || extraTurns < 1) {
+    throw new RangeError("The wheel must complete at least one full turn.");
+  }
+
+  const segmentAngle = 360 / entryCount;
+  const winnerCenterAngle = (winnerIndex + 0.5) * segmentAngle;
+  const currentNormalized = ((currentRotation % 360) + 360) % 360;
+  const alignment = (360 - winnerCenterAngle - currentNormalized + 720) % 360;
+
+  return currentRotation + extraTurns * 360 + alignment;
+}
