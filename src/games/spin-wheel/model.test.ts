@@ -10,7 +10,7 @@ import {
 describe("Spin Wheel entry validation", () => {
   it("counts Thai vowels and tone marks as part of the same grapheme", () => {
     expect(getWheelEntryGraphemeCount("กี่")).toBe(1);
-    expect(getWheelEntryGraphemeCount("เก่ง")).toBe(1);
+    expect(getWheelEntryGraphemeCount("เก่ง")).toBe(3);
     expect(getWheelEntryGraphemeCount("สวัสดี")).toBe(4);
   });
 
