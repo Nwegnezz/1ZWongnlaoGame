@@ -1,6 +1,7 @@
 import type { IconName } from "../components/Icon";
 
 export type GameId = "kings-cup" | "spin-wheel";
+export type GameCoverKind = "playing-card" | "spinning-wheel";
 
 export type GameDefinition = {
   id: GameId;
@@ -8,6 +9,7 @@ export type GameDefinition = {
   eyebrow: string;
   description: string;
   icon: IconName;
+  cover: GameCoverKind;
   accent: "mustard" | "brick";
   shellNote: string;
 };
@@ -19,8 +21,9 @@ export const games: GameDefinition[] = [
     eyebrow: "เกมไพ่ในตำนาน",
     description: "เปิดไพ่ทีละใบ แล้วมาดูกันว่าใครจะโดนกฎวงนี้",
     icon: "crown",
+    cover: "playing-card",
     accent: "mustard",
-    shellNote: "โต๊ะไพ่พร้อมแล้ว — ระบบเปิดไพ่และกติกาจะมาใน Phase 2"
+    shellNote: "โต๊ะไพ่พร้อมแล้ว — ระบบเปิดไพ่และกติกาจะมาใน Phase 2",
   },
   {
     id: "spin-wheel",
@@ -28,9 +31,10 @@ export const games: GameDefinition[] = [
     eyebrow: "วงล้อชี้ชะตา",
     description: "หมุนวงล้อหนึ่งที แล้วลุ้นไปพร้อมกันทั้งวง",
     icon: "rotate",
+    cover: "spinning-wheel",
     accent: "brick",
-    shellNote: "วงล้อพร้อมแล้ว — ระบบหมุนและชุดคำสั่งจะมาใน Phase 3"
-  }
+    shellNote: "วงล้อพร้อมแล้ว — ระบบหมุนและชุดคำสั่งจะมาใน Phase 3",
+  },
 ];
 
 export function getGameById(id: string): GameDefinition | undefined {
