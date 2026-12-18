@@ -1,6 +1,6 @@
 # Phase 4 — Home Redesign UAT Checklist
 
-**Status:** Draft — to be finalized after the Home Design Direction is approved.  
+**Status:** Draft — the two static game-cover illustrations are implemented in `feature/phase-4-home-card-artwork`; visual review and owner UAT remain outstanding.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Related design direction:** `docs/phase-4/DESIGN-DIRECTION.md`
 
@@ -17,6 +17,9 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 - [ ] Thai is the default language and the tone is natural and colloquial.
 
 ## 2. Brand and visual quality
+
+The implementation branch adds code-level assertions for the card silhouette/crown and wheel segments/hub/pointer. These automated assertions supplement, but do not replace, the visual and physical-device checks below.
+
 
 - [ ] The Hero represents the 1Z shared-phone group experience rather than only one game.
 - [ ] King's Cup cover is immediately recognizable as a physical playing card.
