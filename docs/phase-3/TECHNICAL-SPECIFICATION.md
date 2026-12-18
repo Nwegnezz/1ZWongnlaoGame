@@ -154,7 +154,7 @@ The final setup and wheel navigation labels have also been confirmed:
 
 All currently listed product and visual decisions are resolved. The owner explicitly approved implementation on 2026-12-18. Work is authorized on the dedicated implementation branch; merging or release remains subject to CI, desktop and iPhone UAT, and a separate explicit merge approval.
 
-The 40-character limit uses visible grapheme units counted with `Intl.Segmenter` where available. Thai combining vowels and tone marks stay with their base consonant; preposed vowels (`เ แ โ ใ ไ`) are grouped with the following consonant cluster instead of counting as separate visible characters. For example, `เก่ง` counts as two visible grapheme units. Do not count UTF-16 code units or silently truncate. A fallback is included for browsers that lack `Intl.Segmenter`.
+The 40-character limit uses visible grapheme units counted with `Intl.Segmenter` where available. Thai combining vowels and tone marks stay with their base consonant. Preposed vowels (`เ แ โ ใ ไ`) join the following consonant cluster, while trailing vowel signs such as `า` and `ะ` join the preceding consonant cluster instead of counting separately. For example, `เก่ง` counts as two visible grapheme units. Do not count UTF-16 code units or silently truncate. A fallback is included for browsers that lack `Intl.Segmenter`.
 
 ## 11. Explicitly deferred
 

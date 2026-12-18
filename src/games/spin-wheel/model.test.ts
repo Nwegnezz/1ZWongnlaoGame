@@ -12,6 +12,9 @@ describe("Spin Wheel entry validation", () => {
   it("counts Thai grapheme clusters, including combining marks and preposed vowels", () => {
     expect(getWheelEntryGraphemeCount("กี่")).toBe(1);
     expect(getWheelEntryGraphemeCount("เก่ง")).toBe(2);
+    expect(getWheelEntryGraphemeCount("กา")).toBe(1);
+    expect(getWheelEntryGraphemeCount("กะ")).toBe(1);
+    expect(getWheelEntryGraphemeCount("เกา")).toBe(1);
     expect(getWheelEntryGraphemeCount("ใคร")).toBe(2);
     expect(getWheelEntryGraphemeCount("ไก่")).toBe(2);
     expect(getWheelEntryGraphemeCount("สวัสดี")).toBe(4);

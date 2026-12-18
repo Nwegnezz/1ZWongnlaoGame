@@ -12,22 +12,35 @@ const graphemeSegmenter = typeof Intl !== "undefined" && "Segmenter" in Intl
   : null;
 
 const THAI_PREPOSED_VOWELS = new Set(["เ", "แ", "โ", "ใ", "ไ"]);
+const THAI_TRAILING_VOWELS = new Set(["ะ", "า", "ำ", "ๅ"]);
 
 function countVisibleGraphemes(segments: string[]): number {
-  let count = 0;
+  const mergedSegments: string[] = [];
 
   for (let index = 0; index < segments.length; index += 1) {
-    if (THAI_PREPOSED_VOWELS.has(segments[index]) && index + 1 < segments.length) {
-      // A preposed Thai vowel belongs to the following consonant cluster.
-      count += 1;
+    const segment = segments[index];
+    const nextSegment = segments[index + 1];
+    const nextHasThaiConsonant = nextSegment ? /[ก-ฮ]/u.test(nextSegment) : false;
+
+    if (THAI_PREPOSED_VOWELS.has(segment) && nextSegment && nextHasThaiConsonant) {
+      mergedSegments.push(segment + nextSegment);
       index += 1;
       continue;
     }
 
-    count += 1;
+    const previousIndex = mergedSegments.length - 1;
+    const previousHasThaiConsonant = previousIndex >= 0
+      && /[ก-ฮ]/u.test(mergedSegments[previousIndex]);
+
+    if (THAI_TRAILING_VOWELS.has(segment) && previousHasThaiConsonant) {
+      mergedSegments[previousIndex] += segment;
+      continue;
+    }
+
+    mergedSegments.push(segment);
   }
 
-  return count;
+  return mergedSegments.length;
 }
 
 function fallbackGraphemeSegments(value: string): string[] {

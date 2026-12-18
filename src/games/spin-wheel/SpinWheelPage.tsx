@@ -286,7 +286,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
             <div className="spin-wheel-bulk-heading">
               <p className="spin-wheel-bulk-kicker">เขียนทีเดียว เล่นได้ทั้งวง</p>
               <h2 id="spin-wheel-bulk-title">เพิ่มภารกิจเป็นชุด</h2>
-              <p>คัดลอกจาก Notes หรือแชต แล้ววางได้เลย บรรทัดละ 1 ภารกิจ</p>
+              <p>คัดลอกจากโน้ตหรือแชต แล้ววางได้เลย บรรทัดละ 1 ภารกิจ</p>
             </div>
 
             <label className="spin-wheel-bulk-label" htmlFor="spin-wheel-bulk-input">
@@ -316,7 +316,6 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
               onClick={buildBulkPreview}
               disabled={!bulkText.trim()}
             >
-              <Icon name="list-checks" size={18} />
               <span>ตรวจและแยกรายการ</span>
             </button>
 
