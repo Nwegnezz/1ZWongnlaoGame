@@ -2,21 +2,20 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
 
-describe("Phase 1 app shell and Phase 2 King's Cup", () => {
+describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.history.replaceState({}, "", "/");
   });
 
   it("shows the home headline and both launch games", () => {
-    window.history.replaceState({}, "", "/");
     render(<App />);
     expect(screen.getByRole("heading", { name: /พร้อมยัง.*วงนี้ใครจะซวย/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: "เปิดเกม King's Cup" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" })).toBeTruthy();
   });
 
-  it("uses shared SVG icons on the home and Spin Wheel screens", () => {
-    window.history.replaceState({}, "", "/");
+  it("uses shared SVG icons on the home and Spin Wheel setup screens", () => {
     render(<App />);
     const gameCard = screen.getByRole("button", { name: "เปิดเกม Spin Wheel" });
     expect(gameCard.querySelector("svg")).toBeTruthy();
@@ -24,11 +23,11 @@ describe("Phase 1 app shell and Phase 2 King's Cup", () => {
     fireEvent.click(gameCard);
     const backButton = screen.getByRole("button", { name: "กลับหน้าแรก" });
     expect(backButton.querySelector("svg")).toBeTruthy();
-    expect(document.querySelector(".game-shell-art svg")).toBeTruthy();
+    expect(document.querySelector(".spin-wheel-add-button svg")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "ใส่ตัวเลือกของวงนี้" })).toBeTruthy();
   });
 
   it("opens King's Cup and reveals by interacting with the card itself", () => {
-    window.history.replaceState({}, "", "/");
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "เปิดเกม King's Cup" }));
 
@@ -41,21 +40,74 @@ describe("Phase 1 app shell and Phase 2 King's Cup", () => {
     expect(screen.getByText(/แตะหรือปัดขึ้นบนไพ่เพื่อเก็บใบนี้/)).toBeTruthy();
   });
 
-  it("opens Spin Wheel shell and supports cancelling the return confirmation", () => {
-    window.history.replaceState({}, "", "/");
+  it("requires two valid unique entries before opening the wheel", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
-    expect(screen.getByRole("heading", { name: "Spin Wheel" })).toBeTruthy();
+    const continueButton = screen.getByRole("button", { name: "ไปที่วงล้อ" });
+    expect(continueButton).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    expect(continueButton).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+
+    fireEvent.change(screen.getByLabelText("01"), { target: { value: "ดื่มน้ำ" } });
+    fireEvent.change(screen.getByLabelText("02"), { target: { value: "รอดตัว" } });
+    expect(continueButton).toBeEnabled();
+
+    fireEvent.click(continueButton);
+    expect(screen.getByRole("button", { name: "แตะตรงกลางเพื่อหมุนวงล้อ" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "แก้ตัวเลือก" })).toBeTruthy();
+  });
+
+  it("stops on the selected result, blocks double spins, and keeps the winner on the wheel", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
+    fireEvent.change(screen.getByLabelText("02"), { target: { value: "สอง" } });
+    fireEvent.click(screen.getByRole("button", { name: "ไปที่วงล้อ" }));
+
+    const spinButton = screen.getByRole("button", { name: "แตะตรงกลางเพื่อหมุนวงล้อ" });
+    fireEvent.click(spinButton);
+    expect(spinButton).toBeDisabled();
+
+    const rotor = document.querySelector(".spin-wheel-rotor");
+    expect(rotor).toBeTruthy();
+    fireEvent.transitionEnd(rotor as Element, { propertyName: "transform" });
+
+    const resultButton = screen.getByRole("button", { name: /ผลลัพธ์ .*แตะเพื่อหมุนอีกครั้ง/ });
+    expect(resultButton).toBeEnabled();
+    expect(resultButton.textContent).toMatch(/หนึ่ง|สอง/);
+    expect(screen.getByRole("button", { name: "แก้ตัวเลือก" })).toBeEnabled();
+  });
+
+  it("returns to setup to edit entries without losing the current list", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+    fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
+    fireEvent.change(screen.getByLabelText("02"), { target: { value: "สอง" } });
+    fireEvent.click(screen.getByRole("button", { name: "ไปที่วงล้อ" }));
+    fireEvent.click(screen.getByRole("button", { name: "แก้ตัวเลือก" }));
+
+    expect(screen.getByLabelText("01")).toHaveValue("หนึ่ง");
+    expect(screen.getByLabelText("02")).toHaveValue("สอง");
+  });
+
+  it("asks before leaving the Spin Wheel and supports cancelling", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
     fireEvent.click(screen.getByRole("button", { name: "กลับหน้าแรก" }));
     const dialog = screen.getByRole("alertdialog");
     expect(dialog).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "อยู่ต่อ" }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Spin Wheel" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "ใส่ตัวเลือกของวงนี้" })).toBeTruthy();
   });
 
-  it("returns home after explicit confirmation from the Spin Wheel shell", () => {
-    window.history.replaceState({}, "", "/");
+  it("returns home after explicit confirmation from Spin Wheel", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
     fireEvent.click(screen.getByRole("button", { name: "กลับหน้าแรก" }));
