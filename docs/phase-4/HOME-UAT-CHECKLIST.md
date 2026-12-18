@@ -1,6 +1,6 @@
 # Phase 4 — Home Redesign UAT Checklist
 
-**Status:** Draft — the two static game-cover illustrations are implemented in `feature/phase-4-home-card-artwork`; visual review and owner UAT remain outstanding.  
+**Status:** Draft — static game-cover illustrations and the owner-approved Hero carousel are implemented in `feature/phase-4-home-card-artwork`; visual review and owner UAT remain outstanding.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Related design direction:** `docs/phase-4/DESIGN-DIRECTION.md`
 
@@ -21,7 +21,13 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 The implementation branch adds code-level assertions for the card silhouette/crown and wheel segments/hub/pointer. These automated assertions supplement, but do not replace, the visual and physical-device checks below.
 
 
-- [ ] The Hero represents the 1Z shared-phone group experience rather than only one game.
+- [ ] The Hero headline remains exactly “พร้อมยัง วงนี้ใครจะซวย?” across every carousel slide.
+- [ ] Hero contains a horizontal strip of game cards below the copy; cards never overlap the heading, description, or CTA.
+- [ ] Each Hero card uses the game's existing cover artwork and title.
+- [ ] The carousel follows the data-driven game list and loops without omitting or reordering games.
+- [ ] The active game's eyebrow and description update together with the centered/active card.
+- [ ] Tapping each Hero card opens its matching existing game.
+- [ ] Hero CTA remains unchanged and scrolls to the separate Game Cards section.
 - [ ] King's Cup cover is immediately recognizable as a physical playing card.
 - [ ] A bespoke crown emblem is visibly contained inside the King's Cup card face.
 - [ ] Spin Wheel cover is immediately recognizable as a circular wheel designed to spin.
@@ -36,7 +42,10 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Typography uses Chonburi and Anuphan consistently with the Design System.
 - [ ] Spacing follows the 4px rhythm.
 - [ ] Shapes and textures are purposeful, not repeated generic card/pill patterns.
-- [ ] No generic stock art, neon gradients, gratuitous glassmorphism, random 3D blobs, or decorative autoplay motion.
+- [ ] No generic stock art, neon gradients, gratuitous glassmorphism, or random 3D blobs.
+- [ ] Hero autoplay is limited to the owner-approved meaningful game-choice carousel; it does not delay card activation or the Hero CTA.
+- [ ] Autoplay pauses while hovered, keyboard-focused, or being touched, and does not run while the document is hidden.
+- [ ] With `prefers-reduced-motion: reduce`, Hero autoplay and smooth scrolling are disabled; manual horizontal scrolling and card activation still work.
 - [ ] English copy and micro-labels are retained only when useful or clearly part of brand identity.
 
 ## 3. Contrast and accessibility
@@ -58,7 +67,9 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] No horizontal overflow appears.
 - [ ] Home can scroll vertically normally.
 - [ ] No unnecessary empty layout space remains around the Hero artwork.
-- [ ] Hero art is not clipped or obscured.
+- [ ] Hero artwork/cards are not clipped or obscured.
+- [ ] Horizontal card-strip swiping works without introducing page-level horizontal overflow.
+- [ ] The active game's Thai supporting text changes with the card and wraps without clipping.
 - [ ] Headline and supporting copy wrap naturally in Thai.
 - [ ] Hero CTA scrolls the game-selection section into view.
 - [ ] Both game choices are discoverable without confusing visual hierarchy.
@@ -86,6 +97,7 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Content does not become excessively stretched.
 - [ ] Brand and game-choice hierarchy remains clear.
 - [ ] Artwork and typography remain proportionate.
+- [ ] The Hero card strip shows multiple game cards at the desktop target without crowding Hero copy.
 
 ## 7. Functional regression
 
