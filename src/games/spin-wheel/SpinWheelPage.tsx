@@ -46,23 +46,15 @@ function createMarkerPaths(entryCount: number): { solid: string; cross: string }
 
     if (index % 3 === 0) {
       solid.push(
-        "M " + (x - radius).toFixed(3) + " " + y.toFixed(3) + " " +
-        "A " + radius + " " + radius + " 0 1 0 " + (x + radius).toFixed(3) + " " + y.toFixed(3) + " " +
-        "A " + radius + " " + radius + " 0 1 0 " + (x - radius).toFixed(3) + " " + y.toFixed(3) + " Z"
+        `M ${(x - radius).toFixed(3)} ${y.toFixed(3)} A ${radius} ${radius} 0 1 0 ${(x + radius).toFixed(3)} ${y.toFixed(3)} A ${radius} ${radius} 0 1 0 ${(x - radius).toFixed(3)} ${y.toFixed(3)} Z`
       );
     } else if (index % 3 === 1) {
       solid.push(
-        "M " + x.toFixed(3) + " " + (y - radius * 1.2).toFixed(3) + " " +
-        "L " + (x + radius * 1.2).toFixed(3) + " " + y.toFixed(3) + " " +
-        "L " + x.toFixed(3) + " " + (y + radius * 1.2).toFixed(3) + " " +
-        "L " + (x - radius * 1.2).toFixed(3) + " " + y.toFixed(3) + " Z"
+        `M ${x.toFixed(3)} ${(y - radius * 1.2).toFixed(3)} L ${(x + radius * 1.2).toFixed(3)} ${y.toFixed(3)} L ${x.toFixed(3)} ${(y + radius * 1.2).toFixed(3)} L ${(x - radius * 1.2).toFixed(3)} ${y.toFixed(3)} Z`
       );
     } else {
       cross.push(
-        "M " + (x - radius).toFixed(3) + " " + (y - radius).toFixed(3) + " " +
-        "L " + (x + radius).toFixed(3) + " " + (y + radius).toFixed(3) + " " +
-        "M " + (x + radius).toFixed(3) + " " + (y - radius).toFixed(3) + " " +
-        "L " + (x - radius).toFixed(3) + " " + (y + radius).toFixed(3)
+        `M ${(x - radius).toFixed(3)} ${(y - radius).toFixed(3)} L ${(x + radius).toFixed(3)} ${(y + radius).toFixed(3)} M ${(x + radius).toFixed(3)} ${(y - radius).toFixed(3)} L ${(x - radius).toFixed(3)} ${(y + radius).toFixed(3)}`
       );
     }
   }
@@ -80,8 +72,7 @@ function createWinnerPath(winnerIndex: number, entryCount: number): string {
   const endY = 100 + Math.sin(end) * 99;
   const largeArc = angle > 180 ? 1 : 0;
 
-  return "M 100 100 L " + startX.toFixed(3) + " " + startY.toFixed(3) + " " +
-    "A 99 99 0 " + largeArc + " 1 " + endX.toFixed(3) + " " + endY.toFixed(3) + " Z";
+  return `M 100 100 L ${startX.toFixed(3)} ${startY.toFixed(3)} A 99 99 0 ${largeArc} 1 ${endX.toFixed(3)} ${endY.toFixed(3)} Z`;
 }
 
 export function SpinWheelPage({ onBack }: { onBack: () => void }) {
@@ -103,10 +94,14 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const entryValues = useMemo(() => entries.map((entry) => entry.value), [entries]);
   const validation = useMemo(() => validateWheelEntries(entryValues), [entryValues]);
   const wheelGradient = useMemo(() => (
-    entries.length >= 2 ? createWheelGradient(entries.length) : ""
-  ), [entries.length]);
-  const spokePath = useMemo(() => createSpokePath(entries.length), [entries.length]);
-  const markerPaths = useMemo(() => createMarkerPaths(entries.length), [entries.length]);
+    view === "wheel" && entries.length >= 2 ? createWheelGradient(entries.length) : ""
+  ), [view, entries.length]);
+  const spokePath = useMemo(() => (
+    view === "wheel" ? createSpokePath(entries.length) : ""
+  ), [view, entries.length]);
+  const markerPaths = useMemo(() => (
+    view === "wheel" ? createMarkerPaths(entries.length) : { solid: "", cross: "" }
+  ), [view, entries.length]);
   const winnerPath = useMemo(() => (
     winnerIndex === null ? "" : createWinnerPath(winnerIndex, entries.length)
   ), [winnerIndex, entries.length]);
