@@ -11,6 +11,19 @@ function getGameLaunchButton(title: string) {
   return within(getGameSection()).getByRole("button", { name: `เปิดเกม ${title}` });
 }
 
+function setHeroSlideOffsets(slides: HTMLElement[], slideWidth: number) {
+  slides.forEach((slide, index) => {
+    Object.defineProperty(slide, "offsetLeft", {
+      configurable: true,
+      value: index * slideWidth,
+    });
+    Object.defineProperty(slide, "offsetWidth", {
+      configurable: true,
+      value: slideWidth,
+    });
+  });
+}
+
 describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -40,11 +53,8 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(within(heroCopy).getByText(games[0].description)).toBeTruthy();
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 296 });
-    Object.defineProperty(slides[games.length], "offsetLeft", { configurable: true, value: 60 });
-    Object.defineProperty(slides[games.length], "offsetWidth", { configurable: true, value: 280 });
-    Object.defineProperty(slides[games.length + 1], "offsetLeft", { configurable: true, value: 356 });
-    Object.defineProperty(slides[games.length + 1], "offsetWidth", { configurable: true, value: 280 });
+    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 1200 });
+    setHeroSlideOffsets(slides, 400);
 
     fireEvent.scroll(strip);
 
@@ -72,11 +82,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
     Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
-    Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
-    Object.defineProperty(slides[games.length], "offsetLeft", {
-      configurable: true,
-      value: 356,
-    });
+    setHeroSlideOffsets(slides, 400);
 
     fireEvent.scroll(strip);
 
@@ -85,7 +91,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     fireEvent(strip, new Event("scrollend"));
 
-    expect(strip.scrollLeft).toBe(356);
+    expect(strip.scrollLeft).toBe(800);
   });
 
   it("preserves the active game when manual scrolling settles at the end of the loop", () => {
@@ -97,23 +103,16 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     const slides = Array.from(track.children) as HTMLElement[];
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
-    Object.defineProperty(slides[games.length * 2 + 1], "offsetLeft", {
-      configurable: true,
-      value: 60,
-    });
-    Object.defineProperty(slides[games.length + 1], "offsetLeft", {
-      configurable: true,
-      value: 356,
-    });
+    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 2000 });
+    setHeroSlideOffsets(slides, 400);
 
     fireEvent.scroll(strip);
 
-    expect(strip.scrollLeft).toBe(0);
+    expect(strip.scrollLeft).toBe(2000);
 
     fireEvent(strip, new Event("scrollend"));
 
-    expect(strip.scrollLeft).toBe(356);
+    expect(strip.scrollLeft).toBe(1200);
   });
 
   it("uses a long, resettable inactivity fallback only when scrollend is unavailable", () => {
@@ -129,11 +128,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
       Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
-      Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
-      Object.defineProperty(slides[games.length], "offsetLeft", {
-        configurable: true,
-        value: 356,
-      });
+      setHeroSlideOffsets(slides, 400);
 
       fireEvent.scroll(strip);
       expect(strip.scrollLeft).toBe(0);
@@ -154,7 +149,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       act(() => {
         vi.advanceTimersByTime(100);
       });
-      expect(strip.scrollLeft).toBe(356);
+      expect(strip.scrollLeft).toBe(800);
     } finally {
       vi.useRealTimers();
     }
@@ -179,11 +174,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
       Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
-      Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
-      Object.defineProperty(slides[games.length], "offsetLeft", {
-        configurable: true,
-        value: 356,
-      });
+      setHeroSlideOffsets(slides, 400);
 
       fireEvent.scroll(strip);
 
@@ -193,13 +184,13 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       expect(strip.scrollLeft).toBe(0);
 
       fireEvent(strip, new Event("scrollend"));
-      expect(strip.scrollLeft).toBe(356);
+      expect(strip.scrollLeft).toBe(800);
     } finally {
       vi.useRealTimers();
       if (originalDescriptor) {
         Object.defineProperty(prototype, "onscrollend", originalDescriptor);
       } else {
-        delete (prototype as HTMLDivElement & { onscrollend?: unknown }).onscrollend;
+        Reflect.deleteProperty(prototype, "onscrollend");
       }
     }
   });
@@ -217,11 +208,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
       Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
-      Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
-      Object.defineProperty(slides[games.length], "offsetLeft", {
-        configurable: true,
-        value: 356,
-      });
+      setHeroSlideOffsets(slides, 400);
 
       fireEvent.touchStart(hero);
       fireEvent.scroll(strip);
@@ -238,7 +225,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
         vi.advanceTimersByTime(800);
       });
 
-      expect(strip.scrollLeft).toBe(356);
+      expect(strip.scrollLeft).toBe(800);
     } finally {
       vi.useRealTimers();
     }
@@ -256,17 +243,14 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       const scrollTo = vi.fn();
 
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-      Object.defineProperty(slides[games.length], "offsetLeft", { configurable: true, value: 60 });
-      Object.defineProperty(slides[games.length], "offsetWidth", { configurable: true, value: 280 });
-      Object.defineProperty(slides[games.length + 1], "offsetLeft", { configurable: true, value: 356 });
-      Object.defineProperty(slides[games.length + 1], "offsetWidth", { configurable: true, value: 280 });
+      setHeroSlideOffsets(slides, 400);
       Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
 
       act(() => {
         vi.advanceTimersByTime(5200);
       });
 
-      expect(scrollTo).toHaveBeenCalledWith({ left: 356, behavior: "smooth" });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 1200, behavior: "smooth" });
     } finally {
       vi.useRealTimers();
     }
@@ -284,10 +268,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       const scrollTo = vi.fn();
 
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-      Object.defineProperty(slides[games.length], "offsetLeft", { configurable: true, value: 60 });
-      Object.defineProperty(slides[games.length], "offsetWidth", { configurable: true, value: 280 });
-      Object.defineProperty(slides[games.length + 1], "offsetLeft", { configurable: true, value: 356 });
-      Object.defineProperty(slides[games.length + 1], "offsetWidth", { configurable: true, value: 280 });
+      setHeroSlideOffsets(slides, 400);
       Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
 
       fireEvent.mouseEnter(hero);
@@ -300,7 +281,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       act(() => {
         vi.advanceTimersByTime(5200);
       });
-      expect(scrollTo).toHaveBeenCalledWith({ left: 356, behavior: "smooth" });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 1200, behavior: "smooth" });
     } finally {
       vi.useRealTimers();
     }
