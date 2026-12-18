@@ -1,5 +1,3 @@
-const KING_MARKERS = ["king-1", "king-2", "king-3", "king-4"] as const;
-
 import { useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Icon } from "../../components/Icon";
@@ -7,6 +5,8 @@ import { getCardRule } from "../../data/kingsCupRules";
 import { useKingsCupGame } from "./useKingsCupGame";
 import { PlayingCard } from "./PlayingCard";
 import "./kings-cup.css";
+
+const KING_MARKERS = ["king-1", "king-2", "king-3", "king-4"] as const;
 
 type KingsCupPageProps = {
   onBack: () => void;
