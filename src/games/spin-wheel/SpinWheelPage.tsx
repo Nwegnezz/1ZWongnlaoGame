@@ -19,9 +19,9 @@ function createWheelGradient(entryCount: number): string {
   const angle = 360 / entryCount;
   const stops = Array.from({ length: entryCount }, (_, index) => {
     const color = SEGMENT_COLORS[index % SEGMENT_COLORS.length];
-    return color + " " + (index * angle) + "deg " + ((index + 1) * angle) + "deg";
+    return `${color} ${index * angle}deg ${(index + 1) * angle}deg`;
   });
-  return "conic-gradient(from 0deg, " + stops.join(", ") + ")";
+  return `conic-gradient(from 0deg, ${stops.join(", ")})`;
 }
 
 function createSpokePath(entryCount: number): string {
@@ -29,7 +29,7 @@ function createSpokePath(entryCount: number): string {
     const angle = ((index * 360 / entryCount) - 90) * Math.PI / 180;
     const x = 100 + Math.cos(angle) * 99;
     const y = 100 + Math.sin(angle) * 99;
-    return "M 100 100 L " + x.toFixed(3) + " " + y.toFixed(3);
+    return `M 100 100 L ${x.toFixed(3)} ${y.toFixed(3)}`;
   }).join(" ");
 }
 
@@ -169,7 +169,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     setWinnerIndex(selected);
     setIsSpinning(false);
     spinRoundRef.current += 1;
-    setAnnouncement("ผลการหมุนครั้งที่ " + spinRoundRef.current + ": " + entries[selected]);
+    setAnnouncement(`ผลการหมุนครั้งที่ ${spinRoundRef.current}: ${entryValues[selected]}`);
   };
 
   const startSpin = () => {
@@ -189,7 +189,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
       setWinnerIndex(selected);
       setIsSpinning(false);
       spinRoundRef.current += 1;
-      setAnnouncement("ผลการหมุนครั้งที่ " + spinRoundRef.current + ": " + entries[selected]);
+      setAnnouncement(`ผลการหมุนครั้งที่ ${spinRoundRef.current}: ${entryValues[selected]}`);
       return;
     }
 
@@ -318,8 +318,8 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
 
           <div className="spin-wheel-frame">
             <div
-              className={"spin-wheel-rotor" + (isSpinning ? " is-spinning" : "")}
-              style={{ transform: "rotate(" + rotation + "deg)" }}
+              className={`spin-wheel-rotor${isSpinning ? " is-spinning" : ""}`}
+              style={{ transform: `rotate(${rotation}deg)` }}
               onTransitionEnd={(event) => {
                 if (event.currentTarget === event.target && event.propertyName === "transform") {
                   finishSpin();
@@ -337,14 +337,14 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
 
             <button
               type="button"
-              className={"spin-wheel-center-button" + (isSpinning ? " is-spinning" : "") + (winner ? " has-winner" : "")}
+              className={`spin-wheel-center-button${isSpinning ? " is-spinning" : ""}${winner ? " has-winner" : ""}`}
               onClick={startSpin}
               disabled={isSpinning}
               aria-label={
                 isSpinning
                   ? "วงล้อกำลังหมุน"
                   : winner
-                    ? "ผลลัพธ์ " + winner + " แตะเพื่อหมุนอีกครั้ง"
+                    ? `ผลลัพธ์ ${winner} แตะเพื่อหมุนอีกครั้ง`
                     : "แตะตรงกลางเพื่อหมุนวงล้อ"
               }
             >
