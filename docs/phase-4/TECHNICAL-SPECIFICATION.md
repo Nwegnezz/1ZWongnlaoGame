@@ -1,0 +1,183 @@
+# Phase 4 — Home UX/UI Redesign
+
+**Status:** Draft proposal — implementation is not authorized until the owner approves the Design Direction and Technical Specification.  
+**Planning branch:** `feature/phase-4-home-redesign-planning`  
+**Base:** `feature/phase-3-spin-wheel-implementation` at `9f79ddcb0bbca71344952d951e8cbe0841b647e4`  
+**Scope:** The first Home screen shown when opening 1Z WonglaoGame.  
+**Out of scope:** Reworking King's Cup gameplay, Spin Wheel setup/gameplay, game mechanics, game rules, routing architecture, or adding new games.
+
+## 1. Authoritative constraints
+
+This proposal extends, and does not replace, the following repository documents:
+
+- `docs/design/DESIGN-SYSTEM.md`
+- `docs/design/ANTI-AI-DESIGN-GUIDELINES.md`
+- `docs/design/MASTER-DESIGN-RULES.md`
+- `docs/phase-1/TECHNICAL-SPECIFICATION.md`
+- `docs/phase-2/TECHNICAL-SPECIFICATION.md`
+- `docs/phase-3/TECHNICAL-SPECIFICATION.md`
+- `docs/quality/DIAGNOSTICS-AND-UAT.md`
+- `docs/product/DECISION-REVIEW-RULES.md`
+
+These remain mandatory. If this proposal appears to conflict with an authoritative document, the conflict must be resolved and approved before implementation.
+
+### Existing Home requirements that must remain true
+
+- Preserve the Home information architecture: **Hero + Play + Game Cards**.
+- Preserve the required Home headline exactly: **“พร้อมยัง วงนี้ใครจะซวย?”**
+- Keep both launch game entry points: **King's Cup** and **Spin Wheel**.
+- Keep game definitions data-driven so future game entries can be added without rebuilding the page layout.
+- Home remains vertically scrollable; do not impose the gameplay screen's no-scroll constraint on Home.
+- Keep Thai as the default language, with short, natural, colloquial copy.
+- Keep the single-device, pass-and-play group experience; do not add player names or player-count setup.
+- Preserve existing route destinations, game launch behavior, and exit-confirmation behavior.
+- Keep the established palette: Ink, Ink Soft, Paper, Paper Deep, Mustard, Brick, and restrained Olive.
+- Keep Chonburi for display use and Anuphan for body text and controls.
+- Use the 4px spacing rhythm, purposeful shapes, visible focus states, and touch targets of at least 44×44 CSS px.
+- Respect safe areas, reduced motion, mobile-first behavior, and the desktop targets in the Phase 1 specification.
+- Do not add mechanics, prompts, game categories, fake status indicators, or decorative controls that have not been approved.
+
+## 2. Problem statement
+
+The current Home implementation satisfies the basic Hero + Play + Game Cards structure, but the first-screen experience needs refinement:
+
+- **H-01 — Brand representation:** The current Hero artwork is strongly card/crown-led and can make the entire product appear to be King's Cup rather than a two-game brand.
+- **H-02 — Copy accuracy:** “NO SETUP. JUST PLAY.” can imply that every game starts without setup, while Spin Wheel requires players to configure their own options.
+- **H-03 — Contrast:** Some small text on the Brick game card falls below the normal-text contrast target when its current opacity is applied.
+- **H-04 — Mobile space use:** The mobile Hero artwork is visually scaled while its layout box retains more height than the rendered artwork needs.
+- **H-05 — Typography and microcopy:** Some decorative English labels are small, low contrast, or add little practical information.
+- **H-06 — Brand touch target:** The Brand Lockup's clickable area should meet the shared minimum target size without making the mark visually oversized.
+
+These are review findings to validate against rendered screenshots and the target devices during the next stage. Do not treat source-derived dimensions as proof of physical-device rendering.
+
+## 3. Product goal
+
+Make the first screen communicate the 1Z brand and the shared-phone party experience, then help a group recognize and choose one of the two available games quickly.
+
+The Home screen should feel like a distinctive 1Z-designed party-game entry point—not a generic SaaS landing page, an app dashboard, or a single-game microsite.
+
+## 4. Proposed design strategy
+
+Recommended direction: **Brand First with Play-First navigation**.
+
+- The Hero should represent the 1Z experience and shared group play, not one specific game.
+- Keep the exact approved headline.
+- Rewrite the supporting line so it accurately describes the shared-phone experience without claiming that every game has no setup.
+- Keep a clear Hero action that moves the user to the game choices.
+- Keep both game cards prominent, understandable, and visually distinct.
+- Game cards should communicate each game's actual premise without adding unapproved gameplay details.
+- The first-screen composition should reduce unnecessary empty layout space and avoid pushing game choices down for decorative reasons.
+- Use the existing 1Z palette, typography, tactile/print-inspired surfaces, purposeful asymmetry, and restrained original graphic details.
+- The design must not become an interchangeable stack of generic cards, repeated pills, gradients, glass panels, or stock illustrations.
+- Remove decorative English labels where they do not contribute to comprehension or brand identity.
+
+This is a recommendation, not an approved visual design. Final composition, exact secondary copy, artwork, and card treatment require owner approval.
+
+## 5. Scope
+
+### Included
+
+- Home header and Brand Lockup.
+- Hero hierarchy, supporting copy, CTA, and Hero artwork.
+- Game section heading and game-selection hierarchy.
+- King's Cup and Spin Wheel Home cards.
+- Footer content and visual treatment.
+- Home-specific responsive behavior, contrast, focus, hit targets, and reduced-motion behavior.
+- Home-specific tests and documentation updates required by the approved design.
+
+### Excluded
+
+- King's Cup page, card layout, card rules, deck, session engine, and storage.
+- Spin Wheel setup, bulk import, wheel geometry, random selection, results, and storage.
+- Changes to game routes or exit-confirmation behavior unless a Home-specific regression proves a necessary correction; any such change must be separately reviewed.
+- New games, new game modes, player identity, player count, backend, analytics, sound, or haptics.
+- Changes to the global Design System tokens unless an explicit, separately reviewed design-system change is approved.
+
+## 6. UX and content requirements
+
+- A first-time visitor can identify the product as a shared-phone party game and understand the primary next action within 1–2 seconds.
+- The exact Home headline remains “พร้อมยัง วงนี้ใครจะซวย?”
+- Supporting copy must be true for both King's Cup and Spin Wheel.
+- Do not use “NO SETUP. JUST PLAY.” or equivalent wording that falsely implies no setup for every game.
+- Both game cards remain visible in the Home page content and clearly open their existing games.
+- Game descriptions must describe the actual games without promising features or rules not specified in their Technical Specifications.
+- The Hero CTA must navigate to the game-selection section and work with keyboard and assistive technology.
+- The page must not require a player name or player-count input.
+- Prioritize useful content over decorative labels and remove redundant microcopy.
+- The full game card remains an accessible, semantic button with a clear accessible name.
+- Brand Lockup hit area must be at least 44×44 CSS px; preserve the mark's intended visual size.
+
+## 7. Visual and accessibility requirements
+
+- Use only approved Design System color tokens unless a new value is proposed, documented, contrast-checked, and approved.
+- Meet WCAG AA contrast: 4.5:1 for normal text and 3:1 for large text and applicable non-text UI boundaries.
+- Do not rely on opacity that drops text below contrast requirements.
+- Preserve clear visual hierarchy between Hero headline, supporting copy, CTA, game-section heading, game titles, descriptions, and actions.
+- Check Thai vowels, tone marks, line-height, wrapping, and font rendering on physical iPhone hardware.
+- Use original artwork or intentional CSS/SVG construction that belongs to the 1Z identity. Do not introduce generic stock photos or unrelated illustration packs as product artwork.
+- Keep visual marks from carrying essential meaning by themselves.
+- Provide visible keyboard focus, pressed feedback, and practical touch targets.
+- Motion must communicate interaction, remain interruptible, and respect `prefers-reduced-motion`.
+- Keep Home scrolling vertical and prevent horizontal overflow.
+
+## 8. Responsive requirements
+
+Primary target: iPhone 17 Pro Max Safari portrait.
+
+Required additional targets:
+
+- iPhone 17 Pro Max Safari landscape: retain the repository's landscape instruction behavior.
+- Desktop 1366×768: no clipped content or controls.
+- Desktop 1920×1080: balanced composition and hierarchy.
+- Installed PWA: maintain the existing icon, theme, standalone launch, and reload behavior.
+- Offline: do not regress the existing cached shell and navigation behavior after a successful first load.
+
+Do not claim that Safari can hide system UI or reliably lock orientation. Respect the safe-area insets.
+
+## 9. Implementation constraints
+
+- Implementation must happen on a dedicated feature branch, not `main`.
+- Do not edit PR #1 or PR #3 branches as part of this Home redesign.
+- Preserve existing route behavior and data-driven game definitions.
+- Keep the change focused on Home components and Home styles unless a documented dependency requires otherwise.
+- Do not refactor unrelated game code.
+- Do not remove existing tests. Add or update focused tests for the approved Home behavior.
+- Run the repository's applicable format, lint, typecheck, unit-test, build, and PWA checks. E2E remains subject to the workflow policy in the repository.
+- Report exactly which checks were run and their results. Do not claim device UAT based only on source inspection or desktop emulation.
+
+## 10. Acceptance criteria
+
+- [ ] Home retains Hero + Play + Game Cards.
+- [ ] The exact required headline remains present.
+- [ ] Hero clearly represents the 1Z brand and shared group play rather than King's Cup alone.
+- [ ] Supporting copy is accurate for both launch games.
+- [ ] No misleading “no setup” claim remains.
+- [ ] Both King's Cup and Spin Wheel cards remain present and launch their existing routes.
+- [ ] Game definitions remain data-driven.
+- [ ] The Hero CTA moves to the game choices correctly.
+- [ ] The main action hierarchy is understandable within 1–2 seconds.
+- [ ] The mobile layout does not reserve unnecessary blank space for scaled artwork.
+- [ ] Normal text and large text meet their applicable WCAG AA contrast ratios.
+- [ ] Thai text, vowels, tone marks, and line wrapping are readable on the target iPhone.
+- [ ] Decorative microcopy is removed or justified by a real communication purpose.
+- [ ] Brand Lockup provides a minimum 44×44 CSS px touch target.
+- [ ] Keyboard focus and pressed states are visible.
+- [ ] Home scrolls vertically and has no horizontal overflow.
+- [ ] No regression occurs in routes, game launch, back navigation, or exit confirmation.
+- [ ] Design System and Anti-AI Design Guidelines remain satisfied.
+- [ ] Automated checks pass on the final implementation commit.
+- [ ] Owner UAT passes on iPhone 17 Pro Max and Desktop.
+
+## 11. Approval gate
+
+Current state: proposal only.
+
+Implementation is not authorized until the owner reviews and explicitly approves:
+
+1. The proposed Brand First with Play-First navigation strategy.
+2. The Home Design Direction, including the actual Hero concept and visual composition.
+3. The exact supporting copy.
+4. The game-card visual approach.
+5. The final acceptance criteria and UAT checklist.
+
+Do not merge, tag, release, or change PR #1 / PR #3 as part of this planning task.
