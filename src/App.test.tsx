@@ -44,7 +44,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
     const continueButton = screen.getByRole("button", { name: "ไปที่วงล้อ" });
-    expect(continueButton).toBeDisabled();
+    expect((continueButton as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     expect(continueButton).toBeDisabled();
@@ -52,7 +52,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "ดื่มน้ำ" } });
     fireEvent.change(screen.getByLabelText("02"), { target: { value: "รอดตัว" } });
-    expect(continueButton).toBeEnabled();
+    expect((continueButton as HTMLButtonElement).disabled).toBe(false);
 
     fireEvent.click(continueButton);
     expect(screen.getByRole("button", { name: "แตะตรงกลางเพื่อหมุนวงล้อ" })).toBeTruthy();
@@ -70,16 +70,16 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     const spinButton = screen.getByRole("button", { name: "แตะตรงกลางเพื่อหมุนวงล้อ" });
     fireEvent.click(spinButton);
-    expect(spinButton).toBeDisabled();
+    expect((spinButton as HTMLButtonElement).disabled).toBe(true);
 
     const rotor = document.querySelector(".spin-wheel-rotor");
     expect(rotor).toBeTruthy();
     fireEvent.transitionEnd(rotor as Element, { propertyName: "transform" });
 
     const resultButton = screen.getByRole("button", { name: /ผลลัพธ์ .*แตะเพื่อหมุนอีกครั้ง/ });
-    expect(resultButton).toBeEnabled();
+    expect((resultButton as HTMLButtonElement).disabled).toBe(false);
     expect(resultButton.textContent).toMatch(/หนึ่ง|สอง/);
-    expect(screen.getByRole("button", { name: "แก้ตัวเลือก" })).toBeEnabled();
+    expect((screen.getByRole("button", { name: "แก้ตัวเลือก" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("returns to setup to edit entries without losing the current list", () => {
@@ -92,8 +92,8 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     fireEvent.click(screen.getByRole("button", { name: "ไปที่วงล้อ" }));
     fireEvent.click(screen.getByRole("button", { name: "แก้ตัวเลือก" }));
 
-    expect(screen.getByLabelText("01")).toHaveValue("หนึ่ง");
-    expect(screen.getByLabelText("02")).toHaveValue("สอง");
+    expect((screen.getByLabelText("01") as HTMLInputElement).value).toBe("หนึ่ง");
+    expect((screen.getByLabelText("02") as HTMLInputElement).value).toBe("สอง");
   });
 
   it("asks before leaving the Spin Wheel and supports cancelling", () => {
