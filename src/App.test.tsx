@@ -107,7 +107,9 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       });
       expect(scrollTo).not.toHaveBeenCalled();
 
-      fireEvent.click(screen.getByRole("button", { name: "เล่นการเลื่อนการ์ดเกม" }));
+      const resumeButton = screen.getByRole("button", { name: "เล่นการเลื่อนการ์ดเกม" });
+      fireEvent.click(resumeButton);
+      fireEvent.blur(resumeButton);
       act(() => {
         vi.advanceTimersByTime(5200);
       });
