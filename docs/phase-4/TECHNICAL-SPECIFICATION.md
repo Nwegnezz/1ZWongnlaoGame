@@ -109,6 +109,17 @@ This is a recommendation, not an approved visual design. Final composition, exac
 
 ## 7. Visual and accessibility requirements
 
+### 7.1 Distinct game-cover identities
+
+The Home game cards must have clearly different visual identities and must communicate each game's premise through its own recognizable game object, not only through different colors or generic small icons.
+
+- **King's Cup:** Use a clearly recognizable physical playing-card silhouette as the main cover object. Place a bespoke crown emblem visibly inside the card face so the object reads as a playing card and the crown reinforces King's Cup. The card should use the repository's tactile printed-card language. Keep it distinct from the Spin Wheel artwork.
+- **Spin Wheel:** Use a clearly recognizable circular wheel as the main cover object, with radial wedge/segment divisions, a center hub, and a fixed pointer/indicator. It must read as a wheel designed to spin, not as a circular refresh arrow or generic ring.
+- These cover illustrations are static explanatory artwork only. They must not add game mechanics, imply fixed Spin Wheel options, change either game's setup flow, or replace the actual in-game presentation.
+- The visual silhouettes and compositions must differ: a rectangular playing-card object for King's Cup and a circular segmented wheel for Spin Wheel. Do not reuse one generic card template with only a swapped icon.
+- Use original inline SVG/vector shapes, approved 1Z color tokens, and the repository's tactile print-inspired style. Do not use Unicode playing-card suit characters or generic casino imagery.
+- Keep titles, descriptions, contrast, accessible names, and full-card semantic-button behavior intact.
+
 - Use only approved Design System color tokens unless a new value is proposed, documented, contrast-checked, and approved.
 - Meet WCAG AA contrast: 4.5:1 for normal text and 3:1 for large text and applicable non-text UI boundaries.
 - Do not rely on opacity that drops text below contrast requirements.
@@ -152,7 +163,7 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 - [ ] Hero clearly represents the 1Z brand and shared group play rather than King's Cup alone.
 - [ ] Supporting copy is accurate for both launch games.
 - [ ] No misleading “no setup” claim remains.
-- [ ] Both King's Cup and Spin Wheel cards remain present and launch their existing routes.
+- [ ] Both King's Cup and Spin Wheel cards remain present and launch their existing routes.\n- [ ] King's Cup cover is unmistakably a playing card with a crown emblem inside its face.\n- [ ] Spin Wheel cover is unmistakably a segmented circular wheel with a center hub and fixed pointer.\n- [ ] The two cover illustrations have different silhouettes and compositions and are recognizable without reading their titles.
 - [ ] Game definitions remain data-driven.
 - [ ] The Hero CTA moves to the game choices correctly.
 - [ ] The main action hierarchy is understandable within 1–2 seconds.
@@ -168,14 +179,19 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 - [ ] Automated checks pass on the final implementation commit.
 - [ ] Owner UAT passes on iPhone 17 Pro Max and Desktop.
 
-## 11. Approval gate and recorded decision
+## 11. Approval gate and recorded decisions
 
-### Owner decision — 2026-12-18
+### Owner decisions — 2026-12-18
 
 The owner approved:
-- The Phase 4 Home redesign planning scope.
-- The high-level **Brand First with Play-First navigation** strategy.
-- Proceeding to detailed Home visual exploration for owner review.
+- The Phase 4 Home redesign scope and the high-level **Brand First with Play-First navigation** strategy.
+- The current Hero concept and composition as sufficiently representative of the 1Z brand.
+- The current mobile Hero size and proportions as appropriate.
+- A requirement that the two game covers have distinct, game-specific identities:
+  - King's Cup: a physical playing-card object with a crown emblem inside the card.
+  - Spin Wheel: a recognizable circular segmented wheel with a center hub and fixed pointer.
+
+The two card illustrations in the current Figma draft are superseded by this latest decision and must be revised before the visual design can be considered ready for approval.
 
 This approval does **not** authorize:
 - Production-code implementation.
@@ -186,10 +202,10 @@ This approval does **not** authorize:
 ### Remaining design approval
 
 Before production implementation, the owner must review and explicitly approve:
-1. The actual Hero artwork concept and composition.
+1. The revised King's Cup and Spin Wheel artwork and their distinct compositions.
 2. The exact supporting copy.
-3. The game-card visual treatment, especially a contrast-safe Brick treatment.
-4. Mobile and desktop compositions.
+3. The game-card surface/color treatment and measured contrast.
+4. The complete Desktop and Mobile compositions after the card-art revision.
 5. The finalized Home acceptance criteria and UAT checklist.
 
 Do not merge, tag, release, or change PR #1 / PR #3 as part of this planning task.
