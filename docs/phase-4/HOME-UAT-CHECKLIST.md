@@ -19,6 +19,15 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 ## 2. Brand and visual quality
 
 - [ ] The Hero represents the 1Z shared-phone group experience rather than only one game.
+- [ ] King's Cup cover is immediately recognizable as a physical playing card.
+- [ ] A bespoke crown emblem is visibly contained inside the King's Cup card face.
+- [ ] Spin Wheel cover is immediately recognizable as a circular wheel designed to spin.
+- [ ] Spin Wheel artwork includes readable radial segments, a center hub, and a fixed pointer/indicator.
+- [ ] King's Cup and Spin Wheel have visibly different silhouettes and compositions, not the same generic card with different icons.
+- [ ] The two artworks communicate their game identities before the user reads the game titles.
+- [ ] The cover artwork uses original 1Z print-inspired vector shapes and approved palette tokens.
+- [ ] The Spin Wheel artwork does not imply fixed/default outcomes or change its player-configured nature.
+- [ ] The King's Cup artwork avoids Unicode suit glyphs and generic glossy casino/poker styling.
 - [ ] Hero artwork is original to 1Z or constructed intentionally from approved CSS/SVG details.
 - [ ] The design follows the approved Ink, Ink Soft, Paper, Paper Deep, Mustard, Brick, and restrained Olive palette.
 - [ ] Typography uses Chonburi and Anuphan consistently with the Design System.
