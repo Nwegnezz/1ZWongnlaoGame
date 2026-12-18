@@ -87,6 +87,31 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     }
   });
 
+  it("lets players pause and resume the Hero carousel autoplay", () => {
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+      const strip = screen.getByRole("region", { name: "เลือกเกม" }) as HTMLDivElement;
+      const scrollTo = vi.fn();
+      Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
+
+      fireEvent.click(screen.getByRole("button", { name: "หยุดการเลื่อนการ์ดเกม" }));
+      act(() => {
+        vi.advanceTimersByTime(5200);
+      });
+      expect(scrollTo).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole("button", { name: "เล่นการเลื่อนการ์ดเกม" }));
+      act(() => {
+        vi.advanceTimersByTime(5200);
+      });
+      expect(scrollTo).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("disables Hero autoplay when reduced motion is requested", () => {
     const originalMatchMedia = window.matchMedia;
     const matchMediaMock = vi.fn().mockReturnValue({
