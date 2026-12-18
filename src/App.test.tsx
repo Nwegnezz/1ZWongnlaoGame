@@ -28,11 +28,14 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     render(<App />);
 
     const hero = screen.getByRole("region", { name: "เลือกเกม" });
-    const strip = hero as HTMLDivElement;
+    const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
     const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
     const slides = Array.from(track.children) as HTMLElement[];
 
-    expect(within(hero).getAllByRole("button")).toHaveLength(games.length * (games.length > 1 ? 3 : 1));
+    expect(within(hero).getAllByRole("button")).toHaveLength(
+      games.length * (games.length > 1 ? 3 : 1) +
+        (games.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0),
+    );
     const heroCopy = document.querySelector(".hero-copy") as HTMLElement;
     expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
     expect(within(heroCopy).getByText(games[0].description)).toBeTruthy();
@@ -65,7 +68,8 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     try {
       render(<App />);
-      const strip = screen.getByRole("region", { name: "เลือกเกม" }) as HTMLDivElement;
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
       const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
       const slides = Array.from(track.children) as HTMLElement[];
       const scrollTo = vi.fn();
@@ -92,7 +96,8 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     try {
       render(<App />);
-      const strip = screen.getByRole("region", { name: "เลือกเกม" }) as HTMLDivElement;
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
       const scrollTo = vi.fn();
       Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
 
@@ -127,7 +132,8 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     try {
       render(<App />);
-      const strip = screen.getByRole("region", { name: "เลือกเกม" }) as HTMLDivElement;
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
       const scrollTo = vi.fn();
       Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
 
