@@ -9,27 +9,36 @@
 ## 1. Confirmed owner decisions
 
 - Players provide their own wheel entries. The app must not impose predefined categories or default drinking prompts.
-- The wheel automatically creates one segment for each entered option.
-- The same result may be selected again on later spins. An option is never removed or temporarily disabled because it has already won.
-- The winning result is shown on the wheel itself. Do not navigate to a separate result page.
+- Require at least 2 valid entries. There is no product-imposed maximum number of entries.
+- Limit each entry to 40 user-perceived characters (grapheme clusters), so Thai vowels and tone marks are not incorrectly counted as separate visible characters. Never silently truncate text.
+- Reject duplicate entries. Compare after trimming leading/trailing whitespace and normalizing Unicode; a duplicate must not create an extra weighted segment.
+- The option list is saved locally and restored for the next visit on the same device.
+- Use a separate setup state before entering the wheel. From the wheel screen, provide a secondary way to return to setup and edit the options.
+- The wheel automatically creates one equal-angle segment for each valid entry.
+- The same result may be selected again on later spins. A winning option remains eligible and is not removed or temporarily disabled.
+- The winning result is shown directly on the wheel itself. Do not navigate to a separate result page.
 - The wheel is activated only by tapping the central wheel control. Do not add a separate spin button elsewhere.
 - Sound and vibration/haptics are deferred for a later enhancement; they are not part of the initial Phase 3 implementation.
+
+**Platform constraint:** “No maximum” means the product will not impose an arbitrary entry-count cap. Actual capacity is still bounded by the device's memory, browser storage quota, and rendering performance. Handle those limits gracefully without silently dropping entries; the editor may scroll, while the gameplay wheel remains viewport-bound.
 
 ## 2. Product goal
 
 Let a group quickly write its own set of outcomes, hand the same phone around, and use one tactile wheel interaction to select one outcome at random. The app supplies the wheel mechanics and visual feedback, not the party content.
 
-## 3. Proposed first-use flow
+## 3. First-use and return flow
 
 1. Open Spin Wheel from the existing Home card.
-2. Show an entry setup state where players can add, edit, and remove their own options.
-3. Require at least two valid entries before allowing the group to continue.
-4. Build a wheel with one equally sized segment per valid entry.
-5. Start the wheel screen. The central wheel button is the only spin control.
-6. Tap the center to start one spin. While spinning, prevent another activation.
-7. When the wheel stops, keep the winning segment aligned with a fixed pointer and highlight it. Show the complete winning text in the wheel's center/result treatment.
-8. Tap the same central control again to spin again. All configured entries remain eligible.
-9. Provide a clear way to return to edit the options; editing must not be confused with the central spin interaction.
+2. Show a separate setup state with the locally saved option list, if one exists.
+3. Let players add, edit, and remove their own options. The setup list can scroll to accommodate a large number of entries.
+4. Require at least two valid, non-empty, unique entries before continuing.
+5. Enforce the 40-grapheme limit without silently truncating text.
+6. Save the valid option list locally. If storage is unavailable or quota is reached, keep the current in-memory setup usable and communicate that it cannot be saved for a later visit.
+7. Continue to the wheel screen, which builds one equal-angle segment per valid entry.
+8. Tap the center to start one spin. While spinning, prevent another activation.
+9. When the wheel stops, keep the winning segment aligned with a fixed pointer and highlight it. Show the complete winning text in the wheel's center/result treatment.
+10. Tap the same central control again to spin again. All configured entries remain eligible, including the previous winner.
+11. Use the secondary edit-options control to return to setup. Saving changes updates the wheel when the group continues again.
 
 ## 4. Wheel and selection behavior
 
@@ -43,17 +52,20 @@ Let a group quickly write its own set of outcomes, hand the same phone around, a
 - Prevent double spins while an animation is in progress.
 - Do not add a history list, result elimination, player names, player count, or automatic content suggestions unless separately approved.
 
-## 5. Entry editor — proposed validation rules
+## 5. Entry editor — confirmed validation and persistence
 
-These values are recommendations for review, not yet owner-approved:
-
-- Minimum: 2 non-empty options.
-- Suggested maximum for the first release: 8 options, to keep Thai labels legible on a phone-sized wheel. Revisit this only if a tested layout can preserve legibility at higher counts.
-- Trim leading/trailing whitespace. Reject empty entries.
-- Proposed maximum input length: 40 characters per entry. Do not silently truncate text.
-- Proposed behavior for exact duplicate text: reject duplicates after trimming, to avoid accidental duplicate weighting. This is distinct from the confirmed rule that a winning option can appear again on later spins.
-- Provide clear inline validation and a visible way to add, edit, and remove entries.
+- Minimum: 2 valid options.
+- No product-imposed maximum number of options.
+- Maximum text length: 40 user-perceived characters (grapheme clusters) per option. Count Thai combining vowels and tone marks as part of the visible grapheme, not as separate characters.
+- Trim leading/trailing whitespace and reject empty entries.
+- Reject duplicates after trimming and Unicode normalization. Do not silently merge duplicate rows or give repeated text extra probability.
+- A result appearing again after a later spin is allowed; duplicate input rows are not. These are separate rules.
+- Provide inline validation and clear add, edit, and remove actions.
 - Do not populate the editor with fixed categories or example choices that could be mistaken for required game content.
+- Save the user's option list locally and restore it when the game is opened again on the same device.
+- If local storage is unavailable or full, keep the current in-memory list usable and tell the user that the list could not be saved for the next visit.
+- The editor may scroll vertically for large lists. This does not change the no-scroll requirement for the gameplay screen.
+- The implementation must not silently discard entries if a device/browser resource limit is reached. Report the limitation clearly and keep existing saved data safe.
 
 ## 6. Result presentation
 
@@ -64,11 +76,12 @@ These values are recommendations for review, not yet owner-approved:
 - Do not create a separate result page, modal, or second spin button.
 - The central control remains the only spin target; its label may change from “หมุน” to “หมุนอีกครั้ง” after a result.
 
-## 7. Persistence — proposed behavior
+## 7. Persistence
 
-Recommended for review: save the user's option list locally on the device so it can be reused after a refresh. Do not store player identities or a history of who received which result. If storage is unavailable, keep the current in-memory wheel usable and explain that the list will not survive a reload.
-
-Whether options should persist between visits is an owner decision before implementation.
+- Persist the user's option list locally and restore it on the next visit on the same device.
+- Do not store player identities or a history of who received which result.
+- Treat browser storage as best-effort: if unavailable or quota is reached, preserve in-memory play and clearly report that changes could not be saved.
+- Do not overwrite a previously saved valid option list with invalid or partially parsed data.
 
 ## 8. Platform, accessibility, and resilience
 
@@ -86,10 +99,15 @@ Whether options should persist between visits is an owner decision before implem
 
 - [ ] Spin Wheel opens from the existing Home card.
 - [ ] No preset category list or default outcomes are imposed.
-- [ ] User can add, edit, and remove options.
-- [ ] Empty options are rejected and minimum entry count is enforced.
+- [ ] User can add, edit, and remove options in a separate setup state.
+- [ ] Minimum 2 valid options is enforced; there is no app-imposed maximum count.
+- [ ] Each option is limited to 40 user-perceived characters (grapheme clusters), including correct Thai character counting.
+- [ ] Empty options and duplicate text (after trimming and Unicode normalization) are rejected.
+- [ ] Valid option lists are saved locally and restored on a later visit on the same device.
+- [ ] Storage failure is communicated without disabling in-memory play or silently losing existing saved data.
+- [ ] The setup editor can scroll for large lists; the wheel gameplay screen remains viewport-bound.
 - [ ] The wheel creates one equal-angle segment for every valid option.
-- [ ] The wheel's labels and selected-result treatment remain readable on the target phone.
+- [ ] The full winning text is readable in the wheel center even when the number of segments is large.
 - [ ] Tapping the center control starts exactly one spin.
 - [ ] No separate spin button appears.
 - [ ] The animation stops on the same option returned by the random-selection function.
@@ -104,11 +122,13 @@ Whether options should persist between visits is an owner decision before implem
 
 ## 10. Owner decisions still required before implementation
 
-1. Confirm the proposed limits: minimum 2, maximum 8 options, maximum 40 characters per option.
-2. Decide whether identical option text should be rejected or intentionally allowed as separate weighted segments.
-3. Decide whether the option list should be saved locally and restored on a later visit.
-4. Confirm whether the entry editor is a separate setup state before the wheel, or an editable panel accessible from the wheel screen.
-5. Approve the wheel/result visual direction in `DESIGN-DIRECTION.md`.
+The following product behaviors have been decided. Remaining approval is primarily visual and implementation-specific:
+
+1. Approve the proposed printed 1Z wheel visual direction in `DESIGN-DIRECTION.md`, or request a flatter/minimal alternative.
+2. Decide whether segment faces should show compact labels when space permits, or use visual segment markers only while the center displays the complete winning text.
+3. Confirm the exact setup-to-wheel transition copy and the secondary edit-options label during design review.
+
+The 40-character limit uses user-perceived grapheme clusters. Implementation must choose and test a reliable grapheme segmentation method on the supported browsers before acceptance.
 
 ## 11. Explicitly deferred
 
