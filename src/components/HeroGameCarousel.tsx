@@ -160,20 +160,22 @@ export function HeroGameCarousel({
         onTouchCancel={() => setIsTouching(false)}
       >
         <div className="hero-game-track" ref={trackRef}>
-        {slides.map((game, index) => (
-          <div className="hero-game-slide" key={`${index}-${game.id}`}>
-            <button
-              type="button"
-              className={`hero-game-card hero-game-card--${game.accent}${index === activeIndex ? " is-active" : ""}`}
-              aria-label={`เปิดเกม ${game.title}`}
-              aria-current={game.id === activeGameId && index === activeIndex ? "true" : undefined}
-              onClick={() => onOpenGame(game.id)}
-            >
-              <span className="hero-game-card-title">{game.title}</span>
-              <GameCoverArtwork kind={game.cover} />
-            </button>
-          </div>
-        ))}
+          {slides.map((game, index) => (
+            <div className="hero-game-slide" key={`${index}-${game.id}`}>
+              <button
+                type="button"
+                className={`hero-game-card hero-game-card--${game.accent}${index === activeIndex ? " is-active" : ""}`}
+                aria-label={`เปิดเกม ${game.title}`}
+                aria-current={
+                  game.id === activeGameId && index === activeIndex ? "true" : undefined
+                }
+                onClick={() => onOpenGame(game.id)}
+              >
+                <span className="hero-game-card-title">{game.title}</span>
+                <GameCoverArtwork kind={game.cover} />
+              </button>
+            </div>
+          ))}
         </div>
       </div>
     </div>
