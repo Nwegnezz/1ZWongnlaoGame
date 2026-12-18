@@ -15,6 +15,26 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" })).toBeTruthy();
   });
 
+  it("shows distinct King's Cup card and Spin Wheel cover artwork", () => {
+    render(<App />);
+
+    const kingsCup = screen.getByRole("button", { name: "เปิดเกม King's Cup" });
+    const playingCard = kingsCup.querySelector(".game-card-cover--playing-card");
+    expect(playingCard).toBeTruthy();
+    expect(playingCard?.getAttribute("aria-hidden")).toBe("true");
+    expect(playingCard?.querySelector(".game-cover__card-face")).toBeTruthy();
+    expect(playingCard?.querySelector(".game-cover__crown")).toBeTruthy();
+
+    const spinWheel = screen.getByRole("button", { name: "เปิดเกม Spin Wheel" });
+    const wheelArtwork = spinWheel.querySelector(".game-card-cover--spinning-wheel");
+    expect(wheelArtwork).toBeTruthy();
+    expect(wheelArtwork?.getAttribute("aria-hidden")).toBe("true");
+    expect(wheelArtwork?.querySelectorAll(".game-cover__segment")).toHaveLength(8);
+    expect(wheelArtwork?.querySelector(".game-cover__hub")).toBeTruthy();
+    expect(wheelArtwork?.querySelector(".game-cover__pointer")).toBeTruthy();
+    expect(playingCard?.querySelector(".game-cover__segment")).toBeNull();
+  });
+
   it("uses shared SVG icons on the home and Spin Wheel setup screens", () => {
     render(<App />);
     const gameCard = screen.getByRole("button", { name: "เปิดเกม Spin Wheel" });
