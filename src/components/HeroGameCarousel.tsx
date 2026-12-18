@@ -15,7 +15,8 @@ export function HeroGameCarousel({
 }: HeroGameCarouselProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const initialSlideIndex = games.length > 1 ? games.length : 0;
+  const [activeIndex, setActiveIndex] = useState(initialSlideIndex);
   const [isManuallyPaused, setIsManuallyPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -28,7 +29,7 @@ export function HeroGameCarousel({
   );
   const isPaused = isManuallyPaused || isHovered || isFocused || isTouching;
 
-  const slides = games.length > 1 ? [...games, games[0]] : games;
+  const slides = games.length > 1 ? [...games, ...games, ...games] : games;
 
   const scrollToSlide = useCallback((index: number, behavior: ScrollBehavior) => {
     const viewport = viewportRef.current;
@@ -70,14 +71,18 @@ export function HeroGameCarousel({
       }
     });
 
-    if (nearestIndex >= games.length) {
-      scrollToSlide(0, "auto");
-      setActiveIndex(0);
+    if (nearestIndex >= games.length * 2) {
+      scrollToSlide(games.length, "auto");
+      setActiveIndex(games.length);
       return;
     }
 
     setActiveIndex(nearestIndex);
   }, [scrollToSlide]);
+
+  useEffect(() => {
+    scrollToSlide(initialSlideIndex, "auto");
+  }, [initialSlideIndex, scrollToSlide]);
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
@@ -98,7 +103,7 @@ export function HeroGameCarousel({
     return () => mediaQuery.removeListener?.(handleChange);
   }, []);
 
-  const activeGame = games[activeIndex] ?? games[0];
+  const activeGame = games[activeIndex % games.length] ?? games[0];
 
   useEffect(() => {
     if (activeGame) onActiveGameChange(activeGame);
