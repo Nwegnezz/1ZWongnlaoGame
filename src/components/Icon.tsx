@@ -1,0 +1,79 @@
+import type { SVGProps } from "react";
+
+export type IconName =
+  | "crown"
+  | "rotate"
+  | "arrow-down-right"
+  | "arrow-up-right"
+  | "arrow-left"
+  | "sparkle"
+  | "twinkle";
+
+type IconProps = SVGProps<SVGSVGElement> & {
+  name: IconName;
+  size?: number;
+};
+
+export function Icon({ name, size = 24, className, ...props }: IconProps) {
+  let artwork;
+
+  switch (name) {
+    case "crown":
+      artwork = (
+        <>
+          <path d="m3.5 7.5 4.25 4.1L12 4l4.25 7.6L20.5 7.5l-2.1 10H5.6l-2.1-10Z" />
+          <path d="M5.8 20h12.4" />
+        </>
+      );
+      break;
+    case "rotate":
+      artwork = (
+        <>
+          <path d="M20 11a8 8 0 0 0-14.9-3L3 11" />
+          <path d="M3 5v6h6" />
+          <path d="M4 13a8 8 0 0 0 14.9 3L21 13" />
+          <path d="M21 19v-6h-6" />
+        </>
+      );
+      break;
+    case "arrow-down-right":
+      artwork = <path d="M5 5 19 19M8 19h11V8" />;
+      break;
+    case "arrow-up-right":
+      artwork = <path d="M5 19 19 5M8 5h11v11" />;
+      break;
+    case "arrow-left":
+      artwork = <path d="M19 12H5m7-7-7 7 7 7" />;
+      break;
+    case "sparkle":
+      artwork = (
+        <>
+          <path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3 5.3 18.7" />
+          <circle cx="12" cy="12" r="2.1" />
+        </>
+      );
+      break;
+    case "twinkle":
+      artwork = <path d="m12 2.8 2.35 6.85L21.2 12l-6.85 2.35L12 21.2l-2.35-6.85L2.8 12l6.85-2.35L12 2.8Z" />;
+      break;
+  }
+
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      {artwork}
+    </svg>
+  );
+}
