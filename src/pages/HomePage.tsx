@@ -1,6 +1,5 @@
 import { Icon } from "../components/Icon";
 import { GameCoverArtwork } from "../components/GameCoverArtwork";
-import { GameCoverArtwork } from "../components/GameCoverArtwork";
 import { games, type GameId } from "../data/games";
 
 type HomePageProps = { onOpenGame: (gameId: GameId) => void };
