@@ -42,8 +42,9 @@ describe("King's Cup session engine", () => {
     const orderedDeck = createOrderedDeck();
     const five = orderedDeck.find((card) => card.id === "5-spades");
     const fiveAgain = orderedDeck.find((card) => card.id === "5-hearts");
-    const remaining = orderedDeck.filter((card) => card.id !== five?.id && card.id !== fiveAgain?.id);
-    let session = { ...createKingsCupSession(), deck: [five!, fiveAgain!, ...remaining] };
+    if (!five || !fiveAgain) throw new Error("Required test cards were not found in the ordered deck");
+    const remaining = orderedDeck.filter((card) => card.id !== five.id && card.id !== fiveAgain.id);
+    let session = { ...createKingsCupSession(), deck: [five, fiveAgain, ...remaining] };
 
     session = drawNextCard(session);
     expect(session.activeRules.thumbMasterCardId).toBe("5-spades");
