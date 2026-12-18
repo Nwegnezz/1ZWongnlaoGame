@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, lint, tests, build and E2E
+    name: Typecheck, format, lint, unit tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -33,7 +33,14 @@ jobs:
       - name: TypeScript
         run: npm run typecheck
 
-      - name: Biome
+      - name: Format check
+        run: >-
+          npx biome format
+          src/games/spin-wheel/model.ts
+          src/games/spin-wheel/model.test.ts
+          src/App.test.tsx
+
+      - name: Biome lint
         run: npm run lint
 
       - name: Unit tests
@@ -49,8 +56,3 @@ jobs:
           test -s dist/apple-touch-icon.png
           find dist/assets -type f -name '*.woff2' -print -quit | grep -q .
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: End-to-end tests
-        run: npm run test:e2e

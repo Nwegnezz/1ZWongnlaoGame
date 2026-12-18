@@ -7,7 +7,8 @@ export type IconName =
   | "arrow-up-right"
   | "arrow-left"
   | "sparkle"
-  | "twinkle";
+  | "twinkle"
+  | "plus";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   name: IconName;
@@ -55,6 +56,9 @@ export function Icon({ name, size = 24, className, ...props }: IconProps) {
       break;
     case "twinkle":
       artwork = <path d="m12 2.8 2.35 6.85L21.2 12l-6.85 2.35L12 21.2l-2.35-6.85L2.8 12l6.85-2.35L12 2.8Z" />;
+      break;
+    case "plus":
+      artwork = <path d="M12 5v14M5 12h14" />;
       break;
   }
 
