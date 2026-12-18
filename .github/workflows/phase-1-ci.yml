@@ -46,7 +46,7 @@ jobs:
           test -s dist/manifest.webmanifest
           test -s dist/sw.js
           test -s dist/apple-touch-icon.png
-          find dist/assets -type f \\( -name '*.woff2' -o -name '*.woff' \\) | grep -q .
+          find dist/assets -type f -name '*.woff2' -print -quit | grep -q .
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
