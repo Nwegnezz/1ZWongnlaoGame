@@ -81,7 +81,7 @@ test("the fourth King ends the game and restart clears the saved deck", async ({
   }
 
   await card.click();
-  await expect(page.getByRole("heading", { name: "The Final King" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The Final King", exact: true })).toBeVisible();
   await expect(page.getByText(/ดื่มเครื่องดื่มแอลกอฮอล์ในแก้วกลางให้หมด/)).toBeVisible();
   await expect(page.getByRole("button", { name: "เริ่มเกมใหม่" })).toBeVisible();
 
