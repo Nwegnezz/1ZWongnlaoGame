@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Icon } from "./Icon";
 
 function isNarrowLandscape(): boolean {
   return typeof window.matchMedia === "function"
@@ -25,7 +26,7 @@ export function LandscapeNotice() {
 
   return (
     <div className="landscape-notice" role="status">
-      <span className="landscape-mark" aria-hidden="true">↻</span>
+      <Icon name="rotate" size={52} className="landscape-mark" />
       <p className="eyebrow">หมุนจออีกนิด</p>
       <h2>กลับมาแนวตั้งกันเถอะ</h2>
       <p>1Z ออกแบบมาให้เล่นด้วยกันบนหน้าจอแนวตั้ง</p>
