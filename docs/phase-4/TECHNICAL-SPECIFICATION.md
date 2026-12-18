@@ -1,6 +1,7 @@
 # Phase 4 — Home UX/UI Redesign
 
-**Status:** Owner approved the Phase 4 planning scope and high-level Brand First + Play-First direction on 2026-12-18. Detailed visual design and implementation remain gated by separate review.  
+**Status:** Owner approved the Phase 4 planning scope and high-level Brand First + Play-First direction on 2026-12-18. On 2026-12-18, the owner separately authorized direct production-code implementation of only the two static Home game-cover illustrations after the Figma artwork edit was blocked by the Starter-plan tool limit. The remaining Home redesign scope still requires separate review.  
+**Implementation branch:** `feature/phase-4-home-card-artwork`  
 **Planning branch:** `feature/phase-4-home-redesign-planning`  
 **Base:** `feature/phase-3-spin-wheel-implementation` at `9f79ddcb0bbca71344952d951e8cbe0841b647e4`  
 **Scope:** The first Home screen shown when opening 1Z WonglaoGame.  
@@ -58,7 +59,7 @@ The Home screen should feel like a distinctive 1Z-designed party-game entry poin
 
 ## 4. Proposed design strategy
 
-Owner-approved high-level direction: **Brand First with Play-First navigation**. This approval authorizes detailed Home visual exploration only; it does not approve any final artwork, exact supporting copy, detailed game-card treatment, or production code.
+Owner-approved high-level direction: **Brand First with Play-First navigation**. The owner later authorized implementation in code of only the static game-cover illustrations described in section 7.1. This narrow authorization does not approve the remaining Home artwork, exact supporting copy, detailed card surfaces, or full responsive composition.
 
 - The Hero should represent the 1Z experience and shared group play, not one specific game.
 - Keep the exact approved headline.
@@ -191,21 +192,23 @@ The owner approved:
   - King's Cup: a physical playing-card object with a crown emblem inside the card.
   - Spin Wheel: a recognizable circular segmented wheel with a center hub and fixed pointer.
 
-The two card illustrations in the current Figma draft are superseded by this latest decision and must be revised before the visual design can be considered ready for approval.
+The two card illustrations in the current Figma draft are superseded. Because the Figma artwork could not be edited within the available Starter-plan tool quota, the owner explicitly instructed on 2026-12-18 to implement the approved static cover direction directly in code. The Figma draft remains unchanged and is not the implementation source for these covers.
 
-This approval does **not** authorize:
-- Production-code implementation.
+The code authorization is limited to the two static Home cover illustrations and their Home-only presentation styles/tests. It does **not** authorize:
+- Implementation of the remaining Home redesign scope.
 - Changes to global Design System tokens.
 - Changes to King's Cup or Spin Wheel screens, mechanics, rules, or routes.
 - Merge, release, or changes to PR #1 / PR #3.
 
-### Remaining design approval
+### Remaining design and implementation approval
 
-Before production implementation, the owner must review and explicitly approve:
-1. The revised King's Cup and Spin Wheel artwork and their distinct compositions.
-2. The exact supporting copy.
-3. The game-card surface/color treatment and measured contrast.
-4. The complete Desktop and Mobile compositions after the card-art revision.
+Before expanding production work beyond the two cover illustrations, the owner must review and explicitly approve:
+1. The exact supporting copy.
+2. The game-card surface/color treatment and measured contrast.
+3. The complete Desktop and Mobile compositions.
+4. Remaining Hero, header, CTA, footer, and responsive refinements.
 5. The finalized Home acceptance criteria and UAT checklist.
+
+The two code-rendered cover illustrations in this branch still require normal code review and owner visual review; this implementation does not count as UAT approval.
 
 Do not merge, tag, release, or change PR #1 / PR #3 as part of this planning task.
