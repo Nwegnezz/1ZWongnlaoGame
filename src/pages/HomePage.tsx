@@ -1,6 +1,6 @@
+import { games, type GameId } from "../data/games";
 import { Icon } from "../components/Icon";
 import { GameCoverArtwork } from "../components/GameCoverArtwork";
-import { games, type GameId } from "../data/games";
 
 type HomePageProps = { onOpenGame: (gameId: GameId) => void };
 
@@ -17,36 +17,19 @@ export function HomePage({ onOpenGame }: HomePageProps) {
 
       <section className="hero-section" aria-labelledby="home-title">
         <div className="hero-copy">
-          <p className="eyebrow hero-eyebrow">
-            <span className="live-dot" /> เกมวงนี้เริ่มตรงกลาง
-          </p>
-          <h1 id="home-title">
-            พร้อมยัง
-            <br />
-            <span>วงนี้ใครจะซวย?</span>
-          </h1>
-          <p className="hero-description">
-            ส่งมือถือเข้ากลางวง แล้วปล่อยให้เกมจัดการที่เหลือ
-          </p>
+          <p className="eyebrow hero-eyebrow"><span className="live-dot" /> เกมวงนี้เริ่มตรงกลาง</p>
+          <h1 id="home-title">พร้อมยัง<br /><span>วงนี้ใครจะซวย?</span></h1>
+          <p className="hero-description">ส่งมือถือเข้ากลางวง แล้วปล่อยให้เกมจัดการที่เหลือ</p>
           <a className="button button--primary hero-cta" href="#games">
-            <span>เลือกเกมเลย</span>
-            <Icon name="arrow-down-right" size={18} />
+            <span>เลือกเกมเลย</span><Icon name="arrow-down-right" size={18} />
           </a>
         </div>
         <div className="hero-art" aria-hidden="true">
-          <div className="hero-stamp">
-            เล่นกัน
-            <br />
-            ทั้งวง!
-          </div>
+          <div className="hero-stamp">เล่นกัน<br />ทั้งวง!</div>
           <div className="hero-card hero-card--back">1Z</div>
           <div className="hero-card hero-card--front">
             <Icon name="crown" size={44} className="hero-card-crown" />
-            <span className="hero-card-label">
-              YOUR
-              <br />
-              TURN
-            </span>
+            <span className="hero-card-label">YOUR<br />TURN</span>
             <Icon name="sparkle" size={28} className="hero-card-star" />
           </div>
           <Icon name="sparkle" size={28} className="hero-orbit hero-orbit--one" />
@@ -57,10 +40,7 @@ export function HomePage({ onOpenGame }: HomePageProps) {
 
       <section className="games-section" id="games" aria-labelledby="games-title">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">เลือกความวุ่นวาย</p>
-            <h2 id="games-title">คืนนี้เล่นอะไรดี?</h2>
-          </div>
+          <div><p className="eyebrow">เลือกความวุ่นวาย</p><h2 id="games-title">คืนนี้เล่นอะไรดี?</h2></div>
           <span className="game-count">0{games.length} GAMES</span>
         </div>
         <div className="game-grid">
@@ -79,17 +59,14 @@ export function HomePage({ onOpenGame }: HomePageProps) {
                 <span className="game-card-title">{game.title}</span>
                 <span className="game-card-description">{game.description}</span>
               </span>
-              <span className="game-card-action">
-                เปิดเกม <Icon name="arrow-up-right" size={16} />
-              </span>
+              <span className="game-card-action">เปิดเกม <Icon name="arrow-up-right" size={16} /></span>
             </button>
           ))}
         </div>
       </section>
 
       <footer className="home-footer">
-        <span>1Z วงเหล้า</span>
-        <span>เล่นด้วยกัน · ดูจอให้น้อยลง</span>
+        <span>1Z วงเหล้า</span><span>เล่นด้วยกัน · ดูจอให้น้อยลง</span>
       </footer>
     </main>
   );
