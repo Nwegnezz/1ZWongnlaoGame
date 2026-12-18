@@ -24,14 +24,14 @@ The visual exploration uses:
 - A 1Z color-token collection and a 4px spacing-token set.
 - Large brand and action targets, Thai-first copy, purposeful print-like surfaces, and restrained original illustration.
 
-The Hero now uses a horizontal, data-driven strip of real game cards beneath the stable brand headline. The active game's eyebrow and description change with the centered card; the strip uses the existing cover artwork and game titles.
+The Hero now uses a full-height, horizontal data-driven game-card carousel as its background layer. The cards fill the Hero from top edge to bottom edge behind the fixed headline, active-game copy, and CTA. An Ink-based dark gradient is strongest on the left beneath the copy and becomes lighter toward the right.
 
 ## 3. Current proposal structure
 
 ### Desktop
 
 - Brand Lockup at the top.
-- Hero copy with the stable Thai headline and game-specific supporting copy, followed by a separate horizontal strip of game cards. The strip uses the existing cover artwork and game titles; it does not overlap text.
+- A full-height horizontal game-card background fills the Hero section behind the stable Thai headline, active-game supporting copy, and CTA. An Ink-based left-to-right gradient darkens the cards most strongly beneath the copy on the left.
 - One primary action that points to game selection.
 - A two-card game selection row.
 - A restrained footer.
@@ -40,7 +40,7 @@ The Hero now uses a horizontal, data-driven strip of real game cards beneath the
 
 - Compact Brand Lockup.
 - Thai Hero headline and supporting copy.
-- A horizontally scrollable game-card strip with the current game's cover and title; the active game's supporting text changes in sync.
+- A full-height horizontally scrollable game-card background fills the Hero behind the foreground headline, active-game supporting text, and CTA; the left side is darkest beneath the copy.
 - One primary action.
 - Stacked King's Cup and Spin Wheel cards.
 - Minimal footer.
@@ -116,12 +116,12 @@ The Figma file still contains the first-pass generic crown and circular-arrow ma
 
 Figma: https://www.figma.com/design/trWefj9fZwSSerJfSXBLkz
 
-The implementation branch `feature/phase-4-home-card-artwork` contains two original inline SVG game covers and a Hero-only data-driven horizontal carousel that uses those covers and existing game titles. The Hero headline stays fixed; the active game's eyebrow and description update from the data collection. The strip loops automatically in both directions, supports manual horizontal scrolling and a pause/resume control, and disables autoplay for reduced-motion users. The Figma draft remains unchanged. No game mechanics, routes, setup, or persistence were changed. Local automated checks and owner visual UAT for the latest implementation remain outstanding.
+The implementation branch `feature/phase-4-home-card-artwork` contains two original inline SVG game covers and a Hero-only data-driven horizontal carousel that uses those covers and existing game titles. The approved presentation fills the complete Hero section with the moving cards as a background layer, keeps the fixed headline and active game's data-driven eyebrow/description/CTA in the foreground, and places an Ink-based gradient above the cards that is darkest on the left. The strip loops automatically, supports manual horizontal scrolling, pauses on hover/focus/touch and while the document is hidden, and has no manual pause/resume button. Reduced-motion disables autoplay and smooth scrolling. The Figma draft remains unchanged. No game mechanics, routes, setup, or persistence were changed. Local automated checks and owner visual UAT for this latest presentation remain outstanding.
 
 ## 7. Review limitations and next approval gate
 
 The Figma file and its frames were created successfully. A final visual screenshot review could not be completed because the Figma Starter plan's MCP call limit was reached. The code implementation therefore uses the owner's written, explicit art direction and must not be represented as a Figma-reviewed design or as having passed visual UAT.
 
-The owner has approved the Hero-only carousel behavior described above; this expands the earlier code authorization to include its responsive layout, interaction, pause/motion behavior, focused tests, and Phase 4 documentation. Remaining review and UAT items for this scope are the Mobile and Desktop rendering, card visibility and active-copy sync, keyboard/touch behavior, pause/resume behavior, reduced-motion behavior, page overflow, and preservation of the Hero CTA. Decisions about Header, Footer, the separate Game Cards section, and other Home redesign details remain outside this approval and require a separate review.
+The owner has approved the Hero-only full-height background carousel described above; this expands the earlier code authorization to include its responsive background/foreground layering, left-to-right Ink gradient, interaction, motion behavior without a manual pause/resume button, focused tests, and Phase 4 documentation. Remaining review and UAT items for this scope are the Mobile and Desktop rendering, card visibility and active-copy sync, gradient direction/contrast, keyboard/touch behavior, reduced-motion behavior, page overflow, and preservation of the Hero CTA. Decisions about Header, Footer, the separate Game Cards section, and other Home redesign details remain outside this approval and require a separate review.
 
 The Home UAT Checklist remains the validation source. Do not treat a passing code test or the implementation itself as owner UAT. No global Design System token, game screen, route, or game mechanic may be changed under this narrow authorization.

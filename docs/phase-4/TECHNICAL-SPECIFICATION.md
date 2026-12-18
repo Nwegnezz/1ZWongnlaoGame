@@ -1,6 +1,6 @@
 # Phase 4 — Home UX/UI Redesign
 
-**Status:** Owner approved the Phase 4 planning scope and high-level Brand First + Play-First direction on 2026-12-18. On 2026-12-18, the owner approved a Hero-only data-driven horizontal game-card carousel with a narrow autoplay exception, plus the previously approved static game-cover illustrations. All remaining Home redesign work outside this Hero scope still requires separate review.  
+**Status:** Owner approved the Phase 4 planning scope and high-level Brand First + Play-First direction on 2026-12-18. The Hero-only game carousel was subsequently approved as a full-height background layer behind the Hero copy, with a left-to-right dark gradient and no manual pause/resume control. All remaining Home redesign work outside this Hero scope still requires separate review.  
 **Implementation branch:** `feature/phase-4-home-card-artwork`  
 **Planning branch:** `feature/phase-4-home-redesign-planning`  
 **Base:** `feature/phase-3-spin-wheel-implementation` at `9f79ddcb0bbca71344952d951e8cbe0841b647e4`  
@@ -59,21 +59,22 @@ The Home screen should feel like a distinctive 1Z-designed party-game entry poin
 
 ## 4. Proposed design strategy
 
-Owner-approved high-level direction: **Brand First with Play-First navigation**. The owner later authorized implementation in code of only the static game-cover illustrations described in section 7.1. This narrow authorization does not approve the remaining Home artwork, exact supporting copy, detailed card surfaces, or full responsive composition.
+Owner-approved high-level direction: **Brand First with Play-First navigation**. The owner has approved the Hero background-carousel composition described in section 7.2. This authorization remains limited to the Hero, its existing game artwork/data, responsive presentation, motion behavior, focused tests, and related Phase 4 documentation.
 
-- The Hero should represent the 1Z experience through the actual available game choices rather than a single game's mechanic.
+- The Hero represents the 1Z experience through the actual available game choices rather than a single game's mechanic.
 - Keep the exact approved headline static: “พร้อมยัง วงนี้ใครจะซวย?”.
-- Place a separate horizontal strip of game cards below the Hero copy, with cover artwork and title on each card; it must not overlap text.
-- The strip automatically advances through the data-driven game list in order and loops. The active game's eyebrow and description update from its existing definition while the headline remains unchanged.
-- Tapping a Hero game card opens that existing game's route. The primary Hero CTA remains unchanged and scrolls to the separate game-selection section.
-- Keep both game cards prominent, understandable, and visually distinct.
-- Game cards should communicate each game's actual premise without adding unapproved gameplay details.
-- The first-screen composition should reduce unnecessary empty layout space and avoid pushing game choices down for decorative reasons.
-- Use the existing 1Z palette, typography, tactile/print-inspired surfaces, purposeful asymmetry, and restrained original graphic details.
-- The design must not become an interchangeable stack of generic cards, repeated pills, gradients, glass panels, or stock illustrations.
-- Remove decorative English labels where they do not contribute to comprehension or brand identity.
+- Fill the complete Hero section, from its top edge to its bottom edge, with the horizontal, data-driven game-card carousel as a background layer behind all Hero copy and the primary CTA.
+- Place the Hero copy and CTA in a clear foreground layer. Add an Ink-based dark gradient over the moving cards; the left side beneath the text must be darker than the right so the headline, active game's copy, and CTA remain clearly legible.
+- Each background card uses the existing `GameCoverArtwork` for that game's `cover` kind and its game title. Render entries and order from the `games` collection rather than hardcoding the current games.
+- Automatically advance one game at a time in the data-driven game list and loop. The active/centered card drives the Hero eyebrow and supporting description from that game's existing data fields while the headline remains unchanged.
+- Tapping an exposed Hero game card opens that existing game's route. The primary Hero CTA remains unchanged and scrolls to the separate game-selection section.
+- Allow manual horizontal touch/trackpad scrolling within the background strip. The carousel must not cause page-level horizontal overflow.
+- Autoplay remains a meaningful game-discovery interaction and is an explicit exception to the general no-decorative-autoplay rule. Do not add a visible pause/resume button. Pause while the carousel is hovered, keyboard-focused, or being touched; do not advance while the document is hidden.
+- When `prefers-reduced-motion: reduce` is active, disable automatic movement and smooth scrolling; manual scrolling and card activation remain available.
+- Keep accessible game-card names, visible focus/pressed states, and foreground text contrast. Do not announce every automatic slide repeatedly through a live region.
+- Preserve Home vertical scrolling, safe areas, and desktop target viewports.
 
-This is a recommendation, not an approved visual design. Final composition, exact secondary copy, artwork, and card treatment require owner approval.
+The full-page background treatment is specific to this Hero. It does not authorize changes to the separate Game Cards section, Header, Footer, global Design System tokens, or either game's mechanics and routes.
 
 ## 5. Scope
 
@@ -136,14 +137,16 @@ The Home game cards must have clearly different visual identities and must commu
 
 ### 7.2 Hero game-card carousel
 
-- The carousel is part of the Hero only and is a horizontal strip below the Hero copy, separated from and never layered over the headline, supporting text, or CTA.
-- Render each available game from the existing `games` data collection. Do not hardcode King's Cup and Spin Wheel as the only carousel entries.
-- Each card includes the existing `GameCoverArtwork` for that game's `cover` kind and its game title. Do not generate alternate cover art or change the Game Cards section artwork as part of this Hero task.
+- The data-driven carousel is the full Hero background layer. Its cards and horizontal track must fill the Hero section from the top edge to the bottom edge; the strip must not remain as a separate content row beneath the copy.
+- Place the moving cards behind every Hero text element and the primary CTA. Keep the Hero copy and CTA in a foreground layer above the carousel.
+- Render every available game from the existing `games` data collection in its current order. Do not hardcode King's Cup and Spin Wheel as the only carousel entries.
+- Each background card includes the existing `GameCoverArtwork` for that game's `cover` kind and its game title. Do not generate alternate cover art or change the separate Game Cards section artwork as part of this Hero task.
+- Add a dark gradient overlay over the moving cards using the existing Ink color family. The overlay must be strongest on the left, beneath the Hero copy, and progressively lighter toward the right. Verify the rendered contrast so the static headline, active game's eyebrow/description, and CTA remain clearly readable.
 - Automatically advance one game at a time in the order of `games`, looping continuously. The current/centered card drives the Hero eyebrow and supporting description from the same game's `eyebrow` and `description` fields.
 - Keep “พร้อมยัง วงนี้ใครจะซวย?” unchanged across every slide. Keep the existing Hero CTA and its destination unchanged.
-- Activating a Hero card opens the matching existing game route; it must not alter the game setup, rules, mechanics, persistence, or route implementation.
-- Allow manual horizontal touch/trackpad scrolling within the strip. The strip must not cause page-level horizontal overflow.
-- Autoplay is an explicit owner-approved exception to the general no-decorative-autoplay rule, limited to this meaningful game-discovery strip. Provide a visible 44×44 CSS px minimum pause/resume control; also pause while hovered, keyboard-focused, or being touched. Do not auto-advance while the document is hidden.
+- Activating an exposed Hero card opens the matching existing game route; it must not alter game setup, rules, mechanics, persistence, or route implementation.
+- Allow manual horizontal touch/trackpad scrolling within the background strip. The strip must not cause page-level horizontal overflow.
+- Autoplay is an explicit owner-approved exception to the general no-decorative-autoplay rule, limited to this meaningful game-discovery layer. Do not render a manual pause/resume button. Pause while hovered, keyboard-focused, or being touched; do not auto-advance while the document is hidden.
 - When `prefers-reduced-motion: reduce` is active, disable automatic movement and smooth scrolling; manual scrolling and card activation remain available.
 - Provide accessible card names and visible focus/pressed states. Do not announce every automatic slide repeatedly through a live region.
 - Preserve Home vertical scrolling, safe areas, and desktop target viewports.
@@ -178,13 +181,17 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 - [ ] Home retains Hero + Play + Game Cards.
 - [ ] The exact required headline remains present and never changes between carousel slides.
 - [ ] The Hero represents the 1Z game brand through the available game choices rather than one game alone.
-- [ ] The Hero strip renders all available game definitions in order, with the existing cover and title for each game.
+- [ ] The data-driven Hero carousel fills the entire Hero section from top edge to bottom edge.
+- [ ] The moving game cards form a background layer behind all Hero copy and the primary CTA; the copy remains in the foreground.
+- [ ] A dark Ink-based gradient covers the moving cards, with visibly stronger darkness on the left than on the right.
+- [ ] The headline, active game's eyebrow/description, and CTA remain clearly readable over the rendered background and meet applicable contrast requirements.
+- [ ] The Hero carousel renders every available game definition in order, using the existing cover artwork and title.
 - [ ] The active Hero card's eyebrow and description match the corresponding entry in the data-driven game definitions.
-- [ ] Hero autoplay advances one card at a time, loops continuously in both directions, and stops while the document is hidden.
-- [ ] The Hero pause/resume control stops and restarts autoplay and is keyboard operable.
+- [ ] Hero autoplay advances one card at a time, loops continuously, and does not advance while the document is hidden.
+- [ ] No manual pause/resume control is rendered in the Hero.
 - [ ] Hover, keyboard focus, and touch pause autoplay; reduced-motion disables autoplay and smooth scrolling.
-- [ ] Manually scrolling the Hero strip does not introduce page-level horizontal overflow.
-- [ ] Tapping a Hero card opens the matching existing game route.
+- [ ] Manually scrolling the Hero background strip does not introduce page-level horizontal overflow.
+- [ ] Tapping an exposed Hero game card opens the matching existing game route.
 - [ ] The Hero CTA remains unchanged and scrolls to the separate Game Cards section.
 - [ ] No misleading “no setup” claim remains.
 - [ ] Both King's Cup and Spin Wheel entries remain present in the data-driven Game Cards section and open their existing routes.
@@ -218,16 +225,19 @@ The owner approved:
 
 The two card illustrations in the current Figma draft are superseded. Because the Figma artwork could not be edited within the available Starter-plan tool quota, the owner explicitly instructed on 2026-12-18 to implement the approved static cover direction directly in code. The Figma draft remains unchanged and is not the implementation source for these covers.
 
-On 2026-12-18, the owner rejected the earlier static group-touch Hero artwork and approved a replacement Hero-only direction:
-- Keep “พร้อมยัง วงนี้ใครจะซวย?” static across all slides.
-- Place a horizontal strip of game cards below the Hero copy, each using the existing cover art and game title.
-- Automatically advance through the data-driven game list and loop; update the Hero eyebrow and description from the active game's existing data.
-- Tapping a Hero card opens that game's existing route; the original Hero CTA remains unchanged and scrolls to the separate Game Cards section.
-- Redesign Hero sizing for both Mobile and Desktop as required by the new composition.
-- Autoplay is an explicit exception to the repository's general no-decorative-autoplay rule, limited to this meaningful game-choice strip. Provide a pause/resume control, pause on hover/focus/touch, pause while the document is hidden, and disable autoplay/smooth movement for reduced-motion users.
-- Manual horizontal touch/trackpad scrolling remains available.
+On 2026-12-18, the owner rejected the earlier static group-touch Hero artwork and approved a data-driven Hero game-card carousel. The first approved arrangement placed the horizontal strip below the Hero copy. The owner later explicitly superseded that arrangement and confirmed these changes:
 
-This authorization includes only the Hero carousel component, Hero copy binding, Hero-specific responsive presentation, pause/motion behavior, focused tests, and Phase 4 documentation. It does **not** authorize:
+- Keep “พร้อมยัง วงนี้ใครจะซวย?” static across all slides.
+- Expand the moving game-card strip to fill the Hero section from its top edge to its bottom edge as a full-height background layer behind all Hero text and the CTA.
+- Add an Ink-based dark gradient overlay on top of the moving cards; keep the left side beneath the copy darker than the right to preserve readable foreground text and CTA.
+- Keep each card's existing cover art and game title, sourced from the data-driven game list.
+- Automatically advance through the data-driven game list and loop; update the Hero eyebrow and description from the active game's existing data.
+- Tapping an exposed Hero game card opens its existing route; the original Hero CTA remains unchanged and scrolls to the separate Game Cards section.
+- Do not show a manual pause/resume button. Retain automatic pausing on hover, keyboard focus, and touch; pause while the document is hidden; disable autoplay and smooth movement for reduced-motion users.
+- Manual horizontal touch/trackpad scrolling remains available.
+- Apply the full-height background/foreground treatment responsively on Mobile and Desktop.
+
+This latest authorization includes only the Hero carousel component, Hero copy binding, full-height background presentation, gradient overlay, responsive behavior, motion behavior without a manual pause/resume control, focused tests, and Phase 4 documentation. It does **not** authorize:
 - Restyling the separate Game Cards section, Header, or Footer.
 - Changes to global Design System tokens.
 - Changes to King's Cup or Spin Wheel screens, mechanics, rules, setup, persistence, or route behavior.

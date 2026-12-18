@@ -22,7 +22,8 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 
 
 - [ ] The Hero headline remains exactly “พร้อมยัง วงนี้ใครจะซวย?” across every carousel slide.
-- [ ] Hero contains a horizontal strip of game cards below the copy; cards never overlap the heading, description, or CTA.
+- [ ] The moving Hero game cards fill the full Hero section height from top edge to bottom edge as a background layer behind all copy and the CTA.
+- [ ] Hero copy and CTA remain clearly above the cards in the foreground.
 - [ ] Each Hero card uses the game's existing cover artwork and title.
 - [ ] The carousel follows the data-driven game list and loops without omitting or reordering games.
 - [ ] The active game's eyebrow and description update together with the centered/active card.
@@ -44,8 +45,10 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Shapes and textures are purposeful, not repeated generic card/pill patterns.
 - [ ] No generic stock art, neon gradients, gratuitous glassmorphism, or random 3D blobs.
 - [ ] Hero autoplay is limited to the owner-approved meaningful game-choice carousel; it does not delay card activation or the Hero CTA.
-- [ ] A visible, keyboard-operable pause/resume control stops and resumes Hero autoplay.
-- [ ] Autoplay pauses while hovered, keyboard-focused, or being touched, and does not run while the document is hidden.
+- [ ] No manual pause/resume button is shown in the Hero.
+- [ ] An Ink-based dark gradient covers the moving cards; its left side beneath the copy is visibly darker than its right side.
+- [ ] Headline, active game's supporting copy, and CTA remain clearly readable over the rendered gradient.
+- [ ] Autoplay pauses while the Hero is hovered, keyboard-focused, or being touched, and does not run while the document is hidden.
 - [ ] With `prefers-reduced-motion: reduce`, Hero autoplay and smooth scrolling are disabled; manual horizontal scrolling and card activation still work.
 - [ ] English copy and micro-labels are retained only when useful or clearly part of brand identity.
 
@@ -67,9 +70,9 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Safe-area insets are respected.
 - [ ] No horizontal overflow appears.
 - [ ] Home can scroll vertically normally.
-- [ ] Hero copy and carousel use space intentionally without clipping or leaving unnecessary blank space.
-- [ ] Hero artwork/cards are not clipped or obscured.
-- [ ] Horizontal card-strip swiping works without introducing page-level horizontal overflow.
+- [ ] The full-height Hero background fills its section without clipping the foreground copy or CTA.
+- [ ] The left-to-right gradient keeps Thai headline and supporting text legible at the viewport width.
+- [ ] Horizontal background-card swiping works without introducing page-level horizontal overflow.
 - [ ] The active game's Thai supporting text changes with the card and wraps without clipping.
 - [ ] Headline and supporting copy wrap naturally in Thai.
 - [ ] Hero CTA scrolls the game-selection section into view.
@@ -98,7 +101,7 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Content does not become excessively stretched.
 - [ ] Brand and game-choice hierarchy remains clear.
 - [ ] Artwork and typography remain proportionate.
-- [ ] The Hero card strip shows multiple game cards at the desktop target without crowding Hero copy.
+- [ ] The full-height Hero background shows the moving game-card choices without crowding or reducing the foreground copy and CTA contrast.
 
 ## 7. Functional regression
 

@@ -32,10 +32,9 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
     const slides = Array.from(track.children) as HTMLElement[];
 
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    expect(within(hero).getAllByRole("button")).toHaveLength(
-      games.length + (games.length > 1 && !reducedMotion ? 1 : 0),
-    );
+    expect(within(hero).getAllByRole("button")).toHaveLength(games.length);
+    expect(hero.querySelector(".hero-game-overlay")?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByRole("button", { name: /หยุดการเลื่อนการ์ดเกม|เล่นการเลื่อนการ์ดเกม/ })).toBeNull();
     const heroCopy = document.querySelector(".hero-copy") as HTMLElement;
     expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
     expect(within(heroCopy).getByText(games[0].description)).toBeTruthy();
@@ -148,34 +147,6 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       });
 
       expect(scrollTo).toHaveBeenCalledWith({ left: 296, behavior: "smooth" });
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("lets players pause and resume the Hero carousel autoplay", () => {
-    vi.useFakeTimers();
-
-    try {
-      render(<App />);
-      const hero = screen.getByRole("region", { name: "เลือกเกม" });
-      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
-      const scrollTo = vi.fn();
-      Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
-
-      fireEvent.click(screen.getByRole("button", { name: "หยุดการเลื่อนการ์ดเกม" }));
-      act(() => {
-        vi.advanceTimersByTime(5200);
-      });
-      expect(scrollTo).not.toHaveBeenCalled();
-
-      const resumeButton = screen.getByRole("button", { name: "เล่นการเลื่อนการ์ดเกม" });
-      fireEvent.click(resumeButton);
-      fireEvent.blur(resumeButton);
-      act(() => {
-        vi.advanceTimersByTime(5200);
-      });
-      expect(scrollTo).toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }

@@ -30,13 +30,15 @@ This is not a request to add more ornament. Every visual element must help estab
 ### Hero
 
 - Preserve the required headline exactly: **“พร้อมยัง วงนี้ใครจะซวย?”** It remains visually stable while the carousel advances.
-- Replace the previous static group-touch illustration with a horizontal strip of game cards beneath the Hero copy. The strip must not cross, obscure, or sit behind readable headline/description/CTA text.
+- Use the horizontal game-card carousel as a full-height background layer that fills the Hero section from top edge to bottom edge. Keep every Hero text element and the CTA in a foreground layer above the cards.
 - Each Hero card shows the existing game's cover artwork and game title. Game entries and order come from the data-driven `games` collection; do not hardcode the current two games.
 - The active/centered game determines the Hero eyebrow and supporting description. Read both from that game's existing data fields; the headline and main CTA remain unchanged.
-- The Hero game strip automatically advances one card at a time and loops through the available game definitions. Its motion is an intentional game-discovery interaction, not decorative background animation.
+- The full-height Hero background carousel automatically advances one card at a time and loops through the available game definitions. Its motion is an intentional game-discovery interaction, not unrelated decoration.
 - Tapping any visible game card opens that game's existing route. The Hero CTA continues to scroll to the separate Game Cards section.
 - Use the accurate, game-specific Thai descriptions. Do not restore “NO SETUP. JUST PLAY.” because Spin Wheel has a setup step.
 - Support native horizontal touch/trackpad scrolling so players can inspect the strip manually; keep the page itself free of horizontal overflow.
+- Place an Ink-based dark gradient overlay above the moving cards, darkest beneath the Hero copy on the left and progressively lighter to the right. Verify headline, supporting-copy, and CTA readability against the rendered gradient.
+- Do not show a manual pause/resume button. Pause automatic movement while the Hero is hovered, keyboard-focused, or being touched; do not advance while the document is hidden.
 - Respect reduced motion by disabling autoplay and smooth scrolling while leaving manual scrolling and card activation available.
 
 ### Game selection
@@ -91,8 +93,9 @@ The Brick card needs a contrast-safe treatment. Possible approaches include chan
 
 - Hero CTA scrolls to game choice, with an accessible focus/keyboard path.
 - Game-card pressed/focus states are visible.
-- **Approved Hero carousel exception (2026-12-18):** automatic horizontal movement is permitted only for the data-driven game-choice strip beneath the Hero copy. The carousel must communicate actual available games, update the active game's existing eyebrow/description, and never delay or block the CTA or card activation.
-- Provide a visible, keyboard-operable pause/resume control for the autoplay strip. Also pause while the user hovers, focuses, or touches the strip; allow manual horizontal scrolling.
+- **Approved Hero carousel exception (2026-12-18):** automatic horizontal movement is permitted only for the data-driven game-choice cards filling the Hero as a full-height background layer. The active card updates the existing eyebrow/description, while the fixed headline and CTA remain in the foreground.
+- Use an Ink-based left-to-right dark gradient overlay, darkest beneath the copy on the left and lighter on the right, without compromising foreground text contrast.
+- Do not show a manual pause/resume button. Pause while the Hero is hovered, keyboard-focused, or being touched; do not advance while the document is hidden; allow manual horizontal scrolling.
 - Disable autoplay and smooth scrolling when `prefers-reduced-motion: reduce` is active.
 - Do not add unrelated ambient motion or autoplay to other Home elements.
 - Keep game-card pressed/focus states visible.
@@ -101,7 +104,7 @@ The Brick card needs a contrast-safe treatment. Possible approaches include chan
 
 | Finding | Design response | Verification |
 | --- | --- | --- |
-| H-01 Hero is card-led | Use a data-driven horizontal strip of real game choices below the stable brand headline; the active game's copy changes with the card | At a glance the Hero represents the shared 1Z game experience and the selected card matches its copy |
+| H-01 Hero is card-led | Use full-height data-driven game cards as the Hero background, with fixed copy/CTA in the foreground and an Ink gradient darkest on the left | At a glance the Hero represents the shared 1Z game experience; active card, copy, gradient, and foreground hierarchy remain clear |
 | H-02 “NO SETUP” is misleading | Replace with truthful Thai copy for both games | Copy accurately describes both flows |
 | H-03 Brick contrast | Rework foreground/background pairing using approved tokens | Calculate rendered contrast for each text style |
 | H-04 mobile dead space | Rebuild mobile layout sizing; no scale-only shrink | Compare actual element box to visible artwork |
@@ -127,4 +130,4 @@ The owner must review the following before implementation:
 - Color treatment for the separate Game Cards section, especially Brick text contrast.
 - Remaining Header, Footer, and non-Hero Home composition decisions.
 
-The owner approved the Hero headline and the card-cover concepts on 2026-12-18. The older static Hero illustration and previously approved fixed mobile Hero proportions are superseded by the later Hero-only carousel decision; the replacement must be responsive on both Mobile and Desktop. On 2026-12-18, the owner additionally approved the following Hero-only redesign: keep the headline “พร้อมยัง วงนี้ใครจะซวย?” static; show a horizontal strip of game cards beneath the Hero copy; put each game's existing cover and title on its card; automatically advance through the data-driven game list and loop; update the Hero eyebrow and supporting description from the active game's data; and open the existing game when its card is tapped. The owner explicitly accepts this Hero-only autoplay exception to the general prohibition on decorative autoplay. Autoplay must pause during hover/focus/touch and must be disabled for reduced-motion users; manual horizontal scrolling remains available. The Hero CTA still scrolls to the separate Game Cards section. This does not authorize changes to game-card section styling, header, footer, game mechanics, routes, or any other Home region. The previous Figma artwork was not edited; the code implementation must be judged against these written repository decisions and owner UAT.
+The owner approved the Hero headline and the card-cover concepts on 2026-12-18. The earlier Hero strip-below-copy arrangement was superseded by the owner's later approval for a full-height background carousel: keep “พร้อมยัง วงนี้ใครจะซวย?” static; fill the complete Hero section with the horizontally moving game cards behind all Hero copy and the CTA; layer an Ink-based dark gradient over the cards with stronger darkness on the left and lighter treatment on the right; keep the headline, active game's existing eyebrow/description, and CTA in the foreground; and source each card's cover/title from the existing data-driven game list. The carousel automatically advances and loops, supports manual horizontal scrolling, and opens the matching existing route when a card is activated. No manual pause/resume button is shown; autoplay pauses on hover/focus/touch and while the document is hidden, and is disabled for reduced-motion users. The Hero CTA still scrolls to the separate Game Cards section. This authorization does not change game-card section styling, Header, Footer, global tokens, game mechanics, or routes. The previous Figma artwork was not edited; implementation must be judged against these written repository decisions and owner UAT.

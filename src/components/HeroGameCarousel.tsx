@@ -17,7 +17,6 @@ export function HeroGameCarousel({
   const trackRef = useRef<HTMLDivElement>(null);
   const initialSlideIndex = games.length > 1 ? games.length : 0;
   const [activeIndex, setActiveIndex] = useState(initialSlideIndex);
-  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isTouching, setIsTouching] = useState(false);
@@ -27,7 +26,7 @@ export function HeroGameCarousel({
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const isPaused = isManuallyPaused || isHovered || isFocused || isTouching;
+  const isPaused = isHovered || isFocused || isTouching;
 
   const slides = games.length > 1 ? [...games, ...games, ...games] : games;
 
@@ -149,21 +148,6 @@ export function HeroGameCarousel({
       onTouchEnd={() => setIsTouching(false)}
       onTouchCancel={() => setIsTouching(false)}
     >
-      {games.length > 1 && !prefersReducedMotion && (
-        <div className="hero-carousel-controls">
-          <button
-            type="button"
-            className="hero-carousel-toggle"
-            aria-label={
-              isManuallyPaused ? "เล่นการเลื่อนการ์ดเกม" : "หยุดการเลื่อนการ์ดเกม"
-            }
-            aria-pressed={isManuallyPaused}
-            onClick={() => setIsManuallyPaused((paused) => !paused)}
-          >
-            <span>{isManuallyPaused ? "เล่นต่อ" : "หยุดเลื่อน"}</span>
-          </button>
-        </div>
-      )}
       <div className="hero-game-strip" ref={viewportRef} onScroll={handleScroll}>
         <div className="hero-game-track" ref={trackRef}>
           {slides.map((game, index) => {
@@ -194,6 +178,7 @@ export function HeroGameCarousel({
           })}
         </div>
       </div>
+      <div className="hero-game-overlay" aria-hidden="true" />
     </div>
   );
 }
