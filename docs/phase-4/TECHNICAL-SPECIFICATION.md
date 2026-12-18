@@ -148,6 +148,8 @@ The Home game cards must have clearly different visual identities and must commu
 - Keep “พร้อมยัง วงนี้ใครจะซวย?” unchanged across every slide. Keep the existing Hero CTA and its destination unchanged.
 - Activating an exposed Hero card opens the matching existing game route; it must not alter game setup, rules, mechanics, persistence, or route implementation.
 - Allow manual horizontal touch/trackpad scrolling within the background strip. The strip must not cause page-level horizontal overflow.
+- Do not recenter duplicate loop copies from the scroll event itself. Wait until native scrolling and momentum have settled (scrollend), with an inactivity fallback for WebKit contexts that do not dispatch the event, before moving to the equivalent slide in the middle copy. The visible game must remain unchanged during this reset.
+- Keep JavaScript programmatic scroll targets aligned to the same start edge as CSS scroll-snap-align: start; do not mix start snapping with center-offset calculations.
 - Autoplay is an explicit owner-approved exception to the general no-decorative-autoplay rule, limited to this meaningful game-discovery layer. Do not render a manual pause/resume button. Pause while hovered, keyboard-focused, or being touched; do not auto-advance while the document is hidden.
 - When `prefers-reduced-motion: reduce` is active, disable automatic movement and smooth scrolling; manual scrolling and card activation remain available.
 - Provide accessible card names and visible focus/pressed states. Do not announce every automatic slide repeatedly through a live region.
@@ -195,6 +197,9 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 - [ ] No manual pause/resume control is rendered in the Hero.
 - [ ] Hover, keyboard focus, and touch pause autoplay; reduced-motion disables autoplay and smooth scrolling.
 - [ ] Manually scrolling the Hero background strip does not introduce page-level horizontal overflow.
+- [ ] Repeated manual swipes in either direction settle on one full-width slide; the carousel never remains stopped between two games after the finger is released.
+- [ ] Loop-copy recentering occurs only after momentum scrolling settles and does not interrupt the visible game.
+- [ ] JavaScript programmatic scroll and CSS scroll snap use the same start-edge alignment.
 - [ ] Tapping an exposed Hero game card opens the matching existing game route.
 - [ ] The Hero CTA remains unchanged and scrolls to the separate Game Cards section.
 - [ ] No misleading “no setup” claim remains.

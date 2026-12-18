@@ -77,6 +77,8 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Hero headline and CTA remain aligned to the centered content container rather than stretching to the screen edges.
 - [ ] The left-to-right gradient keeps Thai headline and supporting text legible at the viewport width.
 - [ ] Horizontal background-card swiping works without introducing page-level horizontal overflow.
+- [ ] In the installed iOS PWA, repeatedly swipe the Hero carousel in both directions across the loop boundary; after each release, it settles on one full-width game card rather than stopping between two games.
+- [ ] The loop does not jump or recenter while momentum scrolling is still active; the equivalent slide is restored only after scrolling settles.
 - [ ] The active game's Thai supporting text changes with the card and wraps without clipping.
 - [ ] Headline and supporting copy wrap naturally in Thai.
 - [ ] Hero CTA scrolls the game-selection section into view.

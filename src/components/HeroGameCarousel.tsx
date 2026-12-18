@@ -8,6 +8,24 @@ type HeroGameCarouselProps = {
 };
 
 const AUTOPLAY_INTERVAL_MS = 5200;
+const SCROLL_END_FALLBACK_MS = 250;
+
+function getNearestSlideIndex(viewport: HTMLDivElement, track: HTMLDivElement) {
+  let nearestIndex = 0;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+
+  Array.from(track.children).forEach((child, index) => {
+    const slide = child as HTMLElement;
+    const distance = Math.abs(slide.offsetLeft - viewport.scrollLeft);
+
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestIndex = index;
+    }
+  });
+
+  return nearestIndex;
+}
 
 export function HeroGameCarousel({
   onOpenGame,
@@ -15,6 +33,10 @@ export function HeroGameCarousel({
 }: HeroGameCarouselProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const scrollEndTimeoutRef = useRef<number | null>(null);
+  const isTouchingRef = useRef(false);
+  const isScrollSettlingRef = useRef(false);
+  const isRecenteringRef = useRef(false);
   const initialSlideIndex = games.length > 1 ? games.length : 0;
   const [activeIndex, setActiveIndex] = useState(initialSlideIndex);
   const [isHovered, setIsHovered] = useState(false);
@@ -37,10 +59,8 @@ export function HeroGameCarousel({
 
     if (!viewport || !slide) return;
 
-    const left = Math.max(
-      0,
-      slide.offsetLeft - (viewport.clientWidth - slide.offsetWidth) / 2,
-    );
+    // Match the CSS scroll-snap-align: start position exactly.
+    const left = slide.offsetLeft;
 
     if (typeof viewport.scrollTo === "function") {
       viewport.scrollTo({ left, behavior });
@@ -49,43 +69,113 @@ export function HeroGameCarousel({
     }
   }, []);
 
+  const handleScrollEnd = useCallback(() => {
+    if (scrollEndTimeoutRef.current !== null) {
+      window.clearTimeout(scrollEndTimeoutRef.current);
+      scrollEndTimeoutRef.current = null;
+    }
+
+    // A touch can pause momentarily before it is released. Let touch-end
+    // schedule the final fallback instead of recentering under the finger.
+    if (isTouchingRef.current) return;
+
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+
+    if (!viewport || !track || viewport.clientWidth <= 0) {
+      isScrollSettlingRef.current = false;
+      return;
+    }
+
+    const nearestIndex = getNearestSlideIndex(viewport, track);
+    let normalizedIndex = nearestIndex;
+
+    // Keep the visible game unchanged, but move the scroll position back
+    // into the middle copy only after native momentum/snap has completed.
+    if (games.length > 1 && nearestIndex >= games.length * 2) {
+      normalizedIndex = nearestIndex - games.length;
+    } else if (games.length > 1 && nearestIndex < games.length) {
+      normalizedIndex = nearestIndex + games.length;
+    }
+
+    if (normalizedIndex !== nearestIndex) {
+      const targetSlide = track.children.item(normalizedIndex) as HTMLElement | null;
+
+      if (targetSlide) {
+        const targetLeft = targetSlide.offsetLeft;
+
+        if (Math.abs(viewport.scrollLeft - targetLeft) > 1) {
+          isRecenteringRef.current = true;
+          viewport.scrollLeft = targetLeft;
+        }
+      } else {
+        normalizedIndex = nearestIndex;
+      }
+    }
+
+    setActiveIndex(normalizedIndex);
+    isScrollSettlingRef.current = false;
+  }, []);
+
+  const scheduleScrollEndFallback = useCallback(() => {
+    if (scrollEndTimeoutRef.current !== null) {
+      window.clearTimeout(scrollEndTimeoutRef.current);
+    }
+
+    scrollEndTimeoutRef.current = window.setTimeout(
+      handleScrollEnd,
+      SCROLL_END_FALLBACK_MS,
+    );
+  }, [handleScrollEnd]);
+
   const handleScroll = useCallback(() => {
     const viewport = viewportRef.current;
     const track = trackRef.current;
 
     if (!viewport || !track || viewport.clientWidth <= 0) return;
 
-    const viewportCenter = viewport.scrollLeft + viewport.clientWidth / 2;
-    let nearestIndex = 0;
-    let nearestDistance = Number.POSITIVE_INFINITY;
+    // Ignore the scroll event caused by the equivalent-slide loop reset.
+    if (isRecenteringRef.current) {
+      isRecenteringRef.current = false;
+      return;
+    }
 
-    Array.from(track.children).forEach((child, index) => {
-      const slide = child as HTMLElement;
-      const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
-      const distance = Math.abs(slideCenter - viewportCenter);
+    isScrollSettlingRef.current = true;
+    scheduleScrollEndFallback();
+    setActiveIndex(getNearestSlideIndex(viewport, track));
+  }, [scheduleScrollEndFallback]);
 
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestIndex = index;
+  const handleTouchStart = useCallback(() => {
+    isTouchingRef.current = true;
+    setIsTouching(true);
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    isTouchingRef.current = false;
+    setIsTouching(false);
+
+    if (isScrollSettlingRef.current) {
+      scheduleScrollEndFallback();
+    }
+  }, [scheduleScrollEndFallback]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    // Safari versions that support scrollend give us the exact end of
+    // momentum scrolling. The inactivity fallback covers older WebKit.
+    viewport.addEventListener("scrollend", handleScrollEnd);
+    return () => viewport.removeEventListener("scrollend", handleScrollEnd);
+  }, [handleScrollEnd]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollEndTimeoutRef.current !== null) {
+        window.clearTimeout(scrollEndTimeoutRef.current);
       }
-    });
-
-    if (nearestIndex >= games.length * 2) {
-      const loopedIndex = nearestIndex - games.length;
-      scrollToSlide(loopedIndex, "auto");
-      setActiveIndex(loopedIndex);
-      return;
-    }
-
-    if (nearestIndex < games.length) {
-      const loopedIndex = nearestIndex + games.length;
-      scrollToSlide(loopedIndex, "auto");
-      setActiveIndex(loopedIndex);
-      return;
-    }
-
-    setActiveIndex(nearestIndex);
-  }, [scrollToSlide]);
+    };
+  }, []);
 
   useEffect(() => {
     scrollToSlide(initialSlideIndex, "auto");
@@ -120,7 +210,7 @@ export function HeroGameCarousel({
     if (games.length < 2 || isPaused || prefersReducedMotion) return;
 
     const intervalId = window.setInterval(() => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible" || isScrollSettlingRef.current) return;
       scrollToSlide(activeIndex + 1, "smooth");
     }, AUTOPLAY_INTERVAL_MS);
 
@@ -144,9 +234,9 @@ export function HeroGameCarousel({
           setIsFocused(false);
         }
       }}
-      onTouchStart={() => setIsTouching(true)}
-      onTouchEnd={() => setIsTouching(false)}
-      onTouchCancel={() => setIsTouching(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
     >
       <div className="hero-game-strip" ref={viewportRef} onScroll={handleScroll}>
         <div className="hero-game-track" ref={trackRef}>

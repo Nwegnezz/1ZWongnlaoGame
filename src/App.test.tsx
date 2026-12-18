@@ -62,42 +62,39 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(screen.getByRole("heading", { name: "ใส่ตัวเลือกของวงนี้" })).toBeTruthy();
   });
 
-  it("recenters the Hero strip when manual scrolling reaches the start of its loop", () => {
+  it("waits for manual scrolling to settle before recentering at the start of the loop", () => {
     render(<App />);
 
     const hero = screen.getByRole("region", { name: "เลือกเกม" });
     const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
     const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
     const slides = Array.from(track.children) as HTMLElement[];
-    const scrollTo = vi.fn();
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
     Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
     Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
-    Object.defineProperty(slides[0], "offsetWidth", { configurable: true, value: 280 });
     Object.defineProperty(slides[games.length], "offsetLeft", {
       configurable: true,
       value: 356,
     });
-    Object.defineProperty(slides[games.length], "offsetWidth", {
-      configurable: true,
-      value: 280,
-    });
-    Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
 
     fireEvent.scroll(strip);
 
-    expect(scrollTo).toHaveBeenCalledWith({ left: 296, behavior: "auto" });
+    // A scroll event during a gesture must not reset the track immediately.
+    expect(strip.scrollLeft).toBe(0);
+
+    fireEvent(strip, new Event("scrollend"));
+
+    expect(strip.scrollLeft).toBe(356);
   });
 
-  it("preserves the active game when manual scrolling reaches the end of the loop", () => {
+  it("preserves the active game when manual scrolling settles at the end of the loop", () => {
     render(<App />);
 
     const hero = screen.getByRole("region", { name: "เลือกเกม" });
     const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
     const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
     const slides = Array.from(track.children) as HTMLElement[];
-    const scrollTo = vi.fn();
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
     Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
@@ -105,24 +102,52 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       configurable: true,
       value: 60,
     });
-    Object.defineProperty(slides[games.length * 2 + 1], "offsetWidth", {
-      configurable: true,
-      value: 280,
-    });
     Object.defineProperty(slides[games.length + 1], "offsetLeft", {
       configurable: true,
       value: 356,
     });
-    Object.defineProperty(slides[games.length + 1], "offsetWidth", {
-      configurable: true,
-      value: 280,
-    });
-    Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
 
     fireEvent.scroll(strip);
 
-    expect(scrollTo).toHaveBeenCalledWith({ left: 296, behavior: "auto" });
+    expect(strip.scrollLeft).toBe(0);
+
+    fireEvent(strip, new Event("scrollend"));
+
+    expect(strip.scrollLeft).toBe(356);
   });
+
+  it("uses the scroll inactivity fallback when scrollend is unavailable", () => {
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
+      Object.defineProperty(slides[games.length], "offsetLeft", {
+        configurable: true,
+        value: 356,
+      });
+
+      fireEvent.scroll(strip);
+      expect(strip.scrollLeft).toBe(0);
+
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
+
+      expect(strip.scrollLeft).toBe(356);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
 
   it("automatically advances the Hero strip one card at a time", () => {
     vi.useFakeTimers();
@@ -146,7 +171,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
         vi.advanceTimersByTime(5200);
       });
 
-      expect(scrollTo).toHaveBeenCalledWith({ left: 296, behavior: "smooth" });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 356, behavior: "smooth" });
     } finally {
       vi.useRealTimers();
     }
@@ -180,7 +205,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       act(() => {
         vi.advanceTimersByTime(5200);
       });
-      expect(scrollTo).toHaveBeenCalledWith({ left: 296, behavior: "smooth" });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 356, behavior: "smooth" });
     } finally {
       vi.useRealTimers();
     }

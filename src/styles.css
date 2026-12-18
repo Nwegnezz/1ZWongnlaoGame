@@ -181,6 +181,7 @@ button:focus-visible, a:focus-visible {
   padding: 0;
   scrollbar-width: none;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
   overscroll-behavior-x: contain;
   overscroll-behavior-y: none;
 }
