@@ -152,6 +152,40 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     }
   });
 
+  it("pauses Hero autoplay while the background carousel is hovered", () => {
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+      const scrollTo = vi.fn();
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(slides[games.length], "offsetLeft", { configurable: true, value: 60 });
+      Object.defineProperty(slides[games.length], "offsetWidth", { configurable: true, value: 280 });
+      Object.defineProperty(slides[games.length + 1], "offsetLeft", { configurable: true, value: 356 });
+      Object.defineProperty(slides[games.length + 1], "offsetWidth", { configurable: true, value: 280 });
+      Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
+
+      fireEvent.mouseEnter(hero);
+      act(() => {
+        vi.advanceTimersByTime(5200);
+      });
+      expect(scrollTo).not.toHaveBeenCalled();
+
+      fireEvent.mouseLeave(hero);
+      act(() => {
+        vi.advanceTimersByTime(5200);
+      });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 296, behavior: "smooth" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("disables Hero autoplay when reduced motion is requested", () => {
     const originalMatchMedia = window.matchMedia;
     const matchMediaMock = vi.fn().mockReturnValue({
