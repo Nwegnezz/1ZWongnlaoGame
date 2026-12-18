@@ -47,7 +47,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect((continueButton as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
-    expect(continueButton).toBeDisabled();
+    expect((continueButton as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
 
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "ดื่มน้ำ" } });
