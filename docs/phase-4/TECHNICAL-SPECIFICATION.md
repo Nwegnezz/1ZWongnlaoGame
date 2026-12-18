@@ -99,7 +99,7 @@ This is a recommendation, not an approved visual design. Final composition, exac
 
 - A first-time visitor can identify the product as a shared-phone party game and understand the primary next action within 1–2 seconds.
 - The exact Home headline remains “พร้อมยัง วงนี้ใครจะซวย?”
-- The active Hero supporting copy must describe the currently active game and come from that game's data definition; it must not imply a shared setup flow that is false for another game.
+- The active Hero eyebrow and supporting description must come from the active game's existing data definition and change in sync with its centered card.
 - Do not use “NO SETUP. JUST PLAY.” or equivalent wording that falsely implies no setup for every game.
 - The Hero headline remains static while game-specific eyebrow/description and card emphasis move with the active Hero card.
 - Both game cards remain visible in the Home page content and clearly open their existing games.
@@ -176,11 +176,21 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 ## 10. Acceptance criteria
 
 - [ ] Home retains Hero + Play + Game Cards.
-- [ ] The exact required headline remains present.
-- [ ] Hero clearly represents the 1Z brand and shared group play rather than King's Cup alone.
-- [ ] Supporting copy is accurate for both launch games.
+- [ ] The exact required headline remains present and never changes between carousel slides.
+- [ ] The Hero represents the 1Z game brand through the available game choices rather than one game alone.
+- [ ] The Hero strip renders all available game definitions in order, with the existing cover and title for each game.
+- [ ] The active Hero card's eyebrow and description match the corresponding entry in the data-driven game definitions.
+- [ ] Hero autoplay advances one card at a time, loops continuously in both directions, and stops while the document is hidden.
+- [ ] The Hero pause/resume control stops and restarts autoplay and is keyboard operable.
+- [ ] Hover, keyboard focus, and touch pause autoplay; reduced-motion disables autoplay and smooth scrolling.
+- [ ] Manually scrolling the Hero strip does not introduce page-level horizontal overflow.
+- [ ] Tapping a Hero card opens the matching existing game route.
+- [ ] The Hero CTA remains unchanged and scrolls to the separate Game Cards section.
 - [ ] No misleading “no setup” claim remains.
-- [ ] Both King's Cup and Spin Wheel cards remain present and launch their existing routes.\n- [ ] King's Cup cover is unmistakably a playing card with a crown emblem inside its face.\n- [ ] Spin Wheel cover is unmistakably a segmented circular wheel with a center hub and fixed pointer.\n- [ ] The two cover illustrations have different silhouettes and compositions and are recognizable without reading their titles.
+- [ ] Both King's Cup and Spin Wheel entries remain present in the data-driven Game Cards section and open their existing routes.
+- [ ] King's Cup cover is unmistakably a playing card with a crown emblem inside its face.
+- [ ] Spin Wheel cover is unmistakably a segmented circular wheel with a center hub and fixed pointer.
+- [ ] The two cover illustrations have different silhouettes and compositions and are recognizable without reading their titles.
 - [ ] Game definitions remain data-driven.
 - [ ] The Hero CTA moves to the game choices correctly.
 - [ ] The main action hierarchy is understandable within 1–2 seconds.
@@ -202,29 +212,31 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 
 The owner approved:
 - The Phase 4 Home redesign scope and the high-level **Brand First with Play-First navigation** strategy.
-- The current Hero concept and composition as sufficiently representative of the 1Z brand.
-- The current mobile Hero size and proportions as appropriate.
-- A requirement that the two game covers have distinct, game-specific identities:
+- The requirement that the two game covers have distinct, game-specific identities:
   - King's Cup: a physical playing-card object with a crown emblem inside the card.
   - Spin Wheel: a recognizable circular segmented wheel with a center hub and fixed pointer.
 
 The two card illustrations in the current Figma draft are superseded. Because the Figma artwork could not be edited within the available Starter-plan tool quota, the owner explicitly instructed on 2026-12-18 to implement the approved static cover direction directly in code. The Figma draft remains unchanged and is not the implementation source for these covers.
 
-The code authorization is limited to the two static Home cover illustrations and their Home-only presentation styles/tests. It does **not** authorize:
-- Implementation of the remaining Home redesign scope.
+On 2026-12-18, the owner rejected the earlier static group-touch Hero artwork and approved a replacement Hero-only direction:
+- Keep “พร้อมยัง วงนี้ใครจะซวย?” static across all slides.
+- Place a horizontal strip of game cards below the Hero copy, each using the existing cover art and game title.
+- Automatically advance through the data-driven game list and loop; update the Hero eyebrow and description from the active game's existing data.
+- Tapping a Hero card opens that game's existing route; the original Hero CTA remains unchanged and scrolls to the separate Game Cards section.
+- Redesign Hero sizing for both Mobile and Desktop as required by the new composition.
+- Autoplay is an explicit exception to the repository's general no-decorative-autoplay rule, limited to this meaningful game-choice strip. Provide a pause/resume control, pause on hover/focus/touch, pause while the document is hidden, and disable autoplay/smooth movement for reduced-motion users.
+- Manual horizontal touch/trackpad scrolling remains available.
+
+This authorization includes only the Hero carousel component, Hero copy binding, Hero-specific responsive presentation, pause/motion behavior, focused tests, and Phase 4 documentation. It does **not** authorize:
+- Restyling the separate Game Cards section, Header, or Footer.
 - Changes to global Design System tokens.
-- Changes to King's Cup or Spin Wheel screens, mechanics, rules, or routes.
+- Changes to King's Cup or Spin Wheel screens, mechanics, rules, setup, persistence, or route behavior.
 - Merge, release, or changes to PR #1 / PR #3.
 
 ### Remaining design and implementation approval
 
-Before expanding production work beyond the two cover illustrations, the owner must review and explicitly approve:
-1. The exact supporting copy.
-2. The game-card surface/color treatment and measured contrast.
-3. The complete Desktop and Mobile compositions.
-4. Remaining Hero, header, CTA, footer, and responsive refinements.
-5. The finalized Home acceptance criteria and UAT checklist.
+Remaining Home work outside the approved Hero scope—such as Header, Footer, the separate Game Cards section, and other full-page redesign decisions—still requires separate owner review and approval. The Hero carousel implementation itself requires code checks and owner visual UAT on the target Mobile and Desktop viewports before sign-off.
 
-The two code-rendered cover illustrations in this branch still require normal code review and owner visual review; this implementation does not count as UAT approval.
+The code-rendered game covers and the new Hero carousel still require normal code review and owner visual UAT; implementation and automated assertions do not count as UAT approval.
 
 Do not merge, tag, release, or change PR #1 / PR #3 as part of this planning task.
