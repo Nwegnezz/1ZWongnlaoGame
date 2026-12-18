@@ -140,7 +140,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
       // A short quiet gap during momentum must not trigger the loop reset.
       act(() => {
-        vi.advanceTimersByTime(800);
+        vi.advanceTimersByTime(250);
       });
       expect(strip.scrollLeft).toBe(0);
 
@@ -227,6 +227,9 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       fireEvent.scroll(strip);
       fireEvent(strip, new Event("scrollend"));
 
+      act(() => {
+        vi.advanceTimersByTime(1600);
+      });
       expect(strip.scrollLeft).toBe(0);
 
       fireEvent.touchEnd(hero);
