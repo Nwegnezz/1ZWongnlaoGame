@@ -3,6 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { games } from "./data/games";
 
+function getGameSection() {
+  return document.querySelector(".games-section") as HTMLElement;
+}
+
+function getGameLaunchButton(title: string) {
+  return within(getGameSection()).getByRole("button", { name: `เปิดเกม ${title}` });
+}
+
 describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -12,8 +20,8 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   it("shows the home headline and both launch games", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: /พร้อมยัง.*วงนี้ใครจะซวย/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "เปิดเกม King's Cup" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" })).toBeTruthy();
+    expect(getGameLaunchButton("King's Cup")).toBeTruthy();
+    expect(getGameLaunchButton("Spin Wheel")).toBeTruthy();
   });
 
   it("shows a data-driven Hero card strip and updates game copy with the active card", () => {
@@ -24,19 +32,17 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
     const slides = Array.from(track.children) as HTMLElement[];
 
-    expect(within(hero).getAllByRole("button")).toHaveLength(
-      games.length + (games.length > 1 ? 1 : 0),
-    );
+    expect(within(hero).getAllByRole("button")).toHaveLength(games.length * (games.length > 1 ? 3 : 1));
     const heroCopy = document.querySelector(".hero-copy") as HTMLElement;
     expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
     expect(within(heroCopy).getByText(games[0].description)).toBeTruthy();
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
     Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 296 });
-    Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
-    Object.defineProperty(slides[0], "offsetWidth", { configurable: true, value: 280 });
-    Object.defineProperty(slides[1], "offsetLeft", { configurable: true, value: 356 });
-    Object.defineProperty(slides[1], "offsetWidth", { configurable: true, value: 280 });
+    Object.defineProperty(slides[games.length], "offsetLeft", { configurable: true, value: 60 });
+    Object.defineProperty(slides[games.length], "offsetWidth", { configurable: true, value: 280 });
+    Object.defineProperty(slides[games.length + 1], "offsetLeft", { configurable: true, value: 356 });
+    Object.defineProperty(slides[games.length + 1], "offsetWidth", { configurable: true, value: 280 });
 
     fireEvent.scroll(strip);
 
@@ -49,7 +55,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     render(<App />);
 
     const hero = screen.getByRole("region", { name: "เลือกเกม" });
-    fireEvent.click(within(hero).getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(within(hero).getAllByRole("button", { name: "เปิดเกม Spin Wheel" })[0]);
 
     expect(screen.getByRole("heading", { name: "ใส่ตัวเลือกของวงนี้" })).toBeTruthy();
   });
@@ -65,10 +71,10 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       const scrollTo = vi.fn();
 
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-      Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
-      Object.defineProperty(slides[0], "offsetWidth", { configurable: true, value: 280 });
-      Object.defineProperty(slides[1], "offsetLeft", { configurable: true, value: 356 });
-      Object.defineProperty(slides[1], "offsetWidth", { configurable: true, value: 280 });
+      Object.defineProperty(slides[games.length], "offsetLeft", { configurable: true, value: 60 });
+      Object.defineProperty(slides[games.length], "offsetWidth", { configurable: true, value: 280 });
+      Object.defineProperty(slides[games.length + 1], "offsetLeft", { configurable: true, value: 356 });
+      Object.defineProperty(slides[games.length + 1], "offsetWidth", { configurable: true, value: 280 });
       Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
 
       act(() => {
@@ -117,14 +123,14 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   it("shows distinct King's Cup card and Spin Wheel cover artwork", () => {
     render(<App />);
 
-    const kingsCup = screen.getByRole("button", { name: "เปิดเกม King's Cup" });
+    const kingsCup = getGameLaunchButton("King's Cup");
     const playingCard = kingsCup.querySelector(".game-card-cover--playing-card");
     expect(playingCard).toBeTruthy();
     expect(playingCard?.getAttribute("aria-hidden")).toBe("true");
     expect(playingCard?.querySelector(".game-cover__card-face")).toBeTruthy();
     expect(playingCard?.querySelector(".game-cover__crown")).toBeTruthy();
 
-    const spinWheel = screen.getByRole("button", { name: "เปิดเกม Spin Wheel" });
+    const spinWheel = getGameLaunchButton("Spin Wheel");
     const wheelArtwork = spinWheel.querySelector(".game-card-cover--spinning-wheel");
     expect(wheelArtwork).toBeTruthy();
     expect(wheelArtwork?.getAttribute("aria-hidden")).toBe("true");
