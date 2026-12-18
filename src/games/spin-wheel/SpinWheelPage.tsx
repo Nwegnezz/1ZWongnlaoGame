@@ -13,6 +13,7 @@ import "./spin-wheel.css";
 const SEGMENT_COLORS = ["#F2EBDD", "#E4B64F", "#B95740", "#777A53", "#E7DDC8"] as const;
 
 type WheelView = "setup" | "wheel";
+type WheelEntryDraft = { id: number; value: string };
 
 function createWheelGradient(entryCount: number): string {
   const angle = 360 / entryCount;
@@ -85,7 +86,10 @@ function createWinnerPath(winnerIndex: number, entryCount: number): string {
 
 export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const initialStorage = useMemo(() => loadWheelEntries(), []);
-  const [entries, setEntries] = useState<string[]>(initialStorage.entries);
+  const nextEntryIdRef = useRef(0);
+  const [entries, setEntries] = useState<WheelEntryDraft[]>(() => (
+    initialStorage.entries.map((value) => ({ id: nextEntryIdRef.current++, value }))
+  ));
   const [storageAvailable, setStorageAvailable] = useState(initialStorage.storageAvailable);
   const [view, setView] = useState<WheelView>("setup");
   const [rotation, setRotation] = useState(0);
@@ -96,7 +100,8 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const spinTimeoutRef = useRef<number | null>(null);
   const spinRoundRef = useRef(0);
 
-  const validation = useMemo(() => validateWheelEntries(entries), [entries]);
+  const entryValues = useMemo(() => entries.map((entry) => entry.value), [entries]);
+  const validation = useMemo(() => validateWheelEntries(entryValues), [entryValues]);
   const wheelGradient = useMemo(() => (
     entries.length >= 2 ? createWheelGradient(entries.length) : ""
   ), [entries.length]);
@@ -105,14 +110,14 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const winnerPath = useMemo(() => (
     winnerIndex === null ? "" : createWinnerPath(winnerIndex, entries.length)
   ), [winnerIndex, entries.length]);
-  const winner = winnerIndex === null ? null : entries[winnerIndex] ?? null;
+  const winner = winnerIndex === null ? null : entryValues[winnerIndex] ?? null;
   const winnerTextSize = winner ? Math.max(12, 17 - Math.max(0, getWheelEntryGraphemeCount(winner) - 12) * 0.15) : undefined;
 
   useEffect(() => {
     if (!validation.valid) return;
-    const saved = saveWheelEntries(entries);
+    const saved = saveWheelEntries(entryValues);
     setStorageAvailable((current) => current === saved ? current : saved);
-  }, [entries, validation.valid]);
+  }, [entryValues, validation.valid]);
 
   useEffect(() => () => {
     if (spinTimeoutRef.current !== null) {
@@ -120,21 +125,24 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     }
   }, []);
 
-  const addEntry = () => setEntries((current) => [...current, ""]);
+  const addEntry = () => setEntries((current) => [
+    ...current,
+    { id: nextEntryIdRef.current++, value: "" }
+  ]);
 
-  const updateEntry = (index: number, value: string) => {
-    setEntries((current) => current.map((entry, entryIndex) => (
-      entryIndex === index ? value : entry
+  const updateEntry = (id: number, value: string) => {
+    setEntries((current) => current.map((entry) => (
+      entry.id === id ? { ...entry, value } : entry
     )));
   };
 
-  const removeEntry = (index: number) => {
-    setEntries((current) => current.filter((_, entryIndex) => entryIndex !== index));
+  const removeEntry = (id: number) => {
+    setEntries((current) => current.filter((entry) => entry.id !== id));
   };
 
   const openWheel = () => {
     if (!validation.valid) return;
-    setEntries((current) => current.map(normalizeWheelEntry));
+    setEntries((current) => current.map((entry) => ({ ...entry, value: normalizeWheelEntry(entry.value) })));
     setWinnerIndex(null);
     setAnnouncement("");
     setRotation(0);
@@ -167,8 +175,8 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const startSpin = () => {
     if (isSpinning || entries.length < 2 || pendingWinnerRef.current !== null) return;
 
-    const selected = selectWheelWinnerIndex(entries.length);
-    const targetRotation = getWheelTargetRotation(rotation, selected, entries.length);
+    const selected = selectWheelWinnerIndex(entryValues.length);
+    const targetRotation = getWheelTargetRotation(rotation, selected, entryValues.length);
     pendingWinnerRef.current = selected;
     setWinnerIndex(null);
     setAnnouncement("");
@@ -220,11 +228,11 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
           <div className="spin-wheel-entry-list">
             {entries.map((entry, index) => {
               const error = validation.errors[index];
-              const count = getWheelEntryGraphemeCount(entry);
-              const inputId = "spin-wheel-entry-" + (index + 1);
+              const count = getWheelEntryGraphemeCount(entry.value);
+              const inputId = `spin-wheel-entry-${index + 1}`;
 
               return (
-                <div className="spin-wheel-entry-row" key={index}>
+                <div className="spin-wheel-entry-row" key={entry.id}>
                   <label className="spin-wheel-entry-number" htmlFor={inputId}>
                     {String(index + 1).padStart(2, "0")}
                   </label>
@@ -232,15 +240,15 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
                     <input
                       id={inputId}
                       type="text"
-                      value={entry}
-                      onChange={(event) => updateEntry(index, event.currentTarget.value)}
-                      placeholder={"ตัวเลือกที่ " + (index + 1)}
+                      value={entry.value}
+                      onChange={(event) => updateEntry(entry.id, event.currentTarget.value)}
+                      placeholder={`ตัวเลือกที่ ${index + 1}`}
                       aria-invalid={Boolean(error)}
-                      aria-describedby={inputId + "-meta"}
+                      aria-describedby={`${inputId}-meta`}
                       autoComplete="off"
                       spellCheck={false}
                     />
-                    <div className={"spin-wheel-entry-meta" + (error ? " has-error" : "")} id={inputId + "-meta"}>
+                    <div className={`spin-wheel-entry-meta${error ? " has-error" : ""}`} id={`${inputId}-meta`}>
                       <span>{error ?? "ใส่ได้ไม่เกิน 40 ตัวอักษร"}</span>
                       <span className="spin-wheel-character-count">{count}/40</span>
                     </div>
@@ -248,8 +256,8 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
                   <button
                     type="button"
                     className="spin-wheel-remove-button"
-                    onClick={() => removeEntry(index)}
-                    aria-label={"ลบตัวเลือก " + (index + 1)}
+                    onClick={() => removeEntry(entry.id)}
+                    aria-label={`ลบตัวเลือก ${index + 1}`}
                   >
                     ลบ
                   </button>
