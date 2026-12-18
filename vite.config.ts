@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["1z-mark.svg"],
+      includeAssets: ["1z-mark.svg", "apple-touch-icon.png"],
       manifest: {
         name: "1Z วงเหล้า",
         short_name: "1Z",
@@ -24,6 +24,11 @@ export default defineConfig({
           sizes: "any",
           type: "image/svg+xml",
           purpose: "any maskable"
+        }, {
+          src: "/apple-touch-icon.png",
+          sizes: "180x180",
+          type: "image/png",
+          purpose: "any"
         }]
       },
       workbox: {
