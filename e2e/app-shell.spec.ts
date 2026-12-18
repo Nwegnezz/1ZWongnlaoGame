@@ -24,7 +24,11 @@ test("home cards open the game shell and the exit confirmation works", async ({
   await expect(page.getByRole("button", { name: "เปิดเกม King's Cup" })).toBeVisible();
   await expect(page.getByRole("button", { name: "เปิดเกม Spin Wheel" })).toBeVisible();
   await page.getByRole("button", { name: "เปิดเกม King's Cup" }).click();
-  await expect(page.getByRole("heading", { name: "King's Cup" })).toBeVisible();
+  await expect(page.getByTestId("playing-card")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ส่งมือถือให้คนถัดไป" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /จั่วไพ่/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /ไพ่คว่ำ/ }).click();
+  await expect(page.locator(".playing-card")).toHaveClass(/is-flipped/);
   await page.getByRole("button", { name: "กลับหน้าแรก" }).click();
 
   const dialog = page.getByRole("alertdialog");
