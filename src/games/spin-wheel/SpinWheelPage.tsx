@@ -94,6 +94,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const [announcement, setAnnouncement] = useState("");
   const pendingWinnerRef = useRef<number | null>(null);
   const spinTimeoutRef = useRef<number | null>(null);
+  const spinRoundRef = useRef(0);
 
   const validation = useMemo(() => validateWheelEntries(entries), [entries]);
   const wheelGradient = useMemo(() => (
@@ -105,6 +106,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     winnerIndex === null ? "" : createWinnerPath(winnerIndex, entries.length)
   ), [winnerIndex, entries.length]);
   const winner = winnerIndex === null ? null : entries[winnerIndex] ?? null;
+  const winnerTextSize = winner ? Math.max(12, 17 - Math.max(0, getWheelEntryGraphemeCount(winner) - 12) * 0.15) : undefined;
 
   useEffect(() => {
     if (!validation.valid) return;
@@ -158,7 +160,8 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     }
     setWinnerIndex(selected);
     setIsSpinning(false);
-    setAnnouncement("ผลที่ได้คือ " + entries[selected]);
+    spinRoundRef.current += 1;
+    setAnnouncement("ผลการหมุนครั้งที่ " + spinRoundRef.current + ": " + entries[selected]);
   };
 
   const startSpin = () => {
@@ -177,7 +180,8 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
       pendingWinnerRef.current = null;
       setWinnerIndex(selected);
       setIsSpinning(false);
-      setAnnouncement("ผลที่ได้คือ " + entries[selected]);
+      spinRoundRef.current += 1;
+      setAnnouncement("ผลการหมุนครั้งที่ " + spinRoundRef.current + ": " + entries[selected]);
       return;
     }
 
@@ -336,7 +340,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
                     : "แตะตรงกลางเพื่อหมุนวงล้อ"
               }
             >
-              <span className="spin-wheel-center-result">
+              <span className="spin-wheel-center-result" style={winner ? { fontSize: winnerTextSize } : undefined}>
                 {isSpinning ? "กำลังหมุน" : winner ?? "1Z"}
               </span>
               <span className="spin-wheel-center-action">
