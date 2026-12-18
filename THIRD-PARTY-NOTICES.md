@@ -14,4 +14,4 @@
 - License: SIL Open Font License 1.1 (OFL-1.1)
 - Source: https://github.com/cadsondemak/Anuphan
 
-The font assets are distributed with their respective package licenses. Refer to the package contents in `node_modules` and the upstream repositories for the full license text.
+The full SIL Open Font License 1.1 text and both copyright notices are included at [public/licenses/OFL-1.1.txt](public/licenses/OFL-1.1.txt). The same license file is copied to the public build output.
