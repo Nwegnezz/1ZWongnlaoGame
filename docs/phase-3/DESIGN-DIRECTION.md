@@ -19,18 +19,23 @@ The wheel must make user-entered options feel like physical parts of one shared 
 ## Layout proposal
 
 ### Setup state
-- A focused editor for the user's own options.
-- Each option appears as a simple editable row with a remove action.
-- A single add-option affordance.
-- A compact preview or segment-count summary may show how many equal slices will be created.
-- The next-step action is outside the wheel because setup is a distinct state; it must not become a second spin control on the playing screen.
+- A distinct setup screen appears before the wheel.
+- Restore the option list saved on the same device and allow the group to add, edit, and remove rows.
+- Each option appears as a simple editable row with a remove action; the list itself can scroll vertically.
+- Provide one clear add-option affordance and a continue action that is enabled only when at least two valid unique entries exist.
+- Enforce 40 user-perceived characters per entry, reject blank and duplicate text, and show validation without silently truncating content.
+- Do not impose a product-level maximum row count. Because browser/device resources are finite, handle exceptional storage or rendering limits explicitly rather than pretending capacity is infinite.
+- A compact count/preview may communicate how many equal segments will be created.
+- The continue action belongs to setup. It must not become a second spin control on the wheel screen.
 
 ### Wheel state
 - One prominent wheel, sized for the iPhone portrait viewport.
+- Create exactly one equal-angle segment for every valid user entry; no outcome is weighted by text length or position.
 - The fixed pointer sits above the wheel.
 - One central button is the only action that starts a spin.
 - The same central button changes its visual label/state after the first result but remains the same interaction target.
-- A small edit-options control may return to setup; it must be visually secondary and clearly distinct from the spin target.
+- A small edit-options control returns to the separate setup screen; it must be visually secondary and clearly distinct from the spin target.
+- For large entry counts, segment lettering may become too small to read. Do not force tiny labels into every wedge; keep segments visually distinct and show the complete selected text in the wheel center after stopping.
 - The complete result is displayed in the wheel center after the wheel stops.
 
 ## Motion proposal
@@ -50,7 +55,15 @@ The wheel must make user-entered options feel like physical parts of one shared 
 
 ## Review questions for the owner
 
-- Is the proposed printed 1Z wheel direction right, or should the wheel be flatter and more minimal?
-- Should all labels appear directly in each segment, or should segments use compact labels with the full result shown in the center after stopping?
-- Is a separate setup state acceptable, with a secondary “แก้ตัวเลือก” route from the wheel screen?
+Product behavior already confirmed:
+- Minimum 2 entries, no product-imposed maximum.
+- 40 user-perceived characters per entry.
+- Reject duplicate entries after trimming and Unicode normalization.
+- Save and restore the option list locally on the same device.
+- Separate setup screen with a secondary “แก้ตัวเลือก” route from the wheel screen.
+- Sound and vibration remain deferred.
+
+Visual choices still awaiting owner approval:
+- Is the printed 1Z wheel direction right, or should the wheel be flatter and more minimal?
+- Should segment faces show compact labels only when space permits, or use visual markers while the full selected text appears in the center?
 
