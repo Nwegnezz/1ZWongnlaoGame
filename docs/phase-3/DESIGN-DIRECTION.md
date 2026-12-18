@@ -64,5 +64,6 @@ The wheel must make user-entered options feel like physical parts of one shared 
 
 ## Remaining design detail for owner review
 
-- Confirm exact setup-to-wheel transition copy and the secondary edit-options label during design review.
+- Setup-to-wheel action label: **“ไปที่วงล้อ”**.
+- Secondary edit-options label on the wheel screen: **“แก้ตัวเลือก”**.
 
