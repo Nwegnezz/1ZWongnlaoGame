@@ -34,14 +34,14 @@ Let a group quickly write its own set of outcomes, hand the same phone around, a
 4. Let players paste a multiline list in one action. Each non-empty line becomes one candidate entry; blank lines are ignored and leading numbering/bullet markers are removed.
 5. Preview every parsed entry before committing. Allow the owner to append to the current list or replace it, and to edit or remove invalid candidates.
 6. Keep the existing one-at-a-time editor available alongside bulk paste.
-4. Require at least two valid, non-empty, unique entries before continuing.
-5. Enforce the 40-grapheme limit without silently truncating text.
-6. Save the valid option list locally. If storage is unavailable or quota is reached, keep the current in-memory setup usable and communicate that it cannot be saved for a later visit.
-7. Continue to the wheel screen, which builds one equal-angle segment per valid entry.
-8. Tap the center to start one spin. While spinning, prevent another activation.
-9. When the wheel stops, keep the winning segment aligned with a fixed pointer and highlight it. Show the complete winning text in the wheel's center/result treatment.
-10. Tap the same central control again to spin again. All configured entries remain eligible, including the previous winner.
-11. Use the secondary edit-options control to return to setup. Saving changes updates the wheel when the group continues again.
+7. Require at least two valid, non-empty, unique entries before continuing.
+8. Enforce the 40-visible-grapheme limit without silently truncating text.
+9. Save the valid option list locally. If storage is unavailable or quota is reached, keep the current in-memory setup usable and communicate that it cannot be saved for a later visit.
+10. Continue to the wheel screen, which builds one equal-angle segment per valid entry.
+11. Tap the center to start one spin. While spinning, prevent another activation.
+12. When the wheel stops, keep the winning segment aligned with a fixed pointer and highlight it. Show the complete winning text in the wheel's center/result treatment.
+13. Tap the same central control again to spin again. All configured entries remain eligible, including the previous winner.
+14. Use the secondary edit-options control to return to setup. Saving changes updates the wheel when the group continues again.
 
 ## 4. Wheel and selection behavior
 

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   getWheelEntryGraphemeCount,
   getWheelTargetRotation,
-  parseWheelBulkEntries,
   normalizeWheelEntry,
+  parseWheelBulkEntries,
   selectWheelWinnerIndex,
   validateWheelEntries
 } from "./model";
@@ -28,7 +28,7 @@ describe("Spin Wheel entry validation", () => {
 
   it("splits bulk text by newlines, skips blank lines and strips list prefixes", () => {
     expect(parseWheelBulkEntries(
-      "1. ดื่ม 1 อึก\\r\\n2) คนซ้ายมือดื่ม 2 อึก\\n\\n- เลือกเพื่อนมาดื่มด้วย\\n• ทั้งวงยกแก้ว"
+      "1. ดื่ม 1 อึก\r\n2) คนซ้ายมือดื่ม 2 อึก\n\n- เลือกเพื่อนมาดื่มด้วย\n• ทั้งวงยกแก้ว"
     )).toEqual([
       "ดื่ม 1 อึก",
       "คนซ้ายมือดื่ม 2 อึก",
@@ -38,12 +38,12 @@ describe("Spin Wheel entry validation", () => {
   });
 
   it("does not split words or punctuation inside a task", () => {
-    expect(parseWheelBulkEntries("เลือกเพื่อน 1 คน - แล้วให้ดื่ม\\nรอดตัว!"))
+    expect(parseWheelBulkEntries("เลือกเพื่อน 1 คน - แล้วให้ดื่ม\nรอดตัว!"))
       .toEqual(["เลือกเพื่อน 1 คน - แล้วให้ดื่ม", "รอดตัว!"]);
   });
 
   it("returns no entries for blank-only pasted text", () => {
-    expect(parseWheelBulkEntries("\\n  \\n\\n")).toEqual([]);
+    expect(parseWheelBulkEntries("\n  \n\n")).toEqual([]);
   });
 
   it("requires at least two non-empty unique entries", () => {

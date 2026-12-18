@@ -68,7 +68,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     fireEvent.change(screen.getByLabelText("02"), { target: { value: "สอง" } });
 
     fireEvent.change(screen.getByLabelText("วางภารกิจของวงนี้"), {
-      target: { value: "1. สาม\\n\\n- สี่" }
+      target: { value: "1. สาม\n\n- สี่" }
     });
     fireEvent.click(screen.getByRole("button", { name: "ตรวจและแยกรายการ" }));
 
@@ -93,7 +93,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     fireEvent.change(screen.getByLabelText("02"), { target: { value: "สอง" } });
 
     fireEvent.change(screen.getByLabelText("วางภารกิจของวงนี้"), {
-      target: { value: "หนึ่ง\\nสาม" }
+      target: { value: "หนึ่ง\nสาม" }
     });
     fireEvent.click(screen.getByRole("button", { name: "ตรวจและแยกรายการ" }));
 
@@ -117,7 +117,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     fireEvent.change(screen.getByLabelText("02"), { target: { value: "เดิมสอง" } });
 
     fireEvent.change(screen.getByLabelText("วางภารกิจของวงนี้"), {
-      target: { value: "ใหม่หนึ่ง\\nใหม่สอง" }
+      target: { value: "ใหม่หนึ่ง\nใหม่สอง" }
     });
     fireEvent.click(screen.getByRole("button", { name: "ตรวจและแยกรายการ" }));
     fireEvent.click(screen.getByLabelText("แทนที่ทั้งหมด"));

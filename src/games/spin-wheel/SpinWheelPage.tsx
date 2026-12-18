@@ -302,7 +302,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
                 setBulkPreviewItems([]);
                 setBulkMessage("");
               }}
-              placeholder={"1. ดื่ม 1 อึก\\n2. คนซ้ายมือดื่ม 2 อึก\\n- เลือกเพื่อนมาดื่มด้วย"}
+              placeholder={"1. ดื่ม 1 อึก\n2. คนซ้ายมือดื่ม 2 อึก\n- เลือกเพื่อนมาดื่มด้วย"}
               rows={5}
               spellCheck={false}
               aria-describedby="spin-wheel-bulk-help"
