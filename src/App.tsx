@@ -3,6 +3,7 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { LandscapeNotice } from "./components/LandscapeNotice";
 import { RuntimeDiagnostics } from "./components/RuntimeDiagnostics";
 import { getGameById, type GameId } from "./data/games";
+import { KingsCupPage } from "./games/kings-cup/KingsCupPage";
 import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
 import { gamePath, parseRoute, type AppRoute } from "./route";
@@ -40,13 +41,16 @@ export default function App() {
   };
 
   const activeGame = route.page === "game" ? getGameById(route.gameId) : undefined;
+  const onBackToHome = () => setShowExitConfirm(true);
 
   return (
     <div className="app-root">
       <RuntimeDiagnostics />
       <LandscapeNotice />
-      {activeGame ? (
-        <GamePage game={activeGame} onBack={() => setShowExitConfirm(true)} />
+      {activeGame?.id === "kings-cup" ? (
+        <KingsCupPage onBack={onBackToHome} />
+      ) : activeGame ? (
+        <GamePage game={activeGame} onBack={onBackToHome} />
       ) : (
         <HomePage onOpenGame={openGame} />
       )}
