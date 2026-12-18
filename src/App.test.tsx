@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { games } from "./data/games";
 
 describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   beforeEach(() => {
@@ -15,17 +16,101 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" })).toBeTruthy();
   });
 
-  it("shows the shared-phone group touch illustration in the Home Hero", () => {
+  it("shows a data-driven Hero card strip and updates game copy with the active card", () => {
     render(<App />);
 
-    const heroArtwork = document.querySelector(".hero-group-art");
-    expect(heroArtwork).toBeTruthy();
-    expect(heroArtwork?.getAttribute("aria-hidden")).toBe("true");
-    expect(heroArtwork?.querySelector(".hero-phone-body")).toBeTruthy();
-    expect(heroArtwork?.querySelector(".hero-phone-screen")).toBeTruthy();
-    expect(heroArtwork?.querySelectorAll(".hero-touch-finger")).toHaveLength(4);
-    expect(heroArtwork?.querySelectorAll(".hero-fingertip")).toHaveLength(4);
-    expect(heroArtwork?.querySelector(".hero-card")).toBeNull();
+    const hero = screen.getByRole("region", { name: "เลือกเกม" });
+    const strip = hero as HTMLDivElement;
+    const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+    const slides = Array.from(track.children) as HTMLElement[];
+
+    expect(within(hero).getAllByRole("button")).toHaveLength(
+      games.length + (games.length > 1 ? 1 : 0),
+    );
+    expect(screen.getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
+    expect(screen.getByText(games[0].description)).toBeTruthy();
+
+    Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 296 });
+    Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
+    Object.defineProperty(slides[0], "offsetWidth", { configurable: true, value: 280 });
+    Object.defineProperty(slides[1], "offsetLeft", { configurable: true, value: 356 });
+    Object.defineProperty(slides[1], "offsetWidth", { configurable: true, value: 280 });
+
+    fireEvent.scroll(strip);
+
+    expect(screen.getByText(games[1].eyebrow)).toBeTruthy();
+    expect(screen.getByText(games[1].description)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
+  });
+
+  it("opens the matching game when a Hero game card is tapped", () => {
+    render(<App />);
+
+    const hero = screen.getByRole("region", { name: "เลือกเกม" });
+    fireEvent.click(within(hero).getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+
+    expect(screen.getByRole("heading", { name: "ใส่ตัวเลือกของวงนี้" })).toBeTruthy();
+  });
+
+  it("automatically advances the Hero strip one card at a time", () => {
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+      const strip = screen.getByRole("region", { name: "เลือกเกม" }) as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+      const scrollTo = vi.fn();
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(slides[0], "offsetLeft", { configurable: true, value: 60 });
+      Object.defineProperty(slides[0], "offsetWidth", { configurable: true, value: 280 });
+      Object.defineProperty(slides[1], "offsetLeft", { configurable: true, value: 356 });
+      Object.defineProperty(slides[1], "offsetWidth", { configurable: true, value: 280 });
+      Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
+
+      act(() => {
+        vi.advanceTimersByTime(5200);
+      });
+
+      expect(scrollTo).toHaveBeenCalledWith({ left: 296, behavior: "smooth" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("disables Hero autoplay when reduced motion is requested", () => {
+    const originalMatchMedia = window.matchMedia;
+    const matchMediaMock = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: matchMediaMock,
+    });
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+      const strip = screen.getByRole("region", { name: "เลือกเกม" }) as HTMLDivElement;
+      const scrollTo = vi.fn();
+      Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
+
+      act(() => {
+        vi.advanceTimersByTime(10_400);
+      });
+
+      expect(scrollTo).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        value: originalMatchMedia,
+      });
+    }
   });
 
   it("shows distinct King's Cup card and Spin Wheel cover artwork", () => {
