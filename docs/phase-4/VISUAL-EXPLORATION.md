@@ -1,6 +1,6 @@
 # Phase 4 — Home Visual Exploration
 
-**Status:** Editable visual proposal — Hero concept and mobile Hero proportions approved; game-cover artwork revision required following owner decision on 2026-12-18.  
+**Status:** Editable visual proposal — Hero concept and mobile Hero proportions approved. The owner authorized direct code implementation of the two game covers on 2026-12-18; the existing Figma cover artwork remains untouched and superseded.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Related design direction:** `docs/phase-4/DESIGN-DIRECTION.md`  
 **Planning branch:** `feature/phase-4-home-redesign-planning`
@@ -112,23 +112,23 @@ These cover images are static representations on the Home page only; no gameplay
 
 ## 8. Current implementation status and limitation
 
-The Figma file still contains the first-pass generic crown and circular-arrow marks for the game cards. They do not satisfy the owner's latest cover-art direction and are explicitly superseded. The Figma MCP call limit on the Starter plan prevented the card artwork from being edited in this session. Do not treat the current card graphics as complete or approved.
+The Figma file still contains the first-pass generic crown and circular-arrow marks for the game cards. They do not satisfy the owner's latest cover-art direction and are explicitly superseded. The Figma MCP call limit on the Starter plan prevented the card artwork from being edited in this session. The owner then instructed direct implementation in code instead of waiting for a Figma edit.
 
 Figma: https://www.figma.com/design/trWefj9fZwSSerJfSXBLkz
 
-The revised cover artwork and a fresh composition review remain outstanding. Production code remains unchanged.
+The implementation branch `feature/phase-4-home-card-artwork` now contains two original inline SVG cover illustrations: a physical card with an internal crown for King's Cup, and a segmented wheel with a hub and fixed pointer for Spin Wheel. The Figma draft remains unchanged. The code covers are static Home artwork only; no gameplay, routes, setup, or mechanics are changed. Their visual rendering and responsive layout still require review and owner UAT.
 
 ## 7. Review limitations and next approval gate
 
-The Figma file and its frames were created successfully. A final visual screenshot review could not be completed in this session because the Figma Starter plan's MCP call limit was reached. Therefore, do not treat this document as a claim that all visual defects have been checked or that the design has passed UAT.
+The Figma file and its frames were created successfully. A final visual screenshot review could not be completed because the Figma Starter plan's MCP call limit was reached. The code implementation therefore uses the owner's written, explicit art direction and must not be represented as a Figma-reviewed design or as having passed visual UAT.
 
-The owner has approved the Hero concept and mobile Hero size. Remaining visual approval:
-1. Revised King's Cup playing-card cover with an internal crown emblem.
-2. Revised Spin Wheel cover with a clearly segmented wheel, center hub, and fixed pointer.
+The owner has approved the Hero concept and mobile Hero size and authorized only the two cover illustrations to be implemented directly in code. Remaining review and UAT items:
+1. Visual review of the code-rendered King's Cup playing-card cover with its internal crown.
+2. Visual review of the code-rendered Spin Wheel with segments, a center hub, and a fixed pointer.
 3. Exact supporting copy.
-4. Desktop and mobile composition after the game-cover revisions.
+4. Desktop and mobile composition.
 5. Contrast-safe card surface and text treatments.
 6. Whether the full cards are sufficiently discoverable on the initial mobile viewport.
 7. Footer content and necessity.
 
-After the revised artwork is available, update this document and the Home UAT Checklist. No production code, global Design System token, game screen, route, or game mechanic may be changed under this visual exploration alone.
+The Home UAT Checklist remains the validation source. Do not treat a passing code test or the implementation itself as owner UAT. No global Design System token, game screen, route, or game mechanic may be changed under this narrow authorization.
