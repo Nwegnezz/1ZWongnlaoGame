@@ -125,7 +125,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
     startNextRound,
   } = useFingerPickerGame();
 
-  const surfaceRef = useRef<HTMLFieldSetElement>(null);
+  const surfaceRef = useRef<HTMLElement>(null);
   const pointerContactIdsRef = useRef(new Map<number, string>());
   const markerElementsRef = useRef(new Map<string, HTMLSpanElement>());
   const nextContactIdRef = useRef(0);
@@ -150,7 +150,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   }, []);
 
   const handlePointerDown = useCallback(
-    (event: ReactPointerEvent<HTMLFieldSetElement>) => {
+    (event: ReactPointerEvent<HTMLElement>) => {
       if (isResult || typeof window.PointerEvent === "undefined") {
         return;
       }
@@ -402,12 +402,12 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
           )}
 
           <div className="finger-picker-surface-wrap">
-            <fieldset
+            <section
               ref={surfaceRef}
               className="finger-picker-surface"
               onPointerDown={handlePointerDown}
+              aria-label="พื้นที่เล่น Finger Picker"
             >
-              <legend className="finger-picker-sr-only">พื้นที่เล่น Finger Picker</legend>
               <div className="finger-picker-surface-registration" aria-hidden="true">
                 <span />
                 <span />
@@ -468,7 +468,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                   task={task}
                 />
               )}
-            </fieldset>
+            </section>
           </div>
           {isResult && task && (
             <ReplayButton className="finger-picker-mobile-replay" onClick={handleNextRound} />
