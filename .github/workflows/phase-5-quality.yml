@@ -53,6 +53,7 @@ jobs:
           src/games/finger-picker/FingerPickerPage.tsx
           src/games/finger-picker/FingerPickerPage.test.tsx
           src/games/finger-picker/finger-picker.css
+          e2e/app-shell.spec.ts
           e2e/finger-picker.spec.ts
 
       - name: Biome lint
