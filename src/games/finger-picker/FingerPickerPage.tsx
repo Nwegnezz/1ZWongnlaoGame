@@ -85,6 +85,16 @@ function getInstructionCopy(state: ReturnType<typeof useFingerPickerGame>["state
     : "คนละหนึ่งนิ้ว — ใครถูกเลือก เตรียมรับภารกิจ";
 }
 
+function getMarkerTone(id: string): number {
+  let hash = 0;
+
+  for (let index = 0; index < id.length; index += 1) {
+    hash = (hash * 31 + id.charCodeAt(index)) >>> 0;
+  }
+
+  return hash % 4;
+}
+
 export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   const {
     state,
@@ -376,10 +386,10 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                 <span />
               </div>
 
-              {state.contacts.map((contact, index) => {
+              {state.contacts.map((contact) => {
                 const selected = contact.id === state.winnerId;
                 const dimmed = isResult && !selected;
-                const tone = index % 4;
+                const tone = getMarkerTone(contact.id);
 
                 return (
                   <span
