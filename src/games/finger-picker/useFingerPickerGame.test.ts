@@ -1,8 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useFingerPickerGame } from "./useFingerPickerGame";
+import { useFingerPickerGame, type FingerPickerGameController } from "./useFingerPickerGame";
 
-function addTwoContacts(addContact: ReturnType<typeof useFingerPickerGame>["result"]["current"]["addContact"]) {
+function addTwoContacts(addContact: FingerPickerGameController["addContact"]) {
   addContact({ id: "touch-1", x: 0.25, y: 0.5, source: "touch" });
   addContact({ id: "touch-2", x: 0.75, y: 0.5, source: "touch" });
 }
