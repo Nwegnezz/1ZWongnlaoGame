@@ -165,7 +165,7 @@ The implementation proposal must still show and review:
 - Exact touch-marker and selected-marker geometry.
 - Placement of the keyboard-accessible “เพิ่ม Marker” control and per-marker removal list.
 - Result/task composition and final Thai microcopy.
-- The current Home game-card icon treatment on the actual approved implementation base.
+- The new Finger Picker cover artwork as it renders in both the Hero carousel and separate Game Cards section, using the selected Phase 4 Home architecture.
 
 These are detailed UX/UI review items and must pass the Anti-AI Design Audit before code changes begin. The Phase 4 Hero carousel is not part of the current planning branch and must not be assumed.
 
