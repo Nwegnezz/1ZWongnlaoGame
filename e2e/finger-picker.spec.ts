@@ -15,6 +15,68 @@ async function attachScreenState(
     body: await page.screenshot({ animations: "disabled" }),
     contentType: "image/png",
   });
+
+  const layout = await page.evaluate(() => {
+    const measure = (element: Element | null) => {
+      if (!element) {
+        return null;
+      }
+
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+
+      return {
+        rect: {
+          x: rect.x,
+          y: rect.y,
+          width: rect.width,
+          height: rect.height,
+        },
+        display: style.display,
+        visibility: style.visibility,
+        opacity: style.opacity,
+        position: style.position,
+        zIndex: style.zIndex,
+        color: style.color,
+        backgroundColor: style.backgroundColor,
+      };
+    };
+
+    return {
+      viewport: {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        devicePixelRatio: window.devicePixelRatio,
+      },
+      mobileBreakpoint: window.matchMedia("(max-width: 900px)").matches,
+      surface: measure(document.querySelector(".finger-picker-surface")),
+      markers: Array.from(
+        document.querySelectorAll(".finger-picker-marker"),
+        (element) => measure(element),
+      ),
+      markerRings: Array.from(
+        document.querySelectorAll(".finger-picker-marker-ring"),
+        (element) => measure(element),
+      ),
+      taskPanels: Array.from(
+        document.querySelectorAll(".finger-picker-task-panel"),
+        (element) => measure(element),
+      ),
+      taskCopies: Array.from(
+        document.querySelectorAll(".finger-picker-task-copy"),
+        (element) => measure(element),
+      ),
+      replayButtons: Array.from(
+        document.querySelectorAll(".finger-picker-replay-button"),
+        (element) => measure(element),
+      ),
+    };
+  });
+
+  await testInfo.attach(`finger-picker-${testInfo.project.name}-${state}-layout.json`, {
+    body: JSON.stringify(layout, null, 2),
+    contentType: "application/json",
+  });
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
