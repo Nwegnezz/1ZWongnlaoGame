@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type WheelEvent as ReactWheelEvent } from "react";
 import { GameCoverArtwork } from "./GameCoverArtwork";
 import { games, type GameDefinition, type GameId } from "../data/games";
 
@@ -98,6 +98,8 @@ export function HeroGameCarousel({
   const suppressedScrollEventCountRef = useRef(0);
   const lastFallbackScheduleLogAtRef = useRef(0);
   const lastFallbackSkipReasonRef = useRef<string | null>(null);
+  const lastWheelDiagnosticAtRef = useRef<number | null>(null);
+  const suppressedWheelEventCountRef = useRef(0);
   const initialSlideIndex = games.length > 1 ? games.length : 0;
   const [activeIndex, setActiveIndex] = useState(initialSlideIndex);
   const activeIndexRef = useRef(initialSlideIndex);
@@ -349,6 +351,78 @@ export function HeroGameCarousel({
       SCROLL_END_FALLBACK_MS,
     );
   }, [handleScrollEnd, logDiagnostic]);
+
+  const handleWheel = useCallback(
+    (event: ReactWheelEvent<HTMLElement>) => {
+      const hero = event.currentTarget;
+      const strip = viewportRef.current;
+      const target = event.target instanceof Element ? event.target : null;
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const shouldLogWheel =
+        lastWheelDiagnosticAtRef.current === null ||
+        now - lastWheelDiagnosticAtRef.current >= 100;
+
+      if (!shouldLogWheel) {
+        suppressedWheelEventCountRef.current += 1;
+        return;
+      }
+
+      const getBounds = (element: Element | null) => {
+        if (!element) return null;
+        const bounds = element.getBoundingClientRect();
+        return {
+          left: Number(bounds.left.toFixed(1)),
+          top: Number(bounds.top.toFixed(1)),
+          width: Number(bounds.width.toFixed(1)),
+          height: Number(bounds.height.toFixed(1)),
+          right: Number(bounds.right.toFixed(1)),
+          bottom: Number(bounds.bottom.toFixed(1)),
+        };
+      };
+
+      const targetZone = target?.closest(".hero-copy")
+        ? "hero-copy"
+        : target?.closest(".hero-game-card")
+          ? "hero-game-card"
+          : target?.closest(".hero-game-strip")
+            ? "hero-game-strip"
+            : target?.closest(".hero-game-overlay")
+              ? "hero-overlay"
+              : "hero-other";
+
+      logDiagnostic("wheel.event", {
+        deltaX: Number(event.deltaX.toFixed(2)),
+        deltaY: Number(event.deltaY.toFixed(2)),
+        deltaZ: Number(event.deltaZ.toFixed(2)),
+        deltaMode: event.deltaMode,
+        shiftKey: event.shiftKey,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+        cancelable: event.cancelable,
+        defaultPrevented: event.defaultPrevented,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        targetTagName: target?.tagName.toLowerCase() ?? null,
+        targetZone,
+        targetClassName:
+          target && typeof (target as HTMLElement).className === "string"
+            ? (target as HTMLElement).className
+            : null,
+        heroBounds: getBounds(hero),
+        stripBounds: getBounds(strip),
+        scrollLeftBefore: strip ? Number(strip.scrollLeft.toFixed(2)) : null,
+        maxScrollLeft: strip
+          ? Math.max(0, strip.scrollWidth - strip.clientWidth)
+          : null,
+        wheelEventsSinceLastSample: suppressedWheelEventCountRef.current,
+      });
+
+      lastWheelDiagnosticAtRef.current = now;
+      suppressedWheelEventCountRef.current = 0;
+    },
+    [logDiagnostic],
+  );
 
   const handleScroll = useCallback(() => {
     const viewport = viewportRef.current;
@@ -632,6 +706,7 @@ export function HeroGameCarousel({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchCancel}
+      onWheel={handleWheel}
     >
       <div className="hero-game-strip" ref={viewportRef} onScroll={handleScroll}>
         <div className="hero-game-track" ref={trackRef}>
