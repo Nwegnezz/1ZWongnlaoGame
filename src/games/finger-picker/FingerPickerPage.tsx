@@ -28,6 +28,8 @@ function TaskPanel({ task, className, panelId, panelRef }: TaskPanelProps) {
       ref={panelRef}
       className={`finger-picker-task-panel ${className}`}
       aria-labelledby={panelId}
+      aria-live="polite"
+      aria-atomic="true"
     >
       <p className="finger-picker-task-kicker" id={panelId}>
         ภารกิจของรอบนี้
