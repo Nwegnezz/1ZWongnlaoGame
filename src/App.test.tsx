@@ -148,6 +148,51 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     }
   });
 
+  it("records native scrollend arriving during touch and identifies the deferred state", () => {
+    const prototype = HTMLDivElement.prototype;
+    const originalDescriptor = Object.getOwnPropertyDescriptor(prototype, "onscrollend");
+    Object.defineProperty(prototype, "onscrollend", {
+      configurable: true,
+      value: null,
+    });
+    const diagnosticSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollWidth", { configurable: true, value: 2400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      setHeroSlideOffsets(slides, 400);
+
+      fireEvent.touchStart(hero);
+      fireEvent.scroll(strip);
+      fireEvent(strip, new Event("scrollend"));
+      fireEvent.touchEnd(hero);
+
+      const events = diagnosticSpy.mock.calls
+        .filter(([prefix]) => prefix === "[1Z Hero Diagnostics]")
+        .map(([, payload]) => (payload as { event: string }).event);
+
+      expect(events).toContain("scrollend.ignored.touch-active");
+      expect(events).toContain("interaction.touch-end.schedule-completion");
+      expect(events).not.toContain("scroll.fallback.scheduled");
+      expect(events).not.toContain("scrollend.completed");
+    } finally {
+      diagnosticSpy.mockRestore();
+      if (originalDescriptor) {
+        Object.defineProperty(prototype, "onscrollend", originalDescriptor);
+      } else {
+        Reflect.deleteProperty(prototype, "onscrollend");
+      }
+    }
+  });
+
   it("opens the matching game when a Hero game card is tapped", () => {
     render(<App />);
 
