@@ -3,8 +3,8 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "../../components/Icon";
 import { getFingerPickerTask } from "./tasks";
 import {
-  getKeyboardMarkerPosition,
   findNearestContactWithinRadius,
+  getKeyboardMarkerPosition,
   normalizePointerPosition,
 } from "./pointerInput";
 import { useFingerPickerGame } from "./useFingerPickerGame";
@@ -22,12 +22,7 @@ type TaskPanelProps = {
   panelRef?: (node: HTMLElement | null) => void;
 };
 
-function TaskPanel({
-  task,
-  className,
-  panelId,
-  panelRef,
-}: TaskPanelProps) {
+function TaskPanel({ task, className, panelId, panelRef }: TaskPanelProps) {
   return (
     <section
       ref={panelRef}
@@ -398,7 +393,11 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                     className={[
                       "finger-picker-marker",
                       `finger-picker-marker--tone-${tone}`,
-                      selected ? (contact.y >= 0.85 ? "is-selected is-selected--near-bottom" : "is-selected") : "",
+                      selected
+                        ? contact.y >= 0.85
+                          ? "is-selected is-selected--near-bottom"
+                          : "is-selected"
+                        : "",
                       dimmed ? "is-dimmed" : "",
                       `is-source-${contact.source}`,
                     ].filter(Boolean).join(" ")}
@@ -426,7 +425,10 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                     mobileTaskPanelRef.current = node;
                   }}
                   panelId="finger-picker-mobile-task-title"
-                  className={`finger-picker-task-panel--mobile finger-picker-task-panel--${taskPanelEdge}`}
+                  className={[
+                    "finger-picker-task-panel--mobile",
+                    `finger-picker-task-panel--${taskPanelEdge}`,
+                  ].join(" ")}
                   task={task}
                 />
               )}
@@ -470,7 +472,11 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                 <span>{getInstructionCopy(state)}</span>
               </p>
             )}
-            {notice && <p className="finger-picker-notice" role="status">{notice}</p>}
+            {notice && (
+              <p className="finger-picker-notice" role="status">
+                {notice}
+              </p>
+            )}
           </section>
 
           {isResult && task ? (
@@ -486,7 +492,10 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
               />
             </>
           ) : (
-            <section className="finger-picker-keyboard-controls" aria-labelledby="finger-picker-keyboard-title">
+            <section
+              className="finger-picker-keyboard-controls"
+              aria-labelledby="finger-picker-keyboard-title"
+            >
               <p className="finger-picker-rail-kicker" id="finger-picker-keyboard-title">
                 ควบคุมด้วยคีย์บอร์ด
               </p>
@@ -503,7 +512,10 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                 คลิกพื้นที่ว่างเพื่อเพิ่มจุด · คลิกใกล้จุดเพื่อลบ
               </p>
               {state.contacts.length > 0 && (
-                <ul className="finger-picker-marker-list" aria-label="รายการ Marker ที่กำลังใช้งาน">
+                <ul
+                  className="finger-picker-marker-list"
+                  aria-label="รายการ Marker ที่กำลังใช้งาน"
+                >
                   {state.contacts.map((contact, index) => (
                     <li key={contact.id}>
                       <span>Marker {index + 1}</span>
@@ -523,7 +535,6 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
           )}
         </aside>
       </div>
-
     </main>
   );
 }
