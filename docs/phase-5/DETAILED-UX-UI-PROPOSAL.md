@@ -367,16 +367,15 @@ Audit นี้เป็นเกณฑ์ออกแบบเบื้อง�
 
 Owner approved all detailed UX/UI decisions in this proposal on 2026-12-19. Product Behavior remains unchanged. The approved design decisions are:
 
-1. **Active Marker:** รูปทรงวงแหวน 48×48 px, จุดกลาง 10–12 px และ Registration Ticks เหมาะสมหรือไม่
-2. **Selected Marker:** วงแหวนคู่ 64–68 px, Diamond/Square กลาง และ Label “ถูกเลือก” ชัดเจนหรือไม่
-3. **Mobile Result Layout:** อนุมัติการวาง Task Panel ด้านตรงข้ามกับตำแหน่งผู้ชนะ เพื่อไม่บัง Marker หรือไม่
-4. **Desktop Layout:** อนุมัติ Play Surface + Side Rail และตำแหน่งปุ่ม “เพิ่ม Marker” / รายการ “ลบ Marker [ลำดับ]” หรือไม่
-5. **Keyboard Marker Placement:** อนุมัติการวาง Virtual Marker แบบกระจายเป็นวง/เกลียว โดยไม่ใช้ Player Slots หรือไม่
-6. **Home Cover/Icon:** อนุมัติแนวคิด Contact Marks หลายจุดและ Selected Mark หนึ่งจุด รวมถึงการเพิ่ม Artwork variant ที่ใช้ร่วมกันระหว่าง Hero และ Game Cards หรือไม่
-7. **Thai Microcopy:** อนุมัติข้อความใน Section 9 หรือให้ปรับคำใด
-8. **Task Panel Typography:** อนุมัติ Anuphan 18–20 px และการแสดง Task ฉบับเต็มโดยไม่ตัดข้อความหรือไม่
+1. **Active Marker — Approved:** วงแหวน 48×48 px, จุดกลาง 10–12 px และ Registration Ticks รอบวงแหวน
+2. **Selected Marker — Approved:** วงแหวนคู่ 64–68 px, สัญลักษณ์กลางรูป Diamond และ Label “ถูกเลือก”
+3. **Mobile Result Layout — Approved:** วาง Task Panel ในพื้นที่ตรงข้ามกับ Marker ผู้ชนะ โดยคำนวณจากกรอบ Panel และ Safe Area เพื่อไม่ให้บังตำแหน่งจริง
+4. **Desktop Layout — Approved:** ใช้ Play Surface + Side Rail โดยวางปุ่ม “เพิ่ม Marker” และรายการ “ลบ Marker [ลำดับ]” ใน Side Rail
+5. **Keyboard Marker Placement — Approved:** วาง Virtual Marker แบบกระจายตามลำดับในรูปวง/เกลียว โดยไม่ใช้ Player Slots
+6. **Home Cover/Icon — Approved:** ใช้ Contact Marks หลายจุดและ Selected Mark หนึ่งจุดเป็น SVG Artwork variant ร่วมกันระหว่าง Hero และ Game Cards พร้อม Inline SVG icon เฉพาะเกม
+7. **Thai Microcopy — Approved:** ใช้ข้อความที่เสนอใน Section 9 เป็นชุด Copy สำหรับการพัฒนา
+8. **Task Panel Typography — Approved:** ใช้ Anuphan 18–20 px และแสดง Task ฉบับเต็มโดยไม่ตัดข้อความ
 
-ข้อความที่ส่งมาในคำขอรอบนี้มีข้อ 4 ต่อท้ายเป็น “ป เพราะ” ซึ่งไม่ครบประโยค เอกสารฉบับนี้จึงไม่คาดเดาความหมายของข้อความที่ขาด และครอบคลุมเฉพาะรายการที่ระบุชัดในคำขอและเอกสาร Phase 5 ปัจจุบัน
 
 ---
 
