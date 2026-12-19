@@ -101,10 +101,12 @@ function getTouchInputSupportMessage(): string | null {
     return "เบราว์เซอร์นี้ไม่รองรับ Pointer Events ลองอัปเดตก่อนเล่น";
   }
 
+  const maxTouchPoints = navigator.maxTouchPoints ?? 0;
   const isCoarsePointer =
-    window.matchMedia?.("(pointer: coarse)").matches ?? navigator.maxTouchPoints > 0;
+    window.matchMedia?.("(pointer: coarse)").matches ?? maxTouchPoints > 0;
+  const hasTouchInput = isCoarsePointer || maxTouchPoints > 0;
 
-  if (isCoarsePointer && (navigator.maxTouchPoints ?? 0) < 2) {
+  if (hasTouchInput && maxTouchPoints < 2) {
     return "อุปกรณ์นี้ไม่รองรับการแตะพร้อมกันอย่างน้อย 2 นิ้ว";
   }
 
