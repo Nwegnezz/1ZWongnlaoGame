@@ -123,7 +123,7 @@ describe("Finger Picker countdown eligibility and result", () => {
   it("allows contacts to join during countdown without changing its deadline", () => {
     const countdown = countdownState(0);
     const deadline = countdown.countdownDeadline;
-    const joined = addFingerContact(countdown, contact("late-joiner"), 7_000);
+    const joined = addFingerContact(countdown, contact("late-joiner"), 2_000);
 
     expect(joined.stage).toBe("countdown");
     expect(joined.contacts).toHaveLength(3);
