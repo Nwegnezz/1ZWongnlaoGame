@@ -1,8 +1,8 @@
 # Phase 5 — Finger Picker Design Audit
 
-**Status:** Chromium evidence completion passed on 2026-12-19 at source-test commit `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89`. This audit remains separate from physical-device UAT and final Owner acceptance.
+**Status:** Updated Home Game Card surface and Finger Picker cover passed Chromium review on 2026-12-19 at source-test commit `0a7bb9a4c8f872f46c1463dd65c52220ca4712be`. This audit remains separate from physical-device UAT and final Owner acceptance.
 **Implementation branch:** `feature/phase-5-finger-picker-implementation`
-**Reviewed source-test commit:** `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89` (2026-12-19)
+**Reviewed source-test commit:** `0a7bb9a4c8f872f46c1463dd65c52220ca4712be` (2026-12-19)
 **Owner-approved design source:** `DESIGN-DIRECTION.md` and `DETAILED-UX-UI-PROPOSAL.md`
 **System references:** `docs/design/MASTER-DESIGN-RULES.md`, `DESIGN-SYSTEM.md`, and `ANTI-AI-DESIGN-GUIDELINES.md`
 
@@ -52,18 +52,31 @@ Screenshots, layout JSON and the full test report are retained in [the Optional 
 
 These are test-specific measurements, not guarantees for all screen sizes or physical device safe areas.
 
-## 2B. Comparative Home cover color review — Optional E2E Run #5
+## 2B. Initial Home cover color check — superseded by Owner feedback
 
 | Surface / comparison | Evidence | Review result | Notes |
 |---|---|---|---|
-| Hero: King's Cup vs Finger Picker | `home-hero-kings-cup.png`, `home-hero-finger-picker.png`, and `home-finger-picker-cover-geometry.json` from [Optional E2E Run #5](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50458064771) | **PASS — Chromium visual + computed-style review** | King's Cup resolves to Mustard `rgb(228, 182, 79)`; Finger Picker resolves to Ink `rgb(25, 24, 20)`. Existing Hero Ink overlay and full-bleed composition remain unchanged. |
-| Game Cards: King's Cup vs Finger Picker | `home-card-kings-cup.png`, `home-card-finger-picker.png`, and the same comparison JSON | **PASS — Chromium visual + computed-style review** | The two card surfaces resolve to Mustard and Ink respectively. Finger Picker copy resolves to Paper `rgb(242, 235, 221)`; the Paper Deep keyline separates its dark surface from the Home background. |
-| Finger Picker SVG cover | Paired Hero and Game Card screenshots in Run #5 | **PASS — Chromium visual review** | The Paper print sheet, Olive contact rings, Brick selected outline and Mustard center mark are legible. King's Cup card/crown composition is unchanged. |
-| Palette and text contrast | Repository tokens in `docs/design/DESIGN-SYSTEM.md` and rendered computed styles | **PASS — source calculation + Chromium style assertion** | Ink `#191814` on Paper `#F2EBDD` gives 14.98:1 contrast. Only existing tokens are used; no new accent color is introduced. |
+| Hero: King's Cup vs Finger Picker | Initial paired Hero screenshots and computed colors in [Optional E2E Run #5](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50458064771) | **PASS — unchanged Hero surface colors** | King's Cup remains Mustard and Finger Picker remains Ink. The approved Hero Ink overlay/composition was not part of the card-surface correction. |
+| Initial Game Card color comparison | Initial paired Game Card screenshots and computed styles in Run #5 | **SUPERSEDED — visual defect confirmed** | The check compared King's Cup Mustard with Finger Picker Ink but did not compare the Finger Picker surface with the Home page's Ink background. Both resolved to `rgb(25, 24, 20)`, so the third card visually merged into the page. The earlier PASS was insufficient and is not the accepted current result. |
+| Initial Finger Picker cover | Initial Hero and Game Card screenshots in Run #5 | **SUPERSEDED** | The earlier Paper sheet and small contact marks did not establish a sufficiently distinct game-card object. The artwork is revised and reviewed in section 2C. |
+| Palette contrast calculation | Repository tokens in `docs/design/DESIGN-SYSTEM.md` | **PASS — source calculation** | Ink `#191814` on Paper `#F2EBDD` gives 14.98:1 contrast. The correction uses only existing palette tokens. |
 
-The color assertions ran on Mobile Chromium 390×664 and Desktop Chromium 1366×768. Screenshots show the Hero and Game Cards separately; the Hero retains its previously approved dark overlay. This is Chromium evidence only, not physical iPhone Safari/PWA UAT.
+The Run #5 screenshots and report are retained as historical evidence in [the original Optional E2E artifact](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50458064771/artifacts/17297094569). The color difference from King's Cup alone did not prove sufficient separation from the Home background.
 
-Screenshots, geometry and the full Playwright report are retained in [Optional E2E Run #5 artifact](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50458064771/artifacts/17297094569).
+## 2C. Corrected Game Card surface and artwork — Optional E2E Run #6
+
+| Surface / comparison | Evidence | Review result | Notes |
+|---|---|---|---|
+| Home page background | Computed style assertion in [Optional E2E Run #6](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50462525500) | **PASS — Chromium** | Home background is Ink `rgb(25, 24, 20)`. |
+| All three Game Card surfaces | Computed style assertions and paired King's Cup / Finger Picker screenshots in Run #6 | **PASS — Chromium visual + computed-style review** | King's Cup is Mustard `rgb(228, 182, 79)`; Spin Wheel is Brick `rgb(185, 87, 64)`; Finger Picker is Paper `rgb(242, 235, 221)`. The third card is now visibly distinct from the Home background and the other two games. |
+| Finger Picker Game Card text and boundary | Computed style assertions in Run #6 | **PASS — Chromium** | Text is Ink `rgb(25, 24, 20)`; the card has a 2 px Ink border. Ink-on-Paper contrast is 14.98:1. |
+| Finger Picker cover object | Desktop and Mobile `home-card-finger-picker.png` screenshots in Run #6 | **PASS — Chromium visual review** | The revised artwork uses an outlined Paper backing sheet, a dark Ink print plate, three separately colored contact marks, and one prominent Brick double-ring / Mustard Diamond selection mark. |
+| Hero background surface | Hero cover screenshots and computed styles in Run #6 | **PASS — preserved** | Finger Picker's Hero surface remains Ink `rgb(25, 24, 20)`; the Phase 4 Hero composition, overlay, carousel geometry, and behavior are unchanged. The shared cover artwork is updated but Hero surface styling is not. |
+| Artwork geometry | Run #6 geometry JSON | **PASS — Chromium** | Finger Picker SVG remains inside both Hero and Game Card bounds at Mobile 390×664 and Desktop 1366×768. Game Card cover measured 119.31×124.98 CSS px on Mobile and 168×176 CSS px on Desktop. |
+
+The E2E test also verifies that the Finger Picker Game Card color differs from the actual Home background, and checks all three game-card surface colors together. Optional E2E Run #6 completed with **22 passed, 4 expected skips, 0 failures, and 0 flaky tests**; browser diagnostics were empty. Screenshots, computed-style values, geometry JSON, and the Playwright report are retained in [the latest Optional E2E artifact](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50462525500/artifacts/17299651899).
+
+This is Chromium evidence only. It does not replace physical iPhone 17 Pro Max Safari / installed-PWA UAT or Owner acceptance.
 
 ## 3. Source and design-system review
 
@@ -77,8 +90,8 @@ Screenshots, geometry and the full Playwright report are retained in [Optional E
 | Task Panel | **PASS — source review + Chromium screenshot** | Paper surface, Brick kicker, readable full task copy, and no ellipsis or expansion action. |
 | Replay action | **PASS — source review + Chromium screenshot** | One 52 px-high primary next-round control; clears the round and returns to Waiting. |
 | Desktop Side Rail / keyboard controls | **PASS — browser key-activation review** | Enter and Space keyboard activation passed; each Marker has its own labelled remove action. The focused control displays the visible 3 px outline. Screen-reader/assistive-technology behavior remains pending. |
-| Home Hero / Game Card cover | **PASS — Chromium visual review** | Bespoke inline SVG is rendered in both Home surfaces at Desktop and Mobile sizes; screenshot and cover-within-container geometry assertions passed. |
-| Home cover color identity | **PASS — source + Chromium** | King's Cup retains Mustard; Finger Picker uses Ink with Paper text/sheet. The Hero and Game Cards computed-background assertions pass at both Chromium viewports. |
+| Home Hero / Game Card cover | **PASS — Chromium visual review** | Revised bespoke Finger Picker SVG is rendered inside both Home surfaces at Desktop and Mobile sizes; screenshots and cover-within-container geometry assertions passed. The Game Card now uses its separate Paper surface; Hero surface styling remains Ink. |
+| Home cover color identity | **PASS — source + Chromium** | Hero Finger Picker remains Ink. Game Cards resolve to Mustard (King's Cup), Brick (Spin Wheel), and Paper (Finger Picker) against the Ink Home background; Finger Picker uses Ink text and a 2 px Ink boundary. |
 
 ## 4. Anti-AI Design Hard Gate
 
@@ -95,8 +108,8 @@ Screenshots, geometry and the full Playwright report are retained in [Optional E
 
 | Item | Status | Required evidence |
 |---|---|---|
-| Home Hero Finger Picker cover, rendered | **PASS — Chromium only** | Desktop/Mobile screenshots and cover-in-Hero geometry assertions in Optional E2E Run #4. |
-| Home Game Card Finger Picker cover, rendered | **PASS — Chromium only** | Desktop/Mobile screenshots and cover-in-card geometry assertions in Optional E2E Run #4. |
+| Home Hero Finger Picker cover, rendered | **PASS — Chromium only** | Updated artwork screenshots and cover-in-Hero geometry assertions in Optional E2E Run #6. Hero surface styling and carousel behavior remain unchanged. |
+| Home Game Card Finger Picker cover, rendered | **PASS — Chromium only** | Paper surface, Ink text / 2 px border, revised artwork screenshots, all-three-card color comparisons, and cover-in-card geometry assertions in Optional E2E Run #6. |
 | Keyboard Enter/Space add and remove | **PASS — Chromium Desktop only** | Enter/Space add/remove, visible focus, accessible remove names, screenshot and measured marker bounds passed. Screen-reader testing remains pending. |
 | iPhone 17 Pro Max Safari — portrait / landscape | **PENDING** | Owner-run physical-device UAT, including Thai text, multi-touch and safe area. |
 | iPhone 17 Pro Max installed PWA | **PENDING** | Owner-run standalone launch and gameplay UAT. |
@@ -121,7 +134,7 @@ Reference sources are the repository's approved Master Design Rules, Design Syst
 
 **Gameplay visual review in Chromium: PASS for the recorded screenshots and measured layouts.**
 **Source-level Design System / Anti-AI review: PASS for the reviewed Finger Picker visual language.**
-**Home rendered evidence and browser Keyboard key activation: PASS in Chromium Desktop/Mobile as applicable (Optional E2E Run #4).**
+**Corrected Home Game Card surface/artwork and browser Keyboard key activation: PASS in Chromium Desktop/Mobile as applicable (Optional E2E Run #6 for Home; prior Run #4 for Keyboard).**
 **Physical device UAT, screen-reader/assistive-technology review, reduced-motion verification, and final Owner acceptance: PENDING.**
 
 Automated verification on source-test commit `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89`: [Quality Workflow #60 PASS](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374053); [Optional E2E Run #4 PASS — 22 passed, 4 expected skips, 0 failures, 0 flaky](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374056). Browser diagnostics were empty for all completed tests.
