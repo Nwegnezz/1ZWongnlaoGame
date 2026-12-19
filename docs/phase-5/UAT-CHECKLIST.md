@@ -16,9 +16,9 @@ A test pass must be based on the actual implementation and recorded device/brows
 - [x] The owner has approved the exact 30-task bank, uniform selection with replacement (including immediate repeats), and the “เล่นอีกรอบ” result-to-next-round interaction.
 - [x] The owner has approved Desktop virtual markers with 32 CSS px nearest-marker removal and keyboard/assistive-technology add/remove actions.
 - [ ] The owner has reviewed the detailed UI and Design Audit.
-- [ ] The implementation has passed TypeScript → Lint → Format → Unit Test → Production Build/PWA checks on the exact commit proposed for UAT.
-- [ ] The test build is identified by branch and commit SHA.
-- [ ] The implementation branch and its current Home architecture have been re-inspected before UAT. Test only the Home and game-entry behavior present on that approved implementation base.
+- [x] The implementation passed TypeScript → Lint → Format → Unit Test → Production Build/PWA checks on source-test commit `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89` (Quality Workflow #60).
+- [x] The test build is identified by implementation branch and source-test commit SHA in the evidence log.
+- [x] The implementation branch and its current Home architecture were re-inspected before UAT. Test only the Home and game-entry behavior present on that approved implementation base.
 
 ## 3. Required environments
 
@@ -149,8 +149,8 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 
 | Workflow | Run | Source-test commit | Result | Scope |
 |---|---|---|---|---|
-| Mandatory Automated Quality Checks | [#60](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374053) | \`0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89\` | **PASS** | TypeScript, Biome lint, Biome format, unit tests, production build, PWA verification |
-| Optional Playwright E2E | [#4](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374056) | \`0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89\` | **PASS** | 22 passed, 4 expected project-specific skips, 0 failures, 0 flaky |
+| Mandatory Automated Quality Checks | [#60](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374053) | `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89` | **PASS** | TypeScript, Biome lint, Biome format, unit tests, production build, PWA verification |
+| Optional Playwright E2E | [#4](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374056) | `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89` | **PASS** | 22 passed, 4 expected project-specific skips, 0 failures, 0 flaky |
 
 The new Home Hero/Game Card test passed in both Chromium Desktop and Chromium Mobile projects. It captured one screenshot for each surface in both projects and verified that the bespoke SVG cover remains inside its parent bounds. The Keyboard test passed in Chromium Desktop: Enter added Marker 1; Space added Marker 2; Space removed Marker 2; Enter removed Marker 1. The expected Mobile skip reflects the Desktop-only Keyboard Side Rail.
 
@@ -169,12 +169,12 @@ This is the historical pre-evidence baseline and is superseded by the latest ver
 
 Run the mandatory checks in this exact order on the commit proposed for UAT:
 
-- [ ] TypeScript typecheck passes.
-- [ ] Biome lint passes with any remaining warning explicitly reviewed and reported.
-- [ ] Biome format check passes for changed files.
-- [ ] All unit tests pass, including existing King's Cup and Spin Wheel coverage.
-- [ ] Production build passes.
-- [ ] PWA artifact checks pass (manifest, service worker, Apple touch icon, and bundled WOFF2 fonts).
+- [x] TypeScript typecheck passes.
+- [x] Biome lint passes with any remaining warning explicitly reviewed and reported.
+- [x] Biome format check passes for changed files.
+- [x] All unit tests pass, including existing King's Cup and Spin Wheel coverage.
+- [x] Production build passes.
+- [x] PWA artifact checks pass (manifest, service worker, Apple touch icon, and bundled WOFF2 fonts).
 
 Playwright E2E is **optional and non-gating**. Its separate workflow may be run when browser-regression evidence is useful. A skipped or failed optional E2E run does not change the result of the mandatory Quality Checks and does not replace or block Owner UAT.
 
