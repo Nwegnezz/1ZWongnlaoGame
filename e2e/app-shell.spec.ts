@@ -21,9 +21,16 @@ test("home cards open the game shell and the exit confirmation works", async ({
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /พร้อมยัง/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "เปิดเกม King's Cup" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "เปิดเกม Spin Wheel" })).toBeVisible();
-  await page.getByRole("button", { name: "เปิดเกม King's Cup" }).click();
+
+  const hero = page.getByRole("region", { name: "เลือกเกม" });
+  const gameCards = page.getByRole("region", { name: "คืนนี้เล่นอะไรดี?" });
+
+  await expect(hero.getByRole("button", { name: "เปิดเกม King's Cup" })).toBeVisible();
+  await expect(gameCards.getByRole("button", { name: "เปิดเกม King's Cup" })).toBeVisible();
+  await expect(gameCards.getByRole("button", { name: "เปิดเกม Spin Wheel" })).toBeVisible();
+  await expect(gameCards.getByRole("button", { name: "เปิดเกม Finger Picker" })).toBeVisible();
+
+  await gameCards.getByRole("button", { name: "เปิดเกม King's Cup" }).click();
   await expect(page.getByTestId("playing-card")).toBeVisible();
   await expect(page.getByRole("heading", { name: "ส่งมือถือให้คนถัดไป" })).toBeVisible();
   await expect(page.getByRole("button", { name: /จั่วไพ่/ })).toHaveCount(0);
@@ -54,7 +61,9 @@ test("game shell stays within both supported desktop viewports", async ({ page }
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/games/spin-wheel");
-    const metrics = await page.locator(".game-screen").evaluate((element) => ({
+    const setupScreen = page.locator(".spin-wheel-setup-screen");
+    await expect(setupScreen).toBeVisible();
+    const metrics = await setupScreen.evaluate((element) => ({
       scrollWidth: element.scrollWidth,
       scrollHeight: element.scrollHeight,
       clientWidth: element.clientWidth,
