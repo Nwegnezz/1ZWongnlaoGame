@@ -166,16 +166,20 @@ describe("Finger Picker countdown eligibility and result", () => {
     const countdown = countdownState(0);
     const deadline = countdown.countdownDeadline ?? 0;
 
-    expect(
-      moveFingerContact(countdown, "touch-1", { x: 0.1, y: 0.1 }, deadline),
-    ).toBe(countdown);
+    expect(moveFingerContact(countdown, "touch-1", { x: 0.1, y: 0.1 }, deadline)).toBe(countdown);
     expect(removeFingerContact(countdown, "touch-1", deadline + 1)).toBe(countdown);
   });
 
   it("does not select anyone when fewer than two contacts remain at the deadline", () => {
     const countdown = removeFingerContact(countdownState(0), "touch-1", 2_000);
     const deadline = countdown.countdownDeadline ?? 0;
-    const resolved = resolveFingerPickerCountdown(countdown, deadline, 30, () => 0, () => 0);
+    const resolved = resolveFingerPickerCountdown(
+      countdown,
+      deadline,
+      30,
+      () => 0,
+      () => 0,
+    );
 
     expect(resolved.stage).toBe("idle");
     expect(resolved.winnerId).toBeNull();
@@ -204,7 +208,13 @@ describe("Finger Picker countdown eligibility and result", () => {
   it("does not allow new contacts to change a locked result", () => {
     const countdown = countdownState(0);
     const deadline = countdown.countdownDeadline ?? 0;
-    const result = resolveFingerPickerCountdown(countdown, deadline, 30, () => 0, () => 0.999999);
+    const result = resolveFingerPickerCountdown(
+      countdown,
+      deadline,
+      30,
+      () => 0,
+      () => 0.999999,
+    );
     const afterResult = addFingerContact(result, contact("after-deadline"), deadline + 1);
 
     expect(afterResult).toBe(result);
