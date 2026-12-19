@@ -10,6 +10,7 @@ function addTwoContacts(addContact: FingerPickerGameController["addContact"]) {
 describe("useFingerPickerGame timers and lifecycle", () => {
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("automatically moves from the quiet period into countdown and result", () => {
