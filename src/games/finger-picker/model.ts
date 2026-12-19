@@ -67,11 +67,7 @@ export function addFingerContact(
     return state;
   }
 
-  if (
-    state.stage === "collecting" &&
-    state.quietDeadline !== null &&
-    now >= state.quietDeadline
-  ) {
+  if (state.stage === "collecting" && state.quietDeadline !== null && now >= state.quietDeadline) {
     const countdown = beginFingerPickerCountdown(state, state.quietDeadline);
     return addFingerContact(countdown, contact, now);
   }
@@ -201,10 +197,7 @@ export function beginFingerPickerCountdown(
   };
 }
 
-export function selectUniformIndex(
-  itemCount: number,
-  random: () => number = Math.random,
-): number {
+export function selectUniformIndex(itemCount: number, random: () => number = Math.random): number {
   if (!Number.isInteger(itemCount) || itemCount < 1) {
     throw new RangeError("Uniform selection requires at least one eligible item.");
   }
