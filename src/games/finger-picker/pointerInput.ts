@@ -49,14 +49,8 @@ export function normalizePointerPosition(
 
   const insetX = Math.min(markerInsetCssPx, rect.width / 2);
   const insetY = Math.min(markerInsetCssPx, rect.height / 2);
-  const clampedX = Math.max(
-    rect.left + insetX,
-    Math.min(rect.left + rect.width - insetX, clientX),
-  );
-  const clampedY = Math.max(
-    rect.top + insetY,
-    Math.min(rect.top + rect.height - insetY, clientY),
-  );
+  const clampedX = Math.max(rect.left + insetX, Math.min(rect.left + rect.width - insetX, clientX));
+  const clampedY = Math.max(rect.top + insetY, Math.min(rect.top + rect.height - insetY, clientY));
 
   return {
     x: clampUnit((clampedX - rect.left) / rect.width),
