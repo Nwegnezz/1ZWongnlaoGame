@@ -64,6 +64,35 @@ export function useFingerPickerGame(): FingerPickerGameController {
     return timerTokenRef.current;
   }, [clearQuietTimer, clearCountdownTimer]);
 
+  const resolveExpiredCountdown = useCallback(
+    (now: number): FingerPickerState => {
+      const current = stateRef.current;
+
+      if (
+        current.stage !== "countdown" ||
+        current.countdownDeadline === null ||
+        now < current.countdownDeadline
+      ) {
+        return current;
+      }
+
+      invalidateTimers();
+      const resolved = resolveFingerPickerCountdown(
+        current,
+        now,
+        FINGER_PICKER_TASKS.length,
+      );
+      publish(resolved);
+
+      if (resolved.stage === "idle") {
+        setNotice("ยังไม่พอสุ่ม · วางนิ้วเพิ่มอีก");
+      }
+
+      return resolved;
+    },
+    [invalidateTimers, publish],
+  );
+
   const scheduleCountdown = useCallback(
     (deadline: number, token: number) => {
       clearCountdownTimer();
@@ -141,8 +170,9 @@ export function useFingerPickerGame(): FingerPickerGameController {
 
   const addContact = useCallback(
     (contact: FingerContact) => {
-      const current = stateRef.current;
-      const next = addFingerContact(current, contact, monotonicNow());
+      const now = monotonicNow();
+      const current = resolveExpiredCountdown(now);
+      const next = addFingerContact(current, contact, now);
 
       if (next === current) {
         return;
@@ -156,23 +186,26 @@ export function useFingerPickerGame(): FingerPickerGameController {
         scheduleQuietPeriod(next.quietDeadline, token);
       }
     },
-    [invalidateTimers, publish, scheduleQuietPeriod],
+    [invalidateTimers, publish, resolveExpiredCountdown, scheduleQuietPeriod],
   );
 
   const moveContact = useCallback(
     (id: string, point: Pick<FingerContact, "x" | "y">) => {
-      const next = moveFingerContact(stateRef.current, id, point);
+      const now = monotonicNow();
+      const current = resolveExpiredCountdown(now);
+      const next = moveFingerContact(current, id, point, now);
       if (next !== stateRef.current) {
         publish(next);
       }
     },
-    [publish],
+    [publish, resolveExpiredCountdown],
   );
 
   const removeContact = useCallback(
     (id: string) => {
-      const current = stateRef.current;
-      const next = removeFingerContact(current, id);
+      const now = monotonicNow();
+      const current = resolveExpiredCountdown(now);
+      const next = removeFingerContact(current, id, now);
 
       if (next === current) {
         return;
@@ -185,7 +218,7 @@ export function useFingerPickerGame(): FingerPickerGameController {
         invalidateTimers();
       }
     },
-    [invalidateTimers, publish],
+    [invalidateTimers, publish, resolveExpiredCountdown],
   );
 
   const startNextRound = useCallback(() => {
