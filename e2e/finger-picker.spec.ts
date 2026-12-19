@@ -62,8 +62,9 @@ async function attachScreenState(
       taskCopies: Array.from(document.querySelectorAll(".finger-picker-task-copy"), (element) =>
         measure(element),
       ),
-      replayButtons: Array.from(document.querySelectorAll(".finger-picker-replay-button"), (element) =>
-        measure(element),
+      replayButtons: Array.from(
+        document.querySelectorAll(".finger-picker-replay-button"),
+        (element) => measure(element),
       ),
     };
   });
