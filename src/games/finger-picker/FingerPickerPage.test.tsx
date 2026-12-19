@@ -147,7 +147,7 @@ describe("FingerPickerPage", () => {
       });
 
       const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-      const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+      const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
       setSurfaceBounds(surface);
 
       act(() => {
@@ -189,7 +189,7 @@ describe("FingerPickerPage", () => {
     render(<FingerPickerPage onBack={vi.fn()} />);
 
     expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
-    expect(screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" })).toBeTruthy();
     expect(getMobileStatusText()).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
     expect(screen.queryByRole("button", { name: /เริ่มสุ่ม|สุ่มเลย|randomize/i })).toBeNull();
     expect(screen.getByRole("button", { name: "กลับหน้าแรก" })).toBeTruthy();
@@ -197,7 +197,7 @@ describe("FingerPickerPage", () => {
 
   it("tracks independent touch pointers, updates their positions, and removes them on release", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
     setSurfaceBounds(surface);
 
     act(() => {
@@ -249,7 +249,7 @@ describe("FingerPickerPage", () => {
   it("runs the quiet period and countdown, then keeps the selected task until replay", () => {
     vi.useFakeTimers();
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
     setSurfaceBounds(surface);
 
     act(() => addTwoTouchContacts(surface));
@@ -305,7 +305,7 @@ describe("FingerPickerPage", () => {
 
   it("removes cancelled and lost-capture pointers from the eligible pool", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
     setSurfaceBounds(surface);
 
     act(() => addTwoTouchContacts(surface));
@@ -335,7 +335,7 @@ describe("FingerPickerPage", () => {
   it("keeps countdown active after a lift and waits when fewer than two contacts remain", () => {
     vi.useFakeTimers();
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
     setSurfaceBounds(surface);
 
     act(() => addTwoTouchContacts(surface));
@@ -366,7 +366,7 @@ describe("FingerPickerPage", () => {
 
   it("adds desktop mouse markers and removes the nearest marker within 32 CSS pixels", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
     setSurfaceBounds(surface);
 
     act(() => {
@@ -404,7 +404,7 @@ describe("FingerPickerPage", () => {
 
   it("keeps a desktop marker fully visible when added at the surface edge", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
     setSurfaceBounds(surface);
 
     act(() => {
@@ -424,7 +424,7 @@ describe("FingerPickerPage", () => {
 
   it("supports keyboard marker creation and individually labelled removal controls", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
     setSurfaceBounds(surface);
 
     fireEvent.click(screen.getByRole("button", { name: "เพิ่ม Marker" }));
@@ -441,7 +441,7 @@ describe("FingerPickerPage", () => {
 
   it("clears ephemeral contacts when the document becomes hidden", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
     setSurfaceBounds(surface);
     const originalDescriptor = Object.getOwnPropertyDescriptor(document, "visibilityState");
 
