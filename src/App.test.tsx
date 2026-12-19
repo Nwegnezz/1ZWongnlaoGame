@@ -94,6 +94,60 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
   });
 
+  it("logs Hero carousel diagnostics for initialization, interactions, scrolling and completion", () => {
+    const restoreNativeScrollEnd = disableNativeScrollEnd();
+    const diagnosticSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollWidth", { configurable: true, value: 2400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      setHeroSlideOffsets(slides, 400);
+
+      fireEvent.mouseEnter(hero);
+      fireEvent.mouseLeave(hero);
+      fireEvent.touchStart(hero);
+      fireEvent.scroll(strip);
+      fireEvent.touchEnd(hero);
+
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+
+      const events = diagnosticSpy.mock.calls
+        .filter(([prefix]) => prefix === "[1Z Hero Diagnostics]")
+        .map(([, payload]) => (payload as { event: string }).event);
+
+      expect(events).toEqual(
+        expect.arrayContaining([
+          "carousel.initialized",
+          "autoplay.state",
+          "interaction.mouse-enter",
+          "interaction.mouse-leave",
+          "interaction.touch-start",
+          "scroll.event",
+          "scroll.fallback.skipped",
+          "interaction.touch-end",
+          "scroll.fallback.scheduled",
+          "scrollend.received",
+          "scrollend.completed",
+        ]),
+      );
+    } finally {
+      vi.useRealTimers();
+      diagnosticSpy.mockRestore();
+      restoreNativeScrollEnd();
+    }
+  });
+
   it("opens the matching game when a Hero game card is tapped", () => {
     render(<App />);
 
