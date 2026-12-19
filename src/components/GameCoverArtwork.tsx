@@ -22,29 +22,12 @@ export function GameCoverArtwork({ kind }: GameCoverArtworkProps) {
             height="146"
             rx="10"
           />
-          <rect
-            className="game-cover__card-face"
-            x="23"
-            y="9"
-            width="108"
-            height="146"
-            rx="10"
-          />
-          <rect
-            className="game-cover__card-frame"
-            x="31"
-            y="17"
-            width="92"
-            height="130"
-            rx="6"
-          />
+          <rect className="game-cover__card-face" x="23" y="9" width="108" height="146" rx="10" />
+          <rect className="game-cover__card-frame" x="31" y="17" width="92" height="130" rx="6" />
           <text className="game-cover__card-corner" x="40" y="39">
             K
           </text>
-          <path
-            className="game-cover__crown"
-            d="M48 94 42 62 63 78 75 47 88 78 109 62 103 94Z"
-          />
+          <path className="game-cover__crown" d="M48 94 42 62 63 78 75 47 88 78 109 62 103 94Z" />
           <path className="game-cover__crown-base" d="M48 101H103M54 107H97" />
           <circle className="game-cover__crown-jewel" cx="75" cy="47" r="4" />
           <circle className="game-cover__crown-jewel" cx="42" cy="62" r="3.2" />
