@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker Implementation Plan
 
-**Status:** Implementation Plan, Product Requirements, Technical Specification, Design Direction, and Detailed UX/UI Proposal are Owner Approved (2026-12-19). The Phase 4 source baseline and owner-verified Baseline Quality Gate remediation are present on `feature/phase-5-finger-picker-implementation`. Finger Picker source, Home/route integration, and focused tests have been added; automated validation and physical Owner UAT are **PENDING**. The implementation branch does not authorize merge/release/deployment. Desktop Hero horizontal-scroll remains OPEN / DEFERRED under the approved carry-forward exception.  
+**Status:** Implementation Plan, Product Requirements, Technical Specification, Design Direction, and Detailed UX/UI Proposal are Owner Approved (2026-12-19). Phase 5 source and focused geometry review are recorded at `2a0a0419c55a1f29226f4a99f9741404b2ef7507`. Automated Quality Gate and Desktop/Mobile Chromium Playwright E2E **PASSED** on 2026-12-19 (Run `50454513404`; 19 passed, 3 expected skips, 0 failures, 0 flaky). Full Design Audit and physical Owner UAT (iPhone 17 Pro Max Safari, installed PWA, landscape, Desktop, accessibility/reduced-motion and offline checks) remain **PENDING**. The implementation branch does not authorize merge/release/deployment. Desktop Hero horizontal-scroll remains OPEN / DEFERRED under the approved carry-forward exception.  
 **Planning branch:** feature/phase-5-finger-picker-planning  
 **Current planning base:** feature/phase-3-spin-wheel-implementation at 9f79ddcb0bbca71344952d951e8cbe0841b647e4  
 **Active implementation branch:** `feature/phase-5-finger-picker-implementation`  
@@ -227,20 +227,40 @@ The owner approved this Implementation Plan on 2026-12-19. On 2026-12-19, the ow
 **Implementation branch parent:** `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. This is the verified Phase 4 baseline plus only the two approved remediation files. It is the correct parent for `feature/phase-5-finger-picker-implementation`, so Phase 5 retains the verified fixes without modifying the Phase 4 feature branch or `main`.
 
 No merge, release tag, or deployment is authorized by this decision. PR #5 and all existing Phase 1–4 pull requests remain untouched.
-## 9A. Implementation checkpoint — source added, validation pending
+## 9A. Implementation checkpoint — automated gates passed; Owner UAT pending
 
-The following Phase 5 source has been added on the active implementation branch:
+The following Phase 5 implementation and approved-scope remediation are present on the active implementation branch:
 
 - Finger Picker deterministic state model, timing/eligibility rules, and uniform selection helper.
-- Exact 30-task bank copied from the owner-approved Product Requirements.
+- Exact 30-task bank from the owner-approved Product Requirements. Task #11 was corrected to the exact approved wording, `เลือกคนที่มาถึงวงเป็นคนสุดท้าย แล้วชนแก้วต้อนรับ`, and a unit regression test asserts that exact text.
 - Pointer coordinate adapter with exact 32 CSS px desktop removal radius, 34 CSS px marker-center insets to keep 48/68px markers visible at surface edges, and keyboard marker positioning.
 - Timer/lifecycle hook with visibility cancellation, cleanup, and deadline reconciliation when browser callbacks are delayed so contacts are eligible only at the exact Countdown deadline.
-- Pointer Events and multi-touch capability detection, with a clear unsupported-input message and no false Touch Marker acceptance when a coarse-pointer device reports fewer than two touch points.
 - Mobile/Desktop Finger Picker page, independent touch contacts, mouse virtual markers, keyboard add/remove controls, selected-marker result, accessible Task live region, and separate replay action.
 - Home registry, route, bespoke SVG cover, and shared inline SVG icon integration.
-- Model, pointer geometry, timer hook, page-level, Home integration, Hero three-game regression, and Playwright E2E tests with always-attached browser diagnostics.
+- Mobile Play Surface uses a positioned semantic `section` with an accessible name. The mobile main column fills the available vertical space so the Surface can contain the play markers and result UI without the previously observed clipping.
+- Mobile Task Panel placement measures the actual panel dimensions, Surface bounds, selected marker and “ถูกเลือก” label. It chooses the opposite edge using a 16 CSS px inset and minimum separation, instead of inferring placement from marker position alone. The selected label is moved to the opposite side of the marker where required. Decorative panel spacing was reduced while retaining 18px task text and full, untruncated copy.
+- Playwright geometry assertions verify every active marker stays inside the Play Surface; the Task Panel stays within the viewport; Mobile Task Panel stays inside the Play Surface; and the Task Panel remains at least 16 CSS px away from the selected marker and its label. Missing layout measurements fail explicitly.
+- Deterministic Mobile E2E cases force the selected contact into the upper and lower halves separately and verify that the Task Panel is placed at the opposite edge in both cases. Screenshot/layout attachments are captured for both result positions.
+- Model, pointer geometry, timer hook, page-level, Home integration, Hero three-game regression, and Playwright E2E tests retain browser diagnostics for console warnings/errors, runtime exceptions, failed requests, and HTTP 4xx/5xx responses.
 
-**Current verification state:** These tests have been authored but have not yet been executed against the active implementation branch. Biome format, lint, typecheck, full unit suite, production build, PWA artifacts, and `git diff --check` remain PENDING. No E2E, physical iPhone 17 Pro Max, installed-PWA, or Desktop UAT has been performed. Do not mark this implementation complete or owner-accepted until the owner runs the automated gate and UAT.
+**Automated verification — PASSED on 2026-12-19:** GitHub Actions Run [50454513404](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50454513404), on HEAD `2a0a0419c55a1f29226f4a99f9741404b2ef7507`.
+
+| Check | Result |
+|---|---|
+| Biome Format | PASS |
+| Biome Lint | PASS |
+| TypeScript | PASS |
+| Unit Tests | PASS |
+| Production Build | PASS |
+| PWA Artifacts | PASS |
+| Desktop/Mobile Chromium Playwright E2E | PASS |
+
+Playwright report: **19 passed, 3 skipped, 0 unexpected/failures, 0 flaky**. The three skips are expected project-specific skips: the Desktop mouse virtual-marker test is skipped under the Mobile project, and the two Mobile-only winner-placement regressions are skipped under the Desktop project. Browser diagnostics were empty for Desktop 1366×768 and 1920×1080, and Mobile 390×664.
+
+**Focused geometry and screenshot review — PASSED for the tested Chromium layouts:** On Mobile 390×664, the Play Surface measured 358×452 CSS px. In the forced upper-winner case, the selected marker is in the upper half and the Task Panel is placed at the bottom; in the forced lower-winner case, the selected marker is in the lower half and the Task Panel is placed at the top. Both cases pass viewport, Surface containment and 16 CSS px separation checks. The regular Mobile Result also shows the full Paper Task Panel and selected marker/label within the Surface. On Desktop 1366×768, the Play Surface and Side Rail remain in the approved two-column composition; the Task Panel and Replay action remain in the Side Rail. Screenshots, geometry JSON, report and browser diagnostics are retained in [the Playwright artifact for Run 50454513404](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50454513404/artifacts/17296286980).
+
+**Remaining acceptance work — PENDING:** Chromium checks and focused geometry review do not replace a full rendered Design Audit or physical Owner UAT. The owner still needs to review all screens/states/components against the Design System and Anti-AI Hard Gate, then test on iPhone 17 Pro Max Safari (portrait and landscape), installed PWA, and Desktop. Reduced-motion, keyboard/assistive technology, safe-area behavior and offline operation also remain Owner UAT checks. Do not mark Phase 5 complete or owner-accepted until those reviews are recorded.
+
 ## 10. Approval gate
 
 The Implementation Plan and Detailed UX/UI Proposal are Owner Approved. The independent Baseline Quality Gate **PASSED** on 2026-12-19 using the exact remediation HEAD recorded above. The implementation branch `feature/phase-5-finger-picker-implementation` has been created from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`, and all six approved Phase 5 planning documents have been carried into it. Do not use the Phase 3-only planning base.
