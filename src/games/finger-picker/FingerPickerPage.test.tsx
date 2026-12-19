@@ -127,7 +127,20 @@ describe("FingerPickerPage", () => {
       });
 
       const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+      const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+      setSurfaceBounds(surface);
 
+      act(() => {
+        dispatchPointer(surface, "pointerdown", {
+          pointerId: 20,
+          pointerType: "touch",
+          clientX: 200,
+          clientY: 200,
+          button: 0,
+        });
+      });
+
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(0);
       expect(container.querySelector(".finger-picker-input-support")?.textContent).toBe(
         "อุปกรณ์นี้ไม่รองรับการแตะพร้อมกันอย่างน้อย 2 นิ้ว",
       );
