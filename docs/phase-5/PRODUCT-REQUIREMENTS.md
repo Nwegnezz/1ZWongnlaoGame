@@ -1,8 +1,8 @@
 # Phase 5 — Finger Picker Product Requirements
 
-**Status:** Planning document created after owner approval on 2026-12-19. Implementation is not yet authorized.  
-**Planning branch:** `feature/phase-5-finger-picker-planning`  
-**Base:** `feature/phase-3-spin-wheel-implementation` at `9f79ddcb0bbca71344952d951e8cbe0841b647e4`  
+**Status:** Owner-approved Product Requirements (2026-12-19). Implementation is authorized under the approved Phase 5 plan after the Baseline Quality Gate passed on 2026-12-19.  
+**Planning source:** `feature/phase-5-finger-picker-planning`  
+**Implementation branch:** `feature/phase-5-finger-picker-implementation`, based on verified remediation HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`  
 **Scope:** Add a new game named **Finger Picker** as a separate phase.  
 **Out of scope:** Changes to King's Cup, Spin Wheel, Phase 4 Home redesign, or existing game rules.
 
@@ -14,28 +14,29 @@ The phone facilitates the group. It must not require player names, a player-coun
 
 ## 2. Source-of-truth requirements
 
-This Phase 5 plan is grounded only in files present on the current planning branch, `feature/phase-5-finger-picker-planning`, at the branch HEAD inspected for this update.
+This implementation branch, `feature/phase-5-finger-picker-implementation`, contains the approved Phase 4 Home source baseline, the two-file Baseline Quality Gate remediation, and these Phase 5 planning documents copied from the approved planning branch.
 
-The authoritative repository documents present on this branch are:
+The implementation parent is `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. It descends from the owner's selected Phase 4 Home branch and its latest UAT documentation commit `2c506048a709f7dc6695e23138196386a6a32145`. The Phase 4 feature branch and `main` remain unchanged.
 
+Authoritative documents present in this branch include:
+
+- `docs/phase-5/PRODUCT-REQUIREMENTS.md`
+- `docs/phase-5/TECHNICAL-SPECIFICATION.md`
+- `docs/phase-5/DESIGN-DIRECTION.md`
+- `docs/phase-5/DETAILED-UX-UI-PROPOSAL.md`
+- `docs/phase-5/IMPLEMENTATION-PLAN.md`
+- `docs/phase-5/UAT-CHECKLIST.md`
 - `docs/design/DESIGN-SYSTEM.md`
 - `docs/design/ANTI-AI-DESIGN-GUIDELINES.md`
 - `docs/design/MASTER-DESIGN-RULES.md`
-- `docs/phase-1/TECHNICAL-SPECIFICATION.md`
-- `docs/phase-2/TECHNICAL-SPECIFICATION.md`
-- `docs/phase-3/TECHNICAL-SPECIFICATION.md`
 - `docs/quality/DIAGNOSTICS-AND-UAT.md`
-- `docs/product/DECISION-REVIEW-RULES.md`
+- Phase 1–3 technical specifications and product decision review rules.
 
-Current source integration has been checked against the files present on this branch, including `src/data/games.ts`, `src/route.ts`, `src/App.tsx`, `src/pages/HomePage.tsx`, `src/components/Icon.tsx`, and `src/styles.css`.
+The Phase 4 implementation files re-inspected on this branch include `src/data/games.ts`, `src/route.ts`, `src/App.tsx`, `src/pages/HomePage.tsx`, `src/components/Icon.tsx`, `src/components/GameCoverArtwork.tsx`, `src/components/HeroGameCarousel.tsx`, and `src/styles.css`.
 
-**Source-of-truth rule:** read the actual file on the active branch before every repository task. Do not substitute chat history, memory, or files from another branch for documents absent from the active branch. If a required document or approved decision is unavailable, report the gap and stop before relying on it.
+**Source-of-truth rule:** inspect actual files on the active implementation branch before every repository task. Do not substitute chat history, memory, or planning-branch content for the active source. If a required document or approved decision is unavailable, report the gap and stop before relying on it.
 
-The Phase 4 documents and implementation are not present on this Phase 5 planning branch. Therefore this plan does not treat Phase 4 requirements, Hero carousel, or Phase 4 artwork files as current-branch facts. Any later integration with a different accepted Home branch requires a fresh inspection of that branch and its documents before code changes.
-
-Phase 1–3 specifications remain authoritative for the existing app shell and games. If a Phase 5 proposal conflicts with one of them, stop and resolve the conflict with the owner before implementation.
-
-**Owner-selected implementation baseline — 2026-12-19:** The selected Home baseline is `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`. The owner reports the Home UAT passed for Phase 5 progression and explicitly accepts carrying the Desktop Hero horizontal-scroll issue forward as OPEN / DEFERRED because it is already documented. This exception allows Phase 5 to use this baseline; it does not claim the scroll issue is fixed or passing, and it does not constitute final Phase 4 sign-off. The decision is recorded in the Phase 4 Home UAT checklist on that baseline.
+**Owner-selected Home baseline — 2026-12-19:** The owner selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`. Its latest commit `2c506048a709f7dc6695e23138196386a6a32145` only records the Home UAT verdict. The independent remediation branch was created from that latest commit and passed all seven owner-run local Quality Gate checks at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. The implementation branch inherits those fixes. The Desktop Hero horizontal-scroll issue remains OPEN / DEFERRED and must not be described as fixed or passed.
 
 ## 3. Confirmed owner decisions
 
@@ -157,7 +158,7 @@ The owner approved the following exact Thai task bank of **30 tasks** on 2026-12
 9. The result remains understandable until the group proceeds to another round.
 10. The next round admits everyone again, including the previous winner.
 
-The result-to-next-round control and exact presentation of task content remain proposals for owner review in the Design Direction document.
+The result-to-next-round control, task presentation, marker geometry, mobile/desktop layout, keyboard controls, Home cover/icon direction, and Thai microcopy are recorded as Owner Approved in `DETAILED-UX-UI-PROPOSAL.md` (2026-12-19).
 
 ## 7. In scope
 
@@ -229,17 +230,19 @@ The result-to-next-round control and exact presentation of task content remain p
 - [ ] Design Audit / Anti-AI Hard Gate passes for every Finger Picker screen and component.
 - [ ] Owner explicitly approves Phase 5 before any merge, release tag, or deployment.
 
-## 11. Open decisions before implementation
+## 11. Implementation baseline and approved decisions
 
-The implementation base is selected and inspected: `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`. The owner confirmed that Home UAT passed for Phase 5 progression and explicitly accepted the documented Desktop Hero horizontal-scroll issue as a carry-forward exception. The issue remains OPEN / DEFERRED and must not be described as fixed or passed. The Phase 4 checklist retains the outstanding manual-horizontal-scroll criterion for later follow-up/final Phase 4 sign-off.
+The owner-selected Phase 4 Home baseline and its carry-forward exception are recorded in `docs/phase-4/HOME-UAT-CHECKLIST.md` at the selected baseline. The source baseline is now carried into this branch through `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. The Desktop Hero horizontal-scroll issue remains OPEN / DEFERRED.
 
-The selected Home architecture adds one integration requirement not present in the original Phase 3-based planning review: the shared `games` registry feeds both the Home Game Cards and the Hero carousel. Finger Picker therefore needs a bespoke cover variant supported by `GameCoverArtwork`; merely adding a registry entry would leave its Hero and Game Card cover incomplete. Existing artwork and carousel behavior must remain unchanged.
+The approved Home architecture uses one shared `games` registry for Home Game Cards and the Hero carousel. Finger Picker therefore needs a bespoke cover variant supported by `GameCoverArtwork`; adding only a registry entry would leave its Home artwork incomplete. Existing artwork, carousel behavior, and Home composition must remain unchanged except for the approved third-game integration.
 
-Detailed Finger Picker screen layout, marker geometry, keyboard-control presentation, the third game's cover composition, and final Thai microcopy remain design-review items. Present the complete implementation proposal and pass the Design Audit before source-code changes.
+The detailed Finger Picker screen layout, marker geometry, keyboard-control presentation, cover composition, game-shell icon, Task typography, and Thai microcopy were explicitly Owner Approved in `DETAILED-UX-UI-PROPOSAL.md` on 2026-12-19. Product Behavior and the exact 30-task bank remain locked as recorded in this document. No open product or UX/UI decision blocks implementation at this point.
 
 
 ## 12. Phase gate
 
-This document authorizes planning and the selected implementation baseline only. The owner has approved the four planning documents and the 30-task bank, and has selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` with the recorded Desktop Hero scroll carry-forward exception. The owner must still review and explicitly approve the detailed Finger Picker screen/component proposal, including the new cover artwork and keyboard-control presentation, before source-code changes begin.
+The owner approved the Product Requirements, the 30-task bank, the Implementation Plan, and the Detailed UX/UI Proposal on 2026-12-19. The independent Phase 4 Baseline Quality Gate subsequently passed on the exact remediation HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`, as detailed in `IMPLEMENTATION-PLAN.md`.
 
-Do not merge, tag, deploy, or proceed to the next phase without separate owner approval.
+Implementation is authorized on `feature/phase-5-finger-picker-implementation`. This branch includes the selected Phase 4 Home baseline and approved Baseline remediation. Preserve all owner-approved behavior and design decisions. Do not change existing King's Cup or Spin Wheel behavior, and do not fix the Deferred Hero horizontal-scroll issue as part of Phase 5.
+
+The post-implementation Design System / Anti-AI Design Audit, automated verification, and Owner UAT remain mandatory. Do not merge, tag, deploy, or progress to the next phase without separate owner approval.
