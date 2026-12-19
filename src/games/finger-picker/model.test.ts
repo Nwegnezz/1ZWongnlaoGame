@@ -88,7 +88,7 @@ describe("Finger Picker contact collection", () => {
 
   it("returns to waiting when collection loses its minimum active pool", () => {
     const collecting = stateWithTwoContacts(0);
-    const waiting = removeFingerContact(collecting, "touch-1");
+    const waiting = removeFingerContact(collecting, "touch-1", 1);
 
     expect(waiting.stage).toBe("idle");
     expect(waiting.contacts.map((item) => item.id)).toEqual(["touch-2"]);
@@ -97,11 +97,11 @@ describe("Finger Picker contact collection", () => {
 
   it("keeps pointer movement at the real normalized position without resetting the timer", () => {
     const collecting = stateWithTwoContacts(0);
-    const moved = moveFingerContact(collecting, "touch-1", { x: 1.4, y: -0.2 });
+    const moved = moveFingerContact(collecting, "touch-1", { x: 1.4, y: -0.2 }, 2);
 
     expect(moved.contacts[0]).toMatchObject({ id: "touch-1", x: 1, y: 0 });
     expect(moved.quietDeadline).toBe(collecting.quietDeadline);
-    expect(moveFingerContact(moved, "missing", { x: 0.2, y: 0.2 })).toBe(moved);
+    expect(moveFingerContact(moved, "missing", { x: 0.2, y: 0.2 }, 3)).toBe(moved);
   });
 
   it("does not impose an application-defined contact maximum", () => {
@@ -139,8 +139,26 @@ describe("Finger Picker countdown eligibility and result", () => {
     expect(updated.countdownDeadline).toBe(countdown.countdownDeadline);
   });
 
+  it("rejects a contact added at or after the countdown deadline", () => {
+    const countdown = countdownState(0);
+    const deadline = countdown.countdownDeadline ?? 0;
+
+    expect(addFingerContact(countdown, contact("late"), deadline)).toBe(countdown);
+    expect(addFingerContact(countdown, contact("late"), deadline + 1)).toBe(countdown);
+  });
+
+  it("freezes movement and removal once the countdown deadline has arrived", () => {
+    const countdown = countdownState(0);
+    const deadline = countdown.countdownDeadline ?? 0;
+
+    expect(
+      moveFingerContact(countdown, "touch-1", { x: 0.1, y: 0.1 }, deadline),
+    ).toBe(countdown);
+    expect(removeFingerContact(countdown, "touch-1", deadline + 1)).toBe(countdown);
+  });
+
   it("does not select anyone when fewer than two contacts remain at the deadline", () => {
-    const countdown = removeFingerContact(countdownState(0), "touch-1");
+    const countdown = removeFingerContact(countdownState(0), "touch-1", 2_000);
     const deadline = countdown.countdownDeadline ?? 0;
     const resolved = resolveFingerPickerCountdown(countdown, deadline, 30, () => 0, () => 0);
 
@@ -153,7 +171,7 @@ describe("Finger Picker countdown eligibility and result", () => {
   it("selects only from the contacts active at the exact deadline", () => {
     const countdown = countdownState(0);
     const withNewJoiner = addFingerContact(countdown, contact("joined-during-countdown"), 2_000);
-    const withoutLifted = removeFingerContact(withNewJoiner, "touch-1");
+    const withoutLifted = removeFingerContact(withNewJoiner, "touch-1", 2_500);
     const deadline = withoutLifted.countdownDeadline ?? 0;
     const resolved = resolveFingerPickerCountdown(
       withoutLifted,
