@@ -404,10 +404,6 @@
   overflow-wrap: anywhere;
 }
 
-.finger-picker-mobile-replay {
-  display: none;
-}
-
 .finger-picker-replay-button {
   display: flex;
   width: 100%;
@@ -424,6 +420,10 @@
   cursor: pointer;
   font-size: 14px;
   font-weight: 800;
+}
+
+.finger-picker-screen .finger-picker-mobile-replay {
+  display: none;
 }
 
 .finger-picker-replay-button:active {
@@ -534,7 +534,7 @@
     padding: 12px 16px;
   }
 
-  .finger-picker-mobile-replay {
+  .finger-picker-screen .finger-picker-mobile-replay {
     display: flex;
     flex: none;
     margin-top: 8px;
