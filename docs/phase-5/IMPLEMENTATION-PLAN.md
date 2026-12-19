@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker Implementation Plan
 
-**Status:** Owner approved the implementation plan on 2026-12-19 and selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` as the Phase 5 base after reporting Home UAT passed for Phase 5 progression. The Desktop Hero horizontal-scroll issue is explicitly accepted as OPEN / DEFERRED and does not block Phase 5 carry-forward; it is not marked fixed or passed. Latest source-level automated checks for the diagnostic follow-up remain unverified, so implementation branch creation is still gated on those independent checks. This document is not authorization to modify production source code yet.  
+**Status:** Implementation plan and Detailed UX/UI Proposal are Owner Approved (2026-12-19). The selected baseline is `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`; the branch currently has one additional documentation-only commit. Desktop Hero horizontal-scroll remains OPEN / DEFERRED under the approved carry-forward exception. Latest automated checks after Hero diagnostics remain unverified; implementation branch creation and source changes remain gated on those checks.  
 **Planning branch:** feature/phase-5-finger-picker-planning  
 **Current planning base:** feature/phase-3-spin-wheel-implementation at 9f79ddcb0bbca71344952d951e8cbe0841b647e4  
 **Proposed implementation branch:** feature/phase-5-finger-picker-implementation  
@@ -34,7 +34,9 @@ At the time this plan was drafted, GitHub showed:
 
 **Selected implementation prerequisite:** the owner has selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` as the Phase 5 baseline. The Home UAT is owner-reported as passed for Phase 5 progression, subject to the explicitly accepted OPEN / DEFERRED Desktop Hero scroll issue. The Phase 5 branch must include this Home implementation rather than forking from the Phase 3-only baseline.
 
-**Remaining quality gate:** the PR records that automated checks were not rerun after the latest Hero diagnostic instrumentation, and the current commit has no GitHub Actions status checks. This is separate from the deferred scroll issue and has not been waived. Verify applicable formatting, lint, typecheck, unit, build, and PWA checks on the exact selected source before creating the implementation branch.
+**Remaining quality gate:** automated formatting, lint, typecheck, unit, production build, and PWA checks must be verified against the latest source including Hero diagnostic instrumentation. This is independent of the deferred scroll issue and has not been waived. The current repository workflow does not trigger on the Phase 4 branch, and no GitHub Actions run or commit status was found for the selected baseline.
+
+**Verification attempt — 2026-12-19:** the connected GitHub read tools returned no `push` or `pull_request` workflow runs and no commit status checks for either the selected baseline SHA or its current Phase 4 branch head. `.github/workflows/phase-1-ci.yml` only triggers on `main` and `feature/phase-1-foundation-app-shell`, so it does not validate this Phase 4 baseline. A local clone attempt from the available execution environment failed because `github.com` could not be resolved; the local npm cache contains no cached packages. Therefore no fresh format, lint, typecheck, unit, build, or PWA command was run in this verification attempt. These checks remain **UNVERIFIED**, not failed and not passed.
 
 ## 2. Approved product behavior
 
@@ -207,17 +209,17 @@ The owner approved this Implementation Plan on 2026-12-19. On 2026-12-19, the ow
 
 **Implementation branch creation remains gated:** automated formatting, lint, typecheck, unit, production build, and PWA checks must be verified against the latest source including the diagnostics instrumentation. The current GitHub status list is empty and no applicable workflow run was returned. This is independent of the deferred scroll issue and has not been waived.
 
-After those automated checks are verified, create `feature/phase-5-finger-picker-implementation` from the exact selected baseline SHA above. Do not create it from the original Phase 3-only planning base. Do not modify source code until the detailed Finger Picker screen, marker, keyboard-control, and new cover proposal has passed owner review and the Design Hard Gate.
+After those automated checks are verified, re-inspect the selected baseline and create `feature/phase-5-finger-picker-implementation` from the exact approved Home source baseline above (or its verified documentation-only successor if the source tree is unchanged). Do not create it from the original Phase 3-only planning base. The Detailed UX/UI Proposal is Owner Approved; the rendered Design System / Anti-AI Design Audit remains mandatory during and after implementation.
 
 No merge, release tag, or deployment is authorized by this decision. PR #5 and all existing Phase 1–4 pull requests remain untouched.
 
 ## 10. Approval gate
 
-The implementation plan is Owner Approved, and the selected Home base is recorded above. The Phase 5 implementation branch is not yet created because automated checks on the latest Phase 4 diagnostic source remain unverified.
+The implementation plan and detailed UX/UI direction are Owner Approved, and the selected Home base is recorded above. The Phase 5 implementation branch is not yet created because automated checks on the latest Phase 4 diagnostic source remain unverified.
 
 Before source code changes:
 - Verify the outstanding automated checks on the exact selected baseline.
-- Review and explicitly approve the detailed Finger Picker screen/component design, marker geometry, keyboard-control presentation, new Home cover artwork, and final Thai microcopy.
+- Preserve the Owner-approved detailed UX/UI decisions in `DETAILED-UX-UI-PROPOSAL.md`; do not re-open already approved Product Behavior or design details without new evidence or a scope conflict.
 - Pass the Design System and Anti-AI Design Hard Gate.
 
-Approval of this document does not authorize merge, release, or deployment. Those remain separate owner decisions after implementation verification, Design Audit, and Mobile/Desktop UAT.
+The Owner's approval of the detailed proposal does not waive the outstanding baseline verification gate, post-implementation Design Audit, or Mobile/Desktop UAT. It also does not authorize merge, release, or deployment; those remain separate owner decisions after implementation verification, Design Audit, and UAT.
