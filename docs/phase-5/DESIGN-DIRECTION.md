@@ -121,19 +121,27 @@ The exact copy is proposed and should be proofread in the final screen review. K
 - Provide a keyboard/assistive-technology path for Desktop virtual markers before calling the experience accessible.
 - Test Thai vowels, tone marks, task wrapping, and text sizing at iPhone 17 Pro Max and Desktop target viewports.
 
-## 8. Finger Picker game icon for the current Home screen
+## 8. Finger Picker icon and cover artwork for the selected Home baseline
 
-The current planning branch's `HomePage` renders game cards from the `games` registry and displays each game's shared `Icon` component. It does not contain a Hero carousel or a separate `GameCoverArtwork` component.
+The selected implementation base `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` contains both `HeroGameCarousel` and `GameCoverArtwork`. The Hero carousel and separate Game Cards section both render covers from the same `games` registry. The third game therefore needs one bespoke cover variant that works in both surfaces, as well as a small shared icon for the game shell.
 
-For this branch:
+### Cover and icon concept
 
-- Add a bespoke inline SVG icon for Finger Picker through the existing `src/components/Icon.tsx` system.
-- Use a distinctive composition based on multiple contact points converging around one selected point.
-- Build from controlled SVG geometry and existing 1Z tokens.
-- Avoid stock hand photos, generic fingerprint stock icons, gradients, glow, glass panels, or generic roulette/casino tropes.
-- Keep the symbol legible at the current Home game-card icon size and clearly distinct from the crown and rotate symbols already used by King's Cup and Spin Wheel.
+- Use the already-approved Finger Picker visual idea: multiple distinct contact points converging around one selected point.
+- Build an original 1Z print-inspired SVG with controlled geometry and the existing Ink, Paper, Paper Deep, Mustard, Brick, and restrained Olive tokens.
+- Make the selected point unmistakable through a distinctive outline/shape treatment as well as color; the icon and cover must remain legible at both Home card and full-height Hero sizes.
+- The artwork must communicate selection among several simultaneous contacts, not a fingerprint-scanning or biometric identity product.
+- Avoid stock hand/finger photos, generic fingerprint stock icons, gradients, glow, glass panels, roulette/casino tropes, and decorative 3D.
+- Extend `GameCoverKind` and `GameCoverArtwork` with a Finger Picker variant. Keep the existing King's Cup and Spin Wheel cover compositions unchanged.
+- Add the separate small icon through `src/components/Icon.tsx` for the game shell; the Home cards and Hero use the bespoke cover component.
 
-Do not assume or create a Hero carousel/cover integration on this branch. If implementation later targets a different accepted Home branch, inspect its actual Design Direction, Technical Specification, and source before changing the Home artwork strategy.
+### Home integration constraints
+
+- The third game is added through the existing `games` registry, so it will appear in both Home surfaces. Do not restructure the grid or alter Hero composition to accommodate it.
+- Preserve the exact Hero headline, centered foreground copy, CTA, Ink gradient, slide width, autoplay/pause behavior, reduced-motion handling, manual interaction, and loop/recenter implementation.
+- Add regression coverage for three data-driven games and the new cover. The recorded Desktop Hero horizontal-scroll issue remains OPEN / DEFERRED and is not part of the Phase 5 artwork change.
+
+The detailed SVG composition is subject to the Phase 5 component proposal and Design Audit before production code is written.
 
 ## 9. Anti-AI Design Audit — required before delivery
 
@@ -163,6 +171,6 @@ These are detailed UX/UI review items and must pass the Anti-AI Design Audit bef
 
 ## 11. Design approval gate
 
-This document defines the design direction, not final UI approval. The owner has approved the 30-task content and core interaction decisions; the owner must still review the detailed screen proposal and final Thai microcopy before implementation begins. A screenshot/design review alone does not replace physical iPhone and Desktop UAT.
+This document defines the design direction, not final UI approval. The owner has approved the 30-task content, core interaction decisions, and selected Phase 4 Home baseline with the Desktop Hero scroll issue carried forward as an OPEN / DEFERRED limitation. The owner must still review the detailed Finger Picker screen proposal, marker geometry, new Home cover artwork, keyboard-control presentation, and final Thai microcopy before implementation begins. A screenshot/design review alone does not replace physical iPhone and Desktop UAT.
 
 No production code, global Design System token, existing game screen, existing route, or Phase 4 carousel behavior may be changed under this planning document alone.
