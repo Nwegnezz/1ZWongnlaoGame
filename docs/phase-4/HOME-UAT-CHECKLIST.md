@@ -1,6 +1,6 @@
 # Phase 4 — Home Redesign UAT Checklist
 
-**Status:** Draft — static game-cover illustrations and the owner-approved Hero carousel are implemented in `feature/phase-4-home-card-artwork`; visual review and owner UAT remain outstanding.  
+**Status:** Owner-reported Home UAT accepted for Phase 5 carry-forward on 2026-12-19, with Desktop Hero horizontal-scroll explicitly deferred. The itemized checklist and final Phase 4 sign-off remain open.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Related design direction:** `docs/phase-4/DESIGN-DIRECTION.md`
 
@@ -121,6 +121,7 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - Defer further investigation and bug fixing so other Phase 4 work can proceed. Retain the issue for a later dedicated investigation/fix, using the collected wheel and scroll diagnostics.
 - Before closing this issue, verify horizontal scrolling with both trackpad gestures and Shift+mouse-wheel as applicable, over Hero copy and game cards, on Desktop Chrome.
 - This deferral does not waive the Phase 4 manual-horizontal-scroll acceptance criterion. Revisit before final Phase 4 sign-off; do not report this behavior as fixed or passed.
+- **Owner carry-forward decision — 2026-12-19:** The owner explicitly instructed the team to proceed with Phase 5 without waiting for this known issue to be fixed, because it is already documented. This is an accepted carry-forward exception for Phase 5 baseline selection only. It does not mark Desktop horizontal scrolling as fixed or passing, does not close the issue, and does not remove the outstanding Phase 4 manual-horizontal-scroll criterion. Keep the diagnostics and return to the issue in a later dedicated investigation/fix.
 
 ## 8. Functional regression
 
