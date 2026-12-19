@@ -268,7 +268,7 @@ export function useFingerPickerGame(): FingerPickerGameController {
     setClockNow(monotonicNow());
     const intervalId = window.setInterval(() => setClockNow(monotonicNow()), 80);
     return () => window.clearInterval(intervalId);
-  }, [state.stage, state.countdownDeadline]);
+  }, [state.stage]);
 
   useEffect(
     () => () => {
