@@ -169,14 +169,21 @@ test(
 );
 
 test(
-  "Finger Picker game shell remains viewport-bound on desktop",
+  "Finger Picker game shell remains viewport-bound on desktop and mobile",
   async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "chromium-desktop", "Desktop viewport overflow checks.");
+    const configuredViewport = page.viewportSize();
+    if (testInfo.project.name === "chromium-mobile" && !configuredViewport) {
+      throw new Error("Mobile Playwright project must define its emulated viewport.");
+    }
 
-    for (const viewport of [
-      { width: 1366, height: 768 },
-      { width: 1920, height: 1080 },
-    ]) {
+    const viewports = testInfo.project.name === "chromium-mobile"
+      ? [configuredViewport as { width: number; height: number }]
+      : [
+          { width: 1366, height: 768 },
+          { width: 1920, height: 1080 },
+        ];
+
+    for (const viewport of viewports) {
       await page.setViewportSize(viewport);
       await page.goto("/games/finger-picker");
 
