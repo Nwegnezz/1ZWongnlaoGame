@@ -44,6 +44,10 @@
 
 .finger-picker-surface {
   position: relative;
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
   width: 100%;
   min-height: 0;
   flex: 1;
