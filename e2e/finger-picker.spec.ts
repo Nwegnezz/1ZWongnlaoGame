@@ -78,8 +78,14 @@ function collectDiagnostics(page: Page): string[] {
 
 async function openFingerPicker(page: Page): Promise<void> {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "เปิดเกม Finger Picker" })).toBeVisible();
-  await page.getByRole("button", { name: "เปิดเกม Finger Picker" }).click();
+  const hero = page.getByRole("region", { name: "เลือกเกม" });
+  const gameCards = page.getByRole("region", { name: "คืนนี้เล่นอะไรดี?" });
+  const heroLaunch = hero.getByRole("button", { name: "เปิดเกม Finger Picker" });
+  const cardLaunch = gameCards.getByRole("button", { name: "เปิดเกม Finger Picker" });
+
+  await expect(heroLaunch).toBeVisible();
+  await expect(cardLaunch).toBeVisible();
+  await cardLaunch.click();
   await expect(page).toHaveURL(/\/games\/finger-picker$/);
   await expect(page.getByRole("heading", { name: "Finger Picker" })).toBeVisible();
   await expect(page.getByRole("group", { name: "พื้นที่เล่น Finger Picker" })).toBeVisible();
