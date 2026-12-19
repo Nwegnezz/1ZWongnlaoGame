@@ -149,7 +149,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
 
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (isResult) {
+      if (isResult || typeof window.PointerEvent === "undefined") {
         return;
       }
 
