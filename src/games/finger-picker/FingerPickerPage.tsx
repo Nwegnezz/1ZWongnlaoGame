@@ -17,7 +17,6 @@ type FingerPickerPageProps = {
 
 type TaskPanelProps = {
   task: string;
-  onReplay: () => void;
   className: string;
   panelId: string;
   panelRef?: (node: HTMLElement | null) => void;
@@ -25,7 +24,6 @@ type TaskPanelProps = {
 
 function TaskPanel({
   task,
-  onReplay,
   className,
   panelId,
   panelRef,
@@ -40,15 +38,25 @@ function TaskPanel({
         ภารกิจของรอบนี้
       </p>
       <p className="finger-picker-task-copy">{task}</p>
-      <button
-        type="button"
-        className="finger-picker-replay-button"
-        onClick={onReplay}
-      >
-        <span>เล่นอีกรอบ</span>
-        <Icon name="rotate" size={19} />
-      </button>
     </section>
+  );
+}
+
+type ReplayButtonProps = {
+  className: string;
+  onClick: () => void;
+};
+
+function ReplayButton({ className, onClick }: ReplayButtonProps) {
+  return (
+    <button
+      type="button"
+      className={`finger-picker-replay-button ${className}`}
+      onClick={onClick}
+    >
+      <span>เล่นอีกรอบ</span>
+      <Icon name="rotate" size={19} />
+    </button>
   );
 }
 
@@ -402,11 +410,16 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                   panelId="finger-picker-mobile-task-title"
                   className={`finger-picker-task-panel--mobile finger-picker-task-panel--${taskPanelEdge}`}
                   task={task}
-                  onReplay={handleNextRound}
                 />
               )}
             </div>
           </div>
+          {isResult && task && (
+            <ReplayButton
+              className="finger-picker-mobile-replay"
+              onClick={handleNextRound}
+            />
+          )}
         </section>
 
         <aside className="finger-picker-side-rail" aria-label="สถานะและเครื่องมือ">
@@ -443,12 +456,17 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
           </section>
 
           {isResult && task ? (
-            <TaskPanel
-              panelId="finger-picker-desktop-task-title"
-              className="finger-picker-task-panel--desktop"
-              task={task}
-              onReplay={handleNextRound}
-            />
+            <>
+              <TaskPanel
+                panelId="finger-picker-desktop-task-title"
+                className="finger-picker-task-panel--desktop"
+                task={task}
+              />
+              <ReplayButton
+                className="finger-picker-desktop-replay"
+                onClick={handleNextRound}
+              />
+            </>
           ) : (
             <section className="finger-picker-keyboard-controls" aria-labelledby="finger-picker-keyboard-title">
               <p className="finger-picker-rail-kicker" id="finger-picker-keyboard-title">
