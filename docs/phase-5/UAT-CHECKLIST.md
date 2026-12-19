@@ -12,12 +12,12 @@ A test pass must be based on the actual implementation and recorded device/brows
 
 ## 2. Preconditions
 
-- [ ] The owner has approved the final task bank, task-selection policy, repeat policy, and result-to-next-round interaction.
-- [ ] The owner has approved the final Desktop virtual-marker and keyboard interaction.
+- [x] The owner has approved the exact 30-task bank, uniform selection with replacement (including immediate repeats), and the “เล่นอีกรอบ” result-to-next-round interaction.
+- [x] The owner has approved Desktop virtual markers with 32 CSS px nearest-marker removal and keyboard/assistive-technology add/remove actions.
 - [ ] The owner has reviewed the detailed UI and Design Audit.
 - [ ] The implementation has passed automated format, lint, typecheck, unit, build, and PWA checks.
 - [ ] The test build is identified by branch and commit SHA.
-- [ ] Phase 4 Home integration is tested only on the separately approved Phase 4 implementation. The Phase 4 Desktop Hero horizontal-scroll known issue remains a separate deferred issue and must not be silently marked fixed by Finger Picker UAT.
+- [ ] The implementation branch and its current Home architecture have been re-inspected before UAT. Test only the Home and game-entry behavior present on that approved implementation base.
 
 ## 3. Required environments
 
@@ -39,7 +39,7 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 
 - [ ] Finger Picker appears as a third game choice after implementation integration.
 - [ ] The Home game card opens /games/finger-picker.
-- [ ] The Phase 4 Hero card opens the same route once integrated into the approved Phase 4 Home implementation.
+- [ ] The Home game-card entry opens the Finger Picker route using the approved Home implementation base.
 - [ ] King's Cup and Spin Wheel cards still open their existing routes.
 - [ ] Back opens the shared exit confirmation.
 - [ ] Cancel keeps the user in Finger Picker.
@@ -83,7 +83,9 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 - [ ] The selected marker is visually distinguishable without color alone.
 - [ ] The game displays the built-in task assigned by the game.
 - [ ] The complete task text is readable and not silently truncated.
-- [ ] The displayed task matches the task-selection logic and approved task bank.
+- [ ] The displayed task matches one of the 30 exact owner-approved Thai task strings.
+- [ ] Every task has equal probability; task selection uses replacement.
+- [ ] A task may repeat immediately in consecutive rounds.
 - [ ] Task repeat behavior matches the owner-approved policy.
 - [ ] The selected participant is not excluded from the next round.
 - [ ] Starting another round clears the previous result and permits all participants to join again.
@@ -92,13 +94,18 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 ### E. Desktop virtual markers
 
 - [ ] Clicking an empty play-surface position creates one virtual marker.
-- [ ] Clicking near an existing virtual marker removes that marker, using the approved proximity threshold.
+- [ ] Clicking within 32 CSS px of marker centers removes the nearest marker.
+- [ ] Clicking exactly at the 32 CSS px threshold removes the nearest marker; a click beyond 32 CSS px adds a marker.
+- [ ] When two markers are within the threshold, the closest one is removed.
 - [ ] A click elsewhere adds another virtual marker.
 - [ ] Virtual markers remain active until removed or the round is locked.
 - [ ] The 1.5-second quiet period and 3-second countdown work the same as Mobile.
 - [ ] New virtual markers during countdown are eligible.
 - [ ] Removed virtual markers are not eligible at selection.
-- [ ] Keyboard and assistive-technology users have the approved equivalent add/remove interaction.
+- [ ] The accessible “เพิ่ม Marker” action adds a marker using Enter/Space.
+- [ ] Each active marker has its own accessible “ลบ Marker [ลำดับ]” action operable by keyboard and assistive technology.
+- [ ] Keyboard add/remove actions never manually trigger selection or bypass the automatic countdown.
+- [ ] There is no manual start/randomize button.
 - [ ] Desktop clicks do not generate duplicate markers through compatibility events.
 
 ## 5. Resilience and boundary tests
@@ -144,7 +151,7 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 - [ ] Applicable Playwright E2E tests pass and capture console errors/warnings, page errors, failed requests, and HTTP 4xx/5xx according to docs/quality/DIAGNOSTICS-AND-UAT.md.
 - [ ] No new console errors, unhandled rejections, or critical resource failures are present.
 - [ ] Existing King's Cup and Spin Wheel tests remain green.
-- [ ] No unrelated Phase 4 carousel behavior or deferred known issue is modified as part of this UAT.
+- [ ] No unrelated Home layout or existing game's behavior is modified as part of this UAT.
 
 ## 8. Evidence log
 
@@ -164,11 +171,11 @@ Do not record player names, personal information, or task content in diagnostic 
 
 ## 9. Sign-off
 
-- [ ] Owner accepts the built-in task content and its selection/repeat policy.
-- [ ] Owner accepts the final result and next-round interaction.
+- [x] Owner has approved the 30 built-in task strings, uniform selection, and repeat-with-replacement policy.
+- [x] Owner has approved the “เล่นอีกรอบ” control to clear markers and return to waiting.
 - [ ] Owner confirms Mobile UAT on iPhone 17 Pro Max.
 - [ ] Owner confirms installed-PWA UAT.
-- [ ] Owner confirms Desktop UAT, including mouse and keyboard paths.
+- [ ] Owner confirms Desktop UAT, including mouse radius behavior and keyboard/assistive-technology paths.
 - [ ] Owner accepts the Design Audit / Anti-AI Hard Gate.
 - [ ] Owner explicitly approves Phase 5 completion.
 - [ ] Owner separately authorizes merge/release/deployment.
