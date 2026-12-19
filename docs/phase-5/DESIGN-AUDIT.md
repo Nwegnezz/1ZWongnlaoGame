@@ -1,8 +1,8 @@
 # Phase 5 — Finger Picker Design Audit
 
-**Status:** Evidence audit in progress. The Chromium visual review below is limited to the attached Playwright screenshots and measured layout evidence. It is not physical-device UAT or final Owner acceptance.
+**Status:** Chromium evidence completion passed on 2026-12-19 at source-test commit `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89`. This audit remains separate from physical-device UAT and final Owner acceptance.
 **Implementation branch:** `feature/phase-5-finger-picker-implementation`
-**Reviewed baseline:** `de07507b0a489d93ea715c9e664503fadd42764d` (2026-12-19)
+**Reviewed source-test commit:** `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89` (2026-12-19)
 **Owner-approved design source:** `DESIGN-DIRECTION.md` and `DETAILED-UX-UI-PROPOSAL.md`
 **System references:** `docs/design/MASTER-DESIGN-RULES.md`, `DESIGN-SYSTEM.md`, and `ANTI-AI-DESIGN-GUIDELINES.md`
 
@@ -16,23 +16,37 @@ This audit covers the Phase 5 additions and the unchanged inherited Home surface
 - Active/selected/dimmed Marker states, Task Panel, and Replay action.
 - Desktop keyboard add/remove controls and their visible focus behavior.
 
-The prior Playwright E2E artifact tests Chromium at Mobile 390×664 (DPR 3) and Desktop 1366×768 (DPR 1); the viewport shell also checks Desktop 1920×1080. These are browser-rendered emulation results, not an iPhone 17 Pro Max, iOS Safari, or installed-PWA test.
+The Playwright E2E artifact for [Optional E2E Run #4](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374056) tests Chromium at Mobile 390×664 (DPR 3) and Desktop 1366×768 (DPR 1); the viewport shell also checks Desktop 1920×1080. Home cover evidence is captured at Mobile 390×664 and Desktop 1366×768. These are browser-rendered emulation results, not an iPhone 17 Pro Max, iOS Safari, or installed-PWA test.
 
 ## 2. Rendered Chromium review — gameplay
 
 | Screen/state | Evidence | Review result | Notes |
 |---|---|---|---|
-| Mobile Waiting | `finger-picker-chromium-mobile-waiting.png` and layout JSON from [E2E Run #1](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367978) | **PASS — Chromium visual review** | Instruction is visible; surface remains visually quiet; no unnecessary start control. |
+| Mobile Waiting | `finger-picker-chromium-mobile-waiting.png` and layout JSON from [Optional E2E Run #4](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374056) | **PASS — Chromium visual review** | Instruction is visible; surface remains visually quiet; no unnecessary start control. |
 | Mobile Collecting | `finger-picker-chromium-mobile-collecting.png` | **PASS — Chromium visual review** | Two real-position test contacts are visible; status reports the active-contact count. |
 | Mobile Countdown | `finger-picker-chromium-mobile-countdown.png` | **PASS — Chromium visual review** | Countdown is separated in the status band and does not cover contact markers. |
 | Mobile Result | `finger-picker-chromium-mobile-result.png`, upper/lower result screenshots and geometry JSON | **PASS — Chromium visual review** | Selected marker has double ring, diamond center and selected label; full Paper Task Panel is measured opposite the selected marker. |
 | Desktop Waiting / Collecting / Countdown | Desktop screenshots and layout JSON from Run #1 | **PASS — Chromium visual review** | Touch-table surface remains dominant; Side Rail holds status/instructions and keyboard controls. |
 | Desktop Result | `finger-picker-chromium-desktop-result.png` and layout JSON | **PASS — Chromium visual review** | Play Surface + Side Rail composition is retained; Task Panel and Replay action occupy the rail. |
 
+## 2A. Home artwork and Keyboard evidence — Optional E2E Run #4
+
+| Surface / interaction | Evidence | Review result | Notes |
+|---|---|---|---|
+| Desktop Hero cover | `home-hero-finger-picker.png` | **PASS — Chromium visual review** | Bespoke Finger Picker artwork is visible in the Hero slide; measured 340×356.19 CSS px and fully inside the 1366×768 Hero button bounds. |
+| Mobile Hero cover | `home-hero-finger-picker.png` | **PASS — Chromium visual review** | Artwork remains visible at Mobile 390×664; measured 182×190.66 CSS px and fully inside the Hero button bounds. |
+| Desktop Game Card cover | `home-card-finger-picker.png` | **PASS — Chromium visual review** | The cover is distinct and legible within the 572×248 CSS px card; SVG bounds are 168×176 CSS px. |
+| Mobile Game Card cover | `home-card-finger-picker.png` | **PASS — Chromium visual review** | The cover remains legible within the 354×224 CSS px card; SVG bounds are 120.83×126.58 CSS px. |
+| Desktop Keyboard controls | `finger-picker-keyboard-two-markers.png` and `finger-picker-keyboard-two-markers-layout.json` | **PASS — browser key-activation review** | Enter adds the first Marker; Space adds the second; Space removes Marker 2; Enter removes Marker 1. Accessible remove labels remain available and the focused Add button shows a visible outline. |
+
+Geometry checks confirm both Home SVG covers remain inside their corresponding Hero/Game Card bounds. The Keyboard-created 48×48 CSS px Markers are both inside the 976×660 CSS px Play Surface at Desktop 1366×768. The E2E test ran in Chromium Desktop; the Mobile-project skip is expected because the Keyboard Side Rail is Desktop-only.
+
+Screenshots, layout JSON and the full test report are retained in [the Optional E2E Run #4 artifact](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374056/artifacts/17297017013).
+
 ### Measured layout evidence from the prior artifact
 
 - Mobile 390×664: Play Surface 358×452 CSS px in Result state; active Marker 48×48 px; Selected Marker 68×68 px; Task Panel 332 px wide and 75.75–99.5 px high across the tested upper/lower result placements.
-- Desktop 1366×768: Play Surface 976×660 CSS px; active Marker 48×48 px; Selected Marker 68×68 px; Task Panel 278×129 CSS px in the Result screenshot.
+- Desktop 1366×768: Play Surface 976×660 CSS px; active Marker 48×48 px; Selected Marker 68×68 CSS px; Task Panel 278×129 CSS px in the Result screenshot. Keyboard-created Markers also measure 48×48 CSS px and remain within this surface.
 - The E2E geometry assertions checked marker containment, Task Panel containment, and at least 16 CSS px separation between the Mobile Task Panel and selected marker/label.
 - The game-shell test checked no horizontal or vertical overflow at Mobile 390×664 and Desktop 1366×768 / 1920×1080.
 
@@ -49,8 +63,8 @@ These are test-specific measurements, not guarantees for all screen sizes or phy
 | Selected Marker | **PASS — source review + Chromium screenshot** | 68×68 px double ring and diamond center plus a text label; selection is not communicated by color alone. |
 | Task Panel | **PASS — source review + Chromium screenshot** | Paper surface, Brick kicker, readable full task copy, and no ellipsis or expansion action. |
 | Replay action | **PASS — source review + Chromium screenshot** | One 52 px-high primary next-round control; clears the round and returns to Waiting. |
-| Desktop Side Rail / keyboard controls | **PARTIAL** | Control structure, 48 px add button, 44 px remove buttons and focus-visible rule exist in source. Browser-level key activation and rendered keyboard-marker evidence are pending the new E2E run. |
-| Home Hero / Game Card cover | **PARTIAL** | Bespoke inline SVG cover and registry integration exist in source, and existing navigation E2E sees both entry points. New rendered screenshots and geometry checks are pending the new E2E run. |
+| Desktop Side Rail / keyboard controls | **PASS — browser key-activation review** | Enter and Space keyboard activation passed; each Marker has its own labelled remove action. The focused control displays the visible 3 px outline. Screen-reader/assistive-technology behavior remains pending. |
+| Home Hero / Game Card cover | **PASS — Chromium visual review** | Bespoke inline SVG is rendered in both Home surfaces at Desktop and Mobile sizes; screenshot and cover-within-container geometry assertions passed. |
 
 ## 4. Anti-AI Design Hard Gate
 
@@ -67,9 +81,9 @@ These are test-specific measurements, not guarantees for all screen sizes or phy
 
 | Item | Status | Required evidence |
 |---|---|---|
-| Home Hero Finger Picker cover, rendered | **PENDING** | New Playwright screenshot and geometry evidence. |
-| Home Game Card Finger Picker cover, rendered | **PENDING** | New Playwright screenshot and geometry evidence. |
-| Keyboard Enter/Space add and remove | **PENDING** | Real browser key presses, visible Marker state, accessible remove labels, screenshot and layout JSON. |
+| Home Hero Finger Picker cover, rendered | **PASS — Chromium only** | Desktop/Mobile screenshots and cover-in-Hero geometry assertions in Optional E2E Run #4. |
+| Home Game Card Finger Picker cover, rendered | **PASS — Chromium only** | Desktop/Mobile screenshots and cover-in-card geometry assertions in Optional E2E Run #4. |
+| Keyboard Enter/Space add and remove | **PASS — Chromium Desktop only** | Enter/Space add/remove, visible focus, accessible remove names, screenshot and measured marker bounds passed. Screen-reader testing remains pending. |
 | iPhone 17 Pro Max Safari — portrait / landscape | **PENDING** | Owner-run physical-device UAT, including Thai text, multi-touch and safe area. |
 | iPhone 17 Pro Max installed PWA | **PENDING** | Owner-run standalone launch and gameplay UAT. |
 | Reduced motion and assistive technology | **PENDING** | Browser/device verification with the relevant OS accessibility settings and assistive technology. |
@@ -93,7 +107,9 @@ Reference sources are the repository's approved Master Design Rules, Design Syst
 
 **Gameplay visual review in Chromium: PASS for the recorded screenshots and measured layouts.**
 **Source-level Design System / Anti-AI review: PASS for the reviewed Finger Picker visual language.**
-**Home rendered evidence and browser Keyboard evidence: PENDING this evidence-completion change.**
-**Physical device UAT and final Owner acceptance: PENDING.**
+**Home rendered evidence and browser Keyboard key activation: PASS in Chromium Desktop/Mobile as applicable (Optional E2E Run #4).**
+**Physical device UAT, screen-reader/assistive-technology review, reduced-motion verification, and final Owner acceptance: PENDING.**
 
-Do not treat this partial audit as final delivery approval. Do not merge, release, deploy, close Phase 5, or change the recorded Desktop Hero horizontal-scroll exception as part of this audit.
+Automated verification on source-test commit `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89`: [Quality Workflow #60 PASS](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374053); [Optional E2E Run #4 PASS — 22 passed, 4 expected skips, 0 failures, 0 flaky](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374056). Browser diagnostics were empty for all completed tests.
+
+This remains a Chromium evidence audit, not final delivery approval. Physical iPhone 17 Pro Max Safari/PWA UAT, assistive-technology testing, and final Owner acceptance remain outstanding. Do not merge, release, deploy, close Phase 5, or change the recorded Desktop Hero horizontal-scroll exception as part of this audit.

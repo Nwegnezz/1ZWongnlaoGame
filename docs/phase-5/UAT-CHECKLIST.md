@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker UAT Checklist
 
-**Status:** Acceptance checklist for the approved Finger Picker implementation. Mandatory Quality Workflow #57 and Optional E2E #1 passed on the previous evidence baseline `de07507b0a489d93ea715c9e664503fadd42764d` (2026-12-19). The approved Home Hero/Game Card screenshot and real Keyboard key-activation tests are being added now and must be rerun on their resulting commit. Physical Owner UAT and final Design Audit acceptance remain pending.  
+**Status:** Acceptance checklist for the approved Finger Picker implementation. On source-test commit `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89`, Mandatory Quality Workflow #60 and Optional E2E Run #4 both passed (2026-12-19). Home Hero/Game Card rendered evidence and Desktop Keyboard Enter/Space evidence are recorded. Physical Owner UAT and final Owner acceptance remain pending.  
 **Planning source:** feature/phase-5-finger-picker-planning  
 **Implementation branch:** feature/phase-5-finger-picker-implementation  
 **Related documents:** PRODUCT-REQUIREMENTS.md, TECHNICAL-SPECIFICATION.md, DESIGN-DIRECTION.md
@@ -145,6 +145,19 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 ## 7. Mandatory Automated Quality Checks and optional regression
 
 
+### Latest verification after evidence completion
+
+| Workflow | Run | Source-test commit | Result | Scope |
+|---|---|---|---|---|
+| Mandatory Automated Quality Checks | [#60](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374053) | \`0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89\` | **PASS** | TypeScript, Biome lint, Biome format, unit tests, production build, PWA verification |
+| Optional Playwright E2E | [#4](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374056) | \`0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89\` | **PASS** | 22 passed, 4 expected project-specific skips, 0 failures, 0 flaky |
+
+The new Home Hero/Game Card test passed in both Chromium Desktop and Chromium Mobile projects. It captured one screenshot for each surface in both projects and verified that the bespoke SVG cover remains inside its parent bounds. The Keyboard test passed in Chromium Desktop: Enter added Marker 1; Space added Marker 2; Space removed Marker 2; Enter removed Marker 1. The expected Mobile skip reflects the Desktop-only Keyboard Side Rail.
+
+All completed Playwright browser-diagnostic attachments were empty. The new screenshots, geometry JSON and report are available in [the E2E Run #4 artifact](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50456374056/artifacts/17297017013).
+
+These are Chromium browser-regression results only. They do not replace physical iPhone 17 Pro Max Safari/PWA UAT, screen-reader testing, reduced-motion verification, or Owner acceptance. Playwright remains optional and non-gating.
+
 ### Previous verified automation baseline (before evidence additions)
 
 | Workflow | Run | Commit | Result | Scope |
@@ -152,7 +165,7 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 | Mandatory Automated Quality Checks | [#57](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367961) | `de07507b0a489d93ea715c9e664503fadd42764d` | PASS | TypeScript, Biome lint, Biome format, unit tests, production build, PWA verification |
 | Optional Playwright E2E | [#1](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367978) | `de07507b0a489d93ea715c9e664503fadd42764d` | PASS | 19 passed, 3 expected project-specific skips, 0 failures, 0 flaky |
 
-This baseline predates the Home Hero/Game Card rendered screenshots and browser-level Keyboard Enter/Space evidence added in this revision. **Rerun both workflows on the new commit.** Do not treat the earlier PASS as validation of the new tests. Playwright remains optional and non-gating.
+This is the historical pre-evidence baseline and is superseded by the latest verification table above. The new rendered Home and Keyboard evidence is recorded only against the latest source-test commit. Playwright remains optional and non-gating.
 
 Run the mandatory checks in this exact order on the commit proposed for UAT:
 
