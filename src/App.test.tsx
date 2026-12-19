@@ -156,8 +156,16 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       render(<App />);
 
       const hero = screen.getByRole("region", { name: "เลือกเกม" });
-      const heroHeading = hero.querySelector(".hero-copy h1") as HTMLElement;
-      const heroCard = hero.querySelector(".hero-game-card") as HTMLElement;
+      const heroSection = hero.closest(".hero-section");
+      const heroHeading = heroSection?.querySelector(".hero-copy h1");
+      const heroCard = hero.querySelector(".hero-game-card");
+
+      if (!(heroHeading instanceof HTMLElement)) {
+        throw new Error("Expected the Hero heading inside the outer Hero section.");
+      }
+      if (!(heroCard instanceof HTMLElement)) {
+        throw new Error("Expected a Hero game card inside the carousel.");
+      }
 
       const copyWheel = new WheelEvent("wheel", {
         bubbles: true,
