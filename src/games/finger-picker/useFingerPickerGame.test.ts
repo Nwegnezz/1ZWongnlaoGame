@@ -80,6 +80,51 @@ describe("useFingerPickerGame timers and lifecycle", () => {
     expect(result.current.state.stage).toBe("result");
   });
 
+  it("starts countdown from the expired quiet deadline before accepting a late join", () => {
+    vi.useFakeTimers();
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    vi.spyOn(Math, "random").mockReturnValue(0.999999);
+
+    const { result } = renderHook(() => useFingerPickerGame());
+    act(() => addTwoContacts(result.current.addContact));
+
+    const quietDeadline = result.current.state.quietDeadline ?? 0;
+    now = quietDeadline + 500;
+    act(() => {
+      result.current.addContact({
+        id: "joined-during-countdown",
+        x: 0.5,
+        y: 0.25,
+        source: "touch",
+      });
+    });
+
+    expect(result.current.state.stage).toBe("countdown");
+    expect(result.current.state.contacts).toHaveLength(3);
+    expect(result.current.state.countdownDeadline).toBe(
+      quietDeadline + 3_000,
+    );
+
+    now = (result.current.state.countdownDeadline ?? 0) + 1;
+    act(() => {
+      result.current.addContact({
+        id: "after-countdown-deadline",
+        x: 0.5,
+        y: 0.75,
+        source: "touch",
+      });
+    });
+
+    expect(result.current.state.stage).toBe("result");
+    expect(result.current.state.contacts.map((contact) => contact.id)).toEqual([
+      "touch-1",
+      "touch-2",
+      "joined-during-countdown",
+    ]);
+    expect(result.current.state.winnerId).toBe("joined-during-countdown");
+  });
+
   it("locks the eligible pool before accepting an event after a delayed deadline callback", () => {
     vi.useFakeTimers();
     let now = 0;
