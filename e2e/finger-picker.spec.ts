@@ -233,31 +233,36 @@ async function expectResultTaskPanelGeometry(
       };
     });
 
-  expect(taskBounds).not.toBeNull();
-  expect(viewport).not.toBeNull();
-  expect(taskBounds!.x).toBeGreaterThanOrEqual(0);
-  expect(taskBounds!.y).toBeGreaterThanOrEqual(0);
-  expect(taskBounds!.x + taskBounds!.width).toBeLessThanOrEqual(viewport!.width + 1);
-  expect(taskBounds!.y + taskBounds!.height).toBeLessThanOrEqual(viewport!.height + 1);
+  if (!taskBounds || !viewport) {
+    throw new Error("Task Panel or viewport bounds could not be measured.");
+  }
 
-  const taskRight = taskBounds!.x + taskBounds!.width;
-  const taskBottom = taskBounds!.y + taskBounds!.height;
+  expect(taskBounds.x).toBeGreaterThanOrEqual(0);
+  expect(taskBounds.y).toBeGreaterThanOrEqual(0);
+  expect(taskBounds.x + taskBounds.width).toBeLessThanOrEqual(viewport.width + 1);
+  expect(taskBounds.y + taskBounds.height).toBeLessThanOrEqual(viewport.height + 1);
+
+  const taskRight = taskBounds.x + taskBounds.width;
+  const taskBottom = taskBounds.y + taskBounds.height;
   const minimumGap = 16;
   const separatedHorizontally =
     taskRight <= selectedMarker.left - minimumGap ||
-    taskBounds!.x >= selectedMarker.right + minimumGap;
+    taskBounds.x >= selectedMarker.right + minimumGap;
   const separatedVertically =
     taskBottom <= selectedMarker.top - minimumGap ||
-    taskBounds!.y >= selectedMarker.bottom + minimumGap;
+    taskBounds.y >= selectedMarker.bottom + minimumGap;
 
   expect(separatedHorizontally || separatedVertically).toBe(true);
 
   if (requireSurfaceContainment) {
-    expect(surfaceBounds).not.toBeNull();
-    expect(taskBounds!.x).toBeGreaterThanOrEqual(surfaceBounds!.x);
-    expect(taskBounds!.y).toBeGreaterThanOrEqual(surfaceBounds!.y);
-    expect(taskRight).toBeLessThanOrEqual(surfaceBounds!.x + surfaceBounds!.width);
-    expect(taskBottom).toBeLessThanOrEqual(surfaceBounds!.y + surfaceBounds!.height);
+    if (!surfaceBounds) {
+      throw new Error("The Mobile play surface bounds could not be measured.");
+    }
+
+    expect(taskBounds.x).toBeGreaterThanOrEqual(surfaceBounds.x);
+    expect(taskBounds.y).toBeGreaterThanOrEqual(surfaceBounds.y);
+    expect(taskRight).toBeLessThanOrEqual(surfaceBounds.x + surfaceBounds.width);
+    expect(taskBottom).toBeLessThanOrEqual(surfaceBounds.y + surfaceBounds.height);
   }
 }
 
