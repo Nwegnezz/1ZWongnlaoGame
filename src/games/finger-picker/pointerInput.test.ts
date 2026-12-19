@@ -67,9 +67,7 @@ describe("Finger Picker desktop marker removal geometry", () => {
       source: "mouse",
     };
 
-    expect(
-      findNearestContactWithinRadius([boundaryContact], point, surface, 32),
-    ).toBe("boundary");
+    expect(findNearestContactWithinRadius([boundaryContact], point, surface, 32)).toBe("boundary");
   });
 
   it("does not remove a marker beyond the 32 CSS-pixel boundary", () => {
@@ -80,9 +78,7 @@ describe("Finger Picker desktop marker removal geometry", () => {
       source: "mouse",
     };
 
-    expect(
-      findNearestContactWithinRadius([outsideContact], point, surface, 32),
-    ).toBeNull();
+    expect(findNearestContactWithinRadius([outsideContact], point, surface, 32)).toBeNull();
   });
 
   it("removes the nearest eligible marker when more than one is within range", () => {
@@ -106,13 +102,9 @@ describe("Finger Picker desktop marker removal geometry", () => {
   });
 
   it("returns no marker for invalid surface dimensions or radius", () => {
-    expect(
-      findNearestContactWithinRadius(contacts, point, { width: 0, height: 300 }),
-    ).toBeNull();
+    expect(findNearestContactWithinRadius(contacts, point, { width: 0, height: 300 })).toBeNull();
 
-    expect(
-      findNearestContactWithinRadius(contacts, point, surface, -1),
-    ).toBeNull();
+    expect(findNearestContactWithinRadius(contacts, point, surface, -1)).toBeNull();
   });
 });
 
@@ -133,9 +125,7 @@ describe("Finger Picker keyboard marker positions", () => {
   });
 
   it("does not impose a fixed keyboard marker count", () => {
-    expect(
-      getKeyboardMarkerPosition(10_000, { width: 400, height: 300 }),
-    ).toMatchObject({
+    expect(getKeyboardMarkerPosition(10_000, { width: 400, height: 300 })).toMatchObject({
       x: expect.any(Number),
       y: expect.any(Number),
     });
