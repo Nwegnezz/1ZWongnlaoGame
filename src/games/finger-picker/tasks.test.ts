@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  FINGER_PICKER_TASKS,
-  getFingerPickerTask,
-  selectFingerPickerTaskIndex,
-} from "./tasks";
+import { FINGER_PICKER_TASKS, getFingerPickerTask, selectFingerPickerTaskIndex } from "./tasks";
 
 describe("Finger Picker approved task bank", () => {
   it("contains exactly the 30 owner-approved tasks", () => {
