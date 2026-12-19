@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker UAT Checklist
 
-**Status:** Acceptance checklist for the approved Finger Picker implementation. The source passed the prior automated checks on `2a0a0419c55a1f29226f4a99f9741404b2ef7507`; rerun the mandatory checks after the Quality Workflow policy update. Physical Owner UAT remains pending.  
+**Status:** Acceptance checklist for the approved Finger Picker implementation. Mandatory Quality Workflow #57 and Optional E2E #1 passed on the previous evidence baseline `de07507b0a489d93ea715c9e664503fadd42764d` (2026-12-19). The approved Home Hero/Game Card screenshot and real Keyboard key-activation tests are being added now and must be rerun on their resulting commit. Physical Owner UAT and final Design Audit acceptance remain pending.  
 **Planning source:** feature/phase-5-finger-picker-planning  
 **Implementation branch:** feature/phase-5-finger-picker-implementation  
 **Related documents:** PRODUCT-REQUIREMENTS.md, TECHNICAL-SPECIFICATION.md, DESIGN-DIRECTION.md
@@ -143,6 +143,16 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 - [ ] Every screen, component, state, and cover passes the Anti-AI Design Audit.
 
 ## 7. Mandatory Automated Quality Checks and optional regression
+
+
+### Previous verified automation baseline (before evidence additions)
+
+| Workflow | Run | Commit | Result | Scope |
+|---|---|---|---|---|
+| Mandatory Automated Quality Checks | [#57](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367961) | \`de07507b0a489d93ea715c9e664503fadd42764d\` | PASS | TypeScript, Biome lint, Biome format, unit tests, production build, PWA verification |
+| Optional Playwright E2E | [#1](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367978) | \`de07507b0a489d93ea715c9e664503fadd42764d\` | PASS | 19 passed, 3 expected project-specific skips, 0 failures, 0 flaky |
+
+This baseline predates the Home Hero/Game Card rendered screenshots and browser-level Keyboard Enter/Space evidence added in this revision. **Rerun both workflows on the new commit.** Do not treat the earlier PASS as validation of the new tests. Playwright remains optional and non-gating.
 
 Run the mandatory checks in this exact order on the commit proposed for UAT:
 

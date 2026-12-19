@@ -54,6 +54,103 @@ test("home cards open the game shell and the exit confirmation works", async ({
   expect(diagnostics, `Unexpected diagnostics: ${diagnostics.join("\n")}`).toEqual([]);
 });
 
+
+test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ page }, testInfo) => {
+  const diagnostics: string[] = [];
+
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") {
+      diagnostics.push(\`console.\${message.type()}: \${message.text()}\`);
+    }
+  });
+  page.on("pageerror", (error) => diagnostics.push(\`pageerror: \${error.message}\`));
+  page.on("requestfailed", (request) => {
+    diagnostics.push(\`requestfailed: \${request.method()} \${new URL(request.url()).origin}\`);
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) {
+      diagnostics.push(\`http.\${response.status()}: \${new URL(response.url()).origin}\`);
+    }
+  });
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /พร้อมยัง/ })).toBeVisible();
+
+  const hero = page.getByRole("region", { name: "เลือกเกม" });
+  const gameCards = page.getByRole("region", { name: "คืนนี้เล่นอะไรดี?" });
+  const heroSlide = hero.locator(".hero-game-slide:has(.game-card-cover--finger-picker)").nth(1);
+  const heroButton = heroSlide.locator(".hero-game-card");
+  await heroButton.scrollIntoViewIfNeeded();
+  await expect(heroButton).toHaveAttribute("aria-label", "เปิดเกม Finger Picker");
+
+  const heroCover = heroButton.locator(".game-card-cover--finger-picker");
+  await expect(heroCover).toBeVisible();
+
+  const gameCard = gameCards.locator(".game-card:has(.game-card-cover--finger-picker)");
+  await expect(gameCard).toHaveCount(1);
+  await expect(gameCard).toBeVisible();
+  await expect(gameCard.locator(".game-card-cover--finger-picker")).toBeVisible();
+
+  const geometry = await Promise.all([
+    heroButton.evaluate((button) => {
+      const buttonRect = button.getBoundingClientRect();
+      const cover = button.querySelector(".game-card-cover--finger-picker");
+      if (!cover) throw new Error("Finger Picker Hero cover is missing.");
+      const coverRect = cover.getBoundingClientRect();
+      return {
+        button: { x: buttonRect.x, y: buttonRect.y, width: buttonRect.width, height: buttonRect.height },
+        cover: { x: coverRect.x, y: coverRect.y, width: coverRect.width, height: coverRect.height },
+        coverInsideButton:
+          coverRect.width > 0 &&
+          coverRect.height > 0 &&
+          coverRect.left >= buttonRect.left - 1 &&
+          coverRect.top >= buttonRect.top - 1 &&
+          coverRect.right <= buttonRect.right + 1 &&
+          coverRect.bottom <= buttonRect.bottom + 1,
+      };
+    }),
+    gameCard.evaluate((card) => {
+      const cardRect = card.getBoundingClientRect();
+      const cover = card.querySelector(".game-card-cover--finger-picker");
+      if (!cover) throw new Error("Finger Picker Game Card cover is missing.");
+      const coverRect = cover.getBoundingClientRect();
+      return {
+        card: { x: cardRect.x, y: cardRect.y, width: cardRect.width, height: cardRect.height },
+        cover: { x: coverRect.x, y: coverRect.y, width: coverRect.width, height: coverRect.height },
+        coverInsideCard:
+          coverRect.width > 0 &&
+          coverRect.height > 0 &&
+          coverRect.left >= cardRect.left - 1 &&
+          coverRect.top >= cardRect.top - 1 &&
+          coverRect.right <= cardRect.right + 1 &&
+          coverRect.bottom <= cardRect.bottom + 1,
+      };
+    }),
+  ]);
+
+  expect(geometry[0].coverInsideButton).toBe(true);
+  expect(geometry[1].coverInsideCard).toBe(true);
+
+  await testInfo.attach("home-hero-finger-picker.png", {
+    body: await heroButton.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
+  await testInfo.attach("home-card-finger-picker.png", {
+    body: await gameCard.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
+  await testInfo.attach("home-finger-picker-cover-geometry.json", {
+    body: JSON.stringify(
+      { viewport: page.viewportSize(), hero: geometry[0], gameCard: geometry[1] },
+      null,
+      2,
+    ),
+    contentType: "application/json",
+  });
+
+  expect(diagnostics, \`Unexpected browser diagnostics:\\n\${diagnostics.join("\\n")}\`).toEqual([]);
+});
+
 test("game shell stays within both supported desktop viewports", async ({ page }) => {
   for (const viewport of [
     { width: 1366, height: 768 },

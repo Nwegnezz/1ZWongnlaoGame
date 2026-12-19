@@ -282,6 +282,97 @@ async function expectResultTaskPanelGeometry(
   }
 }
 
+
+test("Desktop keyboard controls add and remove markers with Enter and Space", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-desktop", "Desktop keyboard-controls evidence.");
+
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await openFingerPicker(page);
+
+  const surface = page.locator(".finger-picker-surface");
+  const addButton = page.getByRole("button", { name: "เพิ่ม Marker" });
+  const markers = page.locator(".finger-picker-marker");
+
+  await addButton.focus();
+  await expect(addButton).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(markers).toHaveCount(1);
+  await expect(markers.first()).toHaveClass(/is-source-keyboard/);
+  await expect(page.getByRole("button", { name: "ลบ Marker 1" })).toBeVisible();
+
+  await addButton.focus();
+  await page.keyboard.press("Space");
+  await expect(markers).toHaveCount(2);
+  await expect(markers.nth(0)).toHaveClass(/is-source-keyboard/);
+  await expect(markers.nth(1)).toHaveClass(/is-source-keyboard/);
+  await expect(page.getByRole("button", { name: "ลบ Marker 1" })).toBeVisible();
+  const removeSecond = page.getByRole("button", { name: "ลบ Marker 2" });
+  await expect(removeSecond).toBeVisible();
+
+  const geometry = await surface.evaluate((element) => {
+    const surfaceRect = element.getBoundingClientRect();
+    const markers = Array.from(document.querySelectorAll(".finger-picker-marker"));
+    const markerRects = markers.map((marker) => {
+      const rect = marker.getBoundingClientRect();
+      return {
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        source: Array.from(marker.classList).find((name) => name.startsWith("is-source-")) ?? null,
+      };
+    });
+    return {
+      surface: {
+        x: surfaceRect.x,
+        y: surfaceRect.y,
+        width: surfaceRect.width,
+        height: surfaceRect.height,
+        left: surfaceRect.left,
+        top: surfaceRect.top,
+        right: surfaceRect.right,
+        bottom: surfaceRect.bottom,
+      },
+      markers: markerRects,
+      markerCentersInsideSurface: markerRects.every(
+        (rect) =>
+          rect.left >= surfaceRect.left - 1 &&
+          rect.top >= surfaceRect.top - 1 &&
+          rect.right <= surfaceRect.right + 1 &&
+          rect.bottom <= surfaceRect.bottom + 1,
+      ),
+    };
+  });
+
+  expect(geometry.markerCentersInsideSurface).toBe(true);
+  await testInfo.attach("finger-picker-keyboard-two-markers.png", {
+    body: await page.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
+  await testInfo.attach("finger-picker-keyboard-two-markers-layout.json", {
+    body: JSON.stringify({ viewport: page.viewportSize(), ...geometry }, null, 2),
+    contentType: "application/json",
+  });
+
+  await removeSecond.focus();
+  await expect(removeSecond).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(markers).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "ลบ Marker 1" })).toBeVisible();
+
+  const removeFirst = page.getByRole("button", { name: "ลบ Marker 1" });
+  await removeFirst.focus();
+  await page.keyboard.press("Enter");
+  await expect(markers).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /ลบ Marker/ })).toHaveCount(0);
+});
+
 test("Finger Picker selects a result and replays on desktop and mobile", async ({
   page,
 }, testInfo) => {
