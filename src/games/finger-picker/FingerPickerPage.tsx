@@ -295,7 +295,10 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
           <Icon name="arrow-left" size={20} />
           <span>หน้าแรก</span>
         </button>
-        <span className="game-topbar-brand">1Z / FINGER PICKER</span>
+        <span className="game-topbar-brand">
+          <Icon name="finger-picker" size={18} />
+          <span>1Z / FINGER PICKER</span>
+        </span>
       </header>
       <h1 className="finger-picker-sr-only" id="finger-picker-page-title">
         Finger Picker
