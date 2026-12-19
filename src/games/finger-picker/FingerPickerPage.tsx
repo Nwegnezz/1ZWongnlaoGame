@@ -8,7 +8,6 @@ import {
   normalizePointerPosition,
 } from "./pointerInput";
 import { useFingerPickerGame } from "./useFingerPickerGame";
-import type { FingerContact } from "./model";
 import "./finger-picker.css";
 
 type FingerPickerPageProps = {
@@ -240,7 +239,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
     }
 
     setTaskPanelEdge(winner.y >= 0.5 ? "top" : "bottom");
-  }, [isResult, winner?.id, winner?.y]);
+  }, [isResult, winner]);
 
   useLayoutEffect(() => {
     if (!isResult || !winner) {
@@ -289,7 +288,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
     if (betterEdge !== taskPanelEdge) {
       setTaskPanelEdge(betterEdge);
     }
-  }, [isResult, task, taskPanelEdge, winner?.id, winner?.y]);
+  }, [isResult, taskPanelEdge, winner]);
 
   useEffect(() => {
     const updateTouchContact = (event: PointerEvent) => {
@@ -403,13 +402,12 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
           )}
 
           <div className="finger-picker-surface-wrap">
-            <div
+            <fieldset
               ref={surfaceRef}
               className="finger-picker-surface"
               onPointerDown={handlePointerDown}
-              role="group"
-              aria-label="พื้นที่เล่น Finger Picker"
             >
+              <legend className="finger-picker-sr-only">พื้นที่เล่น Finger Picker</legend>
               <div className="finger-picker-surface-registration" aria-hidden="true">
                 <span />
                 <span />
@@ -470,7 +468,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                   task={task}
                 />
               )}
-            </div>
+            </fieldset>
           </div>
           {isResult && task && (
             <ReplayButton className="finger-picker-mobile-replay" onClick={handleNextRound} />
