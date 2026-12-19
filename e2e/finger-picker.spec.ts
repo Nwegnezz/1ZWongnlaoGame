@@ -350,9 +350,9 @@ test("Mobile positions the Task Panel opposite a winner in the upper half", asyn
 
   const selected = page.locator(".finger-picker-marker.is-selected");
   await expect(selected).toHaveClass(/is-selected--label-top/);
-  await expect(
-    selected.evaluate((element) => (element as HTMLElement).style.top),
-  ).resolves.toBe("32%");
+  await expect(selected.evaluate((element) => (element as HTMLElement).style.top)).resolves.toBe(
+    "32%",
+  );
 
   const taskPanel = page.locator(".finger-picker-task-panel--mobile");
   await expect(taskPanel).toHaveClass(/finger-picker-task-panel--bottom/);
@@ -369,9 +369,9 @@ test("Mobile positions the Task Panel opposite a winner in the lower half", asyn
 
   const selected = page.locator(".finger-picker-marker.is-selected");
   await expect(selected).not.toHaveClass(/is-selected--label-top/);
-  await expect(
-    selected.evaluate((element) => (element as HTMLElement).style.top),
-  ).resolves.toBe("68%");
+  await expect(selected.evaluate((element) => (element as HTMLElement).style.top)).resolves.toBe(
+    "68%",
+  );
 
   const taskPanel = page.locator(".finger-picker-task-panel--mobile");
   await expect(taskPanel).toHaveClass(/finger-picker-task-panel--top/);
