@@ -159,7 +159,7 @@
 
 .finger-picker-marker-label {
   position: absolute;
-  top: calc(100% + 5px);
+  top: calc(100% + 4px);
   left: 50%;
   border: 1px solid var(--paper);
   border-radius: 3px;
@@ -174,7 +174,7 @@
 
 .finger-picker-marker.is-selected--near-bottom .finger-picker-marker-label {
   top: auto;
-  bottom: calc(100% + 5px);
+  bottom: calc(100% + 4px);
 }
 
 
@@ -185,7 +185,7 @@
 .finger-picker-mobile-notice {
   margin: 0 8px 8px;
   border-left: 3px solid var(--mustard);
-  padding: 5px 0 5px 9px;
+  padding: 4px 0 4px 8px;
   color: var(--mustard);
   font-size: 12px;
   line-height: 1.45;
@@ -259,16 +259,16 @@
 
 .finger-picker-side-instruction span {
   display: block;
-  margin-top: 7px;
+  margin-top: 8px;
   color: rgb(242 235 221 / 60%);
   font-size: 12px;
   font-weight: 400;
 }
 
 .finger-picker-notice {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   border-left: 3px solid var(--mustard);
-  padding: 7px 0 7px 10px;
+  padding: 8px 0 8px 12px;
   color: var(--mustard);
   font-size: 13px;
   line-height: 1.45;
@@ -291,7 +291,7 @@
 }
 
 .finger-picker-rail-kicker {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: rgb(242 235 221 / 65%);
   font-size: 11px;
   font-weight: 800;
@@ -303,7 +303,7 @@
   min-height: 48px;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   border: 1px solid rgb(228 182 79 / 65%);
   border-radius: 6px;
   color: var(--ink);
@@ -321,7 +321,7 @@
 .finger-picker-add-marker-button svg { flex: none; }
 
 .finger-picker-mouse-hint {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   color: rgb(242 235 221 / 55%);
   font-size: 11px;
   line-height: 1.5;
@@ -374,7 +374,7 @@
   padding: 16px;
   color: var(--ink);
   background: var(--paper);
-  box-shadow: 4px 5px 0 rgb(0 0 0 / 22%);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 22%);
 }
 
 .finger-picker-task-panel--mobile {
@@ -437,6 +437,25 @@
 
 .finger-picker-replay-button:active { transform: translateY(1px); }
 .finger-picker-replay-button svg { flex: none; }
+
+.finger-picker-topbar .back-button:focus-visible,
+.finger-picker-add-marker-button:focus-visible,
+.finger-picker-marker-list button:focus-visible,
+.finger-picker-replay-button:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.finger-picker-add-marker-button:hover:not(:disabled),
+.finger-picker-replay-button:hover {
+  filter: brightness(1.06);
+}
+
+.finger-picker-marker-list button:hover:not(:disabled) {
+  border-color: var(--brick);
+  color: var(--paper);
+  background: rgb(185 87 64 / 18%);
+}
 
 .finger-picker-sr-only {
   position: absolute;
