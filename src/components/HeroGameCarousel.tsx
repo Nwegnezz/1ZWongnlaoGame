@@ -27,25 +27,59 @@ function getNearestSlideIndex(viewport: HTMLDivElement, track: HTMLDivElement) {
   return nearestIndex;
 }
 
-function getHeroScrollSnapshot(viewport: HTMLDivElement, track: HTMLDivElement) {
+function getHeroScrollSnapshot(
+  viewport: HTMLDivElement,
+  track: HTMLDivElement,
+  includeSlideMetrics = false,
+) {
   const slides = Array.from(track.children) as HTMLElement[];
   const nearestIndex = getNearestSlideIndex(viewport, track);
+  const viewportRect = viewport.getBoundingClientRect();
+  const styles = window.getComputedStyle(viewport);
 
   return {
     scrollLeft: Number(viewport.scrollLeft.toFixed(2)),
     clientWidth: viewport.clientWidth,
     scrollWidth: viewport.scrollWidth,
     maxScrollLeft: Math.max(0, viewport.scrollWidth - viewport.clientWidth),
+    clientHeight: viewport.clientHeight,
     trackWidth: Number(track.getBoundingClientRect().width.toFixed(2)),
     slideCount: slides.length,
     nearestIndex,
     nearestSlideOffsetLeft: slides[nearestIndex]?.offsetLeft ?? null,
-    slideMetrics: slides.map((slide, index) => ({
-      index,
-      offsetLeft: slide.offsetLeft,
-      offsetWidth: slide.offsetWidth,
-      renderedWidth: Number(slide.getBoundingClientRect().width.toFixed(2)),
-    })),
+    viewportRect: {
+      left: Number(viewportRect.left.toFixed(2)),
+      top: Number(viewportRect.top.toFixed(2)),
+      width: Number(viewportRect.width.toFixed(2)),
+      height: Number(viewportRect.height.toFixed(2)),
+      right: Number(viewportRect.right.toFixed(2)),
+    },
+    pageMetrics: {
+      windowInnerWidth: window.innerWidth,
+      documentClientWidth: document.documentElement.clientWidth,
+      documentScrollWidth: document.documentElement.scrollWidth,
+      bodyClientWidth: document.body.clientWidth,
+      bodyScrollWidth: document.body.scrollWidth,
+      windowScrollX: window.scrollX,
+      windowScrollY: window.scrollY,
+    },
+    styles: {
+      overflowX: styles.overflowX,
+      scrollSnapType: styles.scrollSnapType,
+      overscrollBehaviorX: styles.overscrollBehaviorX,
+      touchAction: styles.touchAction,
+      pointerEvents: styles.pointerEvents,
+    },
+    ...(includeSlideMetrics
+      ? {
+          slideMetrics: slides.map((slide, index) => ({
+            index,
+            offsetLeft: slide.offsetLeft,
+            offsetWidth: slide.offsetWidth,
+            renderedWidth: Number(slide.getBoundingClientRect().width.toFixed(2)),
+          })),
+        }
+      : {}),
   };
 }
 
@@ -60,6 +94,10 @@ export function HeroGameCarousel({
   const isTouchingRef = useRef(false);
   const isScrollSettlingRef = useRef(false);
   const diagnosticSequenceRef = useRef(0);
+  const lastScrollDiagnosticAtRef = useRef(0);
+  const suppressedScrollEventCountRef = useRef(0);
+  const lastFallbackScheduleLogAtRef = useRef(0);
+  const lastFallbackSkipReasonRef = useRef<string | null>(null);
   const initialSlideIndex = games.length > 1 ? games.length : 0;
   const [activeIndex, setActiveIndex] = useState(initialSlideIndex);
   const activeIndexRef = useRef(initialSlideIndex);
@@ -166,8 +204,10 @@ export function HeroGameCarousel({
         isScrollSettling: isScrollSettlingRef.current,
         supportsNativeScrollEnd: supportsNativeScrollEndRef.current,
         activeIndex: activeIndexRef.current,
+        scrollEventsSinceLastSample: suppressedScrollEventCountRef.current,
         ...(viewport && track ? getHeroScrollSnapshot(viewport, track) : {}),
       });
+      suppressedScrollEventCountRef.current = 0;
 
       // Record this early return explicitly: it is a key point in the touch/native-event sequence.
       if (isTouchingRef.current) {
@@ -262,33 +302,47 @@ export function HeroGameCarousel({
     // Native scrollend includes touch release and momentum completion. Never
     // race it with a guessed timeout on browsers that support the event.
     if (supportsNativeScrollEndRef.current) {
-      logDiagnostic("scroll.fallback.skipped", {
-        reason: "native-scrollend-supported",
-        isTouching: isTouchingRef.current,
-        isScrollSettling: isScrollSettlingRef.current,
-      });
+      if (lastFallbackSkipReasonRef.current !== "native-scrollend-supported") {
+        logDiagnostic("scroll.fallback.skipped", {
+          reason: "native-scrollend-supported",
+          isTouching: isTouchingRef.current,
+          isScrollSettling: isScrollSettlingRef.current,
+        });
+        lastFallbackSkipReasonRef.current = "native-scrollend-supported";
+      }
       return;
     }
 
     if (isTouchingRef.current) {
-      logDiagnostic("scroll.fallback.skipped", {
-        reason: "touch-still-active",
-        isScrollSettling: isScrollSettlingRef.current,
-      });
+      if (lastFallbackSkipReasonRef.current !== "touch-still-active") {
+        logDiagnostic("scroll.fallback.skipped", {
+          reason: "touch-still-active",
+          isScrollSettling: isScrollSettlingRef.current,
+        });
+        lastFallbackSkipReasonRef.current = "touch-still-active";
+      }
       return;
     }
+    lastFallbackSkipReasonRef.current = null;
 
     const wasAlreadyScheduled = scrollEndTimeoutRef.current !== null;
     if (wasAlreadyScheduled) {
       window.clearTimeout(scrollEndTimeoutRef.current);
     }
 
-    logDiagnostic("scroll.fallback.scheduled", {
-      delayMs: SCROLL_END_FALLBACK_MS,
-      resetExistingTimer: wasAlreadyScheduled,
-      isTouching: isTouchingRef.current,
-      isScrollSettling: isScrollSettlingRef.current,
-    });
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (
+      !wasAlreadyScheduled ||
+      now - lastFallbackScheduleLogAtRef.current >= 250
+    ) {
+      logDiagnostic("scroll.fallback.scheduled", {
+        delayMs: SCROLL_END_FALLBACK_MS,
+        resetExistingTimer: wasAlreadyScheduled,
+        isTouching: isTouchingRef.current,
+        isScrollSettling: isScrollSettlingRef.current,
+      });
+      lastFallbackScheduleLogAtRef.current = now;
+    }
 
     scrollEndTimeoutRef.current = window.setTimeout(
       () => handleScrollEnd("fallback"),
@@ -312,14 +366,27 @@ export function HeroGameCarousel({
 
     isScrollSettlingRef.current = true;
     const nearestIndex = getNearestSlideIndex(viewport, track);
-    logDiagnostic("scroll.event", {
-      activeIndex: activeIndexRef.current,
-      nearestIndex,
-      isTouching: isTouchingRef.current,
-      isScrollSettling: isScrollSettlingRef.current,
-      supportsNativeScrollEnd: supportsNativeScrollEndRef.current,
-      ...getHeroScrollSnapshot(viewport, track),
-    });
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const shouldLogScroll =
+      lastScrollDiagnosticAtRef.current === 0 ||
+      now - lastScrollDiagnosticAtRef.current >= 100;
+
+    if (shouldLogScroll) {
+      logDiagnostic("scroll.event", {
+        activeIndex: activeIndexRef.current,
+        nearestIndex,
+        isTouching: isTouchingRef.current,
+        isScrollSettling: isScrollSettlingRef.current,
+        supportsNativeScrollEnd: supportsNativeScrollEndRef.current,
+        scrollEventsSinceLastSample: suppressedScrollEventCountRef.current,
+        ...getHeroScrollSnapshot(viewport, track),
+      });
+      lastScrollDiagnosticAtRef.current = now;
+      suppressedScrollEventCountRef.current = 0;
+    } else {
+      suppressedScrollEventCountRef.current += 1;
+    }
+
     scheduleScrollEndFallback();
     setActiveIndex(nearestIndex);
   }, [logDiagnostic, scheduleScrollEndFallback]);
@@ -395,7 +462,7 @@ export function HeroGameCarousel({
           ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
           : null,
       supportsNativeScrollEnd: supportsNativeScrollEndRef.current,
-      scrollMetrics: getHeroScrollSnapshot(viewport, track),
+      scrollMetrics: getHeroScrollSnapshot(viewport, track, true),
     });
 
     return () => {
