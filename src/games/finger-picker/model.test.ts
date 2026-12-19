@@ -64,6 +64,21 @@ describe("Finger Picker contact collection", () => {
     expect(afterDuplicate.quietDeadline).toBe(collecting.quietDeadline);
   });
 
+  it("starts countdown from the quiet deadline when a new contact arrives after a delayed callback", () => {
+    const collecting = stateWithTwoContacts(0);
+    const quietDeadline = collecting.quietDeadline ?? 0;
+    const joined = addFingerContact(
+      collecting,
+      contact("joined-after-quiet", 0.4, 0.4),
+      quietDeadline + 500,
+    );
+
+    expect(joined.stage).toBe("countdown");
+    expect(joined.contacts).toHaveLength(3);
+    expect(joined.quietDeadline).toBeNull();
+    expect(joined.countdownDeadline).toBe(quietDeadline + FINGER_PICKER_COUNTDOWN_MS);
+  });
+
   it("does not begin the countdown before the quiet deadline", () => {
     const collecting = stateWithTwoContacts(0);
 
