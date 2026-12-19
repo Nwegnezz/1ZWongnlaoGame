@@ -9,7 +9,7 @@ const diagnosticsByPage = new WeakMap<Page, string[]>();
 async function attachScreenState(
   page: Page,
   testInfo: TestInfo,
-  state: "waiting" | "collecting" | "countdown" | "result",
+  state: "waiting" | "collecting" | "countdown" | "result" | "result-upper" | "result-lower",
 ): Promise<void> {
   await testInfo.attach(`finger-picker-${testInfo.project.name}-${state}.png`, {
     body: await page.screenshot({ animations: "disabled" }),
@@ -150,6 +150,22 @@ async function openFingerPicker(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/games\/finger-picker$/);
   await expect(page.getByRole("heading", { name: "Finger Picker" })).toBeVisible();
   await expect(page.getByRole("region", { name: "พื้นที่เล่น Finger Picker" })).toBeVisible();
+}
+
+async function runMobileTouchResult(page: Page, randomValue: number): Promise<void> {
+  await page.addInitScript((value) => {
+    Math.random = () => value;
+  }, randomValue);
+
+  await openFingerPicker(page);
+  await addTwoTouchMarkers(page);
+  await expect(page.locator(".finger-picker-marker")).toHaveCount(2);
+
+  const countdown = page.locator(".finger-picker-mobile-status .finger-picker-countdown");
+  await expect(countdown).toHaveText(/^[1-3]$/, { timeout: 6_000 });
+  await expect(page.locator(".finger-picker-marker.is-selected")).toHaveCount(1, {
+    timeout: 6_000,
+  });
 }
 
 async function addTwoTouchMarkers(page: Page): Promise<void> {
@@ -323,6 +339,44 @@ test("Finger Picker selects a result and replays on desktop and mobile", async (
   await expect(page.locator(".finger-picker-marker")).toHaveCount(0);
   await expect(page.locator(".finger-picker-task-copy:visible")).toHaveCount(0);
   await expect(status).toHaveText("จิ้มพร้อมกัน แล้วกดค้างไว้");
+});
+
+test("Mobile positions the Task Panel opposite a winner in the upper half", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile winner-placement regression.");
+
+  await runMobileTouchResult(page, 0);
+
+  const selected = page.locator(".finger-picker-marker.is-selected");
+  await expect(selected).toHaveClass(/is-selected--label-top/);
+  await expect(
+    selected.evaluate((element) => (element as HTMLElement).style.top),
+  ).resolves.toBe("32%");
+
+  const taskPanel = page.locator(".finger-picker-task-panel--mobile");
+  await expect(taskPanel).toHaveClass(/finger-picker-task-panel--bottom/);
+  await expectResultTaskPanelGeometry(page, true);
+  await attachScreenState(page, testInfo, "result-upper");
+});
+
+test("Mobile positions the Task Panel opposite a winner in the lower half", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile winner-placement regression.");
+
+  await runMobileTouchResult(page, 0.999999);
+
+  const selected = page.locator(".finger-picker-marker.is-selected");
+  await expect(selected).not.toHaveClass(/is-selected--label-top/);
+  await expect(
+    selected.evaluate((element) => (element as HTMLElement).style.top),
+  ).resolves.toBe("68%");
+
+  const taskPanel = page.locator(".finger-picker-task-panel--mobile");
+  await expect(taskPanel).toHaveClass(/finger-picker-task-panel--top/);
+  await expectResultTaskPanelGeometry(page, true);
+  await attachScreenState(page, testInfo, "result-lower");
 });
 
 test("Desktop mouse adds on empty space and removes the nearest marker within 32 CSS px", async ({
