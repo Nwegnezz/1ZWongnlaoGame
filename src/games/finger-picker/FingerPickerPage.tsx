@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "../../components/Icon";
-import {
-  getFingerPickerTask,
-} from "./tasks";
+import { getFingerPickerTask } from "./tasks";
 import {
   getKeyboardMarkerPosition,
   findNearestContactWithinRadius,
@@ -328,7 +326,6 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
 
           {state.stage === "idle" && (
             <div className="finger-picker-mobile-instruction">
-              <p>{statusCopy}</p>
               <span>{getInstructionCopy(state)}</span>
             </div>
           )}
