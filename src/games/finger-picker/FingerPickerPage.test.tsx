@@ -438,6 +438,8 @@ describe("FingerPickerPage", () => {
 
   it("supports keyboard marker creation and individually labelled removal controls", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    setSurfaceBounds(surface);
 
     fireEvent.click(screen.getByRole("button", { name: "เพิ่ม Marker" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่ม Marker" }));
