@@ -280,7 +280,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
       const slides = Array.from(track.children) as HTMLElement[];
 
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-      Object.defineProperty(strip, "scrollWidth", { configurable: true, value: 2400 });
+      Object.defineProperty(strip, "scrollWidth", { configurable: true, value: 3600 });
       Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
       setHeroSlideOffsets(slides, 400);
 
