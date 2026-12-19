@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "../../components/Icon";
 import {
@@ -64,9 +64,19 @@ function getStatusCopy(state: ReturnType<typeof useFingerPickerGame>["state"]): 
       return "มีคนถูกเลือกแล้ว";
     case "idle":
       return state.contacts.length > 0
-        ? `รับแล้ว ${state.contacts.length} จุด · เพิ่มอีกอย่างน้อย ${Math.max(0, 2 - state.contacts.length)} จุด`
-        : "รอรับนิ้ว";
+        ? `รับแล้ว ${state.contacts.length} จุด`
+        : "จิ้มพร้อมกัน แล้วกดค้างไว้";
   }
+}
+
+function getInstructionCopy(state: ReturnType<typeof useFingerPickerGame>["state"]): string {
+  if (state.stage !== "idle") {
+    return "";
+  }
+
+  return state.contacts.length > 0
+    ? "เพิ่มอีกอย่างน้อยหนึ่งจุด"
+    : "คนละหนึ่งนิ้ว — ใครถูกเลือก เตรียมรับภารกิจ";
 }
 
 export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
@@ -271,7 +281,10 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   }, [moveContact, removeContact]);
 
   return (
-    <main className="game-screen game-screen--mustard finger-picker-screen">
+    <main
+      className="game-screen game-screen--mustard finger-picker-screen"
+      aria-labelledby="finger-picker-page-title"
+    >
       <header className="game-topbar finger-picker-topbar">
         <button
           type="button"
@@ -284,6 +297,9 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
         </button>
         <span className="game-topbar-brand">1Z / FINGER PICKER</span>
       </header>
+      <h1 className="finger-picker-sr-only" id="finger-picker-page-title">
+        Finger Picker
+      </h1>
 
       <div className="finger-picker-content">
         <section className="finger-picker-main" aria-label="พื้นที่วางนิ้ว">
@@ -307,11 +323,25 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
             )}
           </div>
 
+          {state.stage === "idle" && (
+            <div className="finger-picker-mobile-instruction">
+              <p>{statusCopy}</p>
+              <span>{getInstructionCopy(state)}</span>
+            </div>
+          )}
+
+          {notice && (
+            <p className="finger-picker-mobile-notice" role="status">
+              {notice}
+            </p>
+          )}
+
           <div className="finger-picker-surface-wrap">
             <div
               ref={surfaceRef}
               className="finger-picker-surface"
               onPointerDown={handlePointerDown}
+              role="group"
               aria-label="พื้นที่เล่น Finger Picker"
             >
               <div className="finger-picker-surface-registration" aria-hidden="true">
@@ -355,22 +385,6 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                 );
               })}
 
-              {!isResult && state.stage === "idle" && (
-                <div className="finger-picker-instruction" aria-hidden="true">
-                  {state.contacts.length === 0 ? (
-                    <>
-                      <p>จิ้มพร้อมกัน แล้วกดค้างไว้</p>
-                      <span>คนละหนึ่งนิ้ว — ใครถูกเลือก เตรียมรับภารกิจ</span>
-                    </>
-                  ) : (
-                    <>
-                      <p>รับแล้ว {state.contacts.length} จุด</p>
-                      <span>เพิ่มอีกอย่างน้อย {Math.max(0, 2 - state.contacts.length)} จุด</span>
-                    </>
-                  )}
-                </div>
-              )}
-
               {isResult && task && (
                 <TaskPanel
                   panelRef={(node) => {
@@ -408,8 +422,8 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
             )}
             {state.stage === "idle" && (
               <p className="finger-picker-side-instruction">
-                จิ้มพร้อมกัน แล้วกดค้างไว้
-                <span>คนละหนึ่งนิ้ว — ใครถูกเลือก เตรียมรับภารกิจ</span>
+                {statusCopy}
+                <span>{getInstructionCopy(state)}</span>
               </p>
             )}
             {notice && <p className="finger-picker-notice" role="status">{notice}</p>}
@@ -461,11 +475,6 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
         </aside>
       </div>
 
-      {notice && (
-        <p className="finger-picker-sr-only" role="status">
-          {notice}
-        </p>
-      )}
     </main>
   );
 }
