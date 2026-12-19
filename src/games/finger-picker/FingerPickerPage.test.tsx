@@ -244,7 +244,7 @@ describe("FingerPickerPage", () => {
 
     expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
     expect(getMobileStatusText()).toBe("รับแล้ว 1 จุด");
-  }); );
+  });
 
   it("runs the quiet period and countdown, then keeps the selected task until replay", () => {
     vi.useFakeTimers();
@@ -302,7 +302,7 @@ describe("FingerPickerPage", () => {
     expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(0);
     expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeNull();
     expect(getMobileStatusText()).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
-  }); );
+  });
 
   it("removes cancelled and lost-capture pointers from the eligible pool", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
@@ -363,7 +363,7 @@ describe("FingerPickerPage", () => {
     expect(container.querySelector(".finger-picker-notice")?.textContent).toBe(
       "ยังไม่พอสุ่ม · วางนิ้วเพิ่มอีก",
     );
-  }); );
+  });
 
   it("adds desktop mouse markers and removes the nearest marker within 32 CSS pixels", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
@@ -401,7 +401,7 @@ describe("FingerPickerPage", () => {
 
     expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
     expect(getDesktopStatusText()).toBe("รับแล้ว 1 จุด");
-  }); );
+  });
 
   it("keeps a desktop marker fully visible when added at the surface edge", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
