@@ -276,6 +276,15 @@
   line-height: 1.45;
 }
 
+.finger-picker-input-support {
+  margin: 12px 0 0;
+  border-left: 3px solid var(--brick);
+  padding: 8px 0 8px 12px;
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .finger-picker-keyboard-controls {
   min-height: 0;
   margin-top: auto;
@@ -473,6 +482,12 @@
     display: block;
     flex: none;
     padding: 0 8px 8px;
+  }
+
+  .finger-picker-mobile-instruction + .finger-picker-input-support {
+    margin: 0 8px 8px;
+    padding: 4px 0 4px 8px;
+    font-size: 12px;
   }
 
   .finger-picker-mobile-instruction p {
