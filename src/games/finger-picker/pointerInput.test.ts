@@ -23,7 +23,7 @@ describe("Finger Picker pointer coordinate adapter", () => {
     ).toEqual({ x: 0.25, y: 0.5 });
   });
 
-  it("clamps captured pointer movement to the visible play surface", () => {
+  it("keeps marker centers 34 CSS pixels inside the visible play surface", () => {
     expect(
       normalizePointerPosition(450, 50, {
         left: 100,
@@ -31,7 +31,7 @@ describe("Finger Picker pointer coordinate adapter", () => {
         width: 200,
         height: 200,
       }),
-    ).toEqual({ x: 1, y: 0 });
+    ).toEqual({ x: 0.83, y: 0.17 });
   });
 
   it("returns null for invalid coordinates or a zero-sized surface", () => {
@@ -119,28 +119,30 @@ describe("Finger Picker desktop marker removal geometry", () => {
 describe("Finger Picker keyboard marker positions", () => {
   it("creates deterministic, distinguishable positions in a normalized surface", () => {
     const positions = Array.from({ length: 12 }, (_, index) =>
-      getKeyboardMarkerPosition(index),
+      getKeyboardMarkerPosition(index, { width: 400, height: 300 }),
     );
 
     expect(new Set(positions.map(({ x, y }) => `${x.toFixed(6)},${y.toFixed(6)}`)).size).toBe(12);
 
     for (const point of positions) {
-      expect(point.x).toBeGreaterThanOrEqual(0);
-      expect(point.x).toBeLessThanOrEqual(1);
-      expect(point.y).toBeGreaterThanOrEqual(0);
-      expect(point.y).toBeLessThanOrEqual(1);
+      expect(point.x).toBeGreaterThanOrEqual(34 / 400);
+      expect(point.x).toBeLessThanOrEqual(1 - 34 / 400);
+      expect(point.y).toBeGreaterThanOrEqual(34 / 300);
+      expect(point.y).toBeLessThanOrEqual(1 - 34 / 300);
     }
   });
 
   it("does not impose a fixed keyboard marker count", () => {
-    expect(getKeyboardMarkerPosition(10_000)).toMatchObject({
+    expect(
+      getKeyboardMarkerPosition(10_000, { width: 400, height: 300 }),
+    ).toMatchObject({
       x: expect.any(Number),
       y: expect.any(Number),
     });
   });
 
   it("rejects invalid keyboard marker indexes", () => {
-    expect(() => getKeyboardMarkerPosition(-1)).toThrow(RangeError);
-    expect(() => getKeyboardMarkerPosition(1.5)).toThrow(RangeError);
+    expect(() => getKeyboardMarkerPosition(-1, { width: 400, height: 300 })).toThrow(RangeError);
+    expect(() => getKeyboardMarkerPosition(1.5, { width: 400, height: 300 })).toThrow(RangeError);
   });
 });
