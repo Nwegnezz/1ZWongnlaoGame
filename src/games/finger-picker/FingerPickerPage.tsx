@@ -188,14 +188,14 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
       }
 
       const rect = surface.getBoundingClientRect();
-      const point = normalizePointerPosition(event.clientX, event.clientY, rect);
-      if (!point) {
+      const clickPoint = normalizePointerPosition(event.clientX, event.clientY, rect, 0);
+      if (!clickPoint) {
         return;
       }
 
       const nearestId = findNearestContactWithinRadius(
         state.contacts,
-        point,
+        clickPoint,
         { width: rect.width, height: rect.height },
         32,
       );
@@ -205,8 +205,13 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
         return;
       }
 
+      const markerPoint = normalizePointerPosition(event.clientX, event.clientY, rect);
+      if (!markerPoint) {
+        return;
+      }
+
       const id = `mouse-${++nextContactIdRef.current}`;
-      addContact({ id, ...point, source: "mouse" });
+      addContact({ id, ...markerPoint, source: "mouse" });
     },
     [addContact, isResult, removeContact, state.contacts],
   );
