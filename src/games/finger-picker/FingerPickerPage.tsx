@@ -90,6 +90,25 @@ function getMarkerTone(id: string): number {
   return hash % 4;
 }
 
+function getTouchInputSupportMessage(): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  if (typeof window.PointerEvent === "undefined") {
+    return "เบราว์เซอร์นี้ไม่รองรับ Pointer Events ลองอัปเดตก่อนเล่น";
+  }
+
+  const isCoarsePointer =
+    window.matchMedia?.("(pointer: coarse)").matches ?? navigator.maxTouchPoints > 0;
+
+  if (isCoarsePointer && navigator.maxTouchPoints < 2) {
+    return "อุปกรณ์นี้ไม่รองรับการแตะพร้อมกันอย่างน้อย 2 นิ้ว";
+  }
+
+  return null;
+}
+
 export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   const {
     state,
@@ -115,6 +134,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   const task = state.taskIndex === null ? null : getFingerPickerTask(state.taskIndex);
   const statusCopy = getStatusCopy(state);
   const isResult = state.stage === "result";
+  const inputSupportMessage = getTouchInputSupportMessage();
 
   const registerMarkerElement = useCallback(
     (id: string, node: HTMLSpanElement | null) => {
@@ -139,6 +159,10 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
       }
 
       if (event.pointerType === "touch") {
+        if (navigator.maxTouchPoints < 2) {
+          return;
+        }
+
         if (pointerContactIdsRef.current.has(event.pointerId)) {
           return;
         }
@@ -354,11 +378,15 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
             )}
           </div>
 
-          {state.stage === "idle" && (
+          {inputSupportMessage ? (
+            <p className="finger-picker-input-support" role="status">
+              {inputSupportMessage}
+            </p>
+          ) : state.stage === "idle" ? (
             <div className="finger-picker-mobile-instruction">
               <span>{getInstructionCopy(state)}</span>
             </div>
-          )}
+          ) : null}
 
           {notice && (
             <p className="finger-picker-mobile-notice" role="status">
@@ -467,11 +495,15 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                 <span />
               </span>
             )}
-            {state.stage === "idle" && (
+            {inputSupportMessage ? (
+              <p className="finger-picker-input-support" role="status">
+                {inputSupportMessage}
+              </p>
+            ) : state.stage === "idle" ? (
               <p className="finger-picker-side-instruction">
                 <span>{getInstructionCopy(state)}</span>
               </p>
-            )}
+            ) : null}
             {notice && (
               <p className="finger-picker-notice" role="status">
                 {notice}
