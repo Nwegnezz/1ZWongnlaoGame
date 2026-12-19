@@ -51,10 +51,8 @@
   border: 1px solid rgb(242 235 221 / 20%);
   border-radius: 8px;
   background-color: var(--ink-soft);
-  background-image:
-    radial-gradient(rgb(242 235 221 / 4%) .75px, transparent .75px),
-    linear-gradient(135deg, rgb(242 235 221 / 2%), transparent 44%);
-  background-size: 8px 8px, 100% 100%;
+  background-image: radial-gradient(rgb(242 235 221 / 4%) .75px, transparent .75px);
+  background-size: 8px 8px;
   box-shadow: inset 0 0 0 5px rgb(25 24 20 / 35%);
   isolation: isolate;
   touch-action: none;
