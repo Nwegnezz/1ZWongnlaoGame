@@ -1,0 +1,109 @@
+name: 1Z Phase 5 Finger Picker Quality Gate
+
+on:
+  push:
+    branches:
+      - feature/phase-5-finger-picker-implementation
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-5-finger-picker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Format, lint, typecheck, unit tests, build and PWA
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Biome format
+        run: >-
+          npx biome format
+          src/data/games.ts
+          src/route.ts
+          src/App.tsx
+          src/App.test.tsx
+          src/components/Icon.tsx
+          src/components/GameCoverArtwork.tsx
+          src/games/finger-picker/model.ts
+          src/games/finger-picker/model.test.ts
+          src/games/finger-picker/tasks.ts
+          src/games/finger-picker/tasks.test.ts
+          src/games/finger-picker/pointerInput.ts
+          src/games/finger-picker/pointerInput.test.ts
+          src/games/finger-picker/useFingerPickerGame.ts
+          src/games/finger-picker/useFingerPickerGame.test.ts
+          src/games/finger-picker/FingerPickerPage.tsx
+          src/games/finger-picker/FingerPickerPage.test.tsx
+          src/games/finger-picker/finger-picker.css
+          e2e/finger-picker.spec.ts
+
+      - name: Biome lint
+        run: npm run lint
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify PWA output
+        run: |
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -s dist/apple-touch-icon.png
+          find dist/assets -type f -name '*.woff2' -print -quit | grep -q .
+
+  playwright:
+    name: Desktop and mobile Chromium E2E
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E
+        run: npm run test:e2e
+
+      - name: Upload Playwright diagnostics and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-5-playwright-${{ github.run_id }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
