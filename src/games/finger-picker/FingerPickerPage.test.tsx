@@ -436,6 +436,26 @@ describe("FingerPickerPage", () => {
     },
   );
 
+  it("keeps a desktop marker fully visible when added at the surface edge", () => {
+    const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    setSurfaceBounds(surface);
+
+    act(() => {
+      dispatchPointer(surface, "pointerdown", {
+        pointerId: 30,
+        pointerType: "mouse",
+        clientX: 100,
+        clientY: 100,
+        button: 0,
+      });
+    });
+
+    const marker = container.querySelector(".finger-picker-marker") as HTMLElement;
+    expect(marker.style.left).toBe("8.5%");
+    expect(marker.style.top).toBe("8.5%");
+  });
+
   it("supports keyboard marker creation and individually labelled removal controls", () => {
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
     const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
