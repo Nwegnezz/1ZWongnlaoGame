@@ -1,9 +1,9 @@
 # Phase 5 — Finger Picker Implementation Plan
 
-**Status:** Implementation plan and Detailed UX/UI Proposal are Owner Approved (2026-12-19). The Phase 4 Home source baseline was selected from `feature/phase-4-home-card-artwork` and re-inspected at its latest documentation-only successor `2c506048a709f7dc6695e23138196386a6a32145`. The independent Baseline Quality Gate was owner-run and **PASSED** on `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f` on 2026-12-19. The Phase 5 implementation branch must inherit this verified remediation commit. Desktop Hero horizontal-scroll remains OPEN / DEFERRED under the approved carry-forward exception.  
+**Status:** Implementation Plan, Product Requirements, Technical Specification, Design Direction, and Detailed UX/UI Proposal are Owner Approved (2026-12-19). The Phase 4 source baseline and owner-verified Baseline Quality Gate remediation are present on `feature/phase-5-finger-picker-implementation`. Finger Picker source, Home/route integration, and focused tests have been added; automated validation and physical Owner UAT are **PENDING**. The implementation branch does not authorize merge/release/deployment. Desktop Hero horizontal-scroll remains OPEN / DEFERRED under the approved carry-forward exception.  
 **Planning branch:** feature/phase-5-finger-picker-planning  
 **Current planning base:** feature/phase-3-spin-wheel-implementation at 9f79ddcb0bbca71344952d951e8cbe0841b647e4  
-**Proposed implementation branch:** feature/phase-5-finger-picker-implementation  
+**Active implementation branch:** `feature/phase-5-finger-picker-implementation`  
 **Plan date:** 2026-12-19
 
 ## 1. Source of truth and prerequisite gate
@@ -23,7 +23,7 @@ This plan is derived from the Phase 5 documents on this planning branch and the 
 - docs/quality/DIAGNOSTICS-AND-UAT.md
 - docs/product/DECISION-REVIEW-RULES.md
 
-The Phase 4 documents and implementation are not present on this planning branch. They were separately re-inspected on the selected implementation base `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` before this update. That base contains `HeroGameCarousel.tsx`, `GameCoverArtwork.tsx`, the updated Home composition, and the latest diagnostic instrumentation.
+This plan was originally authored on `feature/phase-5-finger-picker-planning`, which did not contain the Phase 4 files. Those files were separately re-inspected on the selected Home baseline. The active implementation branch now includes that Home implementation, the two-file baseline remediation, and all six approved Phase 5 documents. The actual source is authoritative on `feature/phase-5-finger-picker-implementation`; do not use the original planning branch as a development base.
 
 **Owner carry-forward decision — 2026-12-19:** The owner reports Home UAT passed for Phase 5 progression and instructs the team to skip the already-documented Desktop Hero horizontal-scroll issue now, with a separate fix later. The Phase 4 checklist records this exception. The issue remains OPEN / DEFERRED, is not a passing criterion, and remains tracked for later investigation/fix. This exception waives only the requirement to resolve that issue before Phase 5 progression; it does not waive automated quality checks or the Phase 5 Design Audit/UAT gates.
 
@@ -32,7 +32,7 @@ At the time this plan was drafted, GitHub showed:
 - PR #4 — Phase 4 planning: open, Draft, not merged.
 - PR #5 — Phase 4 Home implementation: open, Draft, not merged.
 
-**Selected implementation prerequisite:** the owner has selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` as the Phase 5 baseline. The Home UAT is owner-reported as passed for Phase 5 progression, subject to the explicitly accepted OPEN / DEFERRED Desktop Hero scroll issue. The Phase 5 branch must include this Home implementation rather than forking from the Phase 3-only baseline.
+**Selected implementation base — completed:** the owner selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`; its latest Home/UAT documentation successor is `2c506048a709f7dc6695e23138196386a6a32145`. The Phase 5 implementation branch was created from the verified remediation HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`, which inherits that Home source and the owner-verified baseline fixes. The Phase 4 feature branch and `main` remain unchanged. The Desktop Hero horizontal-scroll issue remains OPEN / DEFERRED.
 
 **Baseline remediation and verification — owner run, 2026-12-19:** The selected Phase 4 source branch was left unchanged. A dedicated branch, `fix/phase-4-baseline-quality-gate`, was created from its latest Home/UAT documentation successor `2c506048a709f7dc6695e23138196386a6a32145`. The remediation is limited to `src/components/HeroGameCarousel.tsx` and `src/App.test.tsx`; no CSS, layout, artwork, game rules, or Hero horizontal-scroll behavior was changed. Its verified HEAD is `24ffc31f32aa32444a98cf5bef3551c19abe029f`.
 
@@ -227,6 +227,19 @@ The owner approved this Implementation Plan on 2026-12-19. On 2026-12-19, the ow
 **Implementation branch parent:** `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. This is the verified Phase 4 baseline plus only the two approved remediation files. It is the correct parent for `feature/phase-5-finger-picker-implementation`, so Phase 5 retains the verified fixes without modifying the Phase 4 feature branch or `main`.
 
 No merge, release tag, or deployment is authorized by this decision. PR #5 and all existing Phase 1–4 pull requests remain untouched.
+## 9A. Implementation checkpoint — source added, validation pending
+
+The following Phase 5 source has been added on the active implementation branch:
+
+- Finger Picker deterministic state model, timing/eligibility rules, and uniform selection helper.
+- Exact 30-task bank copied from the owner-approved Product Requirements.
+- Pointer coordinate adapter, 32 CSS px nearest-marker geometry, and keyboard marker positioning.
+- Timer/lifecycle hook with visibility cancellation and cleanup.
+- Mobile/Desktop Finger Picker page, independent touch contacts, mouse virtual markers, keyboard add/remove controls, selected-marker result, Task Panel, and separate replay action.
+- Home registry, route, bespoke SVG cover, and shared inline SVG icon integration.
+- Model, pointer geometry, timer hook, page-level, Home integration, and Hero three-game regression tests.
+
+**Current verification state:** These tests have been authored but have not yet been executed against the active implementation branch. Biome format, lint, typecheck, full unit suite, production build, PWA artifacts, and `git diff --check` remain PENDING. No E2E, physical iPhone 17 Pro Max, installed-PWA, or Desktop UAT has been performed. Do not mark this implementation complete or owner-accepted until the owner runs the automated gate and UAT.
 ## 10. Approval gate
 
 The Implementation Plan and Detailed UX/UI Proposal are Owner Approved. The independent Baseline Quality Gate **PASSED** on 2026-12-19 using the exact remediation HEAD recorded above. The implementation branch `feature/phase-5-finger-picker-implementation` has been created from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`, and all six approved Phase 5 planning documents have been carried into it. Do not use the Phase 3-only planning base.
