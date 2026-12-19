@@ -8,7 +8,8 @@ export type IconName =
   | "arrow-left"
   | "sparkle"
   | "twinkle"
-  | "plus";
+  | "plus"
+  | "finger-picker";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   name: IconName;
@@ -59,6 +60,18 @@ export function Icon({ name, size = 24, className, ...props }: IconProps) {
       break;
     case "plus":
       artwork = <path d="M12 5v14M5 12h14" />;
+      break;
+    case "finger-picker":
+      artwork = (
+        <>
+          <circle cx="6" cy="7" r="2.1" />
+          <circle cx="17.5" cy="5.8" r="1.7" />
+          <circle cx="6.5" cy="17.5" r="1.7" />
+          <circle cx="18" cy="16.5" r="4.3" />
+          <circle cx="18" cy="16.5" r="2.8" />
+          <path d="m18 14.8 1.7 1.7-1.7 1.7-1.7-1.7 1.7-1.7Z" />
+        </>
+      );
       break;
   }
 
