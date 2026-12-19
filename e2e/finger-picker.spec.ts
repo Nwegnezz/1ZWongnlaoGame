@@ -39,6 +39,9 @@ async function attachScreenState(
         zIndex: style.zIndex,
         color: style.color,
         backgroundColor: style.backgroundColor,
+        inlineLeft: (element as HTMLElement).style.left,
+        inlineTop: (element as HTMLElement).style.top,
+        offsetParent: measure((element as HTMLElement).offsetParent),
       };
     };
 
@@ -180,6 +183,32 @@ async function addTwoMouseMarkers(page: Page): Promise<void> {
   await page.mouse.click(bounds.x + bounds.width * 0.72, bounds.y + bounds.height * 0.68);
 }
 
+async function expectMarkersInsidePlaySurface(page: Page): Promise<void> {
+  const bounds = await page.locator(".finger-picker-surface").boundingBox();
+  const markers = await page.locator(".finger-picker-marker").evaluateAll((elements) =>
+    elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+      };
+    }),
+  );
+
+  if (!bounds) {
+    throw new Error("Finger Picker play surface has no bounding box.");
+  }
+
+  for (const marker of markers) {
+    expect(marker.left).toBeGreaterThanOrEqual(bounds.x - 1);
+    expect(marker.top).toBeGreaterThanOrEqual(bounds.y - 1);
+    expect(marker.right).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+    expect(marker.bottom).toBeLessThanOrEqual(bounds.y + bounds.height + 1);
+  }
+}
+
 test("Finger Picker selects a result and replays on desktop and mobile", async ({
   page,
 }, testInfo) => {
@@ -196,6 +225,7 @@ test("Finger Picker selects a result and replays on desktop and mobile", async (
   await expect(markers).toHaveCount(2);
   await expect(markers.first()).toBeVisible();
   await expect(markers.nth(1)).toBeVisible();
+  await expectMarkersInsidePlaySurface(page);
   const status =
     testInfo.project.name === "chromium-mobile"
       ? page.locator(".finger-picker-mobile-status .finger-picker-status-copy")
@@ -213,9 +243,23 @@ test("Finger Picker selects a result and replays on desktop and mobile", async (
   await expect(page.locator(".finger-picker-marker.is-selected")).toHaveCount(1, {
     timeout: 6_000,
   });
+  await expectMarkersInsidePlaySurface(page);
   const visibleTaskPanel = page.locator(".finger-picker-task-panel:visible");
   await expect(visibleTaskPanel).toHaveCount(1);
-  await expect(visibleTaskPanel.locator(".finger-picker-task-copy")).toHaveText(/\S+/);
+  await expect(visibleTaskPanel.locator(".finger-picker-task-copy")).toHaveText(/\\S+/);
+
+  if (testInfo.project.name === "chromium-mobile") {
+    const taskBounds = await visibleTaskPanel.boundingBox();
+    const surfaceBounds = await page.locator(".finger-picker-surface").boundingBox();
+
+    expect(taskBounds).not.toBeNull();
+    expect(surfaceBounds).not.toBeNull();
+    expect(taskBounds!.x).toBeGreaterThanOrEqual(surfaceBounds!.x);
+    expect(taskBounds!.y).toBeGreaterThanOrEqual(surfaceBounds!.y);
+    expect(taskBounds!.x + taskBounds!.width).toBeLessThanOrEqual(surfaceBounds!.x + surfaceBounds!.width);
+    expect(taskBounds!.y + taskBounds!.height).toBeLessThanOrEqual(surfaceBounds!.y + surfaceBounds!.height);
+  }
+
   const mobileReplay = page.locator(".finger-picker-mobile-replay");
   const desktopReplay = page.locator(".finger-picker-desktop-replay");
   const replayButton = testInfo.project.name === "chromium-mobile" ? mobileReplay : desktopReplay;
