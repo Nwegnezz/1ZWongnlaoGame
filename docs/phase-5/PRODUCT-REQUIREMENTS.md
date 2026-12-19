@@ -35,6 +35,8 @@ The Phase 4 documents and implementation are not present on this Phase 5 plannin
 
 Phase 1–3 specifications remain authoritative for the existing app shell and games. If a Phase 5 proposal conflicts with one of them, stop and resolve the conflict with the owner before implementation.
 
+**Owner-selected implementation baseline — 2026-12-19:** The selected Home baseline is `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`. The owner reports the Home UAT passed for Phase 5 progression and explicitly accepts carrying the Desktop Hero horizontal-scroll issue forward as OPEN / DEFERRED because it is already documented. This exception allows Phase 5 to use this baseline; it does not claim the scroll issue is fixed or passing, and it does not constitute final Phase 4 sign-off. The decision is recorded in the Phase 4 Home UAT checklist on that baseline.
+
 ## 3. Confirmed owner decisions
 
 The owner confirmed the following behavior during Phase 5 planning:
@@ -161,8 +163,10 @@ The result-to-next-round control and exact presentation of task content remain p
 
 - Add Finger Picker as a third game entry through the existing `games` registry.
 - Add the `/games/finger-picker` route and dedicated game page.
-- Integrate with the current branch's existing Home game-card list, which renders entries from `games`; use the current Home structure rather than assuming a Hero carousel exists.
-- Add an original Finger Picker icon using the shared inline SVG icon system and an approved existing 1Z palette token.
+- Add Finger Picker through the `games` registry used by both the Home Game Cards section and the existing Phase 4 Hero carousel.
+- Add a dedicated `finger-picker` cover kind and bespoke 1Z SVG cover through `GameCoverArtwork`; this is required because the same registry feeds both Home surfaces. Keep the two approved existing game covers unchanged.
+- Add an original Finger Picker icon using the shared inline SVG icon system and an approved existing 1Z palette token for the game shell.
+- Preserve the approved Hero carousel's layout, autoplay interval, looping, scroll-snap/recenter behavior, input handling, reduced-motion behavior, copy hierarchy, and diagnostic instrumentation. The new game should appear from the data-driven registry without unrelated carousel redesign.
 - Add touch multi-contact capture, active-marker rendering, timing state machine, random marker selection, and result presentation.
 - Bundle the owner-approved 30-task bank as static app data; select uniformly with replacement and allow immediate repeats.
 - Add Desktop mouse virtual markers with the approved 32 CSS px nearest-marker removal rule.
@@ -175,8 +179,8 @@ The result-to-next-round control and exact presentation of task content remain p
 
 - Changes to King's Cup card rules, deck, session storage, or gameplay.
 - Changes to Spin Wheel editor, entries, wheel geometry, selection, or local persistence.
-- Reworking the existing Home layout or Hero artwork beyond adding the new game to the current data-driven Home game list.
-- Assuming or importing Phase 4 implementation details while they are absent from the active planning branch.
+- Reworking the existing Home layout, changing the approved Hero carousel behavior/composition, or changing the existing King's Cup and Spin Wheel artwork.
+- Any Phase 4 Home change beyond adding Finger Picker's required original cover variant to the shared artwork component and allowing the data-driven Hero/Game Cards lists to include it.
 - Player names, player registration, player count setup, accounts, cloud sync, networking, analytics, or a person-to-marker identity system.
 - User-defined task editing, changes to the approved 30 task strings, or a task-history feature.
 - Sound effects, music, or haptic feedback unless separately proposed and approved.
@@ -227,16 +231,15 @@ The result-to-next-round control and exact presentation of task content remain p
 
 ## 11. Open decisions before implementation
 
-The product behavior is now owner-approved for the following items: the exact 30-task bank, uniform task selection with replacement, immediate repeats, “เล่นอีกรอบ” clearing the round, Desktop nearest-marker removal within 32 CSS px, and keyboard/assistive-technology marker add/remove actions.
+The implementation base is selected and inspected: `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`. The owner confirmed that Home UAT passed for Phase 5 progression and explicitly accepted the documented Desktop Hero horizontal-scroll issue as a carry-forward exception. The issue remains OPEN / DEFERRED and must not be described as fixed or passed. The Phase 4 checklist retains the outstanding manual-horizontal-scroll criterion for later follow-up/final Phase 4 sign-off.
 
-One sequencing dependency remains:
+The selected Home architecture adds one integration requirement not present in the original Phase 3-based planning review: the shared `games` registry feeds both the Home Game Cards and the Hero carousel. Finger Picker therefore needs a bespoke cover variant supported by `GameCoverArtwork`; merely adding a registry entry would leave its Hero and Game Card cover incomplete. Existing artwork and carousel behavior must remain unchanged.
 
-1. **Implementation base branch:** this planning branch is based on the Phase 3 implementation branch because Phase 4 files are not present here. Before creating the implementation branch, inspect the then-current candidate base and all relevant documents again. The recommended sequence is to use the latest owner-accepted Home baseline; do not silently stack on an unapproved Phase 4 branch or omit accepted Home work.
+Detailed Finger Picker screen layout, marker geometry, keyboard-control presentation, the third game's cover composition, and final Thai microcopy remain design-review items. Present the complete implementation proposal and pass the Design Audit before source-code changes.
 
-Detailed visual placement, marker geometry, keyboard-control presentation, and final Thai microcopy are design-review items, not unresolved gameplay rules. Present them in the implementation proposal and pass the Design Audit before coding.
 
 ## 12. Phase gate
 
-This document authorizes planning only. The owner has approved the four planning documents and the 30-task bank. The owner must still review and explicitly approve the final implementation proposal, including the implementation base branch and detailed screen design, before code changes begin.
+This document authorizes planning and the selected implementation baseline only. The owner has approved the four planning documents and the 30-task bank, and has selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` with the recorded Desktop Hero scroll carry-forward exception. The owner must still review and explicitly approve the detailed Finger Picker screen/component proposal, including the new cover artwork and keyboard-control presentation, before source-code changes begin.
 
 Do not merge, tag, deploy, or proceed to the next phase without separate owner approval.
