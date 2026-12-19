@@ -215,6 +215,14 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
 
     const surfaceRect = surface.getBoundingClientRect();
     const markerRect = marker.getBoundingClientRect();
+    const markerLabel = marker.querySelector(".finger-picker-marker-label");
+    const markerLabelRect = markerLabel?.getBoundingClientRect();
+    const visualMarkerBounds = {
+      left: Math.min(markerRect.left, markerLabelRect?.left ?? markerRect.left),
+      top: Math.min(markerRect.top, markerLabelRect?.top ?? markerRect.top),
+      right: Math.max(markerRect.right, markerLabelRect?.right ?? markerRect.right),
+      bottom: Math.max(markerRect.bottom, markerLabelRect?.bottom ?? markerRect.bottom),
+    };
     const panelRect = panel.getBoundingClientRect();
     if (panelRect.width <= 0 || panelRect.height <= 0) {
       return;
@@ -222,18 +230,18 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
 
     const gap = 16;
     const horizontalOverlap =
-      panelRect.left < markerRect.right + gap &&
-      panelRect.right > markerRect.left - gap;
+      panelRect.left < visualMarkerBounds.right + gap &&
+      panelRect.right > visualMarkerBounds.left - gap;
     const verticalOverlap =
-      panelRect.top < markerRect.bottom + gap &&
-      panelRect.bottom > markerRect.top - gap;
+      panelRect.top < visualMarkerBounds.bottom + gap &&
+      panelRect.bottom > visualMarkerBounds.top - gap;
 
     if (!horizontalOverlap || !verticalOverlap) {
       return;
     }
 
-    const spaceAbove = markerRect.top - surfaceRect.top;
-    const spaceBelow = surfaceRect.bottom - markerRect.bottom;
+    const spaceAbove = visualMarkerBounds.top - surfaceRect.top;
+    const spaceBelow = surfaceRect.bottom - visualMarkerBounds.bottom;
     const betterEdge = spaceAbove >= spaceBelow ? "top" : "bottom";
 
     if (betterEdge !== taskPanelEdge) {
@@ -380,7 +388,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                     className={[
                       "finger-picker-marker",
                       `finger-picker-marker--tone-${tone}`,
-                      selected ? "is-selected" : "",
+                      selected ? (contact.y >= 0.85 ? "is-selected is-selected--near-bottom" : "is-selected") : "",
                       dimmed ? "is-dimmed" : "",
                       `is-source-${contact.source}`,
                     ].filter(Boolean).join(" ")}
