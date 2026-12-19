@@ -503,7 +503,7 @@
   .finger-picker-mobile-status { min-height: 48px; }
   .finger-picker-mobile-status .finger-picker-status-copy { font-size: 13px; }
   .finger-picker-task-panel--mobile { right: 10px; left: 10px; padding: 11px 12px; }
-  .finger-picker-task-copy { font-size: 17px; }
+  .finger-picker-task-copy { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
