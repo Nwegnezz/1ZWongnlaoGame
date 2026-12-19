@@ -111,7 +111,18 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] The full-height Hero background spans the full viewport width with no empty side margins, while the foreground copy and CTA remain in the centered content container.
 - [ ] The moving card track transitions from viewport edge to viewport edge without exposing blank strips between slides.
 
-## 7. Functional regression
+## 7. Known issue — deferred by owner (2026-12-19)
+
+**Status: OPEN / DEFERRED — not fixed and not accepted as passing UAT.**
+
+- Desktop Chrome Hero horizontal scrolling can still stall/freeze when the pointer is over either the Hero copy or a carousel game card.
+- Home vertical scrolling remains normal; the reported failure is specific to horizontal Hero interaction.
+- Approved passive Wheel Diagnostics are present in `src/components/HeroGameCarousel.tsx` and emit sampled `wheel.event` records. They observe input only and do not alter browser scrolling.
+- Defer further investigation and bug fixing so other Phase 4 work can proceed. Retain the issue for a later dedicated investigation/fix, using the collected wheel and scroll diagnostics.
+- Before closing this issue, verify horizontal scrolling with both trackpad gestures and Shift+mouse-wheel as applicable, over Hero copy and game cards, on Desktop Chrome.
+- This deferral does not waive the Phase 4 manual-horizontal-scroll acceptance criterion. Revisit before final Phase 4 sign-off; do not report this behavior as fixed or passed.
+
+## 8. Functional regression
 
 - [ ] King's Cup card opens the existing King's Cup route.
 - [ ] Spin Wheel card opens the existing Spin Wheel route.
