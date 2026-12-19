@@ -84,6 +84,74 @@ describe("FingerPickerPage", () => {
     vi.restoreAllMocks();
   });
 
+  it("explains when Pointer Events are unavailable", () => {
+    const originalDescriptor = Object.getOwnPropertyDescriptor(window, "PointerEvent");
+
+    try {
+      Object.defineProperty(window, "PointerEvent", {
+        configurable: true,
+        value: undefined,
+      });
+
+      const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+
+      expect(container.querySelector(".finger-picker-input-support")?.textContent).toBe(
+        "เบราว์เซอร์นี้ไม่รองรับ Pointer Events ลองอัปเดตก่อนเล่น",
+      );
+    } finally {
+      if (originalDescriptor) {
+        Object.defineProperty(window, "PointerEvent", originalDescriptor);
+      } else {
+        Reflect.deleteProperty(window, "PointerEvent");
+      }
+    }
+  });
+
+  it("explains when a touch device reports fewer than two touch points", () => {
+    const pointerDescriptor = Object.getOwnPropertyDescriptor(window, "PointerEvent");
+    const touchDescriptor = Object.getOwnPropertyDescriptor(navigator, "maxTouchPoints");
+    const mediaDescriptor = Object.getOwnPropertyDescriptor(window, "matchMedia");
+
+    try {
+      Object.defineProperty(window, "PointerEvent", {
+        configurable: true,
+        value: function PointerEvent() {},
+      });
+      Object.defineProperty(navigator, "maxTouchPoints", {
+        configurable: true,
+        value: 1,
+      });
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        value: vi.fn().mockReturnValue({ matches: true }),
+      });
+
+      const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+
+      expect(container.querySelector(".finger-picker-input-support")?.textContent).toBe(
+        "อุปกรณ์นี้ไม่รองรับการแตะพร้อมกันอย่างน้อย 2 นิ้ว",
+      );
+    } finally {
+      if (pointerDescriptor) {
+        Object.defineProperty(window, "PointerEvent", pointerDescriptor);
+      } else {
+        Reflect.deleteProperty(window, "PointerEvent");
+      }
+
+      if (touchDescriptor) {
+        Object.defineProperty(navigator, "maxTouchPoints", touchDescriptor);
+      } else {
+        Reflect.deleteProperty(navigator, "maxTouchPoints");
+      }
+
+      if (mediaDescriptor) {
+        Object.defineProperty(window, "matchMedia", mediaDescriptor);
+      } else {
+        Reflect.deleteProperty(window, "matchMedia");
+      }
+    }
+  });
+
   it("renders the waiting state without a separate start or randomize button", () => {
     render(<FingerPickerPage onBack={vi.fn()} />);
 
