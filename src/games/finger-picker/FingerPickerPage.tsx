@@ -280,7 +280,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
     if (betterEdge !== taskPanelEdge) {
       setTaskPanelEdge(betterEdge);
     }
-  }, [isResult, task, taskPanelEdge, winner?.id]);
+  }, [isResult, task, taskPanelEdge, winner?.id, winner?.y]);
 
   useEffect(() => {
     const updateTouchContact = (event: PointerEvent) => {
