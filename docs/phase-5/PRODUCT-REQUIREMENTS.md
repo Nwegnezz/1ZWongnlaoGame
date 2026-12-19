@@ -14,16 +14,26 @@ The phone facilitates the group. It must not require player names, a player-coun
 
 ## 2. Source-of-truth requirements
 
-This phase extends and must preserve the following repository requirements:
+This Phase 5 plan is grounded only in files present on the current planning branch, `feature/phase-5-finger-picker-planning`, at the branch HEAD inspected for this update.
 
-- `docs/phase-1/TECHNICAL-SPECIFICATION.md`: group play, 3+ people, no names/player-count setup, iPhone 17 Pro Max as the primary device, Desktop support, safe areas, game screens without scrolling, PWA foundation, and shared exit confirmation.
-- `docs/design/DESIGN-SYSTEM.md`: approved color tokens, Chonburi and Anuphan typefaces, 4px spacing rhythm, visible focus states, and touch targets of at least 44×44 CSS px.
-- `docs/design/MASTER-DESIGN-RULES.md`: one-phone group play, low cognitive load, mobile-first behavior, Thai-first copy, and feedback that follows user action.
-- `docs/design/ANTI-AI-DESIGN-GUIDELINES.md`: avoid generic gradients, gratuitous glassmorphism, stock artwork, repeated card/pill patterns, generic casino styling, and decorative motion.
-- `docs/product/DECISION-REVIEW-RULES.md`: challenge conflicts, resolve scope before implementation, test rather than assume, and do not merge/release without separate owner approval.
-- Phase 2 and Phase 3 technical specifications remain authoritative for their existing games and must not be changed by this phase.
+The authoritative repository documents present on this branch are:
 
-If a requirement conflicts with an authoritative repository document, stop and resolve the conflict with the owner before implementation.
+- `docs/design/DESIGN-SYSTEM.md`
+- `docs/design/ANTI-AI-DESIGN-GUIDELINES.md`
+- `docs/design/MASTER-DESIGN-RULES.md`
+- `docs/phase-1/TECHNICAL-SPECIFICATION.md`
+- `docs/phase-2/TECHNICAL-SPECIFICATION.md`
+- `docs/phase-3/TECHNICAL-SPECIFICATION.md`
+- `docs/quality/DIAGNOSTICS-AND-UAT.md`
+- `docs/product/DECISION-REVIEW-RULES.md`
+
+Current source integration has been checked against the files present on this branch, including `src/data/games.ts`, `src/route.ts`, `src/App.tsx`, `src/pages/HomePage.tsx`, `src/components/Icon.tsx`, and `src/styles.css`.
+
+**Source-of-truth rule:** read the actual file on the active branch before every repository task. Do not substitute chat history, memory, or files from another branch for documents absent from the active branch. If a required document or approved decision is unavailable, report the gap and stop before relying on it.
+
+The Phase 4 documents and implementation are not present on this Phase 5 planning branch. Therefore this plan does not treat Phase 4 requirements, Hero carousel, or Phase 4 artwork files as current-branch facts. Any later integration with a different accepted Home branch requires a fresh inspection of that branch and its documents before code changes.
+
+Phase 1–3 specifications remain authoritative for the existing app shell and games. If a Phase 5 proposal conflicts with one of them, stop and resolve the conflict with the owner before implementation.
 
 ## 3. Confirmed owner decisions
 
@@ -77,19 +87,60 @@ The 1.5-second quiet period is a debounce/stabilization period, not a requiremen
 
 ### Built-in task
 
-- The game, not the participants, supplies the task shown with the selected marker.
-- Tasks must be bundled with the app so core play does not require an account, backend, or network request.
-- Do not reuse Spin Wheel's user-editable option editor or introduce arbitrary task entry as part of this phase.
-- Task content must fit the 1Z party context while remaining non-harassing, non-exclusionary, and reasonably safe. Avoid instructions that pressure a participant into dangerous, humiliating, or unwanted behavior.
-- The exact task bank, its size, the task selection policy, and whether a task can repeat are unresolved content decisions. They must be reviewed and approved before implementation of the task bank.
+The owner approved the following exact Thai task bank of **30 tasks** on 2026-12-19. These are built into Finger Picker; they are not user-entered Spin Wheel options.
+
+**Selection policy:** select uniformly from all 30 tasks. Selection is with replacement, so any task may appear again, including in consecutive rounds.
+
+#### Owner-approved task bank
+
+1. กล่าวคำชนแก้วประจำวง แล้วจิบหนึ่งครั้ง
+2. เลือกเพื่อนหนึ่งคนมาชนแก้ว แล้วจิบพร้อมกัน
+3. ชวนคนทางซ้ายชนแก้ว
+4. ชวนคนทางขวาชนแก้ว
+5. เลือกคนที่อยู่ตรงข้ามมาชนแก้ว
+6. ชวนทั้งวงยกแก้วพร้อมกัน แล้วจิบพร้อมกัน
+7. ตั้งชื่อเครื่องดื่มในแก้วตัวเอง แล้วให้วงชนแก้วตามชื่อนั้น
+8. คิดคำขวัญวงเหล้า 1 ประโยค แล้วชวนทุกคนชนแก้ว
+9. เลือกคนที่คิดว่าชนแก้วเก่งที่สุด แล้วชนแก้วกับคนนั้น
+10. เลือกคนที่มาถึงวงเป็นคนแรก แล้วชวนชนแก้ว
+11. เลือกคนที่มาถึงวงเป็นคนสุดท้าย แล้วชนแก้วต้อนรับ
+12. ให้เพื่อนในวงตั้งฉายาให้คุณ แล้วชนแก้วฉลองฉายา
+13. เลือกคนที่มีเครื่องดื่มสีใกล้เคียงกับคุณ แล้วชนแก้ว
+14. ให้คนในวงเลือกคำชนแก้วให้คุณ แล้วกล่าวตาม
+15. ยกแก้วขึ้นพูดว่า “คืนนี้เพื่อมิตรภาพ” แล้วจิบ
+16. เลือกสองคนในวงให้ชนแก้วกัน ส่วนคุณเป็นคนเปิดคำชนแก้ว
+17. ชวนคนที่คุณรู้จักนานที่สุดในวงชนแก้ว
+18. ชวนคนที่คุณเพิ่งรู้จักในวงชนแก้ว
+19. เล่าเรื่องฮา ๆ เกี่ยวกับวงนี้หนึ่งเรื่อง แล้วชนแก้ว
+20. ให้ทุกคนเลือกคำหนึ่งคำสำหรับคืนนี้ แล้วกล่าวคำเหล่านั้นก่อนชนแก้วพร้อมกัน
+21. เลือกคนหนึ่งคนมาเป็นคู่ชนแก้วประจำรอบนี้
+22. ยกแก้วแล้วกล่าวชมคนในวงหนึ่งคน จากนั้นชนแก้วกับเขา
+23. ให้คนทางซ้ายเป็นคนกล่าวคำชนแก้ว ส่วนคุณเป็นคนยกแก้วตอบ
+24. เลือกคนที่คุณคิดว่ารู้จักเครื่องดื่มในวงนี้ดีที่สุด แล้วชนแก้ว
+25. แต่งชื่อเมนูเครื่องดื่มใหม่ให้วง แล้วชวนทุกคนยกแก้ว
+26. กล่าวคำว่า “แก้วนี้เพื่อ...” แล้วให้เพื่อนในวงเติมประโยคให้จบ
+27. เลือกคนหนึ่งคนมาแข่งแต่งคำชนแก้ว ใครถูกใจวงมากกว่าชนะ แล้วชนแก้วกัน
+28. ให้ทุกคนยกแก้วขึ้นพร้อมกัน แล้วเลือกหนึ่งคนเป็นผู้นำคำชนแก้ว
+29. เลือกคนหนึ่งคนมาเล่าความทรงจำสนุก ๆ ในวง แล้วชนแก้วด้วยกัน
+30. กล่าวปิดท้ายว่า “วงนี้ยังอีกยาว” แล้วชวนทั้งวงชนแก้ว
+
+- Keep these 30 approved task strings as app-supplied static data.
+- Do not turn them into an editor or use the Spin Wheel local option storage.
+- The result screen displays the selected task together with the winning contact.
 
 ### Desktop virtual markers
 
 - Desktop mouse clicks create virtual finger markers on the play surface.
-- A second click near an existing virtual marker removes that marker.
+- A click on an empty point adds a marker.
+- A click within a radius of **32 CSS px** from one or more existing marker centers removes the nearest marker. Use CSS-pixel coordinates and nearest Euclidean distance.
+- If no marker is within the 32 CSS px radius, add a new marker at the clicked point.
 - Virtual markers remain active until removed or the round ends; this is a mouse-based approximation of simultaneous touch, not a claim that a mouse provides multi-touch.
 - Use the same quiet-period, countdown, eligibility, and random-selection rules as touch input.
-- Keyboard and assistive-technology users must have an equivalent accessible way to add/remove virtual markers; the exact keyboard interaction is a design decision to validate before implementation.
+- Keyboard and assistive-technology support:
+  - Provide an accessible **“เพิ่ม Marker”** action operable with Enter/Space.
+  - Expose each active virtual marker through an accessible marker list with its own **“ลบ Marker [ลำดับ]”** action operable by keyboard and assistive technology.
+  - The accessible list index is a temporary marker reference, not player identity.
+  - Adding or removing a marker does not start or manually trigger the random selection; the automatic timing rules remain the only start mechanism.
 
 ## 6. First-use interaction flow
 
@@ -108,12 +159,15 @@ The result-to-next-round control and exact presentation of task content remain p
 
 ## 7. In scope
 
-- Add Finger Picker as a third game entry without changing existing game definitions or behavior.
-- Add the Finger Picker route and dedicated game page.
+- Add Finger Picker as a third game entry through the existing `games` registry.
+- Add the `/games/finger-picker` route and dedicated game page.
+- Integrate with the current branch's existing Home game-card list, which renders entries from `games`; use the current Home structure rather than assuming a Hero carousel exists.
+- Add an original Finger Picker icon using the shared inline SVG icon system and an approved existing 1Z palette token.
 - Add touch multi-contact capture, active-marker rendering, timing state machine, random marker selection, and result presentation.
-- Add Desktop mouse virtual markers and an accessible keyboard alternative.
-- Add a bundled, owner-approved task bank.
-- Add original Finger Picker cover artwork in the existing 1Z visual language and make the new game discoverable through the data-driven Home/game-choice presentation.
+- Bundle the owner-approved 30-task bank as static app data; select uniformly with replacement and allow immediate repeats.
+- Add Desktop mouse virtual markers with the approved 32 CSS px nearest-marker removal rule.
+- Add keyboard/assistive-technology actions to add a virtual marker and remove each marker independently.
+- Add the approved “เล่นอีกรอบ” control to clear all markers and return to the waiting state.
 - Add focused unit, component, accessibility, and browser tests.
 - Add Finger Picker UAT coverage for iPhone 17 Pro Max, installed PWA, and Desktop.
 
@@ -121,10 +175,11 @@ The result-to-next-round control and exact presentation of task content remain p
 
 - Changes to King's Cup card rules, deck, session storage, or gameplay.
 - Changes to Spin Wheel editor, entries, wheel geometry, selection, or local persistence.
-- Editing Phase 4 Hero carousel behavior, the deferred Desktop Hero horizontal-scroll issue, or unrelated Home regions.
-- Player names, player registration, player count, accounts, cloud sync, networking, analytics, or a person-to-marker identity system.
+- Reworking the existing Home layout or Hero artwork beyond adding the new game to the current data-driven Home game list.
+- Assuming or importing Phase 4 implementation details while they are absent from the active planning branch.
+- Player names, player registration, player count setup, accounts, cloud sync, networking, analytics, or a person-to-marker identity system.
+- User-defined task editing, changes to the approved 30 task strings, or a task-history feature.
 - Sound effects, music, or haptic feedback unless separately proposed and approved.
-- New game categories, a user-authored task editor, or a task-history feature.
 - Any merge, release tag, production deployment, or Phase 5 implementation authorization.
 
 ## 9. Accessibility, platform, and resilience requirements
@@ -171,18 +226,16 @@ The result-to-next-round control and exact presentation of task content remain p
 
 ## 11. Open decisions before implementation
 
-The following are intentionally not treated as approved facts:
+The product behavior is now owner-approved for the following items: the exact 30-task bank, uniform task selection with replacement, immediate repeats, “เล่นอีกรอบ” clearing the round, Desktop nearest-marker removal within 32 CSS px, and keyboard/assistive-technology marker add/remove actions.
 
-1. The exact built-in task bank: number of tasks, task wording, content categories (if any), and owner sign-off.
-2. Whether tasks can repeat across consecutive or later rounds and how a task is selected.
-3. The result screen's exact "next round" interaction and copy.
-4. The keyboard-accessible Desktop method for adding/removing virtual markers.
-5. The spatial tolerance for a second Desktop click to remove a virtual marker.
+One sequencing dependency remains:
 
-Resolve these together in the implementation proposal before coding. Do not silently infer answers.
+1. **Implementation base branch:** this planning branch is based on the Phase 3 implementation branch because Phase 4 files are not present here. Before creating the implementation branch, inspect the then-current candidate base and all relevant documents again. The recommended sequence is to use the latest owner-accepted Home baseline; do not silently stack on an unapproved Phase 4 branch or omit accepted Home work.
+
+Detailed visual placement, marker geometry, keyboard-control presentation, and final Thai microcopy are design-review items, not unresolved gameplay rules. Present them in the implementation proposal and pass the Design Audit before coding.
 
 ## 12. Phase gate
 
-This document authorizes planning only. The owner must review the Phase 5 technical specification, Design Direction, task content proposal, and UAT checklist and explicitly approve the implementation proposal before code changes begin.
+This document authorizes planning only. The owner has approved the four planning documents and the 30-task bank. The owner must still review and explicitly approve the final implementation proposal, including the implementation base branch and detailed screen design, before code changes begin.
 
 Do not merge, tag, deploy, or proceed to the next phase without separate owner approval.
