@@ -1,0 +1,176 @@
+# Phase 5 — Finger Picker UAT Checklist
+
+**Status:** Acceptance checklist prepared; no Finger Picker implementation or UAT has been performed.  
+**Planning branch:** feature/phase-5-finger-picker-planning  
+**Related documents:** PRODUCT-REQUIREMENTS.md, TECHNICAL-SPECIFICATION.md, DESIGN-DIRECTION.md
+
+## 1. UAT purpose
+
+Verify that Finger Picker accurately registers simultaneous contacts, automatically begins its countdown, selects only from contacts still active at the deadline, supplies the approved game task, and remains usable on iPhone 17 Pro Max and Desktop.
+
+A test pass must be based on the actual implementation and recorded device/browser evidence. A design preview or unit test does not replace physical-device UAT.
+
+## 2. Preconditions
+
+- [ ] The owner has approved the final task bank, task-selection policy, repeat policy, and result-to-next-round interaction.
+- [ ] The owner has approved the final Desktop virtual-marker and keyboard interaction.
+- [ ] The owner has reviewed the detailed UI and Design Audit.
+- [ ] The implementation has passed automated format, lint, typecheck, unit, build, and PWA checks.
+- [ ] The test build is identified by branch and commit SHA.
+- [ ] Phase 4 Home integration is tested only on the separately approved Phase 4 implementation. The Phase 4 Desktop Hero horizontal-scroll known issue remains a separate deferred issue and must not be silently marked fixed by Finger Picker UAT.
+
+## 3. Required environments
+
+| Environment | Required checks |
+|---|---|
+| iPhone 17 Pro Max — Safari, portrait | Multi-touch capture, touch release/re-entry, timing, selected marker, task readability, safe area |
+| iPhone 17 Pro Max — installed PWA | Repeat the multi-touch and timer checks; standalone launch and no-scroll behavior |
+| iPhone 17 Pro Max — landscape | Shared landscape instruction; no clipped controls |
+| Desktop — 1366×768 | Mouse virtual markers, add/remove, countdown, result, keyboard alternative, no clipping |
+| Desktop — 1920×1080 | Balanced composition, hit areas, marker/task visibility, no excessive stretching |
+| Reduced motion | Selection and state feedback remain clear without relying on motion |
+| Offline after successful app-shell load | Finger Picker opens and bundled task data remains available |
+
+Record the browser and OS version actually used. Do not assume the device OS version from an older test log.
+
+## 4. Functional test cases
+
+### A. Game entry and navigation
+
+- [ ] Finger Picker appears as a third game choice after implementation integration.
+- [ ] The Home game card opens /games/finger-picker.
+- [ ] The Phase 4 Hero card opens the same route once integrated into the approved Phase 4 Home implementation.
+- [ ] King's Cup and Spin Wheel cards still open their existing routes.
+- [ ] Back opens the shared exit confirmation.
+- [ ] Cancel keeps the user in Finger Picker.
+- [ ] Confirm returns to Home.
+- [ ] Browser back follows the existing exit-confirmation behavior.
+
+### B. Touch collection
+
+- [ ] One finger creates one visible marker at the contact location.
+- [ ] Two simultaneous fingers create two distinct active markers.
+- [ ] Additional fingers are accepted up to the real device/browser simultaneous-contact capacity.
+- [ ] There is no arbitrary app-defined maximum marker count.
+- [ ] Moving a held finger updates only its own marker.
+- [ ] Lifting one finger removes only the matching marker.
+- [ ] A pointer cancellation/lost contact does not leave a stale marker.
+- [ ] The same person can touch again after lifting and create a new active marker before the deadline.
+- [ ] The UI does not request player names or a player-count setup.
+- [ ] The instructions clearly recommend one finger per participant.
+
+### C. Quiet period and countdown
+
+- [ ] With fewer than two active markers, the game does not start a countdown.
+- [ ] When the second active marker arrives, the 1.5-second quiet period begins.
+- [ ] A new marker during the quiet period restarts the 1.5-second quiet period.
+- [ ] When 1.5 seconds pass without a new marker and at least two markers remain, the 3-second countdown starts automatically.
+- [ ] No separate start/randomize button is required.
+- [ ] A new marker added during the 3-second countdown joins the eligible pool immediately.
+- [ ] A new marker added during countdown does not restart the countdown.
+- [ ] A marker lifted during countdown is removed immediately from the eligible pool.
+- [ ] A lifted participant who touches again before the deadline is eligible again.
+- [ ] The countdown reaches selection at 3 seconds, not at an approximate animation end.
+- [ ] If fewer than two markers remain at the deadline, nobody is selected and the game returns to collection.
+- [ ] A contact added after the deadline cannot change the locked result.
+
+### D. Selection and result
+
+- [ ] Only the active contacts at the exact countdown deadline are eligible.
+- [ ] A lifted or cancelled pointer is never selected.
+- [ ] Each eligible contact has equal selection weight independent of position, duration, and arrival order.
+- [ ] The result marker corresponds to the contact ID returned by the selection function.
+- [ ] The selected marker is visually distinguishable without color alone.
+- [ ] The game displays the built-in task assigned by the game.
+- [ ] The complete task text is readable and not silently truncated.
+- [ ] The displayed task matches the task-selection logic and approved task bank.
+- [ ] Task repeat behavior matches the owner-approved policy.
+- [ ] The selected participant is not excluded from the next round.
+- [ ] Starting another round clears the previous result and permits all participants to join again.
+- [ ] Contacts from a completed round do not remain active in the next round without the approved re-entry behavior.
+
+### E. Desktop virtual markers
+
+- [ ] Clicking an empty play-surface position creates one virtual marker.
+- [ ] Clicking near an existing virtual marker removes that marker, using the approved proximity threshold.
+- [ ] A click elsewhere adds another virtual marker.
+- [ ] Virtual markers remain active until removed or the round is locked.
+- [ ] The 1.5-second quiet period and 3-second countdown work the same as Mobile.
+- [ ] New virtual markers during countdown are eligible.
+- [ ] Removed virtual markers are not eligible at selection.
+- [ ] Keyboard and assistive-technology users have the approved equivalent add/remove interaction.
+- [ ] Desktop clicks do not generate duplicate markers through compatibility events.
+
+## 5. Resilience and boundary tests
+
+- [ ] Rapid touch-down/up sequences do not create stale contacts or double-count one pointer.
+- [ ] Pointer IDs are handled independently when contacts move or release in a different order.
+- [ ] Pointercancel and lostpointercapture clear the correct contact.
+- [ ] App visibility/backgrounding during collection/countdown cancels the current round and clears ephemeral contacts.
+- [ ] Navigating away or unmounting clears every timer and event listener.
+- [ ] A stale timer callback cannot select a result after a newer round begins.
+- [ ] Fewer than two active contacts at the deadline is handled without a crash.
+- [ ] No supported touch input is silently ignored due to an app-imposed cap.
+- [ ] If a platform limitation prevents multi-touch, the game communicates the limitation rather than pretending to support it.
+- [ ] Missing or invalid bundled task data produces a recoverable error, not a blank result.
+- [ ] Reload returns to the initial waiting state; no contact/player identity is restored.
+- [ ] No network request, account, or backend is required for the core game.
+
+## 6. Visual and accessibility audit
+
+- [ ] Finger Picker uses the approved Ink, Ink Soft, Paper, Paper Deep, Mustard, Brick, and restrained Olive tokens.
+- [ ] Typography follows Chonburi for display and Anuphan for body/control copy.
+- [ ] Spacing follows the 4px rhythm.
+- [ ] Thai vowels, tone marks, and line wrapping are correct at real target sizes.
+- [ ] Every active/removed/selected state is distinguishable without color alone.
+- [ ] Meaningful state changes are announced accessibly; pointer movement is not announced continuously.
+- [ ] Back and next-round controls have visible focus/pressed states and at least 44×44 CSS px target sizes.
+- [ ] prefers-reduced-motion produces a clear result without requiring animation.
+- [ ] No horizontal or vertical page scrolling appears during gameplay.
+- [ ] Safe-area insets are respected.
+- [ ] No controls or task text are clipped in portrait or Desktop target viewports.
+- [ ] The cover artwork clearly differs from King's Cup and Spin Wheel, while remaining within the 1Z print-inspired identity.
+- [ ] No generic AI-looking gradients, gratuitous glassmorphism, stock art, decorative metrics, generic casino styling, random 3D objects, or repetitive card/pill patterns appear.
+- [ ] Every screen, component, state, and cover passes the Anti-AI Design Audit.
+
+## 7. Regression and automated verification
+
+- [ ] Biome formatting passes for changed files.
+- [ ] Biome lint passes with any remaining warning explicitly reviewed and reported.
+- [ ] TypeScript typecheck passes.
+- [ ] All unit tests pass.
+- [ ] Production build passes.
+- [ ] PWA artifact checks pass.
+- [ ] Applicable Playwright E2E tests pass and capture console errors/warnings, page errors, failed requests, and HTTP 4xx/5xx according to docs/quality/DIAGNOSTICS-AND-UAT.md.
+- [ ] No new console errors, unhandled rejections, or critical resource failures are present.
+- [ ] Existing King's Cup and Spin Wheel tests remain green.
+- [ ] No unrelated Phase 4 carousel behavior or deferred known issue is modified as part of this UAT.
+
+## 8. Evidence log
+
+For each failure or important observation, record:
+
+- Device model and OS version.
+- Browser/version and whether Safari or installed PWA was used.
+- Desktop viewport dimensions where applicable.
+- Branch and commit SHA.
+- Exact steps to reproduce.
+- Expected behavior and actual behavior.
+- Number of simultaneous contacts attempted and number visibly registered.
+- Whether each contact was held, lifted, cancelled, or re-added during the countdown.
+- Screenshot/video and sanitized console/runtime diagnostics where useful.
+
+Do not record player names, personal information, or task content in diagnostic logs.
+
+## 9. Sign-off
+
+- [ ] Owner accepts the built-in task content and its selection/repeat policy.
+- [ ] Owner accepts the final result and next-round interaction.
+- [ ] Owner confirms Mobile UAT on iPhone 17 Pro Max.
+- [ ] Owner confirms installed-PWA UAT.
+- [ ] Owner confirms Desktop UAT, including mouse and keyboard paths.
+- [ ] Owner accepts the Design Audit / Anti-AI Hard Gate.
+- [ ] Owner explicitly approves Phase 5 completion.
+- [ ] Owner separately authorizes merge/release/deployment.
+
+A successful automated test run or screenshot review does not replace owner UAT. Do not merge, tag, deploy, or report Phase 5 as complete before all required gates pass.
