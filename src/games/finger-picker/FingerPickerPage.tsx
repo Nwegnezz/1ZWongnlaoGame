@@ -1,0 +1,471 @@
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import { Icon } from "../../components/Icon";
+import {
+  getFingerPickerTask,
+} from "./tasks";
+import {
+  getKeyboardMarkerPosition,
+  findNearestContactWithinRadius,
+  normalizePointerPosition,
+} from "./pointerInput";
+import { useFingerPickerGame } from "./useFingerPickerGame";
+import type { FingerContact } from "./model";
+import "./finger-picker.css";
+
+type FingerPickerPageProps = {
+  onBack: () => void;
+};
+
+type TaskPanelProps = {
+  task: string;
+  onReplay: () => void;
+  className: string;
+  panelId: string;
+  panelRef?: (node: HTMLElement | null) => void;
+};
+
+function TaskPanel({
+  task,
+  onReplay,
+  className,
+  panelId,
+  panelRef,
+}: TaskPanelProps) {
+  return (
+    <section
+      ref={panelRef}
+      className={`finger-picker-task-panel ${className}`}
+      aria-labelledby={panelId}
+    >
+      <p className="finger-picker-task-kicker" id={panelId}>
+        ภารกิจของรอบนี้
+      </p>
+      <p className="finger-picker-task-copy">{task}</p>
+      <button
+        type="button"
+        className="finger-picker-replay-button"
+        onClick={onReplay}
+      >
+        <span>เล่นอีกรอบ</span>
+        <Icon name="rotate" size={19} />
+      </button>
+    </section>
+  );
+}
+
+function getStatusCopy(state: ReturnType<typeof useFingerPickerGame>["state"]): string {
+  switch (state.stage) {
+    case "collecting":
+      return `รับนิ้วแล้ว ${state.contacts.length} จุด`;
+    case "countdown":
+      return "เลือกในอีก";
+    case "result":
+      return "มีคนถูกเลือกแล้ว";
+    case "idle":
+      return state.contacts.length > 0
+        ? `รับแล้ว ${state.contacts.length} จุด · เพิ่มอีกอย่างน้อย ${Math.max(0, 2 - state.contacts.length)} จุด`
+        : "รอรับนิ้ว";
+  }
+}
+
+export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
+  const {
+    state,
+    countdownSeconds,
+    notice,
+    addContact,
+    moveContact,
+    removeContact,
+    startNextRound,
+  } = useFingerPickerGame();
+
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const pointerContactIdsRef = useRef(new Map<number, string>());
+  const markerElementsRef = useRef(new Map<string, HTMLSpanElement>());
+  const nextContactIdRef = useRef(0);
+  const keyboardMarkerIndexRef = useRef(0);
+  const mobileTaskPanelRef = useRef<HTMLElement | null>(null);
+  const [taskPanelEdge, setTaskPanelEdge] = useState<"top" | "bottom">("top");
+
+  const winner = state.winnerId
+    ? state.contacts.find((contact) => contact.id === state.winnerId) ?? null
+    : null;
+  const task = state.taskIndex === null ? null : getFingerPickerTask(state.taskIndex);
+  const statusCopy = getStatusCopy(state);
+  const isResult = state.stage === "result";
+
+  const registerMarkerElement = useCallback(
+    (id: string, node: HTMLSpanElement | null) => {
+      if (node) {
+        markerElementsRef.current.set(id, node);
+      } else {
+        markerElementsRef.current.delete(id);
+      }
+    },
+    [],
+  );
+
+  const handlePointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (isResult) {
+        return;
+      }
+
+      const surface = surfaceRef.current;
+      if (!surface) {
+        return;
+      }
+
+      if (event.pointerType === "touch") {
+        if (pointerContactIdsRef.current.has(event.pointerId)) {
+          return;
+        }
+
+        const rect = surface.getBoundingClientRect();
+        const point = normalizePointerPosition(event.clientX, event.clientY, rect);
+        if (!point) {
+          return;
+        }
+
+        const id = `touch-${event.pointerId}-${++nextContactIdRef.current}`;
+        pointerContactIdsRef.current.set(event.pointerId, id);
+        addContact({ id, ...point, source: "touch" });
+        return;
+      }
+
+      if (event.pointerType !== "mouse" || event.button !== 0) {
+        return;
+      }
+
+      const rect = surface.getBoundingClientRect();
+      const point = normalizePointerPosition(event.clientX, event.clientY, rect);
+      if (!point) {
+        return;
+      }
+
+      const nearestId = findNearestContactWithinRadius(
+        state.contacts,
+        point,
+        { width: rect.width, height: rect.height },
+        32,
+      );
+
+      if (nearestId) {
+        removeContact(nearestId);
+        return;
+      }
+
+      const id = `mouse-${++nextContactIdRef.current}`;
+      addContact({ id, ...point, source: "mouse" });
+    },
+    [addContact, isResult, removeContact, state.contacts],
+  );
+
+  const handleNextRound = useCallback(() => {
+    pointerContactIdsRef.current.clear();
+    keyboardMarkerIndexRef.current = 0;
+    markerElementsRef.current.clear();
+    nextContactIdRef.current += 1;
+    startNextRound();
+  }, [startNextRound]);
+
+  const addKeyboardMarker = useCallback(() => {
+    const point = getKeyboardMarkerPosition(keyboardMarkerIndexRef.current++);
+    const id = `keyboard-${++nextContactIdRef.current}`;
+    addContact({ id, ...point, source: "keyboard" });
+  }, [addContact]);
+
+  useLayoutEffect(() => {
+    if (!isResult || !winner) {
+      return;
+    }
+
+    setTaskPanelEdge(winner.y >= 0.5 ? "top" : "bottom");
+  }, [isResult, winner?.id, winner?.y]);
+
+  useLayoutEffect(() => {
+    if (!isResult || !winner) {
+      return;
+    }
+
+    const surface = surfaceRef.current;
+    const marker = markerElementsRef.current.get(winner.id);
+    const panel = mobileTaskPanelRef.current;
+
+    if (!surface || !marker || !panel) {
+      return;
+    }
+
+    const surfaceRect = surface.getBoundingClientRect();
+    const markerRect = marker.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const gap = 16;
+    const horizontalOverlap =
+      panelRect.left < markerRect.right + gap &&
+      panelRect.right > markerRect.left - gap;
+    const verticalOverlap =
+      panelRect.top < markerRect.bottom + gap &&
+      panelRect.bottom > markerRect.top - gap;
+
+    if (!horizontalOverlap || !verticalOverlap) {
+      return;
+    }
+
+    const spaceAbove = markerRect.top - surfaceRect.top;
+    const spaceBelow = surfaceRect.bottom - markerRect.bottom;
+    const betterEdge = spaceAbove >= spaceBelow ? "top" : "bottom";
+
+    if (betterEdge !== taskPanelEdge) {
+      setTaskPanelEdge(betterEdge);
+    }
+  }, [isResult, task, taskPanelEdge, winner?.id]);
+
+  useEffect(() => {
+    const updateTouchContact = (event: PointerEvent) => {
+      const id = pointerContactIdsRef.current.get(event.pointerId);
+      const surface = surfaceRef.current;
+      if (!id || !surface) {
+        return;
+      }
+
+      const rect = surface.getBoundingClientRect();
+      const point = normalizePointerPosition(event.clientX, event.clientY, rect);
+      if (point) {
+        moveContact(id, point);
+      }
+    };
+
+    const releaseTouchContact = (event: PointerEvent) => {
+      const id = pointerContactIdsRef.current.get(event.pointerId);
+      if (!id) {
+        return;
+      }
+
+      pointerContactIdsRef.current.delete(event.pointerId);
+      removeContact(id);
+    };
+
+    const clearPointerMapWhenHidden = () => {
+      if (document.visibilityState === "hidden") {
+        pointerContactIdsRef.current.clear();
+        markerElementsRef.current.clear();
+      }
+    };
+
+    window.addEventListener("pointermove", updateTouchContact);
+    window.addEventListener("pointerup", releaseTouchContact);
+    window.addEventListener("pointercancel", releaseTouchContact);
+    window.addEventListener("lostpointercapture", releaseTouchContact);
+    document.addEventListener("visibilitychange", clearPointerMapWhenHidden);
+
+    return () => {
+      window.removeEventListener("pointermove", updateTouchContact);
+      window.removeEventListener("pointerup", releaseTouchContact);
+      window.removeEventListener("pointercancel", releaseTouchContact);
+      window.removeEventListener("lostpointercapture", releaseTouchContact);
+      document.removeEventListener("visibilitychange", clearPointerMapWhenHidden);
+      pointerContactIdsRef.current.clear();
+      markerElementsRef.current.clear();
+    };
+  }, [moveContact, removeContact]);
+
+  return (
+    <main className="game-screen game-screen--mustard finger-picker-screen">
+      <header className="game-topbar finger-picker-topbar">
+        <button
+          type="button"
+          className="back-button"
+          onClick={onBack}
+          aria-label="กลับหน้าแรก"
+        >
+          <Icon name="arrow-left" size={20} />
+          <span>หน้าแรก</span>
+        </button>
+        <span className="game-topbar-brand">1Z / FINGER PICKER</span>
+      </header>
+
+      <div className="finger-picker-content">
+        <section className="finger-picker-main" aria-label="พื้นที่วางนิ้ว">
+          <div className="finger-picker-mobile-status">
+            <p className="finger-picker-status-copy" aria-live="polite" aria-atomic="true">
+              {statusCopy}
+            </p>
+            {state.stage === "countdown" && (
+              <span className="finger-picker-countdown" aria-hidden="true">
+                {countdownSeconds}
+              </span>
+            )}
+            {state.stage === "collecting" && (
+              <span
+                key={state.quietDeadline ?? "quiet"}
+                className="finger-picker-quiet-track"
+                aria-hidden="true"
+              >
+                <span />
+              </span>
+            )}
+          </div>
+
+          <div className="finger-picker-surface-wrap">
+            <div
+              ref={surfaceRef}
+              className="finger-picker-surface"
+              onPointerDown={handlePointerDown}
+              aria-label="พื้นที่เล่น Finger Picker"
+            >
+              <div className="finger-picker-surface-registration" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <span />
+              </div>
+
+              {state.contacts.map((contact, index) => {
+                const selected = contact.id === state.winnerId;
+                const dimmed = isResult && !selected;
+                const tone = index % 4;
+
+                return (
+                  <span
+                    key={contact.id}
+                    ref={(node) => registerMarkerElement(contact.id, node)}
+                    className={[
+                      "finger-picker-marker",
+                      `finger-picker-marker--tone-${tone}`,
+                      selected ? "is-selected" : "",
+                      dimmed ? "is-dimmed" : "",
+                      `is-source-${contact.source}`,
+                    ].filter(Boolean).join(" ")}
+                    style={{
+                      left: `${contact.x * 100}%`,
+                      top: `${contact.y * 100}%`,
+                    }}
+                    aria-hidden="true"
+                  >
+                    <span className="finger-picker-marker-ring">
+                      <svg viewBox="0 0 48 48" focusable="false" aria-hidden="true">
+                        <circle cx="24" cy="24" r="17" />
+                        <path d="M24 1v6M24 41v6M1 24h6M41 24h6" />
+                      </svg>
+                      <span className="finger-picker-marker-center" />
+                    </span>
+                    {selected && <span className="finger-picker-marker-label">ถูกเลือก</span>}
+                  </span>
+                );
+              })}
+
+              {!isResult && state.stage === "idle" && (
+                <div className="finger-picker-instruction" aria-hidden="true">
+                  {state.contacts.length === 0 ? (
+                    <>
+                      <p>จิ้มพร้อมกัน แล้วกดค้างไว้</p>
+                      <span>คนละหนึ่งนิ้ว — ใครถูกเลือก เตรียมรับภารกิจ</span>
+                    </>
+                  ) : (
+                    <>
+                      <p>รับแล้ว {state.contacts.length} จุด</p>
+                      <span>เพิ่มอีกอย่างน้อย {Math.max(0, 2 - state.contacts.length)} จุด</span>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {isResult && task && (
+                <TaskPanel
+                  panelRef={(node) => {
+                    mobileTaskPanelRef.current = node;
+                  }}
+                  panelId="finger-picker-mobile-task-title"
+                  className={`finger-picker-task-panel--mobile finger-picker-task-panel--${taskPanelEdge}`}
+                  task={task}
+                  onReplay={handleNextRound}
+                />
+              )}
+            </div>
+          </div>
+        </section>
+
+        <aside className="finger-picker-side-rail" aria-label="สถานะและเครื่องมือ">
+          <section className="finger-picker-side-status">
+            <p className="eyebrow">เลือกคนด้วยปลายนิ้ว</p>
+            <p className="finger-picker-status-copy" aria-live="polite" aria-atomic="true">
+              {statusCopy}
+            </p>
+            {state.stage === "countdown" && (
+              <span className="finger-picker-countdown" aria-hidden="true">
+                {countdownSeconds}
+              </span>
+            )}
+            {state.stage === "collecting" && (
+              <span
+                key={state.quietDeadline ?? "quiet"}
+                className="finger-picker-quiet-track"
+                aria-hidden="true"
+              >
+                <span />
+              </span>
+            )}
+            {state.stage === "idle" && (
+              <p className="finger-picker-side-instruction">
+                จิ้มพร้อมกัน แล้วกดค้างไว้
+                <span>คนละหนึ่งนิ้ว — ใครถูกเลือก เตรียมรับภารกิจ</span>
+              </p>
+            )}
+            {notice && <p className="finger-picker-notice" role="status">{notice}</p>}
+          </section>
+
+          {isResult && task ? (
+            <TaskPanel
+              panelId="finger-picker-desktop-task-title"
+              className="finger-picker-task-panel--desktop"
+              task={task}
+              onReplay={handleNextRound}
+            />
+          ) : (
+            <section className="finger-picker-keyboard-controls" aria-labelledby="finger-picker-keyboard-title">
+              <p className="finger-picker-rail-kicker" id="finger-picker-keyboard-title">
+                ควบคุมด้วยคีย์บอร์ด
+              </p>
+              <button
+                type="button"
+                className="finger-picker-add-marker-button"
+                onClick={addKeyboardMarker}
+                disabled={isResult}
+              >
+                <Icon name="plus" size={18} />
+                <span>เพิ่ม Marker</span>
+              </button>
+              <p className="finger-picker-mouse-hint">
+                คลิกพื้นที่ว่างเพื่อเพิ่มจุด · คลิกใกล้จุดเพื่อลบ
+              </p>
+              {state.contacts.length > 0 && (
+                <ul className="finger-picker-marker-list" aria-label="รายการ Marker ที่กำลังใช้งาน">
+                  {state.contacts.map((contact, index) => (
+                    <li key={contact.id}>
+                      <span>Marker {index + 1}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeContact(contact.id)}
+                        aria-label={`ลบ Marker ${index + 1}`}
+                        disabled={isResult}
+                      >
+                        ลบ
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+        </aside>
+      </div>
+
+      {notice && (
+        <p className="finger-picker-sr-only" role="status">
+          {notice}
+        </p>
+      )}
+    </main>
+  );
+}
