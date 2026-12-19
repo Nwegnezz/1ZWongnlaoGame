@@ -129,15 +129,17 @@ test("Finger Picker selects a result and replays on desktop and mobile", async (
   }
 
   await expect(page.locator(".finger-picker-marker")).toHaveCount(2);
-  const status = testInfo.project.name === "chromium-mobile"
-    ? page.locator(".finger-picker-mobile-status .finger-picker-status-copy")
-    : page.locator(".finger-picker-side-status .finger-picker-status-copy");
+  const status =
+    testInfo.project.name === "chromium-mobile"
+      ? page.locator(".finger-picker-mobile-status .finger-picker-status-copy")
+      : page.locator(".finger-picker-side-status .finger-picker-status-copy");
   await expect(status).toHaveText("รับนิ้วแล้ว 2 จุด");
   await attachScreenState(page, testInfo, "collecting");
 
-  const countdown = testInfo.project.name === "chromium-mobile"
-    ? page.locator(".finger-picker-mobile-status .finger-picker-countdown")
-    : page.locator(".finger-picker-side-status .finger-picker-countdown");
+  const countdown =
+    testInfo.project.name === "chromium-mobile"
+      ? page.locator(".finger-picker-mobile-status .finger-picker-countdown")
+      : page.locator(".finger-picker-side-status .finger-picker-countdown");
   await expect(countdown).toHaveText(/^[1-3]$/, { timeout: 6_000 });
   await attachScreenState(page, testInfo, "countdown");
 
@@ -190,12 +192,13 @@ test("Finger Picker game shell remains viewport-bound on desktop and mobile", as
     throw new Error("Mobile Playwright project must define its emulated viewport.");
   }
 
-  const viewports = testInfo.project.name === "chromium-mobile"
-    ? [configuredViewport as { width: number; height: number }]
-    : [
-        { width: 1366, height: 768 },
-        { width: 1920, height: 1080 },
-      ];
+  const viewports =
+    testInfo.project.name === "chromium-mobile"
+      ? [configuredViewport as { width: number; height: number }]
+      : [
+          { width: 1366, height: 768 },
+          { width: 1920, height: 1080 },
+        ];
 
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
