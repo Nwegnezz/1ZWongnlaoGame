@@ -16,16 +16,19 @@
 
 ## 2. Repository integration
 
-The current application uses a typed game registry and a small route layer. The implementation proposal should extend these existing patterns rather than introduce a new router or restructure unrelated code.
+The current Phase 5 planning branch is based on the Phase 3 implementation branch. The following files were inspected on this branch; the implementation plan must target these actual structures unless a newly approved base branch changes them.
 
-| Existing location | Proposed Phase 5 change |
+| Existing location on this branch | Proposed Phase 5 change |
 |---|---|
-| src/data/games.ts | Extend GameId with finger-picker; add metadata and a dedicated cover kind without changing existing entries. |
-| src/route.ts | Accept /games/finger-picker and return the typed game route. |
-| src/App.tsx | Dispatch the new game ID to FingerPickerPage; preserve existing exit confirmation and browser back handling. |
-| src/components/GameCoverArtwork.tsx | Add original Finger Picker artwork as a separate cover variant. |
-| src/pages/HomePage.tsx / Phase 4 Hero carousel | The game collection should expose the new game through existing data-driven rendering. Integrate with the approved Phase 4 Home implementation only after the Phase 4 branch is accepted; do not copy or rework its in-progress code into this planning branch. |
-| src/games/finger-picker/ | Add isolated game page, styles, state model, input adapter, task data, and tests. |
+| `src/data/games.ts` | Extend `GameId` with `finger-picker`; add metadata for the third game. Review the existing accent union before selecting a token-backed card treatment. |
+| `src/route.ts` | Accept `/games/finger-picker` and return the typed game route. |
+| `src/App.tsx` | Dispatch the new game ID to `FingerPickerPage`; preserve existing exit confirmation and browser back handling. |
+| `src/pages/HomePage.tsx` | Add the new game through the existing data-driven `games.map` card list. The Home game count and card list already derive from the registry. |
+| `src/components/Icon.tsx` | Add a bespoke inline SVG marker icon using the existing shared icon component; do not use platform-dependent Unicode glyphs. |
+| `src/styles.css` | Add only the scoped game-card accent treatment and shared-shell integration necessary for the new entry; use existing Design System tokens. |
+| `src/games/finger-picker/` | Add isolated game page, styles, state model, input adapter, task data, and tests. |
+
+This branch does not contain `HeroGameCarousel.tsx` or `GameCoverArtwork.tsx`, and no Phase 4 specification is present here. Do not reference or modify those absent files under this plan. If the final implementation base is later changed to an accepted branch containing different Home architecture, re-read its documents and source before modifying anything.
 
 The new game must not modify existing King's Cup or Spin Wheel modules, CSS, game rules, or storage formats.
 
@@ -160,26 +163,30 @@ A statistical distribution test may be useful as a supplemental check, but deter
 Desktop mouse does not provide simultaneous independent held fingers. The approved interaction therefore uses persistent virtual markers:
 
 - A mouse click on an empty play-surface location creates one virtual marker at that location.
-- A second click within an owner-approved proximity threshold of an existing marker removes that marker.
-- If a click is not near an existing marker, add a new marker.
+- A click within a radius of **32 CSS px** from one or more existing marker centers removes the nearest marker. Measure Euclidean distance in CSS pixels.
+- If no marker is within 32 CSS px, create a new marker at the clicked point.
 - Virtual markers remain active until removed or the round is locked.
-- The same 1.5-second quiet period, 3-second countdown, active-pool rule, and random selection function are reused.
-- Mouse input must not create an additional marker from the browser's synthesized compatibility events after touch input.
-- The marker-removal proximity threshold remains an open decision and must be tested on target desktop viewports.
+- Reuse the same 1.5-second quiet period, 3-second countdown, eligibility, and random-selection engine as Mobile.
+- Mouse input must not create an additional marker from browser-synthesized compatibility events after touch input.
 
-A keyboard and assistive-technology alternative is required, but the precise interaction (for example, accessible add/remove virtual-marker controls) is unresolved. It must be reviewed before implementation; do not ship a mouse-only interaction and claim full Desktop accessibility.
+Keyboard and assistive-technology path:
+
+- Provide an accessible **“เพิ่ม Marker”** action operable using Enter/Space. It must add a virtual marker without starting or resetting selection directly.
+- Expose each active marker in an accessible list with its own **“ลบ Marker [ลำดับ]”** action, operable using keyboard and assistive technology.
+- Use a stable, visible marker position for keyboard-created points and ensure repeated additions remain distinguishable.
+- Marker list numbering is only an ephemeral reference for the control; it must not imply participant identity.
+- There is no manual start/randomize button. The approved automatic quiet-period/countdown logic is the only selection trigger.
 
 ## 9. Task data and result
 
-- Task content is shipped as static local data so the game works offline.
-- Each task needs a stable internal ID and Thai display text.
-- The UI displays the task together with the selected marker so the group understands who has been selected and what the game asks them to do.
-- Task text must be readable at target viewport sizes and must not be truncated silently.
-- Task selection must be separate from contact selection so each can be tested independently.
-- The task bank and repeat policy are not yet approved. Do not write or ship production task content until the owner reviews it.
-- Avoid logging task text or selected content in diagnostics.
-
-The exact result-to-next-round interaction is not yet approved. The design proposal should provide one clear, accessible continuation action and ensure every participant—including the previous winner—can join the next round.
+- Ship the exact 30-task bank approved by the owner in `docs/phase-5/PRODUCT-REQUIREMENTS.md` as static local app data.
+- Do not populate this bank with Spin Wheel entries or offer a user-editable task list.
+- After contact selection is locked, independently select one task uniformly from all 30 approved tasks.
+- Task selection is **with replacement**. The same task may appear in consecutive rounds; do not remove, rotate, or temporarily disable a task after it appears.
+- Keep the task-selection function separate from contact selection so both can be tested independently.
+- Show the complete selected task together with the winning contact. Do not silently truncate task text.
+- A new round is started by the single primary **“เล่นอีกรอบ”** control. Activating it clears the previous result and all markers, then returns to the initial waiting state.
+- Do not log task text or selected content in diagnostics.
 
 ## 10. Persistence and data handling
 
@@ -230,13 +237,13 @@ The exact result-to-next-round interaction is not yet approved. The design propo
 - Previous winner can join a later round.
 - Uniform-selection function bounds and deterministic injection.
 - Timer cleanup and stale-callback prevention.
-- Task selection isolated from contact selection.
+- Task selection isolated from contact selection; the 30 approved tasks are uniform and selected with replacement, including immediate repeats.
 
 ### Component/integration tests
 
 - Touch/marker handlers add, move, and remove the correct pointer ID.
 - Pointer cancellation and lost capture remove the contact.
-- Mouse clicks add/remove virtual markers.
+- Mouse clicks add virtual markers; clicking within 32 CSS px removes the nearest marker.
 - The countdown and selected marker are displayed correctly.
 - Result task is announced accessibly.
 - New round clears the old result and admits all participants.
@@ -259,10 +266,10 @@ The exact result-to-next-round interaction is not yet approved. The design propo
 - No history, statistics, leaderboards, or result elimination.
 - No user-defined task editor or prefilled Spin Wheel options.
 - No sound, music, or haptics in the initial planned scope.
-- No merge, release, deployment, or production implementation approval.
+- No merge, release, deployment, or production implementation approval. The implementation base branch must be re-inspected and approved before the implementation branch is created.
 
 ## 15. Implementation authorization
 
-This is a planning artifact only. Before implementation, the owner must approve the complete task-content proposal, unresolved decisions in the Product Requirements, Design Direction, and UAT Checklist, and the final implementation scope.
+This is a planning artifact only. The owner has approved the exact 30-task bank, task-selection policy, repeat behavior, next-round control, Desktop 32 CSS px marker-removal rule, and keyboard/assistive-technology marker controls. Before implementation, re-inspect and agree the implementation base branch, present the detailed UI proposal, and obtain explicit approval of the final implementation scope.
 
 Do not modify production source code until that approval is explicit. Keep Phase 4 work and its outstanding Desktop Hero horizontal-scroll issue separate. Do not merge, tag, or deploy without separate owner approval.
