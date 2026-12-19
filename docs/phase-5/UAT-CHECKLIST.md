@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker UAT Checklist
 
-**Status:** Acceptance checklist carried into the approved implementation branch; Finger Picker source has been added. Automated verification and physical Owner UAT have not yet been performed.  
+**Status:** Acceptance checklist for the approved Finger Picker implementation. The source passed the prior automated checks on `2a0a0419c55a1f29226f4a99f9741404b2ef7507`; rerun the mandatory checks after the Quality Workflow policy update. Physical Owner UAT remains pending.  
 **Planning source:** feature/phase-5-finger-picker-planning  
 **Implementation branch:** feature/phase-5-finger-picker-implementation  
 **Related documents:** PRODUCT-REQUIREMENTS.md, TECHNICAL-SPECIFICATION.md, DESIGN-DIRECTION.md
@@ -16,7 +16,7 @@ A test pass must be based on the actual implementation and recorded device/brows
 - [x] The owner has approved the exact 30-task bank, uniform selection with replacement (including immediate repeats), and the “เล่นอีกรอบ” result-to-next-round interaction.
 - [x] The owner has approved Desktop virtual markers with 32 CSS px nearest-marker removal and keyboard/assistive-technology add/remove actions.
 - [ ] The owner has reviewed the detailed UI and Design Audit.
-- [ ] The implementation has passed automated format, lint, typecheck, unit, build, and PWA checks.
+- [ ] The implementation has passed TypeScript → Lint → Format → Unit Test → Production Build/PWA checks on the exact commit proposed for UAT.
 - [ ] The test build is identified by branch and commit SHA.
 - [ ] The implementation branch and its current Home architecture have been re-inspected before UAT. Test only the Home and game-entry behavior present on that approved implementation base.
 
@@ -142,17 +142,21 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 - [ ] No generic AI-looking gradients, gratuitous glassmorphism, stock art, decorative metrics, generic casino styling, random 3D objects, or repetitive card/pill patterns appear.
 - [ ] Every screen, component, state, and cover passes the Anti-AI Design Audit.
 
-## 7. Regression and automated verification
+## 7. Mandatory Automated Quality Checks and optional regression
 
-- [ ] Biome formatting passes for changed files.
-- [ ] Biome lint passes with any remaining warning explicitly reviewed and reported.
+Run the mandatory checks in this exact order on the commit proposed for UAT:
+
 - [ ] TypeScript typecheck passes.
-- [ ] All unit tests pass.
+- [ ] Biome lint passes with any remaining warning explicitly reviewed and reported.
+- [ ] Biome format check passes for changed files.
+- [ ] All unit tests pass, including existing King's Cup and Spin Wheel coverage.
 - [ ] Production build passes.
-- [ ] PWA artifact checks pass.
-- [ ] Applicable Playwright E2E tests pass and capture console errors/warnings, page errors, failed requests, and HTTP 4xx/5xx according to docs/quality/DIAGNOSTICS-AND-UAT.md.
-- [ ] No new console errors, unhandled rejections, or critical resource failures are present.
-- [ ] Existing King's Cup and Spin Wheel tests remain green.
+- [ ] PWA artifact checks pass (manifest, service worker, Apple touch icon, and bundled WOFF2 fonts).
+
+Playwright E2E is **optional and non-gating**. Its separate workflow may be run when browser-regression evidence is useful. A skipped or failed optional E2E run does not change the result of the mandatory Quality Checks and does not replace or block Owner UAT.
+
+During Owner UAT, record any visible runtime errors, unhandled rejections, failed requests, or critical resource failures using the diagnostics guidance in docs/quality/DIAGNOSTICS-AND-UAT.md.
+
 - [ ] No unrelated Home layout or existing game's behavior is modified as part of this UAT.
 
 ## 8. Evidence log

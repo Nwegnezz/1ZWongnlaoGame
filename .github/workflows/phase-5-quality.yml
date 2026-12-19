@@ -1,4 +1,4 @@
-name: 1Z Phase 5 Finger Picker Quality Gate
+name: 1Z Phase 5 Automated Quality Checks
 
 on:
   push:
@@ -13,12 +13,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: phase-5-finger-picker-${{ github.ref }}
+  group: phase-5-quality-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   quality:
-    name: Format, lint, typecheck, unit tests, build and PWA
+    name: Automated Quality Checks
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -32,6 +32,12 @@ jobs:
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Biome lint
+        run: npx biome lint . --max-diagnostics=100
 
       - name: Biome format
         run: >-
@@ -56,12 +62,6 @@ jobs:
           e2e/app-shell.spec.ts
           e2e/finger-picker.spec.ts
 
-      - name: Biome lint
-        run: npx biome lint . --max-diagnostics=100
-
-      - name: TypeScript
-        run: npm run typecheck
-
       - name: Unit tests
         run: npm run test
 
@@ -74,37 +74,3 @@ jobs:
           test -s dist/sw.js
           test -s dist/apple-touch-icon.png
           find dist/assets -type f -name '*.woff2' -print -quit | grep -q .
-
-  playwright:
-    name: Desktop and mobile Chromium E2E
-    needs: quality
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Run Playwright E2E
-        run: npm run test:e2e
-
-      - name: Upload Playwright diagnostics and reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: phase-5-playwright-${{ github.run_id }}
-          path: |
-            test-results/
-            playwright-report/
-          if-no-files-found: ignore
-          retention-days: 14

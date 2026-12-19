@@ -150,18 +150,17 @@ Apply the current branch's Design System, Master Design Rules, and Anti-AI Guide
 - Review every screen, state, control, icon, and marker using all six questions in ANTI-AI-DESIGN-GUIDELINES.md.
 - Do not mark the design as delivered until every component passes the Design Audit.
 
-## 5. Development sequence
+## 5. Development and delivery sequence
 
-1. **Baseline verification:** inspect branch, repository status, relevant docs, actual Home/game integration files, and owner-approved decisions on the selected implementation base.
-2. **Pure engine:** implement state transitions, timer boundaries, contact snapshot, and deterministic/injectable random selection; write unit tests first.
-3. **Input adapters:** implement multi-touch pointer lifecycle, Desktop 32 CSS px nearest-marker behavior, and keyboard/assistive-technology add/remove paths.
-4. **Game UI:** implement waiting, collecting, countdown, result/task, and next-round states with scoped styles.
-5. **Game registration and Home artwork:** add the route, app dispatch, registry entry, bespoke shared cover variant, game-shell icon, and only the scoped styling required. Do not restructure Home or change Hero behavior.
-6. **Home regression:** verify that both Game Cards and Hero display all three games, that active copy/route mapping is correct, and that loop/recenter/autoplay/input/reduced-motion tests still pass. Keep the Desktop scroll issue explicitly OPEN / DEFERRED.
-7. **Verification:** run repository-required format, lint, typecheck, unit tests, production build, PWA checks, and applicable Playwright E2E diagnostics. Report each result precisely.
-8. **Design Audit:** review every screen and component against the Design System and Anti-AI Hard Gate; correct all failures before UAT.
-9. **Owner UAT:** test on iPhone 17 Pro Max Safari and installed PWA, Desktop Chrome at 1366×768 and 1920×1080, reduced motion, landscape, safe area, and offline behavior.
-10. **Report and approval:** provide changed-file inventory, design principles/references used, test results, diagnostics, known limitations, and UAT evidence. Keep the PR Draft until owner approval.
+Every Phase follows the owner's current five-stage delivery order:
+
+1. **Develop** — implement the code strictly against the approved Product Requirements, Technical Specification, and UX/UI decisions. Do not begin implementation before the relevant Specification is approved.
+2. **Automated Quality Checks** — run in this exact order: TypeScript → Lint → Format → Unit Test → Production Build (including the PWA artifact checks). All five must pass before Design Audit.
+3. **Design Audit** — audit every changed screen, state, and component against the current Design System and all Anti-AI Design Hard Gate questions. Correct every failure before UAT.
+4. **Owner UAT** — the owner tests the real experience on iPhone 17 Pro Max and Desktop, including the applicable Safari, installed-PWA, viewport, accessibility, safe-area, and offline checks in the UAT checklist.
+5. **Owner Approval** — the owner explicitly approves completion before the Phase can be closed. Passing automated checks or Design Audit does not grant permission to close, merge, release, or deploy.
+
+**E2E policy:** Playwright E2E remains available as an optional browser-regression diagnostic. It is not part of Automated Quality Checks, is not a blocking Quality Gate, and is not a prerequisite for Owner UAT or Phase closure. Use it selectively when a browser regression needs investigation; its separate workflow must not gate the mandatory Quality Checks workflow.
 
 ## 6. Required test coverage
 
@@ -189,6 +188,12 @@ Apply the current branch's Design System, Master Design Rules, and Anti-AI Guide
 - Home Game Cards and Hero both render the Finger Picker cover from the shared registry.
 - Hero carousel supports all three games across its loop copies and boundaries; each game's eyebrow/description and route remain correct.
 - Existing Hero autoplay, pause conditions, manual input handling, reduced-motion behavior, scroll-settling/recenter logic, and diagnostics remain unchanged.
+
+### Optional browser regression (non-gating)
+
+- Playwright E2E source remains in the repository and can be used for targeted browser-regression diagnosis.
+- The separate `.github/workflows/phase-5-e2e.yml` workflow is independent from Automated Quality Checks. Its result is informational and must not block the mandatory Quality Gate, Owner UAT, or Phase closure.
+- Run the optional E2E suite only when it provides useful evidence for a specific browser interaction or regression.
 
 ### Device and release verification
 - Physical simultaneous-touch behavior on iPhone 17 Pro Max Safari and installed PWA.
@@ -243,7 +248,7 @@ The following Phase 5 implementation and approved-scope remediation are present 
 - Deterministic Mobile E2E cases force the selected contact into the upper and lower halves separately and verify that the Task Panel is placed at the opposite edge in both cases. Screenshot/layout attachments are captured for both result positions.
 - Model, pointer geometry, timer hook, page-level, Home integration, Hero three-game regression, and Playwright E2E tests retain browser diagnostics for console warnings/errors, runtime exceptions, failed requests, and HTTP 4xx/5xx responses.
 
-**Automated verification — PASSED on 2026-12-19:** GitHub Actions Run [50454513404](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50454513404), on HEAD `2a0a0419c55a1f29226f4a99f9741404b2ef7507`.
+**Automated Quality Checks — previously PASSED on source HEAD `2a0a0419c55a1f29226f4a99f9741404b2ef7507`:** GitHub Actions Run [50454513404](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50454513404). The approved workflow-policy update in this commit will rerun the mandatory checks in the newly approved order.
 
 | Check | Result |
 |---|---|
@@ -253,9 +258,9 @@ The following Phase 5 implementation and approved-scope remediation are present 
 | Unit Tests | PASS |
 | Production Build | PASS |
 | PWA Artifacts | PASS |
-| Desktop/Mobile Chromium Playwright E2E | PASS |
+| Optional Desktop/Mobile Chromium Playwright E2E (not a Quality Gate) | PASS |
 
-Playwright report: **19 passed, 3 skipped, 0 unexpected/failures, 0 flaky**. The three skips are expected project-specific skips: the Desktop mouse virtual-marker test is skipped under the Mobile project, and the two Mobile-only winner-placement regressions are skipped under the Desktop project. Browser diagnostics were empty for Desktop 1366×768 and 1920×1080, and Mobile 390×664.
+Optional Playwright diagnostic report: **19 passed, 3 skipped, 0 unexpected/failures, 0 flaky**. This result is supporting browser evidence only and is not a required Quality Gate. The three skips are expected project-specific skips: the Desktop mouse virtual-marker test is skipped under the Mobile project, and the two Mobile-only winner-placement regressions are skipped under the Desktop project. Browser diagnostics were empty for Desktop 1366×768 and 1920×1080, and Mobile 390×664.
 
 **Focused geometry and screenshot review — PASSED for the tested Chromium layouts:** On Mobile 390×664, the Play Surface measured 358×452 CSS px. In the forced upper-winner case, the selected marker is in the upper half and the Task Panel is placed at the bottom; in the forced lower-winner case, the selected marker is in the lower half and the Task Panel is placed at the top. Both cases pass viewport, Surface containment and 16 CSS px separation checks. The regular Mobile Result also shows the full Paper Task Panel and selected marker/label within the Surface. On Desktop 1366×768, the Play Surface and Side Rail remain in the approved two-column composition; the Task Panel and Replay action remain in the Side Rail. Screenshots, geometry JSON, report and browser diagnostics are retained in [the Playwright artifact for Run 50454513404](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50454513404/artifacts/17296286980).
 
@@ -268,7 +273,7 @@ The Implementation Plan and Detailed UX/UI Proposal are Owner Approved. The inde
 Before and during source implementation:
 - Preserve the approved Product Behavior and detailed UX/UI decisions; do not re-open them without new evidence or a scope conflict.
 - Use the selected Phase 4 Home implementation and carry-forward remediation parent stated in Section 9.
-- Follow the ten-step development sequence and all required automated tests in this plan.
+- Follow the five-stage delivery sequence in Section 5. E2E is optional and never blocks the mandatory Quality Checks workflow.
 - Pass the rendered Design System and Anti-AI Design Hard Gate for every screen, state, and component before delivery.
 - Complete Owner UAT on iPhone 17 Pro Max, installed PWA, and Desktop.
 

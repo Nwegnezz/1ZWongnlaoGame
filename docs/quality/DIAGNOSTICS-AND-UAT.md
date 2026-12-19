@@ -16,8 +16,31 @@ The Hero carousel emits sampled `wheel.event` diagnostics at most once per 100 m
 
 This instrumentation uses a native `wheel` listener with `passive: true`, so it cannot call `preventDefault()`; it does not change scroll position or replace browser-native wheel/trackpad behavior. It does not record text content or player/account data.
 
-## Playwright evidence
-The E2E suite records console warnings/errors, page runtime errors, failed requests, HTTP responses with status 400+, viewport and browser context, and attaches a JSON diagnostic summary. Trace, screenshot, and video are retained on failure.
+## Optional Playwright E2E evidence (non-gating)
+
+Playwright E2E is an optional browser-regression diagnostic, not a mandatory Quality Gate. The suite records console warnings/errors, page runtime errors, failed requests, HTTP responses with status 400+, viewport and browser context, and attaches a JSON diagnostic summary. Trace, screenshot, and video are retained on failure.
+
+The suite is isolated in `.github/workflows/phase-5-e2e.yml`, separate from `.github/workflows/phase-5-quality.yml`. Its pass/fail result does not affect the mandatory Automated Quality Checks result and does not replace Owner UAT.
+
+The optional workflow runs for relevant source/test changes on the Phase 5 implementation branch and also declares `workflow_dispatch`. After its first run, it can be manually dispatched against the implementation branch with GitHub CLI:
+
+```bash
+gh workflow run phase-5-e2e.yml --ref feature/phase-5-finger-picker-implementation
+```
+
+GitHub only shows the Actions UI "Run workflow" button when the workflow file is present on the repository's default branch. The Phase 5 workflow separation is kept on its feature branch and does not change `main`; use the CLI/API dispatch path until the workflow is added to the default branch. See [GitHub's workflow_dispatch documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch).
+
+## Mandatory Automated Quality Checks
+
+The required automated checks run in this exact order:
+
+1. TypeScript
+2. Lint
+3. Format
+4. Unit tests
+5. Production build, followed by PWA artifact verification
+
+The mandatory workflow is `.github/workflows/phase-5-quality.yml`. E2E is intentionally not a dependency or job in this workflow.
 
 ## Owner UAT matrix
 | Device / viewport | Required checks |
