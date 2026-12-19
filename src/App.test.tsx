@@ -395,7 +395,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
       act(() => {
         vi.advanceTimersByTime(100);
       });
-      expect(strip.scrollLeft).toBe(800);
+      expect(strip.scrollLeft).toBe(1200);
     } finally {
       vi.useRealTimers();
       restoreNativeScrollEnd();
@@ -431,7 +431,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
       expect(strip.scrollLeft).toBe(0);
 
       fireEvent(strip, new Event("scrollend"));
-      expect(strip.scrollLeft).toBe(800);
+      expect(strip.scrollLeft).toBe(1200);
     } finally {
       vi.useRealTimers();
       if (originalDescriptor) {
@@ -474,7 +474,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
         vi.advanceTimersByTime(800);
       });
 
-      expect(strip.scrollLeft).toBe(800);
+      expect(strip.scrollLeft).toBe(1200);
     } finally {
       vi.useRealTimers();
       restoreNativeScrollEnd();
@@ -531,7 +531,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
       act(() => {
         vi.advanceTimersByTime(5200);
       });
-      expect(scrollTo).toHaveBeenCalledWith({ left: 1200, behavior: "smooth" });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 1600, behavior: "smooth" });
     } finally {
       vi.useRealTimers();
     }
@@ -618,9 +618,9 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
 
     expect(window.location.pathname).toBe("/games/finger-picker");
     expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
-    expect(screen.getByText("จิ้มพร้อมกัน แล้วกดค้างไว้")).toBeTruthy();
+    expect(document.querySelector(".finger-picker-mobile-status .finger-picker-status-copy")?.textContent).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
     expect(document.querySelector(".finger-picker-surface")).toBeTruthy();
-    expect(document.querySelector(".finger-picker-topbar svg")).toBeTruthy();
+    expect(document.querySelector(".finger-picker-topbar .game-topbar-brand svg")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "กลับหน้าแรก" }));
     const dialog = screen.getByRole("alertdialog");
