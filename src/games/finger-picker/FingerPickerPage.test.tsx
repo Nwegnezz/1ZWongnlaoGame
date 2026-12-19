@@ -166,8 +166,12 @@ describe("FingerPickerPage", () => {
     expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeTruthy();
     expect(container.querySelector(".finger-picker-task-copy")?.textContent?.trim().length).toBeGreaterThan(0);
 
+    const desktopReplay = container.querySelector(
+      ".finger-picker-task-panel--desktop .finger-picker-replay-button",
+    ) as HTMLButtonElement;
+
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: "เล่นอีกรอบ" }));
+      fireEvent.click(desktopReplay);
     });
 
     expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(0);
