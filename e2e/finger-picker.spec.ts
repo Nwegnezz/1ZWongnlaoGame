@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
+function sanitizeDiagnosticText(value: string): string {
+  return value.replace(/([?&])[^\\s"'<>]*/g, "");
+}
+
 const diagnosticsByPage = new WeakMap<Page, string[]>();
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -39,12 +43,12 @@ function collectDiagnostics(page: Page): string[] {
 
   page.on("console", (message) => {
     if (message.type() === "error" || message.type() === "warning") {
-      diagnostics.push(`console.${message.type()}: ${message.text()}`);
+      diagnostics.push(`console.${message.type()}: ${sanitizeDiagnosticText(message.text())}`);
     }
   });
 
   page.on("pageerror", (error) => {
-    diagnostics.push(`pageerror: ${error.message}`);
+    diagnostics.push(`pageerror: ${sanitizeDiagnosticText(error.message)}`);
   });
 
   page.on("requestfailed", (request) => {
