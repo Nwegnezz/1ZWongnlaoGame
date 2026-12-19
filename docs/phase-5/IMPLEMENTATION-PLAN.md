@@ -50,7 +50,7 @@ The owner checked out this exact branch and ran the repository checks locally on
 
 The final local status showed only the pre-existing untracked `tsconfig.app.tsbuildinfo` and `tsconfig.node.tsbuildinfo`; they were not modified, removed, or committed. The Phase 4 feature branch remains unchanged at `2c506048a709f7dc6695e23138196386a6a32145`. GitHub Actions did not report a run for the remediation commit; the PASS evidence is the owner's local execution and reported exit codes, not a hosted CI run.
 
-**Phase 5 implementation branch created:** `feature/phase-5-finger-picker-implementation` was created directly from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. The Phase 5 planning documents were copied into this branch after creation. At this checkpoint, the branch contains the verified Phase 4 source plus approved Phase 5 documents; Finger Picker production source has not yet been added. The Phase 4 feature branch and `main` remain unchanged.
+**Phase 5 implementation branch created:** `feature/phase-5-finger-picker-implementation` was created directly from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. The Phase 5 planning documents were copied into this branch after creation. Finger Picker engine, pointer geometry, hook, page, scoped styling, Home/route/icon/cover integration, unit/component tests, and Playwright E2E source have since been added. The Phase 4 feature branch and `main` remain unchanged.
 
 The owner's Desktop Hero horizontal-scroll carry-forward exception remains limited to allowing Phase 5 progression. The issue remains OPEN / DEFERRED and is not treated as fixed or passed.
 ## 2. Approved product behavior
