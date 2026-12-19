@@ -430,8 +430,8 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                       "finger-picker-marker",
                       `finger-picker-marker--tone-${tone}`,
                       selected
-                        ? contact.y >= 0.85
-                          ? "is-selected is-selected--near-bottom"
+                        ? contact.y < 0.5 || contact.y >= 0.85
+                          ? "is-selected is-selected--label-top"
                           : "is-selected"
                         : "",
                       dimmed ? "is-dimmed" : "",
