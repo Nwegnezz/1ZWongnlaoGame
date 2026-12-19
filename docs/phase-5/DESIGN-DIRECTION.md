@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker Design Direction
 
-**Status:** Owner-approved planning direction and detailed UX/UI proposal (approved 2026-12-19); implementation remains subject to the independent baseline automated-check gate.  
+**Status:** Owner-approved planning direction and detailed UX/UI proposal (approved 2026-12-19); Baseline Quality Gate PASSED by owner local verification on 2026-12-19 at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. Phase 5 implementation must inherit the verified remediation branch. Desktop Hero horizontal-scroll remains OPEN / DEFERRED.  
 **Planning branch:** feature/phase-5-finger-picker-planning  
 **Related documents:** PRODUCT-REQUIREMENTS.md and TECHNICAL-SPECIFICATION.md
 
@@ -171,6 +171,6 @@ This resolves the detailed UX/UI owner-review items. It does not waive the post-
 
 ## 11. Design approval gate
 
-The detailed UX/UI direction is Owner Approved on 2026-12-19. Before implementation branch creation, verify the independent baseline automated checks recorded in `IMPLEMENTATION-PLAN.md`. During development, every screen/component must still pass the rendered Design System and Anti-AI Design Audit, followed by physical iPhone and Desktop UAT.
+The detailed UX/UI direction is Owner Approved on 2026-12-19. The independent baseline automated checks were subsequently run by the owner on Windows and all passed at `fix/phase-4-baseline-quality-gate` HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f` (Biome format, lint, typecheck, unit tests, production build, `git diff --check`, and PWA artifacts). Create the Phase 5 implementation branch from that verified remediation HEAD so the approved Home source and the baseline fixes are both present. During development, every screen/component must still pass the rendered Design System and Anti-AI Design Audit, followed by physical iPhone and Desktop UAT.
 
 No global Design System token, existing game screen, existing route, or Phase 4 carousel behavior may be changed outside the approved Phase 5 scope. This document does not authorize merge, release, or deployment.
