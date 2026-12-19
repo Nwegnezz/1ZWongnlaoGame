@@ -154,7 +154,7 @@ test("Finger Picker selects a result and replays on desktop and mobile", async (
   await expect(page.locator(".finger-picker-marker")).toHaveCount(0);
   await expect(page.locator(".finger-picker-task-copy:visible")).toHaveCount(0);
   await expect(status).toHaveText("จิ้มพร้อมกัน แล้วกดค้างไว้");
-});;
+});
 
 test("Desktop mouse adds on empty space and removes the nearest marker within 32 CSS px", async ({
   page,
@@ -180,7 +180,7 @@ test("Desktop mouse adds on empty space and removes the nearest marker within 32
 
   await page.mouse.click(centerX + 90, centerY + 80);
   await expect(page.locator(".finger-picker-marker")).toHaveCount(1);
-});;
+});
 
 test("Finger Picker game shell remains viewport-bound on desktop and mobile", async ({
   page,
@@ -217,4 +217,4 @@ test("Finger Picker game shell remains viewport-bound on desktop and mobile", as
       `Vertical Finger Picker overflow at ${viewport.width}×${viewport.height}`,
     ).toBeLessThanOrEqual(metrics.clientHeight);
   }
-});;
+});
