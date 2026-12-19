@@ -92,6 +92,15 @@ function getMarkerTone(id: string): number {
   return hash % 4;
 }
 
+function supportsMultiTouch(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.PointerEvent !== "undefined" &&
+    Number.isFinite(navigator.maxTouchPoints) &&
+    navigator.maxTouchPoints >= 2
+  );
+}
+
 function getTouchInputSupportMessage(): string | null {
   if (typeof window === "undefined") {
     return null;
@@ -101,10 +110,11 @@ function getTouchInputSupportMessage(): string | null {
     return "เบราว์เซอร์นี้ไม่รองรับ Pointer Events ลองอัปเดตก่อนเล่น";
   }
 
-  const maxTouchPoints = navigator.maxTouchPoints ?? 0;
-  const isCoarsePointer =
-    window.matchMedia?.("(pointer: coarse)").matches ?? maxTouchPoints > 0;
-  const hasTouchInput = isCoarsePointer || maxTouchPoints > 0;
+  const maxTouchPoints = Number.isFinite(navigator.maxTouchPoints)
+    ? navigator.maxTouchPoints
+    : 0;
+  const hasTouchInput =
+    maxTouchPoints > 0 || (window.matchMedia?.("(pointer: coarse)").matches ?? false);
 
   if (hasTouchInput && maxTouchPoints < 2) {
     return "อุปกรณ์นี้ไม่รองรับการแตะพร้อมกันอย่างน้อย 2 นิ้ว";
@@ -163,11 +173,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
       }
 
       if (event.pointerType === "touch") {
-        if ((navigator.maxTouchPoints ?? 0) < 2) {
-          return;
-        }
-
-        if (pointerContactIdsRef.current.has(event.pointerId)) {
+        if (!supportsMultiTouch() || pointerContactIdsRef.current.has(event.pointerId)) {
           return;
         }
 
