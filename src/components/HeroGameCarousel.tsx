@@ -355,7 +355,7 @@ export function HeroGameCarousel({
 
   const handleWheel = useCallback(
     (event: WheelEvent) => {
-      const heroSection = heroRef.current?.closest(".hero-section") ?? heroRef.current;
+      const heroSection = heroRef.current?.closest<HTMLElement>(".hero-section") ?? heroRef.current;
       const strip = viewportRef.current;
       const target = event.target instanceof Element ? event.target : null;
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
@@ -426,7 +426,7 @@ export function HeroGameCarousel({
   );
 
   useEffect(() => {
-    const heroSection = heroRef.current?.closest(".hero-section") ?? heroRef.current;
+    const heroSection = heroRef.current?.closest<HTMLElement>(".hero-section") ?? heroRef.current;
     if (!heroSection) return;
 
     heroSection.addEventListener("wheel", handleWheel, { passive: true });
