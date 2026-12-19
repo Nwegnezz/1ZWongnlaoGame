@@ -592,7 +592,6 @@
     font-size: 18px;
     line-height: 1.48;
   }
-
 }
 
 @media (max-width: 390px) {
@@ -623,5 +622,7 @@
     transition: none !important;
   }
 
-  .finger-picker-quiet-track span { transform: scaleX(1); }
+  .finger-picker-quiet-track span {
+    transform: scaleX(1);
+  }
 }
