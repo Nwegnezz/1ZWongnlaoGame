@@ -122,8 +122,8 @@
 
 .finger-picker-marker--tone-0 { --marker-color: var(--mustard); }
 .finger-picker-marker--tone-1 { --marker-color: var(--paper); }
-.finger-picker-marker--tone-2 { --marker-color: #d27b63; }
-.finger-picker-marker--tone-3 { --marker-color: #a6a77d; }
+.finger-picker-marker--tone-2 { --marker-color: var(--brick); }
+.finger-picker-marker--tone-3 { --marker-color: var(--olive); }
 
 .finger-picker-marker.is-dimmed { opacity: .28; }
 
@@ -168,28 +168,18 @@
   transform: translateX(-50%);
 }
 
-.finger-picker-instruction {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  left: 20px;
-  z-index: 1;
-  color: var(--paper);
-  text-align: center;
-  pointer-events: none;
+
+.finger-picker-mobile-instruction {
+  display: none;
 }
 
-.finger-picker-instruction p {
-  margin: 0 0 5px;
-  font-family: var(--font-display);
-  font-size: clamp(18px, 2.3vw, 26px);
-  line-height: 1.35;
-}
-
-.finger-picker-instruction span {
-  color: rgb(242 235 221 / 64%);
+.finger-picker-mobile-notice {
+  margin: 0 6px 8px;
+  border-left: 3px solid var(--mustard);
+  padding: 5px 0 5px 9px;
+  color: var(--mustard);
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .finger-picker-side-rail {
@@ -332,7 +322,7 @@
 
 .finger-picker-marker-list li {
   display: flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -343,10 +333,10 @@
 
 .finger-picker-marker-list button {
   min-width: 56px;
-  min-height: 40px;
+  min-height: 44px;
   border: 1px solid rgb(185 87 64 / 65%);
   border-radius: 5px;
-  color: #e9a18d;
+  color: var(--paper);
   background: transparent;
   cursor: pointer;
   font-size: 11px;
@@ -365,20 +355,21 @@
 }
 
 .finger-picker-task-panel--mobile {
+  display: none;
   position: absolute;
   z-index: 6;
   right: 16px;
   left: 16px;
-  max-height: calc(100% - 32px);
-  overflow: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .finger-picker-task-panel--top { top: 16px; }
 .finger-picker-task-panel--bottom { bottom: 16px; }
 
 .finger-picker-task-panel--desktop {
-  max-height: 50%;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
   margin-top: auto;
 }
 
@@ -463,6 +454,25 @@
     margin: 0 0 0 auto;
   }
 
+  .finger-picker-mobile-instruction {
+    display: block;
+    flex: none;
+    padding: 0 6px 10px;
+  }
+
+  .finger-picker-mobile-instruction p {
+    margin: 0 0 3px;
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .finger-picker-mobile-instruction span {
+    color: rgb(242 235 221 / 58%);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
   .finger-picker-surface-wrap { flex: 1; }
 
   .finger-picker-surface { min-height: 280px; }
@@ -470,6 +480,7 @@
   .finger-picker-side-rail { display: none; }
 
   .finger-picker-task-panel--mobile {
+    display: flex;
     padding: 13px 14px 12px;
   }
 
@@ -479,11 +490,6 @@
     line-height: 1.48;
   }
 
-  .finger-picker-instruction {
-    right: 14px;
-    bottom: 18px;
-    left: 14px;
-  }
 }
 
 @media (max-width: 390px) {
