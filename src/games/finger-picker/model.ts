@@ -67,6 +67,15 @@ export function addFingerContact(
     return state;
   }
 
+  if (
+    state.stage === "collecting" &&
+    state.quietDeadline !== null &&
+    now >= state.quietDeadline
+  ) {
+    const countdown = beginFingerPickerCountdown(state, state.quietDeadline);
+    return addFingerContact(countdown, contact, now);
+  }
+
   const nextContact: FingerContact = {
     ...contact,
     x: normalizeCoordinate(contact.x),
