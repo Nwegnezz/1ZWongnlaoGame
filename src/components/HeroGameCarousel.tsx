@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type WheelEvent as ReactWheelEvent,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { GameCoverArtwork } from "./GameCoverArtwork";
 import { games, type GameDefinition, type GameId } from "../data/games";
 
@@ -93,6 +87,7 @@ export function HeroGameCarousel({
   onOpenGame,
   onActiveGameChange,
 }: HeroGameCarouselProps) {
+  const heroRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const scrollEndTimeoutRef = useRef<number | null>(null);
@@ -359,8 +354,8 @@ export function HeroGameCarousel({
   }, [handleScrollEnd, logDiagnostic]);
 
   const handleWheel = useCallback(
-    (event: ReactWheelEvent<HTMLElement>) => {
-      const hero = event.currentTarget;
+    (event: WheelEvent) => {
+      const hero = heroRef.current;
       const strip = viewportRef.current;
       const target = event.target instanceof Element ? event.target : null;
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
@@ -429,6 +424,14 @@ export function HeroGameCarousel({
     },
     [logDiagnostic],
   );
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    hero.addEventListener("wheel", handleWheel, { passive: true });
+    return () => hero.removeEventListener("wheel", handleWheel);
+  }, [handleWheel]);
 
   const handleScroll = useCallback(() => {
     const viewport = viewportRef.current;
@@ -682,6 +685,7 @@ export function HeroGameCarousel({
 
   return (
     <section
+      ref={heroRef}
       className="hero-game-carousel"
       aria-label="เลือกเกม"
       aria-roledescription="carousel"
@@ -712,7 +716,6 @@ export function HeroGameCarousel({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchCancel}
-      onWheel={handleWheel}
     >
       <div className="hero-game-strip" ref={viewportRef} onScroll={handleScroll}>
         <div className="hero-game-track" ref={trackRef}>
