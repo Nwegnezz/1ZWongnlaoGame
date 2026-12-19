@@ -237,7 +237,7 @@ The following Phase 5 source has been added on the active implementation branch:
 - Timer/lifecycle hook with visibility cancellation and cleanup.
 - Mobile/Desktop Finger Picker page, independent touch contacts, mouse virtual markers, keyboard add/remove controls, selected-marker result, Task Panel, and separate replay action.
 - Home registry, route, bespoke SVG cover, and shared inline SVG icon integration.
-- Model, pointer geometry, timer hook, page-level, Home integration, and Hero three-game regression tests.
+- Model, pointer geometry, timer hook, page-level, Home integration, Hero three-game regression, and Playwright E2E tests with always-attached browser diagnostics.
 
 **Current verification state:** These tests have been authored but have not yet been executed against the active implementation branch. Biome format, lint, typecheck, full unit suite, production build, PWA artifacts, and `git diff --check` remain PENDING. No E2E, physical iPhone 17 Pro Max, installed-PWA, or Desktop UAT has been performed. Do not mark this implementation complete or owner-accepted until the owner runs the automated gate and UAT.
 ## 10. Approval gate
