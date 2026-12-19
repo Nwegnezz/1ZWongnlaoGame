@@ -312,6 +312,9 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
               <span className="finger-picker-countdown" aria-hidden="true">
                 {countdownSeconds}
               </span>
+              <span className="finger-picker-sr-only" aria-live="polite" aria-atomic="true">
+                {countdownSeconds}
+              </span>
             )}
             {state.stage === "collecting" && (
               <span
@@ -410,6 +413,9 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
               <span className="finger-picker-countdown" aria-hidden="true">
                 {countdownSeconds}
               </span>
+              <span className="finger-picker-sr-only" aria-live="polite" aria-atomic="true">
+                {countdownSeconds}
+              </span>
             )}
             {state.stage === "collecting" && (
               <span
@@ -422,7 +428,6 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
             )}
             {state.stage === "idle" && (
               <p className="finger-picker-side-instruction">
-                {statusCopy}
                 <span>{getInstructionCopy(state)}</span>
               </p>
             )}
