@@ -62,6 +62,35 @@ export function GameCoverArtwork({ kind }: GameCoverArtworkProps) {
     );
   }
 
+  if (kind === "finger-picker") {
+    return (
+      <svg
+        aria-hidden="true"
+        className="game-card-cover game-card-cover--finger-picker"
+        focusable="false"
+        viewBox="0 0 168 176"
+      >
+        <g transform="rotate(-7 84 88)">
+          <rect className="game-cover__finger-picker-paper" x="25" y="18" width="118" height="140" rx="7" />
+          <rect className="game-cover__finger-picker-frame" x="33" y="26" width="102" height="124" rx="4" />
+          <circle className="game-cover__finger-picker-ring" cx="61" cy="58" r="12" />
+          <circle className="game-cover__finger-picker-dot" cx="61" cy="58" r="4.5" />
+          <path className="game-cover__finger-picker-ticks" d="M61 41v5M61 70v5M44 58h5M73 58h5" />
+          <circle className="game-cover__finger-picker-ring" cx="109" cy="51" r="9" />
+          <circle className="game-cover__finger-picker-dot game-cover__finger-picker-dot--paper" cx="109" cy="51" r="3.5" />
+          <path className="game-cover__finger-picker-ticks" d="M109 37v4M109 61v4M95 51h4M119 51h4" />
+          <circle className="game-cover__finger-picker-ring" cx="51" cy="116" r="8" />
+          <circle className="game-cover__finger-picker-dot game-cover__finger-picker-dot--brick" cx="51" cy="116" r="3" />
+          <path className="game-cover__finger-picker-ticks" d="M51 103v4M51 125v4M38 116h4M60 116h4" />
+          <circle className="game-cover__finger-picker-selected" cx="103" cy="111" r="22" />
+          <circle className="game-cover__finger-picker-selected-inner" cx="103" cy="111" r="15" />
+          <path className="game-cover__finger-picker-diamond" d="m103 103 8 8-8 8-8-8 8-8Z" />
+          <path className="game-cover__finger-picker-registration" d="M25 34h-6M31 18v-6M143 34h6M137 18v-6M25 142h-6M31 158v6M143 142h6M137 158v6" />
+        </g>
+      </svg>
+    );
+  }
+
   return (
     <svg
       aria-hidden="true"
