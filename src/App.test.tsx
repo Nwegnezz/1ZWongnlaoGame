@@ -618,7 +618,10 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
 
     expect(window.location.pathname).toBe("/games/finger-picker");
     expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
-    expect(document.querySelector(".finger-picker-mobile-status .finger-picker-status-copy")?.textContent).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
+    const mobileStatus = document.querySelector(
+      ".finger-picker-mobile-status .finger-picker-status-copy",
+    );
+    expect(mobileStatus?.textContent).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
     expect(document.querySelector(".finger-picker-surface")).toBeTruthy();
     expect(document.querySelector(".finger-picker-topbar .game-topbar-brand svg")).toBeTruthy();
 
