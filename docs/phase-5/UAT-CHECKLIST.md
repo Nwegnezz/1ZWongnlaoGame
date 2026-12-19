@@ -1,7 +1,8 @@
 # Phase 5 — Finger Picker UAT Checklist
 
-**Status:** Acceptance checklist prepared; no Finger Picker implementation or UAT has been performed.  
-**Planning branch:** feature/phase-5-finger-picker-planning  
+**Status:** Acceptance checklist carried into the approved implementation branch; Finger Picker source implementation and Owner UAT have not yet been performed.  
+**Planning source:** feature/phase-5-finger-picker-planning  
+**Implementation branch:** feature/phase-5-finger-picker-implementation  
 **Related documents:** PRODUCT-REQUIREMENTS.md, TECHNICAL-SPECIFICATION.md, DESIGN-DIRECTION.md
 
 ## 1. UAT purpose
