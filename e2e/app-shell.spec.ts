@@ -54,7 +54,6 @@ test("home cards open the game shell and the exit confirmation works", async ({
   expect(diagnostics, `Unexpected diagnostics: ${diagnostics.join("\n")}`).toEqual([]);
 });
 
-
 test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ page }, testInfo) => {
   const diagnostics: string[] = [];
 
@@ -98,7 +97,12 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
       if (!cover) throw new Error("Finger Picker Hero cover is missing.");
       const coverRect = cover.getBoundingClientRect();
       return {
-        button: { x: buttonRect.x, y: buttonRect.y, width: buttonRect.width, height: buttonRect.height },
+        button: {
+          x: buttonRect.x,
+          y: buttonRect.y,
+          width: buttonRect.width,
+          height: buttonRect.height,
+        },
         cover: { x: coverRect.x, y: coverRect.y, width: coverRect.width, height: coverRect.height },
         coverInsideButton:
           coverRect.width > 0 &&

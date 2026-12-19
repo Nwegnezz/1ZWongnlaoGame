@@ -282,7 +282,6 @@ async function expectResultTaskPanelGeometry(
   }
 }
 
-
 test("Desktop keyboard controls add and remove markers with Enter and Space", async ({
   page,
 }, testInfo) => {
