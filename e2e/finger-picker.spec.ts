@@ -1,5 +1,30 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
+const diagnosticsByPage = new WeakMap<Page, string[]>();
+
+test.beforeEach(async ({ page }) => {
+  diagnosticsByPage.set(page, collectDiagnostics(page));
+});
+
+test.afterEach(async ({ page }, testInfo) => {
+  const diagnostics = diagnosticsByPage.get(page) ?? [];
+
+  await testInfo.attach("browser-diagnostics.json", {
+    body: JSON.stringify(
+      {
+        browser: testInfo.project.name,
+        viewport: page.viewportSize(),
+        diagnostics,
+      },
+      null,
+      2,
+    ),
+    contentType: "application/json",
+  });
+
+  expect(diagnostics, `Unexpected browser diagnostics:\n${diagnostics.join("\n")}`).toEqual([]);
+});
+
 function collectDiagnostics(page: Page): string[] {
   const diagnostics: string[] = [];
 
@@ -30,26 +55,6 @@ function collectDiagnostics(page: Page): string[] {
   return diagnostics;
 }
 
-async function attachDiagnostics(
-  diagnostics: string[],
-  page: Page,
-  testInfo: TestInfo,
-): Promise<void> {
-  await testInfo.attach("browser-diagnostics.json", {
-    body: JSON.stringify(
-      {
-        browser: testInfo.project.name,
-        viewport: page.viewportSize(),
-        diagnostics,
-      },
-      null,
-      2,
-    ),
-    contentType: "application/json",
-  });
-
-  expect(diagnostics, `Unexpected browser diagnostics:\n${diagnostics.join("\n")}`).toEqual([]);
-}
 
 async function openFingerPicker(page: Page): Promise<void> {
   await page.goto("/");
@@ -94,7 +99,6 @@ async function addTwoMouseMarkers(page: Page): Promise<void> {
 test("Finger Picker collects contacts, selects a result, and replays on desktop and mobile", async ({
   page,
 }, testInfo) => {
-  const diagnostics = collectDiagnostics(page);
   await openFingerPicker(page);
 
   if (testInfo.project.name === "chromium-mobile") {
@@ -126,7 +130,6 @@ test("Finger Picker collects contacts, selects a result, and replays on desktop 
   await expect(page.locator(".finger-picker-task-copy:visible")).toHaveCount(0);
   await expect(status).toHaveText("จิ้มพร้อมกัน แล้วกดค้างไว้");
 
-  await attachDiagnostics(diagnostics, page, testInfo);
 });
 
 test("Desktop mouse adds on empty space and removes the nearest marker within 32 CSS px", async ({
@@ -134,7 +137,6 @@ test("Desktop mouse adds on empty space and removes the nearest marker within 32
 }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop", "Desktop virtual-marker behavior.");
 
-  const diagnostics = collectDiagnostics(page);
   await openFingerPicker(page);
 
   const surface = page.locator(".finger-picker-surface");
@@ -155,15 +157,12 @@ test("Desktop mouse adds on empty space and removes the nearest marker within 32
   await page.mouse.click(centerX + 90, centerY + 80);
   await expect(page.locator(".finger-picker-marker")).toHaveCount(1);
 
-  await attachDiagnostics(diagnostics, page, testInfo);
 });
 
 test("Finger Picker game shell remains viewport-bound on both desktop sizes", async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop", "Desktop viewport overflow checks.");
-
-  const diagnostics = collectDiagnostics(page);
 
   for (const viewport of [
     { width: 1366, height: 768 },
@@ -189,5 +188,4 @@ test("Finger Picker game shell remains viewport-bound on both desktop sizes", as
     ).toBeLessThanOrEqual(metrics.clientHeight);
   }
 
-  await attachDiagnostics(diagnostics, page, testInfo);
 });
