@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 function sanitizeDiagnosticText(value: string): string {
-  return value.replace(/([?&])[^\\s"'<>]*/g, "");
+  return value.replace(/([?&])[^\s"'<>]*/g, "");
 }
 
 const diagnosticsByPage = new WeakMap<Page, string[]>();
