@@ -220,7 +220,16 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   }, [startNextRound]);
 
   const addKeyboardMarker = useCallback(() => {
-    const point = getKeyboardMarkerPosition(keyboardMarkerIndexRef.current++);
+    const surface = surfaceRef.current;
+    if (!surface) {
+      return;
+    }
+
+    const bounds = surface.getBoundingClientRect();
+    const point = getKeyboardMarkerPosition(keyboardMarkerIndexRef.current++, {
+      width: bounds.width,
+      height: bounds.height,
+    });
     const id = `keyboard-${++nextContactIdRef.current}`;
     addContact({ id, ...point, source: "keyboard" });
   }, [addContact]);
