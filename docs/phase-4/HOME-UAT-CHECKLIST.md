@@ -1,6 +1,6 @@
 # Phase 4 — Home Redesign UAT Checklist
 
-**Status:** Owner-reported Home UAT accepted for Phase 5 carry-forward on 2026-12-19, with Desktop Hero horizontal-scroll explicitly deferred. The itemized checklist and final Phase 4 sign-off remain open.  
+**Status:** Owner-reported Phase 4 Home UAT: **PASS** (2026-12-19). Owner-approved carry-forward to Phase 5. Desktop Hero horizontal-scroll remains **OPEN / DEFERRED** under the separately approved exception. Item-level evidence and full Phase 4 sign-off remain open.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Related design direction:** `docs/phase-4/DESIGN-DIRECTION.md`
 
@@ -164,3 +164,16 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] Owner explicitly authorizes merge in a separate instruction.
 
 A screenshot review, automated test, or prior Phase 3 UAT does not substitute for this Home-specific UAT.
+
+
+## 11. Owner UAT verdict — PASS (2026-12-19)
+
+The owner explicitly reported the overall Phase 4 Home UAT result as **PASS** on 2026-12-19. This records the owner's acceptance of the Home UAT outcome and the approved Phase 5 carry-forward.
+
+Boundaries of this verdict:
+
+- This is the owner's overall UAT verdict. The confirmation did not provide a criterion-by-criterion result or attach individual screenshots, videos, or diagnostic exports. Keep the itemized checklist boxes unchecked until those results are recorded against the corresponding criteria; do not infer evidence that was not supplied.
+- Desktop Chrome Hero horizontal scrolling remains **OPEN / DEFERRED**, not fixed and not passing. Its carry-forward exception permits Phase 5 progression only; revisit it before final Phase 4 sign-off.
+- Automated validation is separate from the owner UAT verdict. In the owner's local verification attempt on 2026-12-19, `npm install --no-package-lock` completed successfully, with an npm warning that the `esbuild@0.25.12` install script was not yet approved by `allowScripts`. The Biome format check then **failed**, reporting 33 formatting diagnostics across 35 checked files; it reported that no fixes were applied. The fail-fast script stopped there, so lint, typecheck, unit tests, production build, and PWA artifact checks were **not run in that attempt**.
+- This overall UAT PASS does not mark the outstanding automated checks as passed and does not, by itself, close the itemized checklist or the full Phase 4 sign-off. The Desktop Hero issue, applicable Design Audit evidence, outstanding checks, and separate final owner sign-off remain tracked as stated above.
+
