@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker Implementation Plan
 
-**Status:** Owner approved the implementation plan on 2026-12-19. Implementation branch creation is blocked until a Home baseline has passed Owner UAT and received explicit owner approval. This document is not authorization to modify production source code yet.  
+**Status:** Owner approved the implementation plan on 2026-12-19 and selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` as the Phase 5 base after reporting Home UAT passed for Phase 5 progression. The Desktop Hero horizontal-scroll issue is explicitly accepted as OPEN / DEFERRED and does not block Phase 5 carry-forward; it is not marked fixed or passed. Latest source-level automated checks for the diagnostic follow-up remain unverified, so implementation branch creation is still gated on those independent checks. This document is not authorization to modify production source code yet.  
 **Planning branch:** feature/phase-5-finger-picker-planning  
 **Current planning base:** feature/phase-3-spin-wheel-implementation at 9f79ddcb0bbca71344952d951e8cbe0841b647e4  
 **Proposed implementation branch:** feature/phase-5-finger-picker-implementation  
@@ -23,16 +23,18 @@ This plan is derived from the Phase 5 documents on this planning branch and the 
 - docs/quality/DIAGNOSTICS-AND-UAT.md
 - docs/product/DECISION-REVIEW-RULES.md
 
-The Phase 4 specification and implementation are not present on this planning branch. The current planning source therefore does not assume Phase 4 Hero or artwork components exist.
+The Phase 4 documents and implementation are not present on this planning branch. They were separately re-inspected on the selected implementation base `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` before this update. That base contains `HeroGameCarousel.tsx`, `GameCoverArtwork.tsx`, the updated Home composition, and the latest diagnostic instrumentation.
+
+**Owner carry-forward decision — 2026-12-19:** The owner reports Home UAT passed for Phase 5 progression and instructs the team to skip the already-documented Desktop Hero horizontal-scroll issue now, with a separate fix later. The Phase 4 checklist records this exception. The issue remains OPEN / DEFERRED, is not a passing criterion, and remains tracked for later investigation/fix. This exception waives only the requirement to resolve that issue before Phase 5 progression; it does not waive automated quality checks or the Phase 5 Design Audit/UAT gates.
 
 At the time this plan was drafted, GitHub showed:
 - PR #3 — Phase 3 implementation: open, Draft, not merged.
 - PR #4 — Phase 4 planning: open, Draft, not merged.
 - PR #5 — Phase 4 Home implementation: open, Draft, not merged.
 
-**Recommended implementation prerequisite:** do not create the implementation branch until the owner has selected an accepted Home baseline. The recommended sequence is to complete the relevant Phase 4 review/UAT and receive owner approval first, then inspect that exact accepted branch and all its relevant documents again. Create the Phase 5 implementation branch from that accepted baseline so the new Home game entry does not fork from an unfinished Home redesign.
+**Selected implementation prerequisite:** the owner has selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` as the Phase 5 baseline. The Home UAT is owner-reported as passed for Phase 5 progression, subject to the explicitly accepted OPEN / DEFERRED Desktop Hero scroll issue. The Phase 5 branch must include this Home implementation rather than forking from the Phase 3-only baseline.
 
-If the owner explicitly chooses parallel Phase 5 implementation from the Phase 3 baseline instead, record that decision and plan the later Home integration separately before creating the implementation branch. Do not make this choice silently.
+**Remaining quality gate:** the PR records that automated checks were not rerun after the latest Hero diagnostic instrumentation, and the current commit has no GitHub Actions status checks. This is separate from the deferred scroll issue and has not been waived. Verify applicable formatting, lint, typecheck, unit, build, and PWA checks on the exact selected source before creating the implementation branch.
 
 ## 2. Approved product behavior
 
@@ -60,12 +62,13 @@ Do not change these owner-approved rules during implementation without a new exp
 
 On the selected and re-inspected implementation base:
 
-1. Extend the existing typed game definition with the Finger Picker ID and metadata.
+1. Extend the existing typed game definition with the Finger Picker ID, metadata, and a new `finger-picker` cover kind.
 2. Add the /games/finger-picker route.
 3. Add an explicit FingerPickerPage dispatch in App.tsx while preserving existing back confirmation and browser history behavior.
-4. Add the Finger Picker entry to the current data-driven Home game list.
-5. Add a bespoke inline SVG Finger Picker icon through the shared icon system, using the established 1Z tokens and avoiding platform-dependent Unicode symbols.
-6. If the selected accepted base has a different Home architecture from the current planning base, re-read its documents and source and revise this integration plan before editing.
+4. Add the Finger Picker entry to the shared data-driven `games` registry. On the selected base, that same registry feeds both the Game Cards section and Hero carousel.
+5. Add a bespoke 1Z SVG Finger Picker cover variant in `GameCoverArtwork.tsx`, so it appears correctly in both Home surfaces. Keep the existing King's Cup and Spin Wheel cover art unchanged.
+6. Add a bespoke inline SVG Finger Picker icon through the shared icon system for the game shell, using established 1Z tokens and avoiding platform-dependent Unicode symbols.
+7. Add regression coverage for three-game Hero slides, loop boundaries, current game's Hero copy, card routes, and cover rendering. Preserve all existing Hero behavior and the known Desktop scroll issue without attempting its fix in Phase 5.
 
 ### 3.2 Isolated game modules
 
@@ -136,11 +139,12 @@ Apply the current branch's Design System, Master Design Rules, and Anti-AI Guide
 2. **Pure engine:** implement state transitions, timer boundaries, contact snapshot, and deterministic/injectable random selection; write unit tests first.
 3. **Input adapters:** implement multi-touch pointer lifecycle, Desktop 32 CSS px nearest-marker behavior, and keyboard/assistive-technology add/remove paths.
 4. **Game UI:** implement waiting, collecting, countdown, result/task, and next-round states with scoped styles.
-5. **Game registration:** add the route, app dispatch, Home card, icon, and required responsive styling.
-6. **Verification:** run repository-required format, lint, typecheck, unit tests, production build, PWA checks, and applicable Playwright E2E diagnostics. Report each result precisely.
-7. **Design Audit:** review every screen and component against the Design System and Anti-AI Hard Gate; correct all failures before UAT.
-8. **Owner UAT:** test on iPhone 17 Pro Max Safari and installed PWA, Desktop Chrome at 1366×768 and 1920×1080, reduced motion, landscape, safe area, and offline behavior.
-9. **Report and approval:** provide changed-file inventory, design principles/references used, test results, diagnostics, known limitations, and UAT evidence. Keep the PR Draft until owner approval.
+5. **Game registration and Home artwork:** add the route, app dispatch, registry entry, bespoke shared cover variant, game-shell icon, and only the scoped styling required. Do not restructure Home or change Hero behavior.
+6. **Home regression:** verify that both Game Cards and Hero display all three games, that active copy/route mapping is correct, and that loop/recenter/autoplay/input/reduced-motion tests still pass. Keep the Desktop scroll issue explicitly OPEN / DEFERRED.
+7. **Verification:** run repository-required format, lint, typecheck, unit tests, production build, PWA checks, and applicable Playwright E2E diagnostics. Report each result precisely.
+8. **Design Audit:** review every screen and component against the Design System and Anti-AI Hard Gate; correct all failures before UAT.
+9. **Owner UAT:** test on iPhone 17 Pro Max Safari and installed PWA, Desktop Chrome at 1366×768 and 1920×1080, reduced motion, landscape, safe area, and offline behavior.
+10. **Report and approval:** provide changed-file inventory, design principles/references used, test results, diagnostics, known limitations, and UAT evidence. Keep the PR Draft until owner approval.
 
 ## 6. Required test coverage
 
@@ -165,6 +169,9 @@ Apply the current branch's Design System, Master Design Rules, and Anti-AI Guide
 - Keyboard add action and independent accessible removal action for each marker.
 - Accessible countdown/result/task announcements.
 - Existing King's Cup and Spin Wheel routes/back confirmation remain unchanged.
+- Home Game Cards and Hero both render the Finger Picker cover from the shared registry.
+- Hero carousel supports all three games across its loop copies and boundaries; each game's eyebrow/description and route remain correct.
+- Existing Hero autoplay, pause conditions, manual input handling, reduced-motion behavior, scroll-settling/recenter logic, and diagnostics remain unchanged.
 
 ### Device and release verification
 - Physical simultaneous-touch behavior on iPhone 17 Pro Max Safari and installed PWA.
@@ -183,32 +190,34 @@ Apply the current branch's Design System, Master Design Rules, and Anti-AI Guide
 
 ## 9. Owner approval record and Home baseline gate
 
-The owner explicitly approved this Implementation Plan on 2026-12-19. The approval covers the planned approach and the requirement that implementation branch creation must wait until a Home baseline has passed UAT and received explicit owner approval. It does not waive the baseline gate or authorize production source edits before that gate is met.
+The owner approved this Implementation Plan on 2026-12-19. On 2026-12-19, the owner confirmed that Home UAT had passed for Phase 5 progression and explicitly instructed the team to skip the documented Desktop Hero horizontal-scroll issue for now because it is already recorded and can be fixed later. This is an explicit carry-forward exception for Phase 5 baseline selection only. The issue remains OPEN / DEFERRED, is not marked fixed or passed, and remains tracked for a later investigation/fix.
 
 ### Repository evidence checked on 2026-12-19
 
 | Candidate / phase | GitHub state | Relevant repository evidence | Baseline decision |
 |---|---|---|---|
-| Phase 1 — PR #1 | Open, Draft, not merged | `docs/phase-1/TECHNICAL-SPECIFICATION.md` still says “Implementation in progress”; its Owner iPhone/Desktop UAT and explicit approval acceptance criteria remain unchecked. No Phase 1 UAT checklist file is present on the branch. | Not accepted as a completed baseline. |
-| Phase 3 — PR #3 | Open, Draft, not merged | Depends on the Phase 1 branch and does not provide an accepted Home sign-off. | Not an accepted Home baseline. |
-| Phase 4 planning — PR #4 | Open, Draft, not merged | Planning proposal only; not a completed implementation/UAT sign-off. | Not an accepted Home baseline. |
-| Phase 4 implementation — PR #5 | Open, Draft, not merged | `docs/phase-4/HOME-UAT-CHECKLIST.md` identifies the implementation as Draft, states visual review and owner UAT are outstanding, has 107 unchecked criteria at review time, and records Desktop Hero horizontal scrolling as OPEN / DEFERRED, not passed. | Not accepted as a completed Home baseline. |
+| Phase 1 — PR #1 | Open, Draft, not merged | The Phase 1 technical specification still says “Implementation in progress”; its Owner iPhone/Desktop UAT and explicit approval acceptance criteria remain unchecked. |
+| Phase 3 — PR #3 | Open, Draft, not merged | Depends on the Phase 1 branch. Its current PR is not merged into main. |
+| Phase 4 planning — PR #4 | Open, Draft, not merged | Planning proposal only; it is not the implementation base. |
+| Phase 4 implementation — PR #5 | Open, Draft, not merged; selected branch `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` | The selected branch is 93 commits ahead of the Phase 3 base and contains the Phase 4 Hero carousel, the two approved cover variants, current Home composition, and diagnostics instrumentation. The owner reports Home UAT passed for Phase 5 progression. The Phase 4 checklist records the carry-forward exception; its itemized checks/final Phase 4 sign-off remain open. Desktop Hero horizontal scrolling remains OPEN / DEFERRED, not fixed or passed. No GitHub status checks are present for the selected commit, and the PR records that automated checks were not rerun after the latest diagnostic instrumentation. | Selected by the owner as the Phase 5 Home base, subject to the remaining automated-check gate. |
 
 ### Gate outcome
 
-**No eligible Home baseline was found. Do not create `feature/phase-5-finger-picker-implementation` and do not edit production source code yet.**
+**Home baseline selection is resolved:** use `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`. The owner-approved Desktop Hero scroll carry-forward exception allows Phase 5 progression without fixing that issue now. Do not attempt its fix as part of Phase 5.
 
-When a candidate Home branch has completed the applicable automated checks, physical iPhone/Desktop UAT, Design Audit, and explicit owner approval, re-inspect its current repository state and all relevant documents. Then update this plan with the exact accepted base branch and commit SHA before creating the Phase 5 implementation branch.
+**Implementation branch creation remains gated:** automated formatting, lint, typecheck, unit, production build, and PWA checks must be verified against the latest source including the diagnostics instrumentation. The current GitHub status list is empty and no applicable workflow run was returned. This is independent of the deferred scroll issue and has not been waived.
 
-Do not infer approval from an open PR, a previously passed test, a planning approval, or an implementation that remains Draft. Do not use the Phase 4 branch while its owner UAT remains outstanding.
+After those automated checks are verified, create `feature/phase-5-finger-picker-implementation` from the exact selected baseline SHA above. Do not create it from the original Phase 3-only planning base. Do not modify source code until the detailed Finger Picker screen, marker, keyboard-control, and new cover proposal has passed owner review and the Design Hard Gate.
+
+No merge, release tag, or deployment is authorized by this decision. PR #5 and all existing Phase 1–4 pull requests remain untouched.
 
 ## 10. Approval gate
 
-This plan is submitted for owner review only.
+The implementation plan is Owner Approved, and the selected Home base is recorded above. The Phase 5 implementation branch is not yet created because automated checks on the latest Phase 4 diagnostic source remain unverified.
 
 Before source code changes:
-- Confirm the implementation base branch after inspecting its actual current documents and source.
-- Review the detailed screen/component design and keyboard-control presentation.
-- Explicitly approve this implementation plan and authorize the dedicated implementation branch.
+- Verify the outstanding automated checks on the exact selected baseline.
+- Review and explicitly approve the detailed Finger Picker screen/component design, marker geometry, keyboard-control presentation, new Home cover artwork, and final Thai microcopy.
+- Pass the Design System and Anti-AI Design Hard Gate.
 
-Approval of this document does not authorize merge, release, or deployment. Those remain separate owner decisions after automated verification, Design Audit, and Mobile/Desktop UAT.
+Approval of this document does not authorize merge, release, or deployment. Those remain separate owner decisions after implementation verification, Design Audit, and Mobile/Desktop UAT.
