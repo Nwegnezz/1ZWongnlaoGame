@@ -1,11 +1,11 @@
 # Phase 5 — Finger Picker: Detailed UX/UI Design Proposal
 
-**สถานะ:** Owner Approved — Detailed UX/UI direction approved on 2026-12-19; implementation remains gated by baseline automated checks.  
+**สถานะ:** Owner Approved — Detailed UX/UI direction approved on 2026-12-19; Baseline Quality Gate passed on 2026-12-19 and implementation branch `feature/phase-5-finger-picker-implementation` has been created. Post-implementation Design Audit and Owner UAT remain mandatory.  
 **Planning branch:** `feature/phase-5-finger-picker-planning`  
 **Implementation baseline ที่ Owner เลือก:** `feature/phase-4-home-card-artwork` ณ `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`  
 **เอกสารที่เกี่ยวข้อง:** `PRODUCT-REQUIREMENTS.md`, `TECHNICAL-SPECIFICATION.md`, `DESIGN-DIRECTION.md`, `IMPLEMENTATION-PLAN.md`, `UAT-CHECKLIST.md`
 
-> Owner approved this detailed UX/UI proposal on 2026-12-19, including the marker geometry, result/task composition, Desktop and keyboard-control presentation, Home cover/icon direction, and proposed Thai microcopy. This is design approval only: it does not waive the remaining baseline automated-check gate, the implementation Design Audit, Owner UAT, or separate merge/release/deployment approval.
+> Owner approved this detailed UX/UI proposal on 2026-12-19, including the marker geometry, result/task composition, Desktop and keyboard-control presentation, Home cover/icon direction, and Thai microcopy. The independent Baseline Quality Gate passed on the owner-verified remediation commit, and the approved implementation branch has been created from it. This does not waive the post-implementation Design Audit, Owner UAT, or separate merge/release/deployment approval.
 
 ---
 
@@ -383,7 +383,7 @@ Owner approved all detailed UX/UI decisions in this proposal on 2026-12-19. Prod
 
 **Detailed UX/UI approval: PASSED on 2026-12-19. Baseline Quality Gate: PASSED on 2026-12-19** by owner-run local verification at `fix/phase-4-baseline-quality-gate` HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`. The verified checks are Biome format, lint, TypeScript typecheck, unit tests, production build, `git diff --check`, and PWA artifacts. Full command results and limitations are recorded in `IMPLEMENTATION-PLAN.md`.
 
-The implementation branch `feature/phase-5-finger-picker-implementation` must be created from the verified remediation HEAD above. That parent retains the selected Phase 4 Home implementation, includes the latest Phase 4 UAT documentation, and carries only the approved baseline source corrections in `HeroGameCarousel.tsx` and `App.test.tsx`. Do not use the Phase 3-only planning base and do not alter the Phase 4 feature branch or `main`.
+The implementation branch `feature/phase-5-finger-picker-implementation` has been created from the verified remediation HEAD above. That parent retains the selected Phase 4 Home implementation, includes the latest Phase 4 UAT documentation, and carries only the approved baseline source corrections in `HeroGameCarousel.tsx` and `App.test.tsx`. The six approved Phase 5 planning documents are now present on the implementation branch. Do not use the Phase 3-only planning base and do not alter the Phase 4 feature branch or `main`.
 
 During implementation:
 1. Preserve the approved Product Behavior and detailed UX/UI decisions.
