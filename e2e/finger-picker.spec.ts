@@ -2,8 +2,17 @@ import { expect, test, type Page } from "@playwright/test";
 
 const diagnosticsByPage = new WeakMap<Page, string[]>();
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
   diagnosticsByPage.set(page, collectDiagnostics(page));
+
+  if (testInfo.project.name === "chromium-mobile") {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "maxTouchPoints", {
+        configurable: true,
+        value: 5,
+      });
+    });
+  }
 });
 
 test.afterEach(async ({ page }, testInfo) => {
