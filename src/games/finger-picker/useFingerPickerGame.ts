@@ -64,34 +64,6 @@ export function useFingerPickerGame(): FingerPickerGameController {
     return timerTokenRef.current;
   }, [clearQuietTimer, clearCountdownTimer]);
 
-  const resolveExpiredCountdown = useCallback(
-    (now: number): FingerPickerState => {
-      const current = stateRef.current;
-
-      if (
-        current.stage !== "countdown" ||
-        current.countdownDeadline === null ||
-        now < current.countdownDeadline
-      ) {
-        return current;
-      }
-
-      invalidateTimers();
-      const resolved = resolveFingerPickerCountdown(
-        current,
-        now,
-        FINGER_PICKER_TASKS.length,
-      );
-      publish(resolved);
-
-      if (resolved.stage === "idle") {
-        setNotice("ยังไม่พอสุ่ม · วางนิ้วเพิ่มอีก");
-      }
-
-      return resolved;
-    },
-    [invalidateTimers, publish],
-  );
 
   const scheduleCountdown = useCallback(
     (deadline: number, token: number) => {
@@ -153,11 +125,12 @@ export function useFingerPickerGame(): FingerPickerGameController {
         }
 
         quietTimerRef.current = null;
-        const next = beginFingerPickerCountdown(current, monotonicNow());
+        const next = beginFingerPickerCountdown(current, deadline);
         publish(next);
 
         if (next.stage === "countdown" && next.countdownDeadline !== null) {
-          setClockNow(monotonicNow());
+          const now = monotonicNow();
+          setClockNow(now);
           scheduleCountdown(next.countdownDeadline, token);
         }
       };
@@ -168,10 +141,52 @@ export function useFingerPickerGame(): FingerPickerGameController {
     [clearQuietTimer, publish, scheduleCountdown],
   );
 
+  const advanceExpiredDeadlines = useCallback(
+    (now: number): FingerPickerState => {
+      let current = stateRef.current;
+
+      if (
+        current.stage === "collecting" &&
+        current.quietDeadline !== null &&
+        now >= current.quietDeadline
+      ) {
+        const token = invalidateTimers();
+        current = beginFingerPickerCountdown(current, current.quietDeadline);
+        publish(current);
+
+        if (current.stage === "countdown" && current.countdownDeadline !== null) {
+          setClockNow(now);
+          scheduleCountdown(current.countdownDeadline, token);
+        }
+      }
+
+      if (
+        current.stage === "countdown" &&
+        current.countdownDeadline !== null &&
+        now >= current.countdownDeadline
+      ) {
+        invalidateTimers();
+        current = resolveFingerPickerCountdown(
+          current,
+          now,
+          FINGER_PICKER_TASKS.length,
+        );
+        publish(current);
+
+        if (current.stage === "idle") {
+          setNotice("ยังไม่พอสุ่ม · วางนิ้วเพิ่มอีก");
+        }
+      }
+
+      return current;
+    },
+    [invalidateTimers, publish, scheduleCountdown],
+  );
+
   const addContact = useCallback(
     (contact: FingerContact) => {
       const now = monotonicNow();
-      const current = resolveExpiredCountdown(now);
+      const current = advanceExpiredDeadlines(now);
       const next = addFingerContact(current, contact, now);
 
       if (next === current) {
@@ -186,25 +201,25 @@ export function useFingerPickerGame(): FingerPickerGameController {
         scheduleQuietPeriod(next.quietDeadline, token);
       }
     },
-    [invalidateTimers, publish, resolveExpiredCountdown, scheduleQuietPeriod],
+    [invalidateTimers, publish, advanceExpiredDeadlines, scheduleQuietPeriod],
   );
 
   const moveContact = useCallback(
     (id: string, point: Pick<FingerContact, "x" | "y">) => {
       const now = monotonicNow();
-      const current = resolveExpiredCountdown(now);
+      const current = advanceExpiredDeadlines(now);
       const next = moveFingerContact(current, id, point, now);
       if (next !== stateRef.current) {
         publish(next);
       }
     },
-    [publish, resolveExpiredCountdown],
+    [publish, advanceExpiredDeadlines],
   );
 
   const removeContact = useCallback(
     (id: string) => {
       const now = monotonicNow();
-      const current = resolveExpiredCountdown(now);
+      const current = advanceExpiredDeadlines(now);
       const next = removeFingerContact(current, id, now);
 
       if (next === current) {
@@ -218,7 +233,7 @@ export function useFingerPickerGame(): FingerPickerGameController {
         invalidateTimers();
       }
     },
-    [invalidateTimers, publish, resolveExpiredCountdown],
+    [invalidateTimers, publish, advanceExpiredDeadlines],
   );
 
   const startNextRound = useCallback(() => {
