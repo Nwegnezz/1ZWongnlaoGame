@@ -226,6 +226,7 @@ button:focus-visible, a:focus-visible {
 .hero-game-card.is-active { border-color: rgb(228 182 79 / 72%); }
 .hero-game-card--mustard { background: var(--mustard); }
 .hero-game-card--brick { border-color: transparent; background: var(--paper-deep); }
+.hero-game-card--ink { border-color: var(--paper-deep); background: var(--ink); }
 .hero-game-card-title {
   position: absolute;
   z-index: 2;
@@ -293,6 +294,7 @@ button:focus-visible, a:focus-visible {
 .game-card:active { transform: translateY(-1px); }
 .game-card--mustard { color: var(--ink); background: var(--mustard); }
 .game-card--brick { color: var(--paper); background: var(--brick); }
+.game-card--ink { color: var(--paper); background: var(--ink); border: 1px solid var(--paper-deep); }
 .game-card-index { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 1; opacity: 0.62; }
 .game-card-cover {
   position: relative;
@@ -326,15 +328,15 @@ button:focus-visible, a:focus-visible {
 .game-cover__pointer { fill: var(--mustard); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 .game-cover__hub { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
 .game-cover__hub-center { fill: var(--brick); stroke: var(--ink); stroke-width: 2; }
-.game-cover__finger-picker-paper { fill: var(--ink-soft); stroke: var(--ink); stroke-width: 3; }
-.game-cover__finger-picker-frame { fill: none; stroke: var(--paper-deep); stroke-width: 1.4; }
-.game-cover__finger-picker-ring { fill: none; stroke: var(--paper); stroke-width: 2.2; }
+.game-cover__finger-picker-paper { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.game-cover__finger-picker-frame { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.game-cover__finger-picker-ring { fill: none; stroke: var(--olive); stroke-width: 2.2; }
 .game-cover__finger-picker-dot { fill: var(--mustard); stroke: var(--ink); stroke-width: 1.5; }
 .game-cover__finger-picker-dot--paper { fill: var(--paper); }
 .game-cover__finger-picker-dot--brick { fill: var(--brick); }
-.game-cover__finger-picker-ticks { fill: none; stroke: var(--mustard); stroke-width: 1.8; stroke-linecap: square; }
-.game-cover__finger-picker-selected { fill: none; stroke: var(--mustard); stroke-width: 4; }
-.game-cover__finger-picker-selected-inner { fill: none; stroke: var(--paper); stroke-width: 1.5; }
+.game-cover__finger-picker-ticks { fill: none; stroke: var(--olive); stroke-width: 1.8; stroke-linecap: square; }
+.game-cover__finger-picker-selected { fill: none; stroke: var(--brick); stroke-width: 4; }
+.game-cover__finger-picker-selected-inner { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .game-cover__finger-picker-diamond { fill: var(--mustard); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
 .game-cover__finger-picker-registration { fill: none; stroke: var(--brick); stroke-width: 2; stroke-linecap: square; }
 .game-card-copy {

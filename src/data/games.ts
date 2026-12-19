@@ -10,7 +10,7 @@ export type GameDefinition = {
   description: string;
   icon: IconName;
   cover: GameCoverKind;
-  accent: "mustard" | "brick";
+  accent: "mustard" | "brick" | "ink";
   shellNote: string;
 };
 
@@ -42,7 +42,7 @@ export const games: GameDefinition[] = [
     description: "วางนิ้วพร้อมกัน แล้วลุ้นว่าใครจะได้ภารกิจ",
     icon: "finger-picker",
     cover: "finger-picker",
-    accent: "mustard",
+    accent: "ink",
     shellNote: "วางนิ้วพร้อมกัน แล้วให้ 1Z เลือกผู้ได้ภารกิจ",
   },
 ];

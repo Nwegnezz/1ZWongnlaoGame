@@ -85,10 +85,31 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
   const heroCover = heroButton.locator(".game-card-cover--finger-picker");
   await expect(heroCover).toBeVisible();
 
+  const heroKingsCupButton = hero
+    .locator(".hero-game-slide:has(.game-card-cover--playing-card) .hero-game-card")
+    .nth(1);
   const gameCard = gameCards.locator(".game-card:has(.game-card-cover--finger-picker)");
+  const kingsCupCard = gameCards.locator(".game-card:has(.game-card-cover--playing-card)");
   await expect(gameCard).toHaveCount(1);
   await expect(gameCard).toBeVisible();
   await expect(gameCard.locator(".game-card-cover--finger-picker")).toBeVisible();
+  await expect(kingsCupCard).toHaveCount(1);
+
+  const coverSurfaceColors = await Promise.all([
+    heroKingsCupButton.evaluate((element) => getComputedStyle(element).backgroundColor),
+    heroButton.evaluate((element) => getComputedStyle(element).backgroundColor),
+    kingsCupCard.evaluate((element) => getComputedStyle(element).backgroundColor),
+    gameCard.evaluate((element) => getComputedStyle(element).backgroundColor),
+  ]);
+  expect(coverSurfaceColors).toEqual([
+    "rgb(228, 182, 79)",
+    "rgb(25, 24, 20)",
+    "rgb(228, 182, 79)",
+    "rgb(25, 24, 20)",
+  ]);
+  await expect
+    .poll(() => gameCard.evaluate((element) => getComputedStyle(element).color))
+    .toBe("rgb(242, 235, 221)");
 
   const geometry = await Promise.all([
     heroButton.evaluate((button) => {
@@ -135,8 +156,16 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
   expect(geometry[0].coverInsideButton).toBe(true);
   expect(geometry[1].coverInsideCard).toBe(true);
 
+  await testInfo.attach("home-hero-kings-cup.png", {
+    body: await heroKingsCupButton.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
   await testInfo.attach("home-hero-finger-picker.png", {
     body: await heroButton.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
+  await testInfo.attach("home-card-kings-cup.png", {
+    body: await kingsCupCard.screenshot({ animations: "disabled" }),
     contentType: "image/png",
   });
   await testInfo.attach("home-card-finger-picker.png", {
@@ -145,7 +174,12 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
   });
   await testInfo.attach("home-finger-picker-cover-geometry.json", {
     body: JSON.stringify(
-      { viewport: page.viewportSize(), hero: geometry[0], gameCard: geometry[1] },
+      {
+        viewport: page.viewportSize(),
+        coverSurfaceColors,
+        hero: geometry[0],
+        gameCard: geometry[1],
+      },
       null,
       2,
     ),
