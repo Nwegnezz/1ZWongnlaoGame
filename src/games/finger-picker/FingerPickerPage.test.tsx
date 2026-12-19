@@ -309,6 +309,8 @@ describe("FingerPickerPage", () => {
 
       expect(mobileTaskPanel?.querySelector("button")).toBeNull();
       expect(desktopTaskPanel?.querySelector("button")).toBeNull();
+      expect(mobileTaskPanel?.getAttribute("aria-live")).toBe("polite");
+      expect(desktopTaskPanel?.getAttribute("aria-live")).toBe("polite");
       expect(taskCopy.length).toBeGreaterThan(0);
 
       const desktopReplay = container.querySelector(
