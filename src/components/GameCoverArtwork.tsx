@@ -121,18 +121,8 @@ export function GameCoverArtwork({ kind }: GameCoverArtworkProps) {
             cy="116"
             r="3"
           />
-          <circle
-            className="game-cover__finger-picker-selected"
-            cx="108"
-            cy="111"
-            r="20"
-          />
-          <circle
-            className="game-cover__finger-picker-selected-inner"
-            cx="108"
-            cy="111"
-            r="13"
-          />
+          <circle className="game-cover__finger-picker-selected" cx="108" cy="111" r="20" />
+          <circle className="game-cover__finger-picker-selected-inner" cx="108" cy="111" r="13" />
           <path
             className="game-cover__finger-picker-diamond"
             d="m108 101 10 10-10 10-10-10 10-10Z"

@@ -118,7 +118,11 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
 
   const gameCardStyle = await gameCard.evaluate((element) => {
     const style = getComputedStyle(element);
-    return { color: style.color, borderColor: style.borderTopColor, borderWidth: style.borderTopWidth };
+    return {
+      color: style.color,
+      borderColor: style.borderTopColor,
+      borderWidth: style.borderTopWidth,
+    };
   });
   expect(gameCardStyle).toEqual({
     color: "rgb(25, 24, 20)",
@@ -128,7 +132,11 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
   await expect(gameCard.locator(".game-cover__finger-picker-plate")).toHaveCount(1);
   await expect(gameCard.locator(".game-cover__finger-picker-selected")).toHaveCount(1);
   await expect
-    .poll(() => gameCard.locator(".game-cover__finger-picker-plate").evaluate((element) => getComputedStyle(element).fill))
+    .poll(() =>
+      gameCard
+        .locator(".game-cover__finger-picker-plate")
+        .evaluate((element) => getComputedStyle(element).fill),
+    )
     .toBe("rgb(25, 24, 20)");
 
   const geometry = await Promise.all([
