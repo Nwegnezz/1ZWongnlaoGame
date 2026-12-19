@@ -80,22 +80,6 @@
   border-radius: 50%;
 }
 
-.finger-picker-surface-registration span:nth-child(1) {
-  top: -4px;
-  left: -4px;
-}
-.finger-picker-surface-registration span:nth-child(2) {
-  top: -4px;
-  right: -4px;
-}
-.finger-picker-surface-registration span:nth-child(3) {
-  right: -4px;
-  bottom: -4px;
-}
-.finger-picker-surface-registration span:nth-child(4) {
-  bottom: -4px;
-  left: -4px;
-}
 
 .finger-picker-marker {
   position: absolute;
@@ -180,10 +164,6 @@
   transform: rotate(45deg);
 }
 
-.finger-picker-marker.is-selected .finger-picker-marker-ring svg {
-  stroke: var(--paper);
-  stroke-width: 2.2;
-}
 
 .finger-picker-marker-label {
   position: absolute;
@@ -262,15 +242,6 @@
   background: rgb(242 235 221 / 14%);
 }
 
-.finger-picker-quiet-track span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--mustard);
-  transform: scaleX(0);
-  transform-origin: left center;
-  animation: finger-picker-quiet-fill 1500ms linear forwards;
-}
 
 @keyframes finger-picker-quiet-fill {
   to {
@@ -286,13 +257,6 @@
   line-height: 1.55;
 }
 
-.finger-picker-side-instruction span {
-  display: block;
-  margin-top: 8px;
-  color: rgb(242 235 221 / 60%);
-  font-size: 12px;
-  font-weight: 400;
-}
 
 .finger-picker-notice {
   margin: 16px 0 0;
@@ -347,9 +311,6 @@
   opacity: 0.45;
 }
 
-.finger-picker-add-marker-button svg {
-  flex: none;
-}
 
 .finger-picker-mouse-hint {
   margin: 12px 0 0;
@@ -472,9 +433,6 @@
 
 .finger-picker-replay-button:active {
   transform: translateY(1px);
-}
-.finger-picker-replay-button svg {
-  flex: none;
 }
 
 .finger-picker-topbar .back-button:focus-visible,
@@ -619,14 +577,60 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .finger-picker-marker,
-  .finger-picker-quiet-track span,
-  .finger-picker-replay-button {
-    animation: none !important;
-    transition: none !important;
+  .finger-picker-screen .finger-picker-marker,
+  .finger-picker-screen .finger-picker-quiet-track span,
+  .finger-picker-screen .finger-picker-replay-button {
+    animation: none;
+    transition: none;
   }
 
-  .finger-picker-quiet-track span {
+  .finger-picker-screen .finger-picker-quiet-track span {
     transform: scaleX(1);
   }
+}
+
+/* Keep higher-specificity marker and control rules after the general selectors. */
+.finger-picker-quiet-track span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--mustard);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: finger-picker-quiet-fill 1500ms linear forwards;
+}
+
+.finger-picker-side-instruction span {
+  display: block;
+  margin-top: 8px;
+  color: rgb(242 235 221 / 60%);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.finger-picker-add-marker-button svg,
+.finger-picker-replay-button svg {
+  flex: none;
+}
+
+.finger-picker-surface-registration span:nth-child(1) {
+  top: -4px;
+  left: -4px;
+}
+.finger-picker-surface-registration span:nth-child(2) {
+  top: -4px;
+  right: -4px;
+}
+.finger-picker-surface-registration span:nth-child(3) {
+  right: -4px;
+  bottom: -4px;
+}
+.finger-picker-surface-registration span:nth-child(4) {
+  bottom: -4px;
+  left: -4px;
+}
+
+.finger-picker-marker.is-selected .finger-picker-marker-ring svg {
+  stroke: var(--paper);
+  stroke-width: 2.2;
 }
