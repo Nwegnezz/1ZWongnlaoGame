@@ -154,7 +154,9 @@ The selected contact must never be derived from the visual animation. The select
 - Test empty and single-contact inputs as defensive cases; neither may return a winner.
 - Test that every eligible contact can be returned and that no ineligible ID can be returned.
 - Do not use the animation to generate or modify the winner.
-- The task-selection algorithm and whether tasks may repeat remain open product decisions; do not assume a repeat policy in the implementation.
+- Select one task uniformly from the 30 owner-approved tasks, independently of contact selection.
+- Task selection is with replacement; the same task may appear in consecutive rounds.
+- Keep the exact approved task text in docs/phase-5/PRODUCT-REQUIREMENTS.md and ship it as static local data.
 
 A statistical distribution test may be useful as a supplemental check, but deterministic unit tests of bounds and eligibility are mandatory and should not become flaky.
 
@@ -272,4 +274,4 @@ Keyboard and assistive-technology path:
 
 This is a planning artifact only. The owner has approved the exact 30-task bank, task-selection policy, repeat behavior, next-round control, Desktop 32 CSS px marker-removal rule, and keyboard/assistive-technology marker controls. Before implementation, re-inspect and agree the implementation base branch, present the detailed UI proposal, and obtain explicit approval of the final implementation scope.
 
-Do not modify production source code until that approval is explicit. Keep Phase 4 work and its outstanding Desktop Hero horizontal-scroll issue separate. Do not merge, tag, or deploy without separate owner approval.
+Do not modify production source code until that approval is explicit. Do not import requirements or implementation details from another branch without first inspecting that branch's actual documents and source. Do not merge, tag, or deploy without separate owner approval.
