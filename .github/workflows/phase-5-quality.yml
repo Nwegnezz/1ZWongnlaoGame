@@ -56,7 +56,7 @@ jobs:
           e2e/finger-picker.spec.ts
 
       - name: Biome lint
-        run: npm run lint
+        run: npx biome lint . --max-diagnostics=100
 
       - name: TypeScript
         run: npm run typecheck
