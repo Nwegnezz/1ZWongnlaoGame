@@ -233,8 +233,8 @@ The following Phase 5 source has been added on the active implementation branch:
 
 - Finger Picker deterministic state model, timing/eligibility rules, and uniform selection helper.
 - Exact 30-task bank copied from the owner-approved Product Requirements.
-- Pointer coordinate adapter, 32 CSS px nearest-marker geometry, and keyboard marker positioning.
-- Timer/lifecycle hook with visibility cancellation and cleanup.
+- Pointer coordinate adapter with exact 32 CSS px desktop removal radius, 34 CSS px marker-center insets to keep 48/68px markers visible at surface edges, and keyboard marker positioning.
+- Timer/lifecycle hook with visibility cancellation, cleanup, and deadline reconciliation when browser callbacks are delayed so contacts are eligible only at the exact Countdown deadline.
 - Pointer Events and multi-touch capability detection, with a clear unsupported-input message and no false Touch Marker acceptance when a coarse-pointer device reports fewer than two touch points.
 - Mobile/Desktop Finger Picker page, independent touch contacts, mouse virtual markers, keyboard add/remove controls, selected-marker result, accessible Task live region, and separate replay action.
 - Home registry, route, bespoke SVG cover, and shared inline SVG icon integration.
