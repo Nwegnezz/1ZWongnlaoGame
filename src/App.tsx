@@ -5,6 +5,7 @@ import { RuntimeDiagnostics } from "./components/RuntimeDiagnostics";
 import { getGameById, type GameId } from "./data/games";
 import { KingsCupPage } from "./games/kings-cup/KingsCupPage";
 import { SpinWheelPage } from "./games/spin-wheel/SpinWheelPage";
+import { FingerPickerPage } from "./games/finger-picker/FingerPickerPage";
 import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
 import { gamePath, parseRoute, type AppRoute } from "./route";
@@ -52,6 +53,8 @@ export default function App() {
         <KingsCupPage onBack={onBackToHome} />
       ) : activeGame?.id === "spin-wheel" ? (
         <SpinWheelPage onBack={onBackToHome} />
+      ) : activeGame?.id === "finger-picker" ? (
+        <FingerPickerPage onBack={onBackToHome} />
       ) : activeGame ? (
         <GamePage game={activeGame} onBack={onBackToHome} />
       ) : (
