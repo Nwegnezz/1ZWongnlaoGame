@@ -163,6 +163,6 @@ These are detailed UX/UI review items and must pass the Anti-AI Design Audit bef
 
 ## 11. Design approval gate
 
-This document defines the design direction, not final UI approval. The owner must review the detailed screen proposal and task content before implementation begins. A screenshot/design review alone does not replace physical iPhone and Desktop UAT.
+This document defines the design direction, not final UI approval. The owner has approved the 30-task content and core interaction decisions; the owner must still review the detailed screen proposal and final Thai microcopy before implementation begins. A screenshot/design review alone does not replace physical iPhone and Desktop UAT.
 
 No production code, global Design System token, existing game screen, existing route, or Phase 4 carousel behavior may be changed under this planning document alone.
