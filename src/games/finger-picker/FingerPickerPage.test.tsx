@@ -229,9 +229,7 @@ describe("FingerPickerPage", () => {
       });
 
       expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(2);
-      expect(
-        getMobileStatusText(),
-      ).toBe("รับนิ้วแล้ว 2 จุด");
+      expect(getMobileStatusText()).toBe("รับนิ้วแล้ว 2 จุด");
 
       act(() => {
         dispatchPointer(window, "pointermove", {
@@ -256,9 +254,7 @@ describe("FingerPickerPage", () => {
       });
 
       expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
-      expect(
-        getMobileStatusText(),
-      ).toBe("รับแล้ว 1 จุด");
+      expect(getMobileStatusText()).toBe("รับแล้ว 1 จุด");
     },
   );
 
@@ -277,12 +273,8 @@ describe("FingerPickerPage", () => {
       expect(getMobileCountdown()).toBeNull();
 
       act(() => vi.advanceTimersByTime(1));
-      expect(
-        getMobileStatusText(),
-      ).toBe("เลือกในอีก");
-      expect(
-        getMobileCountdown()?.textContent,
-      ).toBe("3");
+      expect(getMobileStatusText()).toBe("เลือกในอีก");
+      expect(getMobileCountdown()?.textContent).toBe("3");
 
       act(() => {
         dispatchPointer(surface, "pointerdown", {
@@ -305,7 +297,7 @@ describe("FingerPickerPage", () => {
       const mobileTaskPanel = container.querySelector(".finger-picker-task-panel--mobile");
       const desktopTaskPanel = container.querySelector(".finger-picker-task-panel--desktop");
       const taskCopy =
-      container.querySelector(".finger-picker-task-copy")?.textContent?.trim() ?? "";
+        container.querySelector(".finger-picker-task-copy")?.textContent?.trim() ?? "";
 
       expect(mobileTaskPanel?.querySelector("button")).toBeNull();
       expect(desktopTaskPanel?.querySelector("button")).toBeNull();
@@ -323,9 +315,7 @@ describe("FingerPickerPage", () => {
 
       expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(0);
       expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeNull();
-      expect(
-        getMobileStatusText(),
-      ).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
+      expect(getMobileStatusText()).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
     },
   );
 
@@ -394,7 +384,7 @@ describe("FingerPickerPage", () => {
   );
 
   it(
-    "adds desktop mouse markers on empty space and removes the nearest marker within 32 CSS pixels",
+    "adds desktop mouse markers and removes the nearest marker within 32 CSS pixels",
     () => {
       const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
       const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
@@ -430,9 +420,7 @@ describe("FingerPickerPage", () => {
       });
 
       expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
-      expect(
-        getDesktopStatusText(),
-      ).toBe("รับแล้ว 1 จุด");
+      expect(getDesktopStatusText()).toBe("รับแล้ว 1 จุด");
     },
   );
 
