@@ -282,8 +282,7 @@ describe("FingerPickerPage", () => {
     expect(container.querySelector(".finger-picker-mobile-replay")).toBeTruthy();
     const mobileTaskPanel = container.querySelector(".finger-picker-task-panel--mobile");
     const desktopTaskPanel = container.querySelector(".finger-picker-task-panel--desktop");
-    const taskCopy =
-      container.querySelector(".finger-picker-task-copy")?.textContent?.trim() ?? "";
+    const taskCopy = container.querySelector(".finger-picker-task-copy")?.textContent?.trim() ?? "";
 
     expect(mobileTaskPanel?.querySelector("button")).toBeNull();
     expect(desktopTaskPanel?.querySelector("button")).toBeNull();
@@ -459,9 +458,7 @@ describe("FingerPickerPage", () => {
       });
 
       expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(0);
-      expect(
-        getMobileStatusText(),
-      ).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
+      expect(getMobileStatusText()).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
     } finally {
       if (originalDescriptor) {
         Object.defineProperty(document, "visibilityState", originalDescriptor);
