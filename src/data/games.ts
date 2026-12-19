@@ -1,7 +1,7 @@
 import type { IconName } from "../components/Icon";
 
-export type GameId = "kings-cup" | "spin-wheel";
-export type GameCoverKind = "playing-card" | "spinning-wheel";
+export type GameId = "kings-cup" | "spin-wheel" | "finger-picker";
+export type GameCoverKind = "playing-card" | "spinning-wheel" | "finger-picker";
 
 export type GameDefinition = {
   id: GameId;
@@ -34,6 +34,16 @@ export const games: GameDefinition[] = [
     cover: "spinning-wheel",
     accent: "brick",
     shellNote: "วงล้อพร้อมแล้ว — ระบบหมุนและชุดคำสั่งจะมาใน Phase 3",
+  },
+  {
+    id: "finger-picker",
+    title: "Finger Picker",
+    eyebrow: "เลือกคนด้วยปลายนิ้ว",
+    description: "วางนิ้วพร้อมกัน แล้วลุ้นว่าใครจะได้ภารกิจ",
+    icon: "finger-picker",
+    cover: "finger-picker",
+    accent: "mustard",
+    shellNote: "วางนิ้วพร้อมกัน แล้วให้ 1Z เลือกผู้ได้ภารกิจ",
   },
 ];
 
