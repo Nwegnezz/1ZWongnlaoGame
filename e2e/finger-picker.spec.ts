@@ -1,10 +1,21 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 function sanitizeDiagnosticText(value: string): string {
   return value.replace(/([?&])[^\s"'<>]*/g, "");
 }
 
 const diagnosticsByPage = new WeakMap<Page, string[]>();
+
+async function attachScreenState(
+  page: Page,
+  testInfo: TestInfo,
+  state: "waiting" | "collecting" | "countdown" | "result",
+): Promise<void> {
+  await testInfo.attach(`finger-picker-${testInfo.project.name}-${state}.png`, {
+    body: await page.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
+}
 
 test.beforeEach(async ({ page }, testInfo) => {
   diagnosticsByPage.set(page, collectDiagnostics(page));
@@ -113,6 +124,7 @@ test(
   "Finger Picker selects a result and replays on desktop and mobile",
   async ({ page }, testInfo) => {
     await openFingerPicker(page);
+    await attachScreenState(page, testInfo, "waiting");
 
     if (testInfo.project.name === "chromium-mobile") {
       await addTwoTouchMarkers(page);
@@ -125,17 +137,21 @@ test(
       ? page.locator(".finger-picker-mobile-status .finger-picker-status-copy")
       : page.locator(".finger-picker-side-status .finger-picker-status-copy");
     await expect(status).toHaveText("รับนิ้วแล้ว 2 จุด");
+    await attachScreenState(page, testInfo, "collecting");
 
     const countdown = testInfo.project.name === "chromium-mobile"
       ? page.locator(".finger-picker-mobile-status .finger-picker-countdown")
       : page.locator(".finger-picker-side-status .finger-picker-countdown");
     await expect(countdown).toHaveText(/^[1-3]$/, { timeout: 6_000 });
+    await attachScreenState(page, testInfo, "countdown");
 
     await expect(page.locator(".finger-picker-marker.is-selected")).toHaveCount(1, {
       timeout: 6_000,
     });
     await expect(page.locator(".finger-picker-task-copy:visible")).toHaveText(/\S+/);
     await expect(page.getByRole("button", { name: "เล่นอีกรอบ" })).toBeVisible();
+
+    await attachScreenState(page, testInfo, "result");
 
     await page.getByRole("button", { name: "เล่นอีกรอบ" }).click();
 
