@@ -52,6 +52,19 @@ Screenshots, layout JSON and the full test report are retained in [the Optional 
 
 These are test-specific measurements, not guarantees for all screen sizes or physical device safe areas.
 
+## 2B. Comparative Home cover color review — Optional E2E Run #5
+
+| Surface / comparison | Evidence | Review result | Notes |
+|---|---|---|---|
+| Hero: King's Cup vs Finger Picker | `home-hero-kings-cup.png`, `home-hero-finger-picker.png`, and `home-finger-picker-cover-geometry.json` from [Optional E2E Run #5](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50458064771) | **PASS — Chromium visual + computed-style review** | King's Cup resolves to Mustard `rgb(228, 182, 79)`; Finger Picker resolves to Ink `rgb(25, 24, 20)`. Existing Hero Ink overlay and full-bleed composition remain unchanged. |
+| Game Cards: King's Cup vs Finger Picker | `home-card-kings-cup.png`, `home-card-finger-picker.png`, and the same comparison JSON | **PASS — Chromium visual + computed-style review** | The two card surfaces resolve to Mustard and Ink respectively. Finger Picker copy resolves to Paper `rgb(242, 235, 221)`; the Paper Deep keyline separates its dark surface from the Home background. |
+| Finger Picker SVG cover | Paired Hero and Game Card screenshots in Run #5 | **PASS — Chromium visual review** | The Paper print sheet, Olive contact rings, Brick selected outline and Mustard center mark are legible. King's Cup card/crown composition is unchanged. |
+| Palette and text contrast | Repository tokens in `docs/design/DESIGN-SYSTEM.md` and rendered computed styles | **PASS — source calculation + Chromium style assertion** | Ink `#191814` on Paper `#F2EBDD` gives 14.98:1 contrast. Only existing tokens are used; no new accent color is introduced. |
+
+The color assertions ran on Mobile Chromium 390×664 and Desktop Chromium 1366×768. Screenshots show the Hero and Game Cards separately; the Hero retains its previously approved dark overlay. This is Chromium evidence only, not physical iPhone Safari/PWA UAT.
+
+Screenshots, geometry and the full Playwright report are retained in [Optional E2E Run #5 artifact](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50458064771/artifacts/17297094569).
+
 ## 3. Source and design-system review
 
 | Element | Audit result | Design rationale |
@@ -65,6 +78,7 @@ These are test-specific measurements, not guarantees for all screen sizes or phy
 | Replay action | **PASS — source review + Chromium screenshot** | One 52 px-high primary next-round control; clears the round and returns to Waiting. |
 | Desktop Side Rail / keyboard controls | **PASS — browser key-activation review** | Enter and Space keyboard activation passed; each Marker has its own labelled remove action. The focused control displays the visible 3 px outline. Screen-reader/assistive-technology behavior remains pending. |
 | Home Hero / Game Card cover | **PASS — Chromium visual review** | Bespoke inline SVG is rendered in both Home surfaces at Desktop and Mobile sizes; screenshot and cover-within-container geometry assertions passed. |
+| Home cover color identity | **PASS — source + Chromium** | King's Cup retains Mustard; Finger Picker uses Ink with Paper text/sheet. The Hero and Game Cards computed-background assertions pass at both Chromium viewports. |
 
 ## 4. Anti-AI Design Hard Gate
 
