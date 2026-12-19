@@ -1,11 +1,11 @@
 # Phase 5 — Finger Picker: Detailed UX/UI Design Proposal
 
-**สถานะ:** ข้อเสนอ UX/UI สำหรับ Owner Review — ยังไม่อนุมัติให้นำไปพัฒนา  
+**สถานะ:** Owner Approved — Detailed UX/UI direction approved on 2026-12-19; implementation remains gated by baseline automated checks.  
 **Planning branch:** `feature/phase-5-finger-picker-planning`  
 **Implementation baseline ที่ Owner เลือก:** `feature/phase-4-home-card-artwork` ณ `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`  
 **เอกสารที่เกี่ยวข้อง:** `PRODUCT-REQUIREMENTS.md`, `TECHNICAL-SPECIFICATION.md`, `DESIGN-DIRECTION.md`, `IMPLEMENTATION-PLAN.md`, `UAT-CHECKLIST.md`
 
-> เอกสารนี้ขยายแนวทาง Touch-table ให้เป็นข้อเสนอระดับหน้าจอและคอมโพเนนต์เพื่อขออนุมัติเท่านั้น ไม่ใช่ Design Approval และไม่อนุญาตให้แก้ Production Source Code, สร้าง Implementation Branch, Merge, Tag หรือ Deploy
+> Owner approved this detailed UX/UI proposal on 2026-12-19, including the marker geometry, result/task composition, Desktop and keyboard-control presentation, Home cover/icon direction, and proposed Thai microcopy. This is design approval only: it does not waive the remaining baseline automated-check gate, the implementation Design Audit, Owner UAT, or separate merge/release/deployment approval.
 
 ---
 
@@ -363,9 +363,9 @@ Audit นี้เป็นเกณฑ์ออกแบบเบื้อง�
 
 ---
 
-## 12. Approval Items — จุดที่ต้องการ Owner Review
+## 12. Owner Approval Record — 2026-12-19
 
-ขอให้ตรวจและตัดสินใจเฉพาะรายละเอียดการออกแบบต่อไปนี้ โดยไม่ต้องกลับไปทบทวน Product Behavior ที่ล็อกไว้แล้ว:
+Owner approved all detailed UX/UI decisions in this proposal on 2026-12-19. Product Behavior remains unchanged. The approved design decisions are:
 
 1. **Active Marker:** รูปทรงวงแหวน 48×48 px, จุดกลาง 10–12 px และ Registration Ticks เหมาะสมหรือไม่
 2. **Selected Marker:** วงแหวนคู่ 64–68 px, Diamond/Square กลาง และ Label “ถูกเลือก” ชัดเจนหรือไม่
@@ -380,16 +380,17 @@ Audit นี้เป็นเกณฑ์ออกแบบเบื้อง�
 
 ---
 
-## 13. Design Approval Gate และขั้นตอนถัดไป
+## 13. Approval Gate และขั้นตอนถัดไป
 
-เมื่อ Owner Review รายการใน Section 12 และยืนยันแนวทางแล้ว จึงค่อย:
-1. บันทึก Design Decisions ที่อนุมัติในเอกสาร Phase 5
-2. ตรวจ Branch และ Source ปัจจุบันของ Implementation Baseline ที่ Owner เลือกอีกครั้ง
-3. ผ่าน Automated Quality Gate ที่ยังค้างอยู่บน Baseline นั้น
-4. จัดทำ Implementation Branch จาก Commit ที่ Owner เลือก โดยไม่เริ่มจาก Phase 3-only planning base
-5. พัฒนาเฉพาะ Scope ที่อนุมัติ และทำ Design Audit ทุก Screen/Component ก่อน UAT
+**Detailed UX/UI approval: PASSED on 2026-12-19.** The remaining prerequisite is to verify the automated quality checks against the latest selected Home baseline source, then create the implementation branch from the approved baseline SHA. Do not use the Phase 3-only planning base.
 
-การอนุมัติ UX/UI Proposal นี้จะยังไม่เท่ากับการอนุมัติ Merge, Release หรือ Deploy ซึ่งต้องได้รับอนุญาตแยกต่างหาก
+After the automated checks are verified:
+1. Re-inspect the implementation baseline branch, source files, and owner-approved decisions immediately before branch creation.
+2. Create `feature/phase-5-finger-picker-implementation` from the selected Home baseline, not from the Phase 3-only planning base.
+3. Implement only the approved scope and run the Design System / Anti-AI Design Audit on every rendered screen and component.
+4. Complete automated regression and Owner UAT on iPhone 17 Pro Max, installed PWA, and Desktop.
+
+The detailed UX/UI approval does not itself authorize merge, release, or deployment. Those require separate explicit owner approval.
 
 ## 14. References
 
