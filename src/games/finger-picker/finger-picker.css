@@ -484,7 +484,7 @@
     padding: 0 8px 8px;
   }
 
-  .finger-picker-mobile-instruction + .finger-picker-input-support {
+  .finger-picker-mobile-status + .finger-picker-input-support {
     margin: 0 8px 8px;
     padding: 4px 0 4px 8px;
     font-size: 12px;
