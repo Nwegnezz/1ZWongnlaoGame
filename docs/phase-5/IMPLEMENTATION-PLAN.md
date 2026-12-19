@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker Implementation Plan
 
-**Status:** Implementation plan and Detailed UX/UI Proposal are Owner Approved (2026-12-19). The selected baseline is `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`; the branch currently has one additional documentation-only commit. Desktop Hero horizontal-scroll remains OPEN / DEFERRED under the approved carry-forward exception. Latest automated checks after Hero diagnostics remain unverified; implementation branch creation and source changes remain gated on those checks.  
+**Status:** Implementation plan and Detailed UX/UI Proposal are Owner Approved (2026-12-19). The Phase 4 Home source baseline was selected from `feature/phase-4-home-card-artwork` and re-inspected at its latest documentation-only successor `2c506048a709f7dc6695e23138196386a6a32145`. The independent Baseline Quality Gate was owner-run and **PASSED** on `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f` on 2026-12-19. The Phase 5 implementation branch must inherit this verified remediation commit. Desktop Hero horizontal-scroll remains OPEN / DEFERRED under the approved carry-forward exception.  
 **Planning branch:** feature/phase-5-finger-picker-planning  
 **Current planning base:** feature/phase-3-spin-wheel-implementation at 9f79ddcb0bbca71344952d951e8cbe0841b647e4  
 **Proposed implementation branch:** feature/phase-5-finger-picker-implementation  
@@ -34,10 +34,25 @@ At the time this plan was drafted, GitHub showed:
 
 **Selected implementation prerequisite:** the owner has selected `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec` as the Phase 5 baseline. The Home UAT is owner-reported as passed for Phase 5 progression, subject to the explicitly accepted OPEN / DEFERRED Desktop Hero scroll issue. The Phase 5 branch must include this Home implementation rather than forking from the Phase 3-only baseline.
 
-**Remaining quality gate:** automated formatting, lint, typecheck, unit, production build, and PWA checks must be verified against the latest source including Hero diagnostic instrumentation. This is independent of the deferred scroll issue and has not been waived. The current repository workflow does not trigger on the Phase 4 branch, and no GitHub Actions run or commit status was found for the selected baseline.
+**Baseline remediation and verification — owner run, 2026-12-19:** The selected Phase 4 source branch was left unchanged. A dedicated branch, `fix/phase-4-baseline-quality-gate`, was created from its latest Home/UAT documentation successor `2c506048a709f7dc6695e23138196386a6a32145`. The remediation is limited to `src/components/HeroGameCarousel.tsx` and `src/App.test.tsx`; no CSS, layout, artwork, game rules, or Hero horizontal-scroll behavior was changed. Its verified HEAD is `24ffc31f32aa32444a98cf5bef3551c19abe029f`.
 
-**Verification attempt — 2026-12-19:** the connected GitHub read tools returned no `push` or `pull_request` workflow runs and no commit status checks for either the selected baseline SHA or its current Phase 4 branch head. `.github/workflows/phase-1-ci.yml` only triggers on `main` and `feature/phase-1-foundation-app-shell`, so it does not validate this Phase 4 baseline. A local clone attempt from the available execution environment failed because `github.com` could not be resolved; the local npm cache contains no cached packages. Therefore no fresh format, lint, typecheck, unit, build, or PWA command was run in this verification attempt. These checks remain **UNVERIFIED**, not failed and not passed.
+The owner checked out this exact branch and ran the repository checks locally on Windows. Reported results at the verified HEAD:
 
+| Check | Exit code | Result |
+|---|---:|---|
+| Biome format | 0 | PASS |
+| Lint | 0 | PASS |
+| TypeScript typecheck | 0 | PASS |
+| Unit tests | 0 | PASS |
+| Production build | 0 | PASS |
+| Git diff check | 0 | PASS |
+| PWA artifacts (manifest, service worker, Apple touch icon, WOFF2 fonts) | 0 | PASS |
+
+The final local status showed only the pre-existing untracked `tsconfig.app.tsbuildinfo` and `tsconfig.node.tsbuildinfo`; they were not modified, removed, or committed. The Phase 4 feature branch remains unchanged at `2c506048a709f7dc6695e23138196386a6a32145`. GitHub Actions did not report a run for the remediation commit; the PASS evidence is the owner's local execution and reported exit codes, not a hosted CI run.
+
+**Phase 5 baseline uplift:** create `feature/phase-5-finger-picker-implementation` from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. This preserves the selected Phase 4 Home implementation and its latest UAT documentation while carrying forward the exact source fixes that passed the local Quality Gate. Do not branch from the Phase 3-only planning base, and do not merge the remediation into the Phase 4 feature branch as part of this step.
+
+The owner's Desktop Hero horizontal-scroll carry-forward exception remains limited to allowing Phase 5 progression. The issue remains OPEN / DEFERRED and is not treated as fixed or passed.
 ## 2. Approved product behavior
 
 Implementation must use the approved details recorded in PRODUCT-REQUIREMENTS.md:
@@ -205,21 +220,22 @@ The owner approved this Implementation Plan on 2026-12-19. On 2026-12-19, the ow
 
 ### Gate outcome
 
-**Home baseline selection is resolved:** use `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`. The owner-approved Desktop Hero scroll carry-forward exception allows Phase 5 progression without fixing that issue now. Do not attempt its fix as part of Phase 5.
+**Phase 4 Home baseline selection:** The owner-selected source remains `feature/phase-4-home-card-artwork`; its latest branch head is `2c506048a709f7dc6695e23138196386a6a32145`, a documentation-only successor to the originally selected source SHA. Its Phase 4 Home UAT PASS and outstanding item-level evidence/final sign-off are recorded separately. Desktop Hero horizontal-scroll remains OPEN / DEFERRED.
 
-**Implementation branch creation remains gated:** automated formatting, lint, typecheck, unit, production build, and PWA checks must be verified against the latest source including the diagnostics instrumentation. The current GitHub status list is empty and no applicable workflow run was returned. This is independent of the deferred scroll issue and has not been waived.
+**Automated baseline gate: PASSED by owner local verification on 2026-12-19.** All seven reported checks passed at remediation HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`: Biome format, lint, typecheck, unit tests, production build, `git diff --check`, and PWA artifact checks. See the verification table in Section 1. This is local Windows validation reported by the owner; there is no corresponding GitHub Actions run.
 
-After those automated checks are verified, re-inspect the selected baseline and create `feature/phase-5-finger-picker-implementation` from the exact approved Home source baseline above (or its verified documentation-only successor if the source tree is unchanged). Do not create it from the original Phase 3-only planning base. The Detailed UX/UI Proposal is Owner Approved; the rendered Design System / Anti-AI Design Audit remains mandatory during and after implementation.
+**Implementation branch parent:** `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. This is the verified Phase 4 baseline plus only the two approved remediation files. It is the correct parent for `feature/phase-5-finger-picker-implementation`, so Phase 5 retains the verified fixes without modifying the Phase 4 feature branch or `main`.
 
 No merge, release tag, or deployment is authorized by this decision. PR #5 and all existing Phase 1–4 pull requests remain untouched.
-
 ## 10. Approval gate
 
-The implementation plan and detailed UX/UI direction are Owner Approved, and the selected Home base is recorded above. The Phase 5 implementation branch is not yet created because automated checks on the latest Phase 4 diagnostic source remain unverified.
+The Implementation Plan and Detailed UX/UI Proposal are Owner Approved. The independent Baseline Quality Gate is now **PASSED** on 2026-12-19 using the exact remediation HEAD recorded above. The implementation branch may now be created from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`; do not use the Phase 3-only planning base.
 
-Before source code changes:
-- Verify the outstanding automated checks on the exact selected baseline.
-- Preserve the Owner-approved detailed UX/UI decisions in `DETAILED-UX-UI-PROPOSAL.md`; do not re-open already approved Product Behavior or design details without new evidence or a scope conflict.
-- Pass the Design System and Anti-AI Design Hard Gate.
+Before and during source implementation:
+- Preserve the approved Product Behavior and detailed UX/UI decisions; do not re-open them without new evidence or a scope conflict.
+- Use the selected Phase 4 Home implementation and carry-forward remediation parent stated in Section 9.
+- Follow the ten-step development sequence and all required automated tests in this plan.
+- Pass the rendered Design System and Anti-AI Design Hard Gate for every screen, state, and component before delivery.
+- Complete Owner UAT on iPhone 17 Pro Max, installed PWA, and Desktop.
 
-The Owner's approval of the detailed proposal does not waive the outstanding baseline verification gate, post-implementation Design Audit, or Mobile/Desktop UAT. It also does not authorize merge, release, or deployment; those remain separate owner decisions after implementation verification, Design Audit, and UAT.
+The baseline PASS does not waive Phase 5 Design Audit or UAT. It does not mark the Desktop Hero horizontal-scroll issue fixed; that issue remains OPEN / DEFERRED. The approval does not authorize merge, release, or deployment; those remain separate owner decisions after implementation verification, Design Audit, and UAT.
