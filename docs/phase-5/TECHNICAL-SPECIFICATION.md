@@ -1,8 +1,8 @@
 # Phase 5 — Finger Picker Technical Specification
 
-**Status:** Planning specification; implementation has not been approved.  
-**Planning branch:** feature/phase-5-finger-picker-planning  
-**Base:** feature/phase-3-spin-wheel-implementation at 9f79ddcb0bbca71344952d951e8cbe0841b647e4  
+**Status:** Owner-approved Technical Specification (2026-12-19); implementation authorized after the Baseline Quality Gate passed.  
+**Planning source:** feature/phase-5-finger-picker-planning  
+**Implementation branch:** feature/phase-5-finger-picker-implementation, based on verified remediation HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`  
 **Related product requirements:** docs/phase-5/PRODUCT-REQUIREMENTS.md
 
 ## 1. Technical objectives
@@ -16,7 +16,7 @@
 
 ## 2. Repository integration
 
-**Selected implementation base:** `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`. This is the inspected Home branch selected by the owner for Phase 5 progression. The owner accepts the documented Desktop Hero horizontal-scroll issue as OPEN / DEFERRED; it is not considered fixed or passed. Preserve it as a known limitation and do not alter its behavior as part of Phase 5.
+**Owner-selected Home source baseline:** `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`; its latest documentation-only successor is `2c506048a709f7dc6695e23138196386a6a32145`. The owner-approved remediation branch `fix/phase-4-baseline-quality-gate` was created from that successor and passed all seven local Quality Gate checks at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. This Phase 5 implementation branch inherits that verified remediation. The Desktop Hero horizontal-scroll issue remains OPEN / DEFERRED; it is not considered fixed or passed. Preserve it as a known limitation and do not alter its behavior as part of Phase 5.
 
 The selected base has a data-driven Home in which the `games` registry is used by both the separate Game Cards section and `HeroGameCarousel`. The implementation must integrate with these actual files:
 
@@ -32,7 +32,7 @@ The selected base has a data-driven Home in which the `games` registry is used b
 | `src/styles.css` | Add only scoped style rules needed for the new Finger Picker cover and game shell. Do not change existing Hero carousel geometry, Home layout, or existing cover styles. |
 | `src/games/finger-picker/` | Add isolated game page, styles, state model, input adapter, task data, and tests. |
 
-The current Phase 5 planning branch does not contain the Phase 4 files, so this section is based on the actual files fetched from the selected baseline at the exact SHA above. If that SHA changes before implementation, stop and repeat the branch/document/source inspection.
+The active Phase 5 implementation branch contains the selected Phase 4 source plus the verified two-file baseline remediation and the approved Phase 5 documents. The integration table above was rechecked against the actual files on this branch. If the implementation parent or shared integration source changes, stop and repeat the branch/document/source inspection before continuing.
 
 The new game must not modify existing King's Cup or Spin Wheel modules, rules, gameplay, or storage formats.
 
@@ -275,10 +275,14 @@ Keyboard and assistive-technology path:
 - No history, statistics, leaderboards, or result elimination.
 - No user-defined task editor or prefilled Spin Wheel options.
 - No sound, music, or haptics in the initial planned scope.
-- No merge, release, deployment, or production implementation approval. The implementation base branch must be re-inspected and approved before the implementation branch is created.
+- No merge, release, or production deployment without separate explicit owner approval. The implementation branch was created only after the approved baseline and Phase 5 scope were re-inspected and the independent Baseline Quality Gate passed.
 
 ## 15. Implementation authorization
 
-This is a planning artifact only. The owner has approved the exact 30-task bank, task-selection policy, repeat behavior, next-round control, Desktop 32 CSS px marker-removal rule, and keyboard/assistive-technology marker controls. Before implementation, re-inspect and agree the implementation base branch, present the detailed UI proposal, and obtain explicit approval of the final implementation scope.
+The owner approved the Phase 5 Product Requirements, exact 30-task bank, task-selection policy, repeat behavior, next-round control, Desktop 32 CSS px marker-removal rule, and keyboard/assistive-technology marker controls. The owner also approved the Implementation Plan and Detailed UX/UI Proposal on 2026-12-19.
 
-Do not modify production source code until that approval is explicit. Do not import requirements or implementation details from another branch without first inspecting that branch's actual documents and source. Do not merge, tag, or deploy without separate owner approval.
+The independent Baseline Quality Gate passed on the verified remediation commit `24ffc31f32aa32444a98cf5bef3551c19abe029f`. Implementation is authorized on `feature/phase-5-finger-picker-implementation`, which inherits the selected Phase 4 Home baseline and the approved baseline fixes.
+
+Implement only the approved scope and preserve all existing King's Cup, Spin Wheel, Home, and Hero behavior except for the approved third-game registry/route/artwork integration. The Desktop Hero horizontal-scroll issue remains OPEN / DEFERRED and must not be changed as part of Phase 5.
+
+The post-implementation Design System / Anti-AI Design Audit, automated verification, and Owner UAT remain mandatory. Do not merge, tag, or deploy without separate explicit owner approval.
