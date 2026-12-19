@@ -89,9 +89,7 @@ describe("FingerPickerPage", () => {
 
     expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" })).toBeTruthy();
-    expect(
-      getMobileStatusText(),
-    ).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
+    expect(getMobileStatusText()).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
     expect(screen.queryByRole("button", { name: /เริ่มสุ่ม|สุ่มเลย|randomize/i })).toBeNull();
     expect(screen.getByRole("button", { name: "กลับหน้าแรก" })).toBeTruthy();
   });
@@ -99,122 +97,122 @@ describe("FingerPickerPage", () => {
   it(
     "tracks independent touch pointers, updates their positions, and removes them on release",
     () => {
-    const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
-    setSurfaceBounds(surface);
+      const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+      const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+      setSurfaceBounds(surface);
 
-    act(() => {
-      dispatchPointer(surface, "pointerdown", {
-        pointerId: 11,
-        pointerType: "touch",
-        clientX: 200,
-        clientY: 200,
-        button: 0,
+      act(() => {
+        dispatchPointer(surface, "pointerdown", {
+          pointerId: 11,
+          pointerType: "touch",
+          clientX: 200,
+          clientY: 200,
+          button: 0,
+        });
+        dispatchPointer(surface, "pointerdown", {
+          pointerId: 12,
+          pointerType: "touch",
+          clientX: 400,
+          clientY: 350,
+          button: 0,
+        });
       });
-      dispatchPointer(surface, "pointerdown", {
-        pointerId: 12,
-        pointerType: "touch",
-        clientX: 400,
-        clientY: 350,
-        button: 0,
+
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(2);
+      expect(
+        getMobileStatusText(),
+      ).toBe("รับนิ้วแล้ว 2 จุด");
+
+      act(() => {
+        dispatchPointer(window, "pointermove", {
+          pointerId: 11,
+          pointerType: "touch",
+          clientX: 220,
+          clientY: 240,
+        });
       });
-    });
 
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(2);
-    expect(
-      getMobileStatusText(),
-    ).toBe("รับนิ้วแล้ว 2 จุด");
+      const movedMarker = container.querySelector(".finger-picker-marker") as HTMLElement;
+      expect(movedMarker.style.left).toBe("30%");
+      expect(movedMarker.style.top).toBe("35%");
 
-    act(() => {
-      dispatchPointer(window, "pointermove", {
-        pointerId: 11,
-        pointerType: "touch",
-        clientX: 220,
-        clientY: 240,
+      act(() => {
+        dispatchPointer(window, "pointerup", {
+          pointerId: 11,
+          pointerType: "touch",
+          clientX: 220,
+          clientY: 240,
+        });
       });
-    });
 
-    const movedMarker = container.querySelector(".finger-picker-marker") as HTMLElement;
-    expect(movedMarker.style.left).toBe("30%");
-    expect(movedMarker.style.top).toBe("35%");
-
-    act(() => {
-      dispatchPointer(window, "pointerup", {
-        pointerId: 11,
-        pointerType: "touch",
-        clientX: 220,
-        clientY: 240,
-      });
-    });
-
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
-    expect(
-      getMobileStatusText(),
-    ).toBe("รับแล้ว 1 จุด");
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
+      expect(
+        getMobileStatusText(),
+      ).toBe("รับแล้ว 1 จุด");
     },
   );
 
   it(
-    "runs the 1.5-second quiet period and 3-second countdown, then keeps the result until replay",
+    "runs the quiet period and countdown, then keeps the selected task until replay",
     () => {
-    vi.useFakeTimers();
-    const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
-    setSurfaceBounds(surface);
+      vi.useFakeTimers();
+      const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+      const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+      setSurfaceBounds(surface);
 
-    act(() => addTwoTouchContacts(surface));
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(2);
+      act(() => addTwoTouchContacts(surface));
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(2);
 
-    act(() => vi.advanceTimersByTime(1_499));
-    expect(getMobileCountdown()).toBeNull();
+      act(() => vi.advanceTimersByTime(1_499));
+      expect(getMobileCountdown()).toBeNull();
 
-    act(() => vi.advanceTimersByTime(1));
-    expect(
-      getMobileStatusText(),
-    ).toBe("เลือกในอีก");
-    expect(
-      getMobileCountdown()?.textContent,
-    ).toBe("3");
+      act(() => vi.advanceTimersByTime(1));
+      expect(
+        getMobileStatusText(),
+      ).toBe("เลือกในอีก");
+      expect(
+        getMobileCountdown()?.textContent,
+      ).toBe("3");
 
-    act(() => {
-      dispatchPointer(surface, "pointerdown", {
-        pointerId: 3,
-        pointerType: "touch",
-        clientX: 300,
-        clientY: 250,
-        button: 0,
+      act(() => {
+        dispatchPointer(surface, "pointerdown", {
+          pointerId: 3,
+          pointerType: "touch",
+          clientX: 300,
+          clientY: 250,
+          button: 0,
+        });
       });
-    });
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(3);
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(3);
 
-    act(() => vi.advanceTimersByTime(3_000));
+      act(() => vi.advanceTimersByTime(3_000));
 
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(3);
-    expect(container.querySelectorAll(".finger-picker-marker.is-selected")).toHaveLength(1);
-    expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeTruthy();
-    expect(container.querySelector(".finger-picker-desktop-replay")).toBeTruthy();
-    expect(container.querySelector(".finger-picker-mobile-replay")).toBeTruthy();
-    const mobileTaskPanel = container.querySelector(".finger-picker-task-panel--mobile");
-    const desktopTaskPanel = container.querySelector(".finger-picker-task-panel--desktop");
-    const taskCopy = container.querySelector(".finger-picker-task-copy")?.textContent?.trim() ?? "";
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(3);
+      expect(container.querySelectorAll(".finger-picker-marker.is-selected")).toHaveLength(1);
+      expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeTruthy();
+      expect(container.querySelector(".finger-picker-desktop-replay")).toBeTruthy();
+      expect(container.querySelector(".finger-picker-mobile-replay")).toBeTruthy();
+      const mobileTaskPanel = container.querySelector(".finger-picker-task-panel--mobile");
+      const desktopTaskPanel = container.querySelector(".finger-picker-task-panel--desktop");
+      const taskCopy = container.querySelector(".finger-picker-task-copy")?.textContent?.trim() ?? "";
 
-    expect(mobileTaskPanel?.querySelector("button")).toBeNull();
-    expect(desktopTaskPanel?.querySelector("button")).toBeNull();
-    expect(taskCopy.length).toBeGreaterThan(0);
+      expect(mobileTaskPanel?.querySelector("button")).toBeNull();
+      expect(desktopTaskPanel?.querySelector("button")).toBeNull();
+      expect(taskCopy.length).toBeGreaterThan(0);
 
-    const desktopReplay = container.querySelector(
-      ".finger-picker-desktop-replay",
-    ) as HTMLButtonElement;
+      const desktopReplay = container.querySelector(
+        ".finger-picker-desktop-replay",
+      ) as HTMLButtonElement;
 
-    act(() => {
-      fireEvent.click(desktopReplay);
-    });
+      act(() => {
+        fireEvent.click(desktopReplay);
+      });
 
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(0);
-    expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeNull();
-    expect(
-      getMobileStatusText(),
-    ).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(0);
+      expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeNull();
+      expect(
+        getMobileStatusText(),
+      ).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
     },
   );
 
@@ -248,80 +246,80 @@ describe("FingerPickerPage", () => {
   });
 
   it(
-    "keeps the countdown running after a finger lifts and refuses a result with fewer than two active contacts",
+    "keeps countdown active after a lift and waits when fewer than two contacts remain",
     () => {
-    vi.useFakeTimers();
-    const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
-    setSurfaceBounds(surface);
+      vi.useFakeTimers();
+      const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+      const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+      setSurfaceBounds(surface);
 
-    act(() => addTwoTouchContacts(surface));
-    act(() => vi.advanceTimersByTime(1_500));
-    expect(getMobileCountdown()).toBeTruthy();
+      act(() => addTwoTouchContacts(surface));
+      act(() => vi.advanceTimersByTime(1_500));
+      expect(getMobileCountdown()).toBeTruthy();
 
-    act(() => {
-      dispatchPointer(window, "pointerup", {
-        pointerId: 1,
-        pointerType: "touch",
-        clientX: 200,
-        clientY: 200,
+      act(() => {
+        dispatchPointer(window, "pointerup", {
+          pointerId: 1,
+          pointerType: "touch",
+          clientX: 200,
+          clientY: 200,
+        });
       });
-    });
 
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
-    expect(getMobileCountdown()).toBeTruthy();
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
+      expect(getMobileCountdown()).toBeTruthy();
 
-    act(() => vi.advanceTimersByTime(3_000));
+      act(() => vi.advanceTimersByTime(3_000));
 
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
-    expect(container.querySelector(".finger-picker-marker.is-selected")).toBeNull();
-    expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeNull();
-    expect(container.querySelector(".finger-picker-notice")?.textContent).toBe(
-      "ยังไม่พอสุ่ม · วางนิ้วเพิ่มอีก",
-    );
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
+      expect(container.querySelector(".finger-picker-marker.is-selected")).toBeNull();
+      expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeNull();
+      expect(container.querySelector(".finger-picker-notice")?.textContent).toBe(
+        "ยังไม่พอสุ่ม · วางนิ้วเพิ่มอีก",
+      );
     },
   );
 
   it(
     "adds desktop mouse markers on empty space and removes the nearest marker within 32 CSS pixels",
     () => {
-    const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
-    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
-    setSurfaceBounds(surface);
+      const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+      const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+      setSurfaceBounds(surface);
 
-    act(() => {
-      dispatchPointer(surface, "pointerdown", {
-        pointerId: 1,
-        pointerType: "mouse",
-        clientX: 200,
-        clientY: 200,
-        button: 0,
+      act(() => {
+        dispatchPointer(surface, "pointerdown", {
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 200,
+          clientY: 200,
+          button: 0,
+        });
+        dispatchPointer(surface, "pointerdown", {
+          pointerId: 2,
+          pointerType: "mouse",
+          clientX: 400,
+          clientY: 350,
+          button: 0,
+        });
       });
-      dispatchPointer(surface, "pointerdown", {
-        pointerId: 2,
-        pointerType: "mouse",
-        clientX: 400,
-        clientY: 350,
-        button: 0,
+
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(2);
+
+      act(() => {
+        dispatchPointer(surface, "pointerdown", {
+          pointerId: 3,
+          pointerType: "mouse",
+          clientX: 210,
+          clientY: 200,
+          button: 0,
+        });
       });
-    });
 
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(2);
-
-    act(() => {
-      dispatchPointer(surface, "pointerdown", {
-        pointerId: 3,
-        pointerType: "mouse",
-        clientX: 210,
-        clientY: 200,
-        button: 0,
-      });
-    });
-
-    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
-    expect(
-      getDesktopStatusText(),
-    ).toBe("รับแล้ว 1 จุด");
+      expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
+      expect(
+        getDesktopStatusText(),
+      ).toBe("รับแล้ว 1 จุด");
     },
   );
 
