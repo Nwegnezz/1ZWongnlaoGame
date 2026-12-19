@@ -5,8 +5,8 @@ export type AppRoute =
   | { page: "game"; gameId: GameId };
 
 export function parseRoute(pathname: string): AppRoute {
-  const match = pathname.match(/^\/games\/(kings-cup|spin-wheel)\/?$/);
-  if (match?.[1] === "kings-cup" || match?.[1] === "spin-wheel") {
+  const match = pathname.match(/^\/games\/(kings-cup|spin-wheel|finger-picker)\/?$/);
+  if (match?.[1] === "kings-cup" || match?.[1] === "spin-wheel" || match?.[1] === "finger-picker") {
     return { page: "game", gameId: match[1] };
   }
   return { page: "home" };
