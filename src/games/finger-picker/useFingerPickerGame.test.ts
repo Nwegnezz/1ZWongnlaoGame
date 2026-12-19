@@ -79,6 +79,61 @@ describe("useFingerPickerGame timers and lifecycle", () => {
     expect(result.current.state.stage).toBe("result");
   });
 
+  it("locks the eligible pool before accepting an event after a delayed deadline callback", () => {
+    vi.useFakeTimers();
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    vi.spyOn(Math, "random").mockReturnValue(0.999999);
+
+    const { result } = renderHook(() => useFingerPickerGame());
+    act(() => addTwoContacts(result.current.addContact));
+
+    now = 1_500;
+    act(() => vi.advanceTimersByTime(1_500));
+    expect(result.current.state.stage).toBe("countdown");
+
+    now = 4_501;
+    act(() => {
+      result.current.addContact({
+        id: "late-joiner",
+        x: 0.5,
+        y: 0.25,
+        source: "touch",
+      });
+    });
+
+    expect(result.current.state.stage).toBe("result");
+    expect(result.current.state.contacts.map((contact) => contact.id)).toEqual([
+      "touch-1",
+      "touch-2",
+    ]);
+    expect(result.current.state.winnerId).toBe("touch-2");
+  });
+
+  it("does not let a lift processed after the deadline remove an eligible contact", () => {
+    vi.useFakeTimers();
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    vi.spyOn(Math, "random").mockReturnValue(0);
+
+    const { result } = renderHook(() => useFingerPickerGame());
+    act(() => addTwoContacts(result.current.addContact));
+
+    now = 1_500;
+    act(() => vi.advanceTimersByTime(1_500));
+    expect(result.current.state.stage).toBe("countdown");
+
+    now = 4_501;
+    act(() => result.current.removeContact("touch-1"));
+
+    expect(result.current.state.stage).toBe("result");
+    expect(result.current.state.contacts.map((contact) => contact.id)).toEqual([
+      "touch-1",
+      "touch-2",
+    ]);
+    expect(result.current.state.winnerId).toBe("touch-1");
+  });
+
   it("does not select a winner if fewer than two contacts remain at the deadline", () => {
     vi.useFakeTimers();
     const { result } = renderHook(() => useFingerPickerGame());
