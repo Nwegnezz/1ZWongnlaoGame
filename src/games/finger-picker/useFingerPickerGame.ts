@@ -178,6 +178,7 @@ export function useFingerPickerGame(): FingerPickerGameController {
         return;
       }
 
+      setNotice("");
       publish(next);
 
       if (current.stage === "collecting" && next.stage === "idle") {
