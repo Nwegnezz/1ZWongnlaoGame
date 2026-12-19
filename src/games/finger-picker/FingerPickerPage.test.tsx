@@ -164,10 +164,12 @@ describe("FingerPickerPage", () => {
     expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(3);
     expect(container.querySelectorAll(".finger-picker-marker.is-selected")).toHaveLength(1);
     expect(container.querySelector(".finger-picker-task-panel--desktop")).toBeTruthy();
+    expect(container.querySelector(".finger-picker-desktop-replay")).toBeTruthy();
+    expect(container.querySelector(".finger-picker-task-panel--desktop .finger-picker-replay-button")).toBeNull();
     expect(container.querySelector(".finger-picker-task-copy")?.textContent?.trim().length).toBeGreaterThan(0);
 
     const desktopReplay = container.querySelector(
-      ".finger-picker-task-panel--desktop .finger-picker-replay-button",
+      ".finger-picker-desktop-replay",
     ) as HTMLButtonElement;
 
     act(() => {
