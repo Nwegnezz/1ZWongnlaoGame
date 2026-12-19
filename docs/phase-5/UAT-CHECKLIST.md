@@ -88,7 +88,8 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 - [ ] A task may repeat immediately in consecutive rounds.
 - [ ] Task repeat behavior matches the owner-approved policy.
 - [ ] The selected participant is not excluded from the next round.
-- [ ] Starting another round clears the previous result and permits all participants to join again.
+- [ ] Pressing “เล่นอีกรอบ” clears the previous result, task, and every marker, then returns to the initial waiting state.
+- [ ] Starting another round permits all participants, including the previous winner, to join again.
 - [ ] Contacts from a completed round do not remain active in the next round without the approved re-entry behavior.
 
 ### E. Desktop virtual markers
