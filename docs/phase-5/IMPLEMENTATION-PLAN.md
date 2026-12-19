@@ -235,7 +235,8 @@ The following Phase 5 source has been added on the active implementation branch:
 - Exact 30-task bank copied from the owner-approved Product Requirements.
 - Pointer coordinate adapter, 32 CSS px nearest-marker geometry, and keyboard marker positioning.
 - Timer/lifecycle hook with visibility cancellation and cleanup.
-- Mobile/Desktop Finger Picker page, independent touch contacts, mouse virtual markers, keyboard add/remove controls, selected-marker result, Task Panel, and separate replay action.
+- Pointer Events and multi-touch capability detection, with a clear unsupported-input message and no false Touch Marker acceptance when a coarse-pointer device reports fewer than two touch points.
+- Mobile/Desktop Finger Picker page, independent touch contacts, mouse virtual markers, keyboard add/remove controls, selected-marker result, accessible Task live region, and separate replay action.
 - Home registry, route, bespoke SVG cover, and shared inline SVG icon integration.
 - Model, pointer geometry, timer hook, page-level, Home integration, Hero three-game regression, and Playwright E2E tests with always-attached browser diagnostics.
 
