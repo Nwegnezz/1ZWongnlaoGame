@@ -76,7 +76,9 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     expect(within(hero).getAllByRole("button")).toHaveLength(games.length);
     expect(hero.querySelector(".hero-game-overlay")?.getAttribute("aria-hidden")).toBe("true");
-    expect(screen.queryByRole("button", { name: /หยุดการเลื่อนการ์ดเกม|เล่นการเลื่อนการ์ดเกม/ })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /หยุดการเลื่อนการ์ดเกม|เล่นการเลื่อนการ์ดเกม/ }),
+    ).toBeNull();
     const heroCopy = document.querySelector(".hero-copy") as HTMLElement;
     expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
     expect(within(heroCopy).getByText(games[0].description)).toBeTruthy();
