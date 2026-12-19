@@ -517,6 +517,10 @@
     line-height: 1.45;
   }
 
+  .finger-picker-main {
+    flex: 1;
+  }
+
   .finger-picker-surface-wrap {
     flex: 1;
   }

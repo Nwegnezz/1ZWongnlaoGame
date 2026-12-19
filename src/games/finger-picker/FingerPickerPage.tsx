@@ -269,24 +269,26 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
       return;
     }
 
-    const gap = 16;
-    const horizontalOverlap =
-      panelRect.left < visualMarkerBounds.right + gap &&
-      panelRect.right > visualMarkerBounds.left - gap;
-    const verticalOverlap =
-      panelRect.top < visualMarkerBounds.bottom + gap &&
-      panelRect.bottom > visualMarkerBounds.top - gap;
+    const edgeInset = 16;
+    const minimumGap = 16;
+    const topPanelBottom = surfaceRect.top + edgeInset + panelRect.height;
+    const bottomPanelTop = surfaceRect.bottom - edgeInset - panelRect.height;
+    const spaceAbovePanel = visualMarkerBounds.top - topPanelBottom;
+    const spaceBelowPanel = bottomPanelTop - visualMarkerBounds.bottom;
+    const fitsAboveMarker = spaceAbovePanel >= minimumGap;
+    const fitsBelowMarker = spaceBelowPanel >= minimumGap;
 
-    if (!horizontalOverlap || !verticalOverlap) {
-      return;
+    let nextEdge = taskPanelEdge;
+    if (taskPanelEdge === "top" && !fitsAboveMarker && fitsBelowMarker) {
+      nextEdge = "bottom";
+    } else if (taskPanelEdge === "bottom" && !fitsBelowMarker && fitsAboveMarker) {
+      nextEdge = "top";
+    } else if (!fitsAboveMarker && !fitsBelowMarker) {
+      nextEdge = spaceAbovePanel >= spaceBelowPanel ? "top" : "bottom";
     }
 
-    const spaceAbove = visualMarkerBounds.top - surfaceRect.top;
-    const spaceBelow = surfaceRect.bottom - visualMarkerBounds.bottom;
-    const betterEdge = spaceAbove >= spaceBelow ? "top" : "bottom";
-
-    if (betterEdge !== taskPanelEdge) {
-      setTaskPanelEdge(betterEdge);
+    if (nextEdge !== taskPanelEdge) {
+      setTaskPanelEdge(nextEdge);
     }
   }, [isResult, taskPanelEdge, winner]);
 
