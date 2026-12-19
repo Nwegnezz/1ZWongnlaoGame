@@ -7,6 +7,12 @@
   flex: none;
 }
 
+.finger-picker-topbar .game-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .finger-picker-content {
   display: grid;
   width: min(1320px, 100%);
