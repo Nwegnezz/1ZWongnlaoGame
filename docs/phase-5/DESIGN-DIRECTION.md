@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker Design Direction
 
-**Status:** Owner-approved planning direction; detailed screen design and task content require owner review before implementation.  
+**Status:** Owner-approved planning direction and detailed UX/UI proposal (approved 2026-12-19); implementation remains subject to the independent baseline automated-check gate.  
 **Planning branch:** feature/phase-5-finger-picker-planning  
 **Related documents:** PRODUCT-REQUIREMENTS.md and TECHNICAL-SPECIFICATION.md
 
@@ -156,21 +156,21 @@ Review every Finger Picker screen, state, marker, control, and cover against the
 
 Reject the design if it introduces generic gradients, gratuitous glassmorphism, stock art, decorative metrics, repeated card/pill patterns, random 3D objects, or motion that delays play.
 
-## 10. Remaining design review items
+## 10. Detailed design review — approved 2026-12-19
 
-Gameplay behavior is owner-approved for the 30 task bank, uniform task selection with replacement, “เล่นอีกรอบ” reset behavior, Desktop 32 CSS px nearest-marker removal, and keyboard/assistive-technology marker add/remove actions.
+The Owner approved `DETAILED-UX-UI-PROPOSAL.md` on 2026-12-19. Approval covers:
 
-The implementation proposal must still show and review:
+- Active and selected Marker geometry and status treatment.
+- Mobile Waiting / Collecting / Countdown / Result composition, including Task Panel placement.
+- Desktop Play Surface + Side Rail and keyboard-accessible add/remove controls.
+- Keyboard-created virtual Marker placement.
+- Finger Picker Home cover and game-shell icon direction for both Hero and Game Cards.
+- Proposed Thai microcopy and Task typography.
 
-- Exact touch-marker and selected-marker geometry.
-- Placement of the keyboard-accessible “เพิ่ม Marker” control and per-marker removal list.
-- Result/task composition and final Thai microcopy.
-- The new Finger Picker cover artwork as it renders in both the Hero carousel and separate Game Cards section, using the selected Phase 4 Home architecture.
-
-These are detailed UX/UI review items and must pass the Anti-AI Design Audit before code changes begin. The Phase 4 Hero carousel is not part of the current planning branch and must not be assumed.
+This resolves the detailed UX/UI owner-review items. It does not waive the post-implementation Anti-AI Design Audit or device UAT. The Phase 4 Hero carousel is not part of the planning branch; use only the separately selected and re-inspected Home implementation baseline and preserve its existing behavior.
 
 ## 11. Design approval gate
 
-This document defines the design direction, not final UI approval. The owner has approved the 30-task content, core interaction decisions, and selected Phase 4 Home baseline with the Desktop Hero scroll issue carried forward as an OPEN / DEFERRED limitation. The owner must still review the detailed Finger Picker screen proposal, marker geometry, new Home cover artwork, keyboard-control presentation, and final Thai microcopy before implementation begins. A screenshot/design review alone does not replace physical iPhone and Desktop UAT.
+The detailed UX/UI direction is Owner Approved on 2026-12-19. Before implementation branch creation, verify the independent baseline automated checks recorded in `IMPLEMENTATION-PLAN.md`. During development, every screen/component must still pass the rendered Design System and Anti-AI Design Audit, followed by physical iPhone and Desktop UAT.
 
-No production code, global Design System token, existing game screen, existing route, or Phase 4 carousel behavior may be changed under this planning document alone.
+No global Design System token, existing game screen, existing route, or Phase 4 carousel behavior may be changed outside the approved Phase 5 scope. This document does not authorize merge, release, or deployment.
