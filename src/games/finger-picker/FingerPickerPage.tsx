@@ -46,11 +46,7 @@ type ReplayButtonProps = {
 
 function ReplayButton({ className, onClick }: ReplayButtonProps) {
   return (
-    <button
-      type="button"
-      className={`finger-picker-replay-button ${className}`}
-      onClick={onClick}
-    >
+    <button type="button" className={`finger-picker-replay-button ${className}`} onClick={onClick}>
       <span>เล่นอีกรอบ</span>
       <Icon name="rotate" size={19} />
     </button>
@@ -77,9 +73,7 @@ function getInstructionCopy(state: ReturnType<typeof useFingerPickerGame>["state
     return "";
   }
 
-  return state.contacts.length > 0
-    ? "เพิ่มอีกอย่างน้อยหนึ่งจุด"
-    : "คนละหนึ่งนิ้ว — ใครถูกเลือก เตรียมรับภารกิจ";
+  return state.contacts.length > 0 ? "เพิ่มอีกอย่างน้อยหนึ่งจุด" : "คนละหนึ่งนิ้ว — ใครถูกเลือก เตรียมรับภารกิจ";
 }
 
 function getMarkerTone(id: string): number {
@@ -110,9 +104,7 @@ function getTouchInputSupportMessage(): string | null {
     return "เบราว์เซอร์นี้ไม่รองรับ Pointer Events ลองอัปเดตก่อนเล่น";
   }
 
-  const maxTouchPoints = Number.isFinite(navigator.maxTouchPoints)
-    ? navigator.maxTouchPoints
-    : 0;
+  const maxTouchPoints = Number.isFinite(navigator.maxTouchPoints) ? navigator.maxTouchPoints : 0;
   const hasTouchInput =
     maxTouchPoints > 0 || (window.matchMedia?.("(pointer: coarse)").matches ?? false);
 
@@ -143,23 +135,20 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   const [taskPanelEdge, setTaskPanelEdge] = useState<"top" | "bottom">("top");
 
   const winner = state.winnerId
-    ? state.contacts.find((contact) => contact.id === state.winnerId) ?? null
+    ? (state.contacts.find((contact) => contact.id === state.winnerId) ?? null)
     : null;
   const task = state.taskIndex === null ? null : getFingerPickerTask(state.taskIndex);
   const statusCopy = getStatusCopy(state);
   const isResult = state.stage === "result";
   const inputSupportMessage = getTouchInputSupportMessage();
 
-  const registerMarkerElement = useCallback(
-    (id: string, node: HTMLSpanElement | null) => {
-      if (node) {
-        markerElementsRef.current.set(id, node);
-      } else {
-        markerElementsRef.current.delete(id);
-      }
-    },
-    [],
-  );
+  const registerMarkerElement = useCallback((id: string, node: HTMLSpanElement | null) => {
+    if (node) {
+      markerElementsRef.current.set(id, node);
+    } else {
+      markerElementsRef.current.delete(id);
+    }
+  }, []);
 
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -357,12 +346,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
       aria-labelledby="finger-picker-page-title"
     >
       <header className="game-topbar finger-picker-topbar">
-        <button
-          type="button"
-          className="back-button"
-          onClick={onBack}
-          aria-label="กลับหน้าแรก"
-        >
+        <button type="button" className="back-button" onClick={onBack} aria-label="กลับหน้าแรก">
           <Icon name="arrow-left" size={20} />
           <span>หน้าแรก</span>
         </button>
@@ -452,7 +436,9 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                         : "",
                       dimmed ? "is-dimmed" : "",
                       `is-source-${contact.source}`,
-                    ].filter(Boolean).join(" ")}
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
                     style={{
                       left: `${contact.x * 100}%`,
                       top: `${contact.y * 100}%`,
@@ -487,10 +473,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
             </div>
           </div>
           {isResult && task && (
-            <ReplayButton
-              className="finger-picker-mobile-replay"
-              onClick={handleNextRound}
-            />
+            <ReplayButton className="finger-picker-mobile-replay" onClick={handleNextRound} />
           )}
         </section>
 
@@ -542,10 +525,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                 className="finger-picker-task-panel--desktop"
                 task={task}
               />
-              <ReplayButton
-                className="finger-picker-desktop-replay"
-                onClick={handleNextRound}
-              />
+              <ReplayButton className="finger-picker-desktop-replay" onClick={handleNextRound} />
             </>
           ) : (
             <section
@@ -564,14 +544,9 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
                 <Icon name="plus" size={18} />
                 <span>เพิ่ม Marker</span>
               </button>
-              <p className="finger-picker-mouse-hint">
-                คลิกพื้นที่ว่างเพื่อเพิ่มจุด · คลิกใกล้จุดเพื่อลบ
-              </p>
+              <p className="finger-picker-mouse-hint">คลิกพื้นที่ว่างเพื่อเพิ่มจุด · คลิกใกล้จุดเพื่อลบ</p>
               {state.contacts.length > 0 && (
-                <ul
-                  className="finger-picker-marker-list"
-                  aria-label="รายการ Marker ที่กำลังใช้งาน"
-                >
+                <ul className="finger-picker-marker-list" aria-label="รายการ Marker ที่กำลังใช้งาน">
                   {state.contacts.map((contact, index) => (
                     <li key={contact.id}>
                       <span>Marker {index + 1}</span>
