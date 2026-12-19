@@ -60,16 +60,16 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
 
   page.on("console", (message) => {
     if (message.type() === "error" || message.type() === "warning") {
-      diagnostics.push(\`console.\${message.type()}: \${message.text()}\`);
+      diagnostics.push(`console.${message.type()}: ${message.text()}`);
     }
   });
-  page.on("pageerror", (error) => diagnostics.push(\`pageerror: \${error.message}\`));
+  page.on("pageerror", (error) => diagnostics.push(`pageerror: ${error.message}`));
   page.on("requestfailed", (request) => {
-    diagnostics.push(\`requestfailed: \${request.method()} \${new URL(request.url()).origin}\`);
+    diagnostics.push(`requestfailed: ${request.method()} ${new URL(request.url()).origin}`);
   });
   page.on("response", (response) => {
     if (response.status() >= 400) {
-      diagnostics.push(\`http.\${response.status()}: \${new URL(response.url()).origin}\`);
+      diagnostics.push(`http.${response.status()}: ${new URL(response.url()).origin}`);
     }
   });
 
@@ -148,7 +148,7 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
     contentType: "application/json",
   });
 
-  expect(diagnostics, \`Unexpected browser diagnostics:\\n\${diagnostics.join("\\n")}\`).toEqual([]);
+  expect(diagnostics, `Unexpected browser diagnostics:\n${diagnostics.join("\n")}`).toEqual([]);
 });
 
 test("game shell stays within both supported desktop viewports", async ({ page }) => {

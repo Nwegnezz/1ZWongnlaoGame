@@ -1,10 +1,10 @@
 # Phase 5 — Finger Picker Design Audit
 
 **Status:** Evidence audit in progress. The Chromium visual review below is limited to the attached Playwright screenshots and measured layout evidence. It is not physical-device UAT or final Owner acceptance.
-**Implementation branch:** \`feature/phase-5-finger-picker-implementation\`
-**Reviewed baseline:** \`de07507b0a489d93ea715c9e664503fadd42764d\` (2026-12-19)
-**Owner-approved design source:** \`DESIGN-DIRECTION.md\` and \`DETAILED-UX-UI-PROPOSAL.md\`
-**System references:** \`docs/design/MASTER-DESIGN-RULES.md\`, \`DESIGN-SYSTEM.md\`, and \`ANTI-AI-DESIGN-GUIDELINES.md\`
+**Implementation branch:** `feature/phase-5-finger-picker-implementation`
+**Reviewed baseline:** `de07507b0a489d93ea715c9e664503fadd42764d` (2026-12-19)
+**Owner-approved design source:** `DESIGN-DIRECTION.md` and `DETAILED-UX-UI-PROPOSAL.md`
+**System references:** `docs/design/MASTER-DESIGN-RULES.md`, `DESIGN-SYSTEM.md`, and `ANTI-AI-DESIGN-GUIDELINES.md`
 
 ## 1. Audit scope and evidence boundary
 
@@ -22,12 +22,12 @@ The prior Playwright E2E artifact tests Chromium at Mobile 390×664 (DPR 3) and 
 
 | Screen/state | Evidence | Review result | Notes |
 |---|---|---|---|
-| Mobile Waiting | \`finger-picker-chromium-mobile-waiting.png\` and layout JSON from [E2E Run #1](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367978) | **PASS — Chromium visual review** | Instruction is visible; surface remains visually quiet; no unnecessary start control. |
-| Mobile Collecting | \`finger-picker-chromium-mobile-collecting.png\` | **PASS — Chromium visual review** | Two real-position test contacts are visible; status reports the active-contact count. |
-| Mobile Countdown | \`finger-picker-chromium-mobile-countdown.png\` | **PASS — Chromium visual review** | Countdown is separated in the status band and does not cover contact markers. |
-| Mobile Result | \`finger-picker-chromium-mobile-result.png\`, upper/lower result screenshots and geometry JSON | **PASS — Chromium visual review** | Selected marker has double ring, diamond center and selected label; full Paper Task Panel is measured opposite the selected marker. |
+| Mobile Waiting | `finger-picker-chromium-mobile-waiting.png` and layout JSON from [E2E Run #1](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367978) | **PASS — Chromium visual review** | Instruction is visible; surface remains visually quiet; no unnecessary start control. |
+| Mobile Collecting | `finger-picker-chromium-mobile-collecting.png` | **PASS — Chromium visual review** | Two real-position test contacts are visible; status reports the active-contact count. |
+| Mobile Countdown | `finger-picker-chromium-mobile-countdown.png` | **PASS — Chromium visual review** | Countdown is separated in the status band and does not cover contact markers. |
+| Mobile Result | `finger-picker-chromium-mobile-result.png`, upper/lower result screenshots and geometry JSON | **PASS — Chromium visual review** | Selected marker has double ring, diamond center and selected label; full Paper Task Panel is measured opposite the selected marker. |
 | Desktop Waiting / Collecting / Countdown | Desktop screenshots and layout JSON from Run #1 | **PASS — Chromium visual review** | Touch-table surface remains dominant; Side Rail holds status/instructions and keyboard controls. |
-| Desktop Result | \`finger-picker-chromium-desktop-result.png\` and layout JSON | **PASS — Chromium visual review** | Play Surface + Side Rail composition is retained; Task Panel and Replay action occupy the rail. |
+| Desktop Result | `finger-picker-chromium-desktop-result.png` and layout JSON | **PASS — Chromium visual review** | Play Surface + Side Rail composition is retained; Task Panel and Replay action occupy the rail. |
 
 ### Measured layout evidence from the prior artifact
 

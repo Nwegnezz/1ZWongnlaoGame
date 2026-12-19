@@ -149,8 +149,8 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 
 | Workflow | Run | Commit | Result | Scope |
 |---|---|---|---|---|
-| Mandatory Automated Quality Checks | [#57](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367961) | \`de07507b0a489d93ea715c9e664503fadd42764d\` | PASS | TypeScript, Biome lint, Biome format, unit tests, production build, PWA verification |
-| Optional Playwright E2E | [#1](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367978) | \`de07507b0a489d93ea715c9e664503fadd42764d\` | PASS | 19 passed, 3 expected project-specific skips, 0 failures, 0 flaky |
+| Mandatory Automated Quality Checks | [#57](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367961) | `de07507b0a489d93ea715c9e664503fadd42764d` | PASS | TypeScript, Biome lint, Biome format, unit tests, production build, PWA verification |
+| Optional Playwright E2E | [#1](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50455367978) | `de07507b0a489d93ea715c9e664503fadd42764d` | PASS | 19 passed, 3 expected project-specific skips, 0 failures, 0 flaky |
 
 This baseline predates the Home Hero/Game Card rendered screenshots and browser-level Keyboard Enter/Space evidence added in this revision. **Rerun both workflows on the new commit.** Do not treat the earlier PASS as validation of the new tests. Playwright remains optional and non-gating.
 
