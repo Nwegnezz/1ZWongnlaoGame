@@ -78,9 +78,9 @@ The exact copy is proposed and should be proofread in the final screen review. K
 ### Result state
 
 - Keep the selected marker's location visible and distinguish it with both a strong outline/shape treatment and a clear selected-state label.
-- Present the app-supplied task in a readable, high-contrast area associated with the selected marker.
-- Do not depend on a sound, vibration, color, or animation alone to communicate the result.
-- Proposed continuation: one prominent, accessible **“เล่นอีกรอบ”** action returns to collection. This is a design proposal, not an owner-approved final control.
+- Present the selected app-supplied task in a readable, high-contrast area associated with the selected marker.
+- Do not depend on sound, vibration, color, or animation alone to communicate the result.
+- Show one prominent, accessible **“เล่นอีกรอบ”** control. Activating it clears the previous selection, every active marker, and the task, then returns to the initial waiting state.
 - The previous winner is allowed to participate in the next round.
 
 ## 5. Interaction direction
@@ -96,10 +96,12 @@ The exact copy is proposed and should be proofread in the final screen review. K
 ### Desktop mouse
 
 - A click on an empty part of the play surface adds one virtual marker.
-- A second click near a marker removes it.
+- A click within **32 CSS px** of one or more marker centers removes the nearest marker; otherwise it adds a marker.
+- The distance is measured in CSS pixels from marker center to click point.
 - The virtual marker remains until removed or the result locks.
 - Use the same 1.5-second quiet period and automatic 3-second countdown as Mobile.
-- The exact marker-removal tolerance and keyboard alternative remain open design decisions; validate both before implementation.
+- Keyboard and assistive-technology users can add a marker with the accessible **“เพิ่ม Marker”** action and remove each point using its own **“ลบ Marker [ลำดับ]”** action in the accessible marker list.
+- Neither keyboard action starts the random selection. There is no manual start/randomize control.
 
 ## 6. Motion and feedback
 
@@ -119,17 +121,19 @@ The exact copy is proposed and should be proofread in the final screen review. K
 - Provide a keyboard/assistive-technology path for Desktop virtual markers before calling the experience accessible.
 - Test Thai vowels, tone marks, task wrapping, and text sizing at iPhone 17 Pro Max and Desktop target viewports.
 
-## 8. Finger Picker game cover
+## 8. Finger Picker game icon for the current Home screen
 
-Create bespoke original artwork for the Home card and Hero presentation:
+The current planning branch's `HomePage` renders game cards from the `games` registry and displays each game's shared `Icon` component. It does not contain a Hero carousel or a separate `GameCoverArtwork` component.
 
-- Use a distinctive composition based on several touch points converging around a single selected point.
-- The illustration should communicate "many fingers, one selected" at small sizes without requiring detailed hand anatomy.
-- Build from controlled inline SVG/CSS geometry and existing 1Z tokens.
+For this branch:
+
+- Add a bespoke inline SVG icon for Finger Picker through the existing `src/components/Icon.tsx` system.
+- Use a distinctive composition based on multiple contact points converging around one selected point.
+- Build from controlled SVG geometry and existing 1Z tokens.
 - Avoid stock hand photos, generic fingerprint stock icons, gradients, glow, glass panels, or generic roulette/casino tropes.
-- Keep the silhouette and composition distinct from both the rectangular King's Cup card and circular Spin Wheel cover.
+- Keep the symbol legible at the current Home game-card icon size and clearly distinct from the crown and rotate symbols already used by King's Cup and Spin Wheel.
 
-The artwork must remain decorative; the game name and accessible label carry the game's identity.
+Do not assume or create a Hero carousel/cover integration on this branch. If implementation later targets a different accepted Home branch, inspect its actual Design Direction, Technical Specification, and source before changing the Home artwork strategy.
 
 ## 9. Anti-AI Design Audit — required before delivery
 
@@ -144,17 +148,18 @@ Review every Finger Picker screen, state, marker, control, and cover against the
 
 Reject the design if it introduces generic gradients, gratuitous glassmorphism, stock art, decorative metrics, repeated card/pill patterns, random 3D objects, or motion that delays play.
 
-## 10. Open design decisions
+## 10. Remaining design review items
 
-These remain proposals and must be settled before implementation:
+Gameplay behavior is owner-approved for the 30 task bank, uniform task selection with replacement, “เล่นอีกรอบ” reset behavior, Desktop 32 CSS px nearest-marker removal, and keyboard/assistive-technology marker add/remove actions.
 
-- Exact task presentation layout and selected-marker-to-task relationship.
-- Exact result-to-next-round interaction and copy.
-- Desktop marker-removal proximity threshold.
-- Keyboard/assistive-technology method for adding and removing virtual markers.
-- Final Thai microcopy and the full set of visual states.
+The implementation proposal must still show and review:
 
-The task bank and task selection/repeat policy are product-content decisions tracked in PRODUCT-REQUIREMENTS.md, not visual decisions to invent during styling.
+- Exact touch-marker and selected-marker geometry.
+- Placement of the keyboard-accessible “เพิ่ม Marker” control and per-marker removal list.
+- Result/task composition and final Thai microcopy.
+- The current Home game-card icon treatment on the actual approved implementation base.
+
+These are detailed UX/UI review items and must pass the Anti-AI Design Audit before code changes begin. The Phase 4 Hero carousel is not part of the current planning branch and must not be assumed.
 
 ## 11. Design approval gate
 
