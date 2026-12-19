@@ -256,8 +256,12 @@ test("Finger Picker selects a result and replays on desktop and mobile", async (
     expect(surfaceBounds).not.toBeNull();
     expect(taskBounds!.x).toBeGreaterThanOrEqual(surfaceBounds!.x);
     expect(taskBounds!.y).toBeGreaterThanOrEqual(surfaceBounds!.y);
-    expect(taskBounds!.x + taskBounds!.width).toBeLessThanOrEqual(surfaceBounds!.x + surfaceBounds!.width);
-    expect(taskBounds!.y + taskBounds!.height).toBeLessThanOrEqual(surfaceBounds!.y + surfaceBounds!.height);
+    expect(taskBounds!.x + taskBounds!.width).toBeLessThanOrEqual(
+      surfaceBounds!.x + surfaceBounds!.width,
+    );
+    expect(taskBounds!.y + taskBounds!.height).toBeLessThanOrEqual(
+      surfaceBounds!.y + surfaceBounds!.height,
+    );
   }
 
   const mobileReplay = page.locator(".finger-picker-mobile-replay");
