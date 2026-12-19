@@ -7,6 +7,10 @@ describe("Finger Picker approved task bank", () => {
     expect(FINGER_PICKER_TASKS.every((task) => task.trim().length > 0)).toBe(true);
   });
 
+  it("preserves the exact owner-approved wording for task 11", () => {
+    expect(FINGER_PICKER_TASKS[10]).toBe("เลือกคนที่มาถึงวงเป็นคนสุดท้าย แล้วชนแก้วต้อนรับ");
+  });
+
   it("returns valid task text and rejects an out-of-range index", () => {
     expect(getFingerPickerTask(0)).toBe(FINGER_PICKER_TASKS[0]);
     expect(getFingerPickerTask(29)).toBe(FINGER_PICKER_TASKS[29]);

@@ -209,6 +209,58 @@ async function expectMarkersInsidePlaySurface(page: Page): Promise<void> {
   }
 }
 
+async function expectResultTaskPanelGeometry(
+  page: Page,
+  requireSurfaceContainment: boolean,
+): Promise<void> {
+  const taskPanel = page.locator(".finger-picker-task-panel:visible");
+  const taskBounds = await taskPanel.boundingBox();
+  const viewport = page.viewportSize();
+  const surfaceBounds = requireSurfaceContainment
+    ? await page.locator(".finger-picker-surface").boundingBox()
+    : null;
+  const selectedMarker = await page
+    .locator(".finger-picker-marker.is-selected")
+    .evaluate((element) => {
+      const marker = element.getBoundingClientRect();
+      const label = element.querySelector(".finger-picker-marker-label")?.getBoundingClientRect();
+
+      return {
+        left: Math.min(marker.left, label?.left ?? marker.left),
+        top: Math.min(marker.top, label?.top ?? marker.top),
+        right: Math.max(marker.right, label?.right ?? marker.right),
+        bottom: Math.max(marker.bottom, label?.bottom ?? marker.bottom),
+      };
+    });
+
+  expect(taskBounds).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  expect(taskBounds!.x).toBeGreaterThanOrEqual(0);
+  expect(taskBounds!.y).toBeGreaterThanOrEqual(0);
+  expect(taskBounds!.x + taskBounds!.width).toBeLessThanOrEqual(viewport!.width + 1);
+  expect(taskBounds!.y + taskBounds!.height).toBeLessThanOrEqual(viewport!.height + 1);
+
+  const taskRight = taskBounds!.x + taskBounds!.width;
+  const taskBottom = taskBounds!.y + taskBounds!.height;
+  const minimumGap = 16;
+  const separatedHorizontally =
+    taskRight <= selectedMarker.left - minimumGap ||
+    taskBounds!.x >= selectedMarker.right + minimumGap;
+  const separatedVertically =
+    taskBottom <= selectedMarker.top - minimumGap ||
+    taskBounds!.y >= selectedMarker.bottom + minimumGap;
+
+  expect(separatedHorizontally || separatedVertically).toBe(true);
+
+  if (requireSurfaceContainment) {
+    expect(surfaceBounds).not.toBeNull();
+    expect(taskBounds!.x).toBeGreaterThanOrEqual(surfaceBounds!.x);
+    expect(taskBounds!.y).toBeGreaterThanOrEqual(surfaceBounds!.y);
+    expect(taskRight).toBeLessThanOrEqual(surfaceBounds!.x + surfaceBounds!.width);
+    expect(taskBottom).toBeLessThanOrEqual(surfaceBounds!.y + surfaceBounds!.height);
+  }
+}
+
 test("Finger Picker selects a result and replays on desktop and mobile", async ({
   page,
 }, testInfo) => {
@@ -248,21 +300,7 @@ test("Finger Picker selects a result and replays on desktop and mobile", async (
   await expect(visibleTaskPanel).toHaveCount(1);
   await expect(visibleTaskPanel.locator(".finger-picker-task-copy")).toHaveText(/\S+/);
 
-  if (testInfo.project.name === "chromium-mobile") {
-    const taskBounds = await visibleTaskPanel.boundingBox();
-    const surfaceBounds = await page.locator(".finger-picker-surface").boundingBox();
-
-    expect(taskBounds).not.toBeNull();
-    expect(surfaceBounds).not.toBeNull();
-    expect(taskBounds!.x).toBeGreaterThanOrEqual(surfaceBounds!.x);
-    expect(taskBounds!.y).toBeGreaterThanOrEqual(surfaceBounds!.y);
-    expect(taskBounds!.x + taskBounds!.width).toBeLessThanOrEqual(
-      surfaceBounds!.x + surfaceBounds!.width,
-    );
-    expect(taskBounds!.y + taskBounds!.height).toBeLessThanOrEqual(
-      surfaceBounds!.y + surfaceBounds!.height,
-    );
-  }
+  await expectResultTaskPanelGeometry(page, testInfo.project.name === "chromium-mobile");
 
   const mobileReplay = page.locator(".finger-picker-mobile-replay");
   const desktopReplay = page.locator(".finger-picker-desktop-replay");
