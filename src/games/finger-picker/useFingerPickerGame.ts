@@ -64,7 +64,6 @@ export function useFingerPickerGame(): FingerPickerGameController {
     return timerTokenRef.current;
   }, [clearQuietTimer, clearCountdownTimer]);
 
-
   const scheduleCountdown = useCallback(
     (deadline: number, token: number) => {
       clearCountdownTimer();
@@ -166,11 +165,7 @@ export function useFingerPickerGame(): FingerPickerGameController {
         now >= current.countdownDeadline
       ) {
         invalidateTimers();
-        current = resolveFingerPickerCountdown(
-          current,
-          now,
-          FINGER_PICKER_TASKS.length,
-        );
+        current = resolveFingerPickerCountdown(current, now, FINGER_PICKER_TASKS.length);
         publish(current);
 
         if (current.stage === "idle") {
