@@ -75,6 +75,10 @@ export function addFingerContact(
   const contacts = [...state.contacts, nextContact];
 
   if (state.stage === "countdown") {
+    if (state.countdownDeadline !== null && now >= state.countdownDeadline) {
+      return state;
+    }
+
     return { ...state, contacts };
   }
 
@@ -95,8 +99,16 @@ export function moveFingerContact(
   state: FingerPickerState,
   id: string,
   point: Pick<FingerContact, "x" | "y">,
+  now: number,
 ): FingerPickerState {
-  if (state.stage === "result") {
+  assertFiniteTime(now);
+
+  if (
+    state.stage === "result" ||
+    (state.stage === "countdown" &&
+      state.countdownDeadline !== null &&
+      now >= state.countdownDeadline)
+  ) {
     return state;
   }
 
@@ -124,8 +136,16 @@ export function moveFingerContact(
 export function removeFingerContact(
   state: FingerPickerState,
   id: string,
+  now: number,
 ): FingerPickerState {
-  if (state.stage === "result") {
+  assertFiniteTime(now);
+
+  if (
+    state.stage === "result" ||
+    (state.stage === "countdown" &&
+      state.countdownDeadline !== null &&
+      now >= state.countdownDeadline)
+  ) {
     return state;
   }
 
