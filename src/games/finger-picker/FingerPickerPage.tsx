@@ -125,7 +125,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
     startNextRound,
   } = useFingerPickerGame();
 
-  const surfaceRef = useRef<HTMLDivElement>(null);
+  const surfaceRef = useRef<HTMLFieldSetElement>(null);
   const pointerContactIdsRef = useRef(new Map<number, string>());
   const markerElementsRef = useRef(new Map<string, HTMLSpanElement>());
   const nextContactIdRef = useRef(0);
@@ -150,7 +150,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   }, []);
 
   const handlePointerDown = useCallback(
-    (event: ReactPointerEvent<HTMLDivElement>) => {
+    (event: ReactPointerEvent<HTMLFieldSetElement>) => {
       if (isResult || typeof window.PointerEvent === "undefined") {
         return;
       }
