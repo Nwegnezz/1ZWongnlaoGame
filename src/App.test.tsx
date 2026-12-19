@@ -53,17 +53,18 @@ function disableNativeScrollEnd() {
   };
 }
 
-describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
+describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.history.replaceState({}, "", "/");
   });
 
-  it("shows the home headline and both launch games", () => {
+  it("shows the home headline and all three launch games", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: /พร้อมยัง.*วงนี้ใครจะซวย/i })).toBeTruthy();
     expect(getGameLaunchButton("King's Cup")).toBeTruthy();
     expect(getGameLaunchButton("Spin Wheel")).toBeTruthy();
+    expect(getGameLaunchButton("Finger Picker")).toBeTruthy();
   });
 
   it("shows a data-driven Hero card strip and updates game copy with the active card", () => {
@@ -84,7 +85,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(within(heroCopy).getByText(games[0].description)).toBeTruthy();
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 1200 });
+    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 1600 });
     setHeroSlideOffsets(slides, 400);
 
     fireEvent.scroll(strip);
@@ -108,7 +109,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       const slides = Array.from(track.children) as HTMLElement[];
 
       Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-      Object.defineProperty(strip, "scrollWidth", { configurable: true, value: 2400 });
+      Object.defineProperty(strip, "scrollWidth", { configurable: true, value: 3600 });
       Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
       setHeroSlideOffsets(slides, 400);
 
@@ -334,7 +335,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
     fireEvent(strip, new Event("scrollend"));
 
-    expect(strip.scrollLeft).toBe(800);
+    expect(strip.scrollLeft).toBe(1200);
   });
 
   it("preserves the active game when manual scrolling settles at the end of the loop", () => {
@@ -346,16 +347,16 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     const slides = Array.from(track.children) as HTMLElement[];
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 2000 });
+    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 3200 });
     setHeroSlideOffsets(slides, 400);
 
     fireEvent.scroll(strip);
 
-    expect(strip.scrollLeft).toBe(2000);
+    expect(strip.scrollLeft).toBe(3200);
 
     fireEvent(strip, new Event("scrollend"));
 
-    expect(strip.scrollLeft).toBe(1200);
+    expect(strip.scrollLeft).toBe(2000);
   });
 
   it("uses a long, resettable inactivity fallback only when scrollend is unavailable", () => {
@@ -499,7 +500,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
         vi.advanceTimersByTime(5200);
       });
 
-      expect(scrollTo).toHaveBeenCalledWith({ left: 1200, behavior: "smooth" });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 1600, behavior: "smooth" });
     } finally {
       vi.useRealTimers();
     }
@@ -588,6 +589,14 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(wheelArtwork?.querySelector(".game-cover__hub")).toBeTruthy();
     expect(wheelArtwork?.querySelector(".game-cover__pointer")).toBeTruthy();
     expect(playingCard?.querySelector(".game-cover__segment")).toBeNull();
+
+    const fingerPicker = getGameLaunchButton("Finger Picker");
+    const fingerArtwork = fingerPicker.querySelector(".game-card-cover--finger-picker");
+    expect(fingerArtwork).toBeTruthy();
+    expect(fingerArtwork?.getAttribute("aria-hidden")).toBe("true");
+    expect(fingerArtwork?.querySelector(".game-cover__finger-picker-selected")).toBeTruthy();
+    expect(fingerArtwork?.querySelector(".game-cover__finger-picker-diamond")).toBeTruthy();
+    expect(fingerArtwork?.querySelector(".game-cover__segment")).toBeNull();
   });
 
   it("uses shared SVG icons on the home and Spin Wheel setup screens", () => {
@@ -600,6 +609,25 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     expect(backButton.querySelector("svg")).toBeTruthy();
     expect(document.querySelector(".spin-wheel-add-button svg")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "ใส่ตัวเลือกของวงนี้" })).toBeTruthy();
+  });
+
+  it("opens Finger Picker from Home and uses the shared exit confirmation", () => {
+    render(<App />);
+
+    fireEvent.click(getGameLaunchButton("Finger Picker"));
+
+    expect(window.location.pathname).toBe("/games/finger-picker");
+    expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
+    expect(screen.getByText("จิ้มพร้อมกัน แล้วกดค้างไว้")).toBeTruthy();
+    expect(document.querySelector(".finger-picker-surface")).toBeTruthy();
+    expect(document.querySelector(".finger-picker-topbar svg")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "กลับหน้าแรก" }));
+    const dialog = screen.getByRole("alertdialog");
+    expect(dialog).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "อยู่ต่อ" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByRole("heading", { name: /พร้อมยัง.*วงนี้ใครจะซวย/i })).toBeTruthy();
   });
 
   it("opens King's Cup and reveals by interacting with the card itself", () => {
