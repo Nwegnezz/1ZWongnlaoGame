@@ -96,9 +96,9 @@ async function addTwoMouseMarkers(page: Page): Promise<void> {
   await page.mouse.click(bounds.x + bounds.width * 0.72, bounds.y + bounds.height * 0.68);
 }
 
-test("Finger Picker collects contacts, selects a result, and replays on desktop and mobile", async ({
-  page,
-}, testInfo) => {
+test(
+  "Finger Picker selects a result and replays on desktop and mobile",
+  async ({ page }, testInfo) => {
   await openFingerPicker(page);
 
   if (testInfo.project.name === "chromium-mobile") {
@@ -129,11 +129,12 @@ test("Finger Picker collects contacts, selects a result, and replays on desktop 
   await expect(page.locator(".finger-picker-marker")).toHaveCount(0);
   await expect(page.locator(".finger-picker-task-copy:visible")).toHaveCount(0);
   await expect(status).toHaveText("จิ้มพร้อมกัน แล้วกดค้างไว้");
-});
+  },
+);
 
-test("Desktop mouse adds on empty space and removes the nearest marker within 32 CSS px", async ({
-  page,
-}, testInfo) => {
+test(
+  "Desktop mouse adds on empty space and removes the nearest marker within 32 CSS px",
+  async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop", "Desktop virtual-marker behavior.");
 
   await openFingerPicker(page);
@@ -155,11 +156,12 @@ test("Desktop mouse adds on empty space and removes the nearest marker within 32
 
   await page.mouse.click(centerX + 90, centerY + 80);
   await expect(page.locator(".finger-picker-marker")).toHaveCount(1);
-});
+  },
+);
 
-test("Finger Picker game shell remains viewport-bound on both desktop sizes", async ({
-  page,
-}, testInfo) => {
+test(
+  "Finger Picker game shell remains viewport-bound on desktop",
+  async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop", "Desktop viewport overflow checks.");
 
   for (const viewport of [
@@ -185,5 +187,5 @@ test("Finger Picker game shell remains viewport-bound on both desktop sizes", as
       `Vertical Finger Picker overflow at ${viewport.width}×${viewport.height}`,
     ).toBeLessThanOrEqual(metrics.clientHeight);
   }
-
-});
+  },
+);
