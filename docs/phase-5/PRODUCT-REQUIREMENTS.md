@@ -214,10 +214,11 @@ The result-to-next-round control and exact presentation of task content remain p
 - [ ] If fewer than two contacts remain at the deadline, no participant is selected and collection resumes.
 - [ ] Active markers have equal selection probability independent of position, duration, or entry order.
 - [ ] The selected marker is clearly highlighted and paired with an app-supplied task.
-- [ ] Task content and repeat policy are owner-reviewed before implementation.
+- [x] The exact 30-task bank is owner-approved.
+- [x] Uniform selection across all 30 tasks with replacement is approved; a task may repeat immediately.
 - [ ] The previous winner may participate in the next round.
-- [ ] Desktop mouse can add and remove virtual markers using the approved interaction.
-- [ ] Keyboard and assistive-technology operation has an equivalent path.
+- [ ] Desktop mouse can add markers and remove the nearest marker within the approved 32 CSS px radius.
+- [ ] The keyboard “เพิ่ม Marker” action and per-marker “ลบ Marker [ลำดับ]” actions are operable without a mouse.
 - [ ] Reduced-motion, safe-area, landscape, and no-scroll requirements pass.
 - [ ] Automated format, lint, typecheck, unit, build, PWA, and applicable E2E checks pass.
 - [ ] Owner UAT passes on iPhone 17 Pro Max and Desktop.
