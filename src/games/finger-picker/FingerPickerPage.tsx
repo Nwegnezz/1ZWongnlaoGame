@@ -208,6 +208,10 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
     const surfaceRect = surface.getBoundingClientRect();
     const markerRect = marker.getBoundingClientRect();
     const panelRect = panel.getBoundingClientRect();
+    if (panelRect.width <= 0 || panelRect.height <= 0) {
+      return;
+    }
+
     const gap = 16;
     const horizontalOverlap =
       panelRect.left < markerRect.right + gap &&
@@ -309,12 +313,14 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
               {statusCopy}
             </p>
             {state.stage === "countdown" && (
-              <span className="finger-picker-countdown" aria-hidden="true">
-                {countdownSeconds}
-              </span>
-              <span className="finger-picker-sr-only" aria-live="polite" aria-atomic="true">
-                {countdownSeconds}
-              </span>
+              <>
+                <span className="finger-picker-countdown" aria-hidden="true">
+                  {countdownSeconds}
+                </span>
+                <span className="finger-picker-sr-only" aria-live="polite" aria-atomic="true">
+                  {countdownSeconds}
+                </span>
+              </>
             )}
             {state.stage === "collecting" && (
               <span
@@ -410,12 +416,14 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
               {statusCopy}
             </p>
             {state.stage === "countdown" && (
-              <span className="finger-picker-countdown" aria-hidden="true">
-                {countdownSeconds}
-              </span>
-              <span className="finger-picker-sr-only" aria-live="polite" aria-atomic="true">
-                {countdownSeconds}
-              </span>
+              <>
+                <span className="finger-picker-countdown" aria-hidden="true">
+                  {countdownSeconds}
+                </span>
+                <span className="finger-picker-sr-only" aria-live="polite" aria-atomic="true">
+                  {countdownSeconds}
+                </span>
+              </>
             )}
             {state.stage === "collecting" && (
               <span
