@@ -215,19 +215,23 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
       heroCard.dispatchEvent(finalWheel);
 
       const wheelEvents = diagnosticSpy.mock.calls
-        .filter(([prefix, payload]) =>
-          prefix === "[1Z Hero Diagnostics]" &&
-          (payload as { event?: string }).event === "wheel.event",
+        .filter(
+          ([prefix, payload]) =>
+            prefix === "[1Z Hero Diagnostics]" &&
+            (payload as { event?: string }).event === "wheel.event",
         )
-        .map(([, payload]) => payload as {
-          targetZone: string;
-          deltaX: number;
-          deltaY: number;
-          shiftKey: boolean;
-          defaultPrevented: boolean;
-          cancelable: boolean;
-          wheelEventsSinceLastSample: number;
-        });
+        .map(
+          ([, payload]) =>
+            payload as {
+              targetZone: string;
+              deltaX: number;
+              deltaY: number;
+              shiftKey: boolean;
+              defaultPrevented: boolean;
+              cancelable: boolean;
+              wheelEventsSinceLastSample: number;
+            },
+        );
 
       expect(wheelEvents).toHaveLength(3);
       expect(wheelEvents[0]).toMatchObject({
