@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type WheelEvent as ReactWheelEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type WheelEvent as ReactWheelEvent,
+} from "react";
 import { GameCoverArtwork } from "./GameCoverArtwork";
 import { games, type GameDefinition, type GameId } from "../data/games";
 
