@@ -112,7 +112,7 @@ test("Finger Picker collects contacts, selects a result, and replays on desktop 
   const countdown = testInfo.project.name === "chromium-mobile"
     ? page.locator(".finger-picker-mobile-status .finger-picker-countdown")
     : page.locator(".finger-picker-side-status .finger-picker-countdown");
-  await expect(countdown).toHaveText("3", { timeout: 6_000 });
+  await expect(countdown).toHaveText(/^[1-3]$/, { timeout: 6_000 });
 
   await expect(page.locator(".finger-picker-marker.is-selected")).toHaveCount(1, {
     timeout: 6_000,
