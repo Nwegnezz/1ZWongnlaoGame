@@ -63,17 +63,13 @@ function collectDiagnostics(page: Page): string[] {
   });
 
   page.on("requestfailed", (request) => {
-    diagnostics.push(
-      `requestfailed: ${request.method()} ${new URL(request.url()).origin}`,
-    );
+    diagnostics.push(`requestfailed: ${request.method()} ${new URL(request.url()).origin}`);
   });
 
   page.on("response", (response) => {
     if (response.status() >= 400) {
       const origin = new URL(response.url()).origin;
-      diagnostics.push(
-        `http.${response.status()}: ${response.request().method()} ${origin}`,
-      );
+      diagnostics.push(`http.${response.status()}: ${response.request().method()} ${origin}`);
     }
   });
 
@@ -120,108 +116,105 @@ async function addTwoMouseMarkers(page: Page): Promise<void> {
   await page.mouse.click(bounds.x + bounds.width * 0.72, bounds.y + bounds.height * 0.68);
 }
 
-test(
-  "Finger Picker selects a result and replays on desktop and mobile",
-  async ({ page }, testInfo) => {
-    await openFingerPicker(page);
-    await attachScreenState(page, testInfo, "waiting");
+test("Finger Picker selects a result and replays on desktop and mobile", async ({
+  page,
+}, testInfo) => {
+  await openFingerPicker(page);
+  await attachScreenState(page, testInfo, "waiting");
 
-    if (testInfo.project.name === "chromium-mobile") {
-      await addTwoTouchMarkers(page);
-    } else {
-      await addTwoMouseMarkers(page);
-    }
+  if (testInfo.project.name === "chromium-mobile") {
+    await addTwoTouchMarkers(page);
+  } else {
+    await addTwoMouseMarkers(page);
+  }
 
-    await expect(page.locator(".finger-picker-marker")).toHaveCount(2);
-    const status = testInfo.project.name === "chromium-mobile"
-      ? page.locator(".finger-picker-mobile-status .finger-picker-status-copy")
-      : page.locator(".finger-picker-side-status .finger-picker-status-copy");
-    await expect(status).toHaveText("รับนิ้วแล้ว 2 จุด");
-    await attachScreenState(page, testInfo, "collecting");
+  await expect(page.locator(".finger-picker-marker")).toHaveCount(2);
+  const status = testInfo.project.name === "chromium-mobile"
+    ? page.locator(".finger-picker-mobile-status .finger-picker-status-copy")
+    : page.locator(".finger-picker-side-status .finger-picker-status-copy");
+  await expect(status).toHaveText("รับนิ้วแล้ว 2 จุด");
+  await attachScreenState(page, testInfo, "collecting");
 
-    const countdown = testInfo.project.name === "chromium-mobile"
-      ? page.locator(".finger-picker-mobile-status .finger-picker-countdown")
-      : page.locator(".finger-picker-side-status .finger-picker-countdown");
-    await expect(countdown).toHaveText(/^[1-3]$/, { timeout: 6_000 });
-    await attachScreenState(page, testInfo, "countdown");
+  const countdown = testInfo.project.name === "chromium-mobile"
+    ? page.locator(".finger-picker-mobile-status .finger-picker-countdown")
+    : page.locator(".finger-picker-side-status .finger-picker-countdown");
+  await expect(countdown).toHaveText(/^[1-3]$/, { timeout: 6_000 });
+  await attachScreenState(page, testInfo, "countdown");
 
-    await expect(page.locator(".finger-picker-marker.is-selected")).toHaveCount(1, {
-      timeout: 6_000,
-    });
-    await expect(page.locator(".finger-picker-task-copy:visible")).toHaveText(/\S+/);
-    await expect(page.getByRole("button", { name: "เล่นอีกรอบ" })).toBeVisible();
+  await expect(page.locator(".finger-picker-marker.is-selected")).toHaveCount(1, {
+    timeout: 6_000,
+  });
+  await expect(page.locator(".finger-picker-task-copy:visible")).toHaveText(/\S+/);
+  await expect(page.getByRole("button", { name: "เล่นอีกรอบ" })).toBeVisible();
 
-    await attachScreenState(page, testInfo, "result");
+  await attachScreenState(page, testInfo, "result");
 
-    await page.getByRole("button", { name: "เล่นอีกรอบ" }).click();
+  await page.getByRole("button", { name: "เล่นอีกรอบ" }).click();
 
-    await expect(page.locator(".finger-picker-marker")).toHaveCount(0);
-    await expect(page.locator(".finger-picker-task-copy:visible")).toHaveCount(0);
-    await expect(status).toHaveText("จิ้มพร้อมกัน แล้วกดค้างไว้");
-  },
-);
+  await expect(page.locator(".finger-picker-marker")).toHaveCount(0);
+  await expect(page.locator(".finger-picker-task-copy:visible")).toHaveCount(0);
+  await expect(status).toHaveText("จิ้มพร้อมกัน แล้วกดค้างไว้");
+});;
 
-test(
-  "Desktop mouse adds on empty space and removes the nearest marker within 32 CSS px",
-  async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "chromium-desktop", "Desktop virtual-marker behavior.");
+test("Desktop mouse adds on empty space and removes the nearest marker within 32 CSS px", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-desktop", "Desktop virtual-marker behavior.");
 
-    await openFingerPicker(page);
+  await openFingerPicker(page);
 
-    const surface = page.locator(".finger-picker-surface");
-    const bounds = await surface.boundingBox();
-    if (!bounds) {
-      throw new Error("Finger Picker play surface has no bounding box.");
-    }
+  const surface = page.locator(".finger-picker-surface");
+  const bounds = await surface.boundingBox();
+  if (!bounds) {
+    throw new Error("Finger Picker play surface has no bounding box.");
+  }
 
-    const centerX = bounds.x + bounds.width * 0.5;
-    const centerY = bounds.y + bounds.height * 0.5;
+  const centerX = bounds.x + bounds.width * 0.5;
+  const centerY = bounds.y + bounds.height * 0.5;
 
-    await page.mouse.click(centerX, centerY);
-    await expect(page.locator(".finger-picker-marker")).toHaveCount(1);
+  await page.mouse.click(centerX, centerY);
+  await expect(page.locator(".finger-picker-marker")).toHaveCount(1);
 
-    await page.mouse.click(centerX + 24, centerY);
-    await expect(page.locator(".finger-picker-marker")).toHaveCount(0);
+  await page.mouse.click(centerX + 24, centerY);
+  await expect(page.locator(".finger-picker-marker")).toHaveCount(0);
 
-    await page.mouse.click(centerX + 90, centerY + 80);
-    await expect(page.locator(".finger-picker-marker")).toHaveCount(1);
-  },
-);
+  await page.mouse.click(centerX + 90, centerY + 80);
+  await expect(page.locator(".finger-picker-marker")).toHaveCount(1);
+});;
 
-test(
-  "Finger Picker game shell remains viewport-bound on desktop and mobile",
-  async ({ page }, testInfo) => {
-    const configuredViewport = page.viewportSize();
-    if (testInfo.project.name === "chromium-mobile" && !configuredViewport) {
-      throw new Error("Mobile Playwright project must define its emulated viewport.");
-    }
+test("Finger Picker game shell remains viewport-bound on desktop and mobile", async ({
+  page,
+}, testInfo) => {
+  const configuredViewport = page.viewportSize();
+  if (testInfo.project.name === "chromium-mobile" && !configuredViewport) {
+    throw new Error("Mobile Playwright project must define its emulated viewport.");
+  }
 
-    const viewports = testInfo.project.name === "chromium-mobile"
-      ? [configuredViewport as { width: number; height: number }]
-      : [
-          { width: 1366, height: 768 },
-          { width: 1920, height: 1080 },
-        ];
+  const viewports = testInfo.project.name === "chromium-mobile"
+    ? [configuredViewport as { width: number; height: number }]
+    : [
+        { width: 1366, height: 768 },
+        { width: 1920, height: 1080 },
+      ];
 
-    for (const viewport of viewports) {
-      await page.setViewportSize(viewport);
-      await page.goto("/games/finger-picker");
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await page.goto("/games/finger-picker");
 
-      const metrics = await page.locator(".game-screen").evaluate((element) => ({
-        scrollWidth: element.scrollWidth,
-        scrollHeight: element.scrollHeight,
-        clientWidth: element.clientWidth,
-        clientHeight: element.clientHeight,
-      }));
+    const metrics = await page.locator(".game-screen").evaluate((element) => ({
+      scrollWidth: element.scrollWidth,
+      scrollHeight: element.scrollHeight,
+      clientWidth: element.clientWidth,
+      clientHeight: element.clientHeight,
+    }));
 
-      expect(
-        metrics.scrollWidth,
-        `Horizontal Finger Picker overflow at ${viewport.width}×${viewport.height}`,
-      ).toBeLessThanOrEqual(metrics.clientWidth);
-      expect(
-        metrics.scrollHeight,
-        `Vertical Finger Picker overflow at ${viewport.width}×${viewport.height}`,
-      ).toBeLessThanOrEqual(metrics.clientHeight);
-    }
-  },
-);
+    expect(
+      metrics.scrollWidth,
+      `Horizontal Finger Picker overflow at ${viewport.width}×${viewport.height}`,
+    ).toBeLessThanOrEqual(metrics.clientWidth);
+    expect(
+      metrics.scrollHeight,
+      `Vertical Finger Picker overflow at ${viewport.width}×${viewport.height}`,
+    ).toBeLessThanOrEqual(metrics.clientHeight);
+  }
+});;
