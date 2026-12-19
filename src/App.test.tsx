@@ -630,7 +630,14 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     expect(dialog).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "อยู่ต่อ" }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(screen.getByRole("heading", { name: /พร้อมยัง.*วงนี้ใครจะซวย/i })).toBeTruthy();
+    expect(window.location.pathname).toBe("/games/finger-picker");
+    expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "กลับหน้าแรก" }));
+    const confirmDialog = screen.getByRole("alertdialog");
+    fireEvent.click(within(confirmDialog).getByRole("button", { name: "กลับหน้าแรก" }));
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByRole("heading", { name: "คืนนี้เล่นอะไรดี?" })).toBeTruthy();
   });
 
   it("opens King's Cup and reveals by interacting with the card itself", () => {
