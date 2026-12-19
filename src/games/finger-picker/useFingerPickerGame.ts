@@ -3,16 +3,14 @@ import {
   addFingerContact,
   beginFingerPickerCountdown,
   createInitialFingerPickerState,
+  FINGER_PICKER_COUNTDOWN_MS,
+  FINGER_PICKER_QUIET_PERIOD_MS,
   moveFingerContact,
   removeFingerContact,
   resolveFingerPickerCountdown,
   startNextFingerPickerRound,
   type FingerContact,
   type FingerPickerState,
-} from "./model";
-import {
-  FINGER_PICKER_COUNTDOWN_MS,
-  FINGER_PICKER_QUIET_PERIOD_MS,
 } from "./model";
 import { FINGER_PICKER_TASKS } from "./tasks";
 
@@ -130,6 +128,7 @@ export function useFingerPickerGame(): FingerPickerGameController {
         publish(next);
 
         if (next.stage === "countdown" && next.countdownDeadline !== null) {
+          setClockNow(monotonicNow());
           scheduleCountdown(next.countdownDeadline, token);
         }
       };
@@ -222,6 +221,7 @@ export function useFingerPickerGame(): FingerPickerGameController {
       return;
     }
 
+    setClockNow(monotonicNow());
     const intervalId = window.setInterval(() => setClockNow(monotonicNow()), 80);
     return () => window.clearInterval(intervalId);
   }, [state.stage, state.countdownDeadline]);
