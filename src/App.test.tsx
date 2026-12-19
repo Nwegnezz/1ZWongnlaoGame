@@ -148,6 +148,107 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     }
   });
 
+  it("logs sampled Hero wheel diagnostics over both copy and carousel cards without cancelling input", () => {
+    const diagnosticSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const heroHeading = hero.querySelector(".hero-copy h1") as HTMLElement;
+      const heroCard = hero.querySelector(".hero-game-card") as HTMLElement;
+
+      const copyWheel = new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaX: 0,
+        deltaY: 120,
+        deltaMode: 0,
+        shiftKey: true,
+      });
+      heroHeading.dispatchEvent(copyWheel);
+      expect(copyWheel.defaultPrevented).toBe(false);
+
+      act(() => {
+        vi.advanceTimersByTime(120);
+      });
+
+      const cardWheel = new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaX: 84,
+        deltaY: 3,
+        deltaMode: 0,
+      });
+      heroCard.dispatchEvent(cardWheel);
+      expect(cardWheel.defaultPrevented).toBe(false);
+
+      const suppressedWheel = new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaX: 24,
+        deltaY: 0,
+        deltaMode: 0,
+      });
+      heroCard.dispatchEvent(suppressedWheel);
+
+      act(() => {
+        vi.advanceTimersByTime(120);
+      });
+
+      const finalWheel = new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaX: -42,
+        deltaY: 0,
+        deltaMode: 0,
+      });
+      heroCard.dispatchEvent(finalWheel);
+
+      const wheelEvents = diagnosticSpy.mock.calls
+        .filter(([prefix, payload]) =>
+          prefix === "[1Z Hero Diagnostics]" &&
+          (payload as { event?: string }).event === "wheel.event",
+        )
+        .map(([, payload]) => payload as {
+          targetZone: string;
+          deltaX: number;
+          deltaY: number;
+          shiftKey: boolean;
+          defaultPrevented: boolean;
+          cancelable: boolean;
+          wheelEventsSinceLastSample: number;
+        });
+
+      expect(wheelEvents).toHaveLength(3);
+      expect(wheelEvents[0]).toMatchObject({
+        targetZone: "hero-copy",
+        deltaX: 0,
+        deltaY: 120,
+        shiftKey: true,
+        defaultPrevented: false,
+        cancelable: true,
+      });
+      expect(wheelEvents[1]).toMatchObject({
+        targetZone: "hero-game-card",
+        deltaX: 84,
+        deltaY: 3,
+        defaultPrevented: false,
+        cancelable: true,
+      });
+      expect(wheelEvents[2]).toMatchObject({
+        targetZone: "hero-game-card",
+        deltaX: -42,
+        deltaY: 0,
+        wheelEventsSinceLastSample: 1,
+      });
+    } finally {
+      vi.useRealTimers();
+      diagnosticSpy.mockRestore();
+    }
+  });
+
   it("records native scrollend arriving during touch and identifies the deferred state", () => {
     const prototype = HTMLDivElement.prototype;
     const originalDescriptor = Object.getOwnPropertyDescriptor(prototype, "onscrollend");
