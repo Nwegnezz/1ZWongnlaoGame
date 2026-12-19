@@ -146,7 +146,7 @@ async function openFingerPicker(page: Page): Promise<void> {
   await cardLaunch.click();
   await expect(page).toHaveURL(/\/games\/finger-picker$/);
   await expect(page.getByRole("heading", { name: "Finger Picker" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "พื้นที่เล่น Finger Picker" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "พื้นที่เล่น Finger Picker" })).toBeVisible();
 }
 
 async function addTwoTouchMarkers(page: Page): Promise<void> {
