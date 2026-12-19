@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker Design Direction
 
-**Status:** Owner-approved planning direction and detailed UX/UI proposal (approved 2026-12-19); Baseline Quality Gate PASSED by owner local verification on 2026-12-19 at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. Phase 5 implementation must inherit the verified remediation branch. Desktop Hero horizontal-scroll remains OPEN / DEFERRED.  
+**Status:** Owner-approved planning direction and detailed UX/UI proposal (approved 2026-12-19); Baseline Quality Gate PASSED by owner local verification on 2026-12-19 at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. Phase 5 implementation has inherited the verified remediation branch. Desktop Hero horizontal-scroll remains OPEN / DEFERRED.  
 **Planning branch:** feature/phase-5-finger-picker-planning  
 **Related documents:** PRODUCT-REQUIREMENTS.md and TECHNICAL-SPECIFICATION.md
 
