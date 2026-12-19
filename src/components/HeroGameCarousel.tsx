@@ -246,7 +246,6 @@ export function HeroGameCarousel({
 
       logDiagnostic("scrollend.recenter.evaluate", {
         source,
-        nearestIndex,
         normalizedIndex,
         activeIndex: activeIndexRef.current,
         ...getHeroScrollSnapshot(viewport, track),
@@ -328,9 +327,10 @@ export function HeroGameCarousel({
     }
     lastFallbackSkipReasonRef.current = null;
 
-    const wasAlreadyScheduled = scrollEndTimeoutRef.current !== null;
-    if (wasAlreadyScheduled) {
-      window.clearTimeout(scrollEndTimeoutRef.current);
+    const existingTimeoutId = scrollEndTimeoutRef.current;
+    const wasAlreadyScheduled = existingTimeoutId !== null;
+    if (existingTimeoutId !== null) {
+      window.clearTimeout(existingTimeoutId);
     }
 
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
@@ -355,7 +355,7 @@ export function HeroGameCarousel({
 
   const handleWheel = useCallback(
     (event: WheelEvent) => {
-      const hero = heroRef.current;
+      const heroSection = heroRef.current?.closest(".hero-section") ?? heroRef.current;
       const strip = viewportRef.current;
       const target = event.target instanceof Element ? event.target : null;
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
@@ -410,7 +410,7 @@ export function HeroGameCarousel({
           target && typeof (target as HTMLElement).className === "string"
             ? (target as HTMLElement).className
             : null,
-        heroBounds: getBounds(hero),
+        heroBounds: getBounds(heroSection),
         stripBounds: getBounds(strip),
         scrollLeftBefore: strip ? Number(strip.scrollLeft.toFixed(2)) : null,
         maxScrollLeft: strip
@@ -426,11 +426,11 @@ export function HeroGameCarousel({
   );
 
   useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
+    const heroSection = heroRef.current?.closest(".hero-section") ?? heroRef.current;
+    if (!heroSection) return;
 
-    hero.addEventListener("wheel", handleWheel, { passive: true });
-    return () => hero.removeEventListener("wheel", handleWheel);
+    heroSection.addEventListener("wheel", handleWheel, { passive: true });
+    return () => heroSection.removeEventListener("wheel", handleWheel);
   }, [handleWheel]);
 
   const handleScroll = useCallback(() => {
@@ -457,7 +457,6 @@ export function HeroGameCarousel({
     if (shouldLogScroll) {
       logDiagnostic("scroll.event", {
         activeIndex: activeIndexRef.current,
-        nearestIndex,
         isTouching: isTouchingRef.current,
         isScrollSettling: isScrollSettlingRef.current,
         supportsNativeScrollEnd: supportsNativeScrollEndRef.current,
