@@ -80,12 +80,19 @@ function addTwoTouchContacts(surface: HTMLElement): void {
 
 describe("FingerPickerPage", () => {
   let originalMaxTouchPoints: PropertyDescriptor | undefined;
+  let originalPointerEvent: PropertyDescriptor | undefined;
 
   beforeEach(() => {
     originalMaxTouchPoints = Object.getOwnPropertyDescriptor(navigator, "maxTouchPoints");
+    originalPointerEvent = Object.getOwnPropertyDescriptor(window, "PointerEvent");
+
     Object.defineProperty(navigator, "maxTouchPoints", {
       configurable: true,
       value: 5,
+    });
+    Object.defineProperty(window, "PointerEvent", {
+      configurable: true,
+      value: class PointerEvent extends Event {},
     });
   });
 
@@ -97,6 +104,12 @@ describe("FingerPickerPage", () => {
       Object.defineProperty(navigator, "maxTouchPoints", originalMaxTouchPoints);
     } else {
       Reflect.deleteProperty(navigator, "maxTouchPoints");
+    }
+
+    if (originalPointerEvent) {
+      Object.defineProperty(window, "PointerEvent", originalPointerEvent);
+    } else {
+      Reflect.deleteProperty(window, "PointerEvent");
     }
   });
 
