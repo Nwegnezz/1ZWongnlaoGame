@@ -26,7 +26,7 @@ function countdownState(now = 0): FingerPickerState {
   const collecting = stateWithTwoContacts(now);
   return beginFingerPickerCountdown(
     collecting,
-    (collecting.quietDeadline ?? now) + FINGER_PICKER_QUIET_PERIOD_MS,
+    collecting.quietDeadline ?? now + FINGER_PICKER_QUIET_PERIOD_MS,
   );
 }
 
@@ -132,7 +132,7 @@ describe("Finger Picker countdown eligibility and result", () => {
 
   it("removes a lifted contact immediately but keeps the countdown running", () => {
     const countdown = countdownState(0);
-    const updated = removeFingerContact(countdown, "touch-1");
+    const updated = removeFingerContact(countdown, "touch-1", 2_000);
 
     expect(updated.stage).toBe("countdown");
     expect(updated.contacts.map((item) => item.id)).toEqual(["touch-2"]);
