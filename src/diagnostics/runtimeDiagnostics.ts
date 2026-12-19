@@ -6,7 +6,7 @@ declare global {
 
 function safeText(value: unknown): string {
   let text: string;
-  if (value instanceof Error) text = `${value.name}: ${value.message}`;
+  if (value instanceof Error) text = value.stack ?? `${value.name}: ${value.message}`;
   else if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") text = String(value);
   else if (value === null) text = "null";
   else text = Object.prototype.toString.call(value);
@@ -48,10 +48,29 @@ export function installRuntimeDiagnostics(): () => void {
     reportDiagnostic("console.error", args.map(safeText).join(" "));
   };
 
-  const onRuntimeError = (event: ErrorEvent) => reportDiagnostic("runtime.error", event.message);
+  const onRuntimeError = (event: ErrorEvent) => {
+    const details = [
+      `message=${event.message}`,
+      `source=${event.filename || "[inline-or-unknown]"}`,
+      `line=${event.lineno}`,
+      `column=${event.colno}`,
+      event.error instanceof Error ? `stack=${event.error.stack ?? ""}` : "",
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    reportDiagnostic("runtime.error", details);
+  };
   const onResourceError = (event: Event) => {
     const target = event.target;
-    if (target instanceof HTMLElement) reportDiagnostic("resource.error", target.tagName.toLowerCase());
+    if (!(target instanceof HTMLElement)) return;
+
+    let resource = target.tagName.toLowerCase();
+    if (target instanceof HTMLImageElement) resource = `img ${target.currentSrc || target.src}`;
+    else if (target instanceof HTMLScriptElement) resource = `script ${target.src}`;
+    else if (target instanceof HTMLLinkElement) resource = `link ${target.href}`;
+
+    reportDiagnostic("resource.error", resource);
   };
   const onRejection = (event: PromiseRejectionEvent) => reportDiagnostic("promise.rejection", event.reason);
   const onOnline = () => reportDiagnostic("network.online");

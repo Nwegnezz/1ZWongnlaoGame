@@ -1,9 +1,14 @@
-import { games, type GameId } from "../data/games";
+import { useState } from "react";
+import { games, type GameDefinition, type GameId } from "../data/games";
 import { Icon } from "../components/Icon";
+import { GameCoverArtwork } from "../components/GameCoverArtwork";
+import { HeroGameCarousel } from "../components/HeroGameCarousel";
 
 type HomePageProps = { onOpenGame: (gameId: GameId) => void };
 
 export function HomePage({ onOpenGame }: HomePageProps) {
+  const [activeHeroGame, setActiveHeroGame] = useState<GameDefinition>(games[0]);
+
   return (
     <main className="home-screen">
       <header className="home-topbar">
@@ -16,25 +21,17 @@ export function HomePage({ onOpenGame }: HomePageProps) {
 
       <section className="hero-section" aria-labelledby="home-title">
         <div className="hero-copy">
-          <p className="eyebrow hero-eyebrow"><span className="live-dot" /> เกมวงนี้เริ่มตรงกลาง</p>
+          <p className="eyebrow hero-eyebrow" aria-live="off">{activeHeroGame.eyebrow}</p>
           <h1 id="home-title">พร้อมยัง<br /><span>วงนี้ใครจะซวย?</span></h1>
-          <p className="hero-description">ส่งมือถือเข้ากลางวง แล้วปล่อยให้เกมจัดการที่เหลือ</p>
+          <p className="hero-description" aria-live="off">{activeHeroGame.description}</p>
           <a className="button button--primary hero-cta" href="#games">
             <span>เลือกเกมเลย</span><Icon name="arrow-down-right" size={18} />
           </a>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="hero-stamp">เล่นกัน<br />ทั้งวง!</div>
-          <div className="hero-card hero-card--back">1Z</div>
-          <div className="hero-card hero-card--front">
-            <Icon name="crown" size={44} className="hero-card-crown" />
-            <span className="hero-card-label">YOUR<br />TURN</span>
-            <Icon name="sparkle" size={28} className="hero-card-star" />
-          </div>
-          <Icon name="sparkle" size={28} className="hero-orbit hero-orbit--one" />
-          <Icon name="twinkle" size={34} className="hero-orbit hero-orbit--two" />
-          <span className="hero-caption">NO SETUP. JUST PLAY.</span>
-        </div>
+        <HeroGameCarousel
+          onOpenGame={onOpenGame}
+          onActiveGameChange={setActiveHeroGame}
+        />
       </section>
 
       <section className="games-section" id="games" aria-labelledby="games-title">
@@ -52,7 +49,7 @@ export function HomePage({ onOpenGame }: HomePageProps) {
               aria-label={`เปิดเกม ${game.title}`}
             >
               <span className="game-card-index">0{index + 1} / GAME</span>
-              <span className="game-card-symbol"><Icon name={game.icon} size={104} /></span>
+              <GameCoverArtwork kind={game.cover} />
               <span className="game-card-copy">
                 <span className="game-card-eyebrow">{game.eyebrow}</span>
                 <span className="game-card-title">{game.title}</span>

@@ -1,6 +1,6 @@
 # Phase 4 — Home Redesign UAT Checklist
 
-**Status:** Draft — to be finalized after the Home Design Direction is approved.  
+**Status:** Owner-reported Phase 4 Home UAT: **PASS** (2026-12-19). Owner-approved carry-forward to Phase 5. Desktop Hero horizontal-scroll remains **OPEN / DEFERRED** under the separately approved exception. Item-level evidence and full Phase 4 sign-off remain open.  
 **Related specification:** `docs/phase-4/TECHNICAL-SPECIFICATION.md`  
 **Related design direction:** `docs/phase-4/DESIGN-DIRECTION.md`
 
@@ -9,7 +9,7 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 ## 1. Home content and hierarchy
 
 - [ ] The exact approved headline “พร้อมยัง วงนี้ใครจะซวย?” is present.
-- [ ] Supporting copy accurately describes both King's Cup and Spin Wheel.
+- [ ] The active Hero eyebrow and supporting description match the selected game's data and change with the active card.
 - [ ] No copy implies that Spin Wheel requires no setup.
 - [ ] A first-time visitor can identify the product and primary next action within 1–2 seconds.
 - [ ] Hero, primary action, and game-selection heading have a clear hierarchy.
@@ -18,7 +18,19 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 
 ## 2. Brand and visual quality
 
-- [ ] The Hero represents the 1Z shared-phone group experience rather than only one game.
+The implementation branch adds code-level assertions for the card silhouette/crown and wheel segments/hub/pointer. These automated assertions supplement, but do not replace, the visual and physical-device checks below.
+
+
+- [ ] The Hero headline remains exactly “พร้อมยัง วงนี้ใครจะซวย?” across every carousel slide.
+- [ ] The moving Hero game cards fill the full Hero section height and full viewport width from the left screen edge to the right screen edge, outside the centered content container.
+- [ ] Each slide spans exactly the full viewport width; there are no black side gutters, blank side rails, or gaps between slides.
+- [ ] Hero headline, active-game copy, and CTA retain their existing centered-container alignment and position; only the background layer is full-bleed.
+- [ ] Hero copy and CTA remain clearly above the cards in the foreground.
+- [ ] Each Hero card uses the game's existing cover artwork and title.
+- [ ] The carousel follows the data-driven game list and loops without omitting or reordering games.
+- [ ] The active game's eyebrow and description update together with the centered/active card.
+- [ ] Tapping each Hero card opens its matching existing game.
+- [ ] Hero CTA remains unchanged and scrolls to the separate Game Cards section.
 - [ ] King's Cup cover is immediately recognizable as a physical playing card.
 - [ ] A bespoke crown emblem is visibly contained inside the King's Cup card face.
 - [ ] Spin Wheel cover is immediately recognizable as a circular wheel designed to spin.
@@ -33,7 +45,13 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 - [ ] Typography uses Chonburi and Anuphan consistently with the Design System.
 - [ ] Spacing follows the 4px rhythm.
 - [ ] Shapes and textures are purposeful, not repeated generic card/pill patterns.
-- [ ] No generic stock art, neon gradients, gratuitous glassmorphism, random 3D blobs, or decorative autoplay motion.
+- [ ] No generic stock art, neon gradients, gratuitous glassmorphism, or random 3D blobs.
+- [ ] Hero autoplay is limited to the owner-approved meaningful game-choice carousel; it does not delay card activation or the Hero CTA.
+- [ ] No manual pause/resume button is shown in the Hero.
+- [ ] An Ink-based dark gradient covers the moving cards; its left side beneath the copy is visibly darker than its right side.
+- [ ] Headline, active game's supporting copy, and CTA remain clearly readable over the rendered gradient.
+- [ ] Autoplay pauses while the Hero is hovered, keyboard-focused, or being touched, and does not run while the document is hidden.
+- [ ] With `prefers-reduced-motion: reduce`, Hero autoplay and smooth scrolling are disabled; manual horizontal scrolling and card activation still work.
 - [ ] English copy and micro-labels are retained only when useful or clearly part of brand identity.
 
 ## 3. Contrast and accessibility
@@ -54,8 +72,15 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 - [ ] Safe-area insets are respected.
 - [ ] No horizontal overflow appears.
 - [ ] Home can scroll vertically normally.
-- [ ] No unnecessary empty layout space remains around the Hero artwork.
-- [ ] Hero art is not clipped or obscured.
+- [ ] The full-height Hero background fills its section edge-to-edge across the viewport without clipping the foreground copy or CTA.
+- [ ] No black side gutters or gaps appear while the background cards advance or during manual horizontal scrolling.
+- [ ] Hero headline and CTA remain aligned to the centered content container rather than stretching to the screen edges.
+- [ ] The left-to-right gradient keeps Thai headline and supporting text legible at the viewport width.
+- [ ] Horizontal background-card swiping works without introducing page-level horizontal overflow.
+- [ ] In the installed iOS PWA, repeatedly swipe the Hero carousel in both directions across the loop boundary; after each release, it settles on one full-width game card rather than stopping between two games.
+- [ ] The loop does not jump or recenter while momentum scrolling is still active; the equivalent slide is restored only after scrolling settles.
+- [ ] Where Element scrollend is supported, no inactivity timer races the native event; on older WebKit, the fallback waits for 800 ms without further scroll updates and never runs while a finger is still touching the screen.
+- [ ] The active game's Thai supporting text changes with the card and wraps without clipping.
 - [ ] Headline and supporting copy wrap naturally in Thai.
 - [ ] Hero CTA scrolls the game-selection section into view.
 - [ ] Both game choices are discoverable without confusing visual hierarchy.
@@ -83,8 +108,22 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 - [ ] Content does not become excessively stretched.
 - [ ] Brand and game-choice hierarchy remains clear.
 - [ ] Artwork and typography remain proportionate.
+- [ ] The full-height Hero background spans the full viewport width with no empty side margins, while the foreground copy and CTA remain in the centered content container.
+- [ ] The moving card track transitions from viewport edge to viewport edge without exposing blank strips between slides.
 
-## 7. Functional regression
+## 7. Known issue — deferred by owner (2026-12-19)
+
+**Status: OPEN / DEFERRED — not fixed and not accepted as passing UAT.**
+
+- Desktop Chrome Hero horizontal scrolling can still stall/freeze when the pointer is over either the Hero copy or a carousel game card.
+- Home vertical scrolling remains normal; the reported failure is specific to horizontal Hero interaction.
+- Approved passive Wheel Diagnostics are present in `src/components/HeroGameCarousel.tsx` and emit sampled `wheel.event` records. They observe input only and do not alter browser scrolling.
+- Defer further investigation and bug fixing so other Phase 4 work can proceed. Retain the issue for a later dedicated investigation/fix, using the collected wheel and scroll diagnostics.
+- Before closing this issue, verify horizontal scrolling with both trackpad gestures and Shift+mouse-wheel as applicable, over Hero copy and game cards, on Desktop Chrome.
+- This deferral does not waive the Phase 4 manual-horizontal-scroll acceptance criterion. Revisit before final Phase 4 sign-off; do not report this behavior as fixed or passed.
+- **Owner carry-forward decision — 2026-12-19:** The owner explicitly instructed the team to proceed with Phase 5 without waiting for this known issue to be fixed, because it is already documented. This is an accepted carry-forward exception for Phase 5 baseline selection only. It does not mark Desktop horizontal scrolling as fixed or passing, does not close the issue, and does not remove the outstanding Phase 4 manual-horizontal-scroll criterion. Keep the diagnostics and return to the issue in a later dedicated investigation/fix.
+
+## 8. Functional regression
 
 - [ ] King's Cup card opens the existing King's Cup route.
 - [ ] Spin Wheel card opens the existing Spin Wheel route.
@@ -125,3 +164,16 @@ This checklist supplements, and does not replace, `docs/quality/DIAGNOSTICS-AND-
 - [ ] Owner explicitly authorizes merge in a separate instruction.
 
 A screenshot review, automated test, or prior Phase 3 UAT does not substitute for this Home-specific UAT.
+
+
+## 11. Owner UAT verdict — PASS (2026-12-19)
+
+The owner explicitly reported the overall Phase 4 Home UAT result as **PASS** on 2026-12-19. This records the owner's acceptance of the Home UAT outcome and the approved Phase 5 carry-forward.
+
+Boundaries of this verdict:
+
+- This is the owner's overall UAT verdict. The confirmation did not provide a criterion-by-criterion result or attach individual screenshots, videos, or diagnostic exports. Keep the itemized checklist boxes unchecked until those results are recorded against the corresponding criteria; do not infer evidence that was not supplied.
+- Desktop Chrome Hero horizontal scrolling remains **OPEN / DEFERRED**, not fixed and not passing. Its carry-forward exception permits Phase 5 progression only; revisit it before final Phase 4 sign-off.
+- Automated validation is separate from the owner UAT verdict. In the owner's local verification attempt on 2026-12-19, `npm install --no-package-lock` completed successfully, with an npm warning that the `esbuild@0.25.12` install script was not yet approved by `allowScripts`. The Biome format check then **failed**, reporting 33 formatting diagnostics across 35 checked files; it reported that no fixes were applied. The fail-fast script stopped there, so lint, typecheck, unit tests, production build, and PWA artifact checks were **not run in that attempt**.
+- This overall UAT PASS does not mark the outstanding automated checks as passed and does not, by itself, close the itemized checklist or the full Phase 4 sign-off. The Desktop Hero issue, applicable Design Audit evidence, outstanding checks, and separate final owner sign-off remain tracked as stated above.
+

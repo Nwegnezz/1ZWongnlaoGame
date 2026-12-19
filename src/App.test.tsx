@@ -1,6 +1,57 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { games } from "./data/games";
+
+function getGameSection() {
+  return document.querySelector(".games-section") as HTMLElement;
+}
+
+function getGameLaunchButton(title: string) {
+  return within(getGameSection()).getByRole("button", { name: `เปิดเกม ${title}` });
+}
+
+function setHeroSlideOffsets(slides: HTMLElement[], slideWidth: number) {
+  slides.forEach((slide, index) => {
+    Object.defineProperty(slide, "offsetLeft", {
+      configurable: true,
+      value: index * slideWidth,
+    });
+    Object.defineProperty(slide, "offsetWidth", {
+      configurable: true,
+      value: slideWidth,
+    });
+  });
+}
+
+function disableNativeScrollEnd() {
+  const removedDescriptors: Array<{
+    prototype: object;
+    descriptor: PropertyDescriptor;
+  }> = [];
+  let prototype: object | null = HTMLDivElement.prototype;
+
+  while (prototype) {
+    const descriptor = Object.getOwnPropertyDescriptor(prototype, "onscrollend");
+
+    if (descriptor) {
+      if (!descriptor.configurable) {
+        throw new Error("Cannot disable native scrollend in this test environment");
+      }
+
+      Reflect.deleteProperty(prototype, "onscrollend");
+      removedDescriptors.push({ prototype, descriptor });
+    }
+
+    prototype = Object.getPrototypeOf(prototype);
+  }
+
+  return () => {
+    removedDescriptors.reverse().forEach(({ prototype, descriptor }) => {
+      Object.defineProperty(prototype, "onscrollend", descriptor);
+    });
+  };
+}
 
 describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   beforeEach(() => {
@@ -11,14 +62,526 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
   it("shows the home headline and both launch games", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: /พร้อมยัง.*วงนี้ใครจะซวย/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "เปิดเกม King's Cup" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" })).toBeTruthy();
+    expect(getGameLaunchButton("King's Cup")).toBeTruthy();
+    expect(getGameLaunchButton("Spin Wheel")).toBeTruthy();
+  });
+
+  it("shows a data-driven Hero card strip and updates game copy with the active card", () => {
+    render(<App />);
+
+    const hero = screen.getByRole("region", { name: "เลือกเกม" });
+    const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+    const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+    const slides = Array.from(track.children) as HTMLElement[];
+
+    expect(within(hero).getAllByRole("button")).toHaveLength(games.length);
+    expect(hero.querySelector(".hero-game-overlay")?.getAttribute("aria-hidden")).toBe("true");
+    expect(
+      screen.queryByRole("button", { name: /หยุดการเลื่อนการ์ดเกม|เล่นการเลื่อนการ์ดเกม/ }),
+    ).toBeNull();
+    const heroCopy = document.querySelector(".hero-copy") as HTMLElement;
+    expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
+    expect(within(heroCopy).getByText(games[0].description)).toBeTruthy();
+
+    Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 1200 });
+    setHeroSlideOffsets(slides, 400);
+
+    fireEvent.scroll(strip);
+
+    expect(within(heroCopy).getByText(games[1].eyebrow)).toBeTruthy();
+    expect(within(heroCopy).getByText(games[1].description)).toBeTruthy();
+    expect(within(heroCopy).getByRole("heading", { name: "พร้อมยัง วงนี้ใครจะซวย?" })).toBeTruthy();
+  });
+
+  it("logs Hero carousel diagnostics for initialization, interactions, scrolling and completion", () => {
+    const restoreNativeScrollEnd = disableNativeScrollEnd();
+    const diagnosticSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollWidth", { configurable: true, value: 2400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      setHeroSlideOffsets(slides, 400);
+
+      fireEvent.mouseEnter(hero);
+      fireEvent.mouseLeave(hero);
+      fireEvent.touchStart(hero);
+      fireEvent.scroll(strip);
+      fireEvent.touchEnd(hero);
+
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+
+      const events = diagnosticSpy.mock.calls
+        .filter(([prefix]) => prefix === "[1Z Hero Diagnostics]")
+        .map(([, payload]) => (payload as { event: string }).event);
+
+      expect(events).toEqual(
+        expect.arrayContaining([
+          "carousel.initialized",
+          "autoplay.state",
+          "interaction.mouse-enter",
+          "interaction.mouse-leave",
+          "interaction.touch-start",
+          "scroll.event",
+          "scroll.fallback.skipped",
+          "interaction.touch-end",
+          "scroll.fallback.scheduled",
+          "scrollend.received",
+          "scrollend.completed",
+        ]),
+      );
+    } finally {
+      vi.useRealTimers();
+      diagnosticSpy.mockRestore();
+      restoreNativeScrollEnd();
+    }
+  });
+
+  it("logs sampled Hero wheel diagnostics without cancelling input", () => {
+    const diagnosticSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const heroHeading = hero.querySelector(".hero-copy h1") as HTMLElement;
+      const heroCard = hero.querySelector(".hero-game-card") as HTMLElement;
+
+      const copyWheel = new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaX: 0,
+        deltaY: 120,
+        deltaMode: 0,
+        shiftKey: true,
+      });
+      heroHeading.dispatchEvent(copyWheel);
+      expect(copyWheel.defaultPrevented).toBe(false);
+
+      act(() => {
+        vi.advanceTimersByTime(120);
+      });
+
+      const cardWheel = new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaX: 84,
+        deltaY: 3,
+        deltaMode: 0,
+      });
+      heroCard.dispatchEvent(cardWheel);
+      expect(cardWheel.defaultPrevented).toBe(false);
+
+      const suppressedWheel = new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaX: 24,
+        deltaY: 0,
+        deltaMode: 0,
+      });
+      heroCard.dispatchEvent(suppressedWheel);
+
+      act(() => {
+        vi.advanceTimersByTime(120);
+      });
+
+      const finalWheel = new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaX: -42,
+        deltaY: 0,
+        deltaMode: 0,
+      });
+      heroCard.dispatchEvent(finalWheel);
+
+      const wheelEvents = diagnosticSpy.mock.calls
+        .filter(([prefix, payload]) =>
+          prefix === "[1Z Hero Diagnostics]" &&
+          (payload as { event?: string }).event === "wheel.event",
+        )
+        .map(([, payload]) => payload as {
+          targetZone: string;
+          deltaX: number;
+          deltaY: number;
+          shiftKey: boolean;
+          defaultPrevented: boolean;
+          cancelable: boolean;
+          wheelEventsSinceLastSample: number;
+        });
+
+      expect(wheelEvents).toHaveLength(3);
+      expect(wheelEvents[0]).toMatchObject({
+        targetZone: "hero-copy",
+        deltaX: 0,
+        deltaY: 120,
+        shiftKey: true,
+        defaultPrevented: false,
+        cancelable: true,
+      });
+      expect(wheelEvents[1]).toMatchObject({
+        targetZone: "hero-game-card",
+        deltaX: 84,
+        deltaY: 3,
+        defaultPrevented: false,
+        cancelable: true,
+      });
+      expect(wheelEvents[2]).toMatchObject({
+        targetZone: "hero-game-card",
+        deltaX: -42,
+        deltaY: 0,
+        wheelEventsSinceLastSample: 1,
+      });
+    } finally {
+      vi.useRealTimers();
+      diagnosticSpy.mockRestore();
+    }
+  });
+
+  it("records native scrollend arriving during touch and identifies the deferred state", () => {
+    const prototype = HTMLDivElement.prototype;
+    const originalDescriptor = Object.getOwnPropertyDescriptor(prototype, "onscrollend");
+    Object.defineProperty(prototype, "onscrollend", {
+      configurable: true,
+      value: null,
+    });
+    const diagnosticSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollWidth", { configurable: true, value: 2400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      setHeroSlideOffsets(slides, 400);
+
+      fireEvent.touchStart(hero);
+      fireEvent.scroll(strip);
+      fireEvent(strip, new Event("scrollend"));
+      fireEvent.touchEnd(hero);
+
+      const events = diagnosticSpy.mock.calls
+        .filter(([prefix]) => prefix === "[1Z Hero Diagnostics]")
+        .map(([, payload]) => (payload as { event: string }).event);
+
+      expect(events).toContain("scrollend.ignored.touch-active");
+      expect(events).toContain("interaction.touch-end.schedule-completion");
+      expect(events).not.toContain("scroll.fallback.scheduled");
+      expect(events).not.toContain("scrollend.completed");
+    } finally {
+      diagnosticSpy.mockRestore();
+      if (originalDescriptor) {
+        Object.defineProperty(prototype, "onscrollend", originalDescriptor);
+      } else {
+        Reflect.deleteProperty(prototype, "onscrollend");
+      }
+    }
+  });
+
+  it("opens the matching game when a Hero game card is tapped", () => {
+    render(<App />);
+
+    const hero = screen.getByRole("region", { name: "เลือกเกม" });
+    fireEvent.click(within(hero).getAllByRole("button", { name: "เปิดเกม Spin Wheel" })[0]);
+
+    expect(screen.getByRole("heading", { name: "ใส่ตัวเลือกของวงนี้" })).toBeTruthy();
+  });
+
+  it("waits for manual scrolling to settle before recentering at the start of the loop", () => {
+    render(<App />);
+
+    const hero = screen.getByRole("region", { name: "เลือกเกม" });
+    const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+    const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+    const slides = Array.from(track.children) as HTMLElement[];
+
+    Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+    setHeroSlideOffsets(slides, 400);
+
+    fireEvent.scroll(strip);
+
+    // A scroll event during a gesture must not reset the track immediately.
+    expect(strip.scrollLeft).toBe(0);
+
+    fireEvent(strip, new Event("scrollend"));
+
+    expect(strip.scrollLeft).toBe(800);
+  });
+
+  it("preserves the active game when manual scrolling settles at the end of the loop", () => {
+    render(<App />);
+
+    const hero = screen.getByRole("region", { name: "เลือกเกม" });
+    const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+    const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+    const slides = Array.from(track.children) as HTMLElement[];
+
+    Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 2000 });
+    setHeroSlideOffsets(slides, 400);
+
+    fireEvent.scroll(strip);
+
+    expect(strip.scrollLeft).toBe(2000);
+
+    fireEvent(strip, new Event("scrollend"));
+
+    expect(strip.scrollLeft).toBe(1200);
+  });
+
+  it("uses a long, resettable inactivity fallback only when scrollend is unavailable", () => {
+    const restoreNativeScrollEnd = disableNativeScrollEnd();
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      expect("onscrollend" in strip).toBe(false);
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      setHeroSlideOffsets(slides, 400);
+
+      fireEvent.scroll(strip);
+      expect(strip.scrollLeft).toBe(0);
+
+      // A short quiet gap during momentum must not trigger the loop reset.
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
+      expect(strip.scrollLeft).toBe(0);
+
+      // A later scroll event restarts the full inactivity window.
+      fireEvent.scroll(strip);
+      act(() => {
+        vi.advanceTimersByTime(700);
+      });
+      expect(strip.scrollLeft).toBe(0);
+
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(strip.scrollLeft).toBe(800);
+    } finally {
+      vi.useRealTimers();
+      restoreNativeScrollEnd();
+    }
+  });
+
+  it("uses native scrollend without scheduling a fallback timer when supported", () => {
+    const prototype = HTMLDivElement.prototype;
+    const originalDescriptor = Object.getOwnPropertyDescriptor(prototype, "onscrollend");
+    Object.defineProperty(prototype, "onscrollend", {
+      configurable: true,
+      value: null,
+    });
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      setHeroSlideOffsets(slides, 400);
+
+      fireEvent.scroll(strip);
+
+      act(() => {
+        vi.advanceTimersByTime(1600);
+      });
+      expect(strip.scrollLeft).toBe(0);
+
+      fireEvent(strip, new Event("scrollend"));
+      expect(strip.scrollLeft).toBe(800);
+    } finally {
+      vi.useRealTimers();
+      if (originalDescriptor) {
+        Object.defineProperty(prototype, "onscrollend", originalDescriptor);
+      } else {
+        Reflect.deleteProperty(prototype, "onscrollend");
+      }
+    }
+  });
+
+  it("does not recenter under an active touch and retries after touch-end", () => {
+    const restoreNativeScrollEnd = disableNativeScrollEnd();
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+
+      expect("onscrollend" in strip).toBe(false);
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 0 });
+      setHeroSlideOffsets(slides, 400);
+
+      fireEvent.touchStart(hero);
+      fireEvent.scroll(strip);
+      fireEvent(strip, new Event("scrollend"));
+
+      act(() => {
+        vi.advanceTimersByTime(1600);
+      });
+      expect(strip.scrollLeft).toBe(0);
+
+      fireEvent.touchEnd(hero);
+
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+
+      expect(strip.scrollLeft).toBe(800);
+    } finally {
+      vi.useRealTimers();
+      restoreNativeScrollEnd();
+    }
+  });
+
+  it("automatically advances the Hero strip one card at a time", () => {
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+      const scrollTo = vi.fn();
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      setHeroSlideOffsets(slides, 400);
+      Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
+
+      act(() => {
+        vi.advanceTimersByTime(5200);
+      });
+
+      expect(scrollTo).toHaveBeenCalledWith({ left: 1200, behavior: "smooth" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("pauses Hero autoplay while the background carousel is hovered", () => {
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
+      const slides = Array.from(track.children) as HTMLElement[];
+      const scrollTo = vi.fn();
+
+      Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
+      setHeroSlideOffsets(slides, 400);
+      Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
+
+      fireEvent.mouseEnter(hero);
+      act(() => {
+        vi.advanceTimersByTime(5200);
+      });
+      expect(scrollTo).not.toHaveBeenCalled();
+
+      fireEvent.mouseLeave(hero);
+      act(() => {
+        vi.advanceTimersByTime(5200);
+      });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 1200, behavior: "smooth" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("disables Hero autoplay when reduced motion is requested", () => {
+    const originalMatchMedia = window.matchMedia;
+    const matchMediaMock = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: matchMediaMock,
+    });
+    vi.useFakeTimers();
+
+    try {
+      render(<App />);
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const strip = hero.querySelector(".hero-game-strip") as HTMLDivElement;
+      const scrollTo = vi.fn();
+      Object.defineProperty(strip, "scrollTo", { configurable: true, value: scrollTo });
+
+      act(() => {
+        vi.advanceTimersByTime(10_400);
+      });
+
+      expect(scrollTo).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
+
+  it("shows distinct King's Cup card and Spin Wheel cover artwork", () => {
+    render(<App />);
+
+    const kingsCup = getGameLaunchButton("King's Cup");
+    const playingCard = kingsCup.querySelector(".game-card-cover--playing-card");
+    expect(playingCard).toBeTruthy();
+    expect(playingCard?.getAttribute("aria-hidden")).toBe("true");
+    expect(playingCard?.querySelector(".game-cover__card-face")).toBeTruthy();
+    expect(playingCard?.querySelector(".game-cover__crown")).toBeTruthy();
+
+    const spinWheel = getGameLaunchButton("Spin Wheel");
+    const wheelArtwork = spinWheel.querySelector(".game-card-cover--spinning-wheel");
+    expect(wheelArtwork).toBeTruthy();
+    expect(wheelArtwork?.getAttribute("aria-hidden")).toBe("true");
+    expect(wheelArtwork?.querySelectorAll(".game-cover__segment")).toHaveLength(8);
+    expect(wheelArtwork?.querySelector(".game-cover__hub")).toBeTruthy();
+    expect(wheelArtwork?.querySelector(".game-cover__pointer")).toBeTruthy();
+    expect(playingCard?.querySelector(".game-cover__segment")).toBeNull();
   });
 
   it("uses shared SVG icons on the home and Spin Wheel setup screens", () => {
     render(<App />);
-    const gameCard = screen.getByRole("button", { name: "เปิดเกม Spin Wheel" });
-    expect(gameCard.querySelector("svg")).toBeTruthy();
+    const gameCard = getGameLaunchButton("Spin Wheel");
+    expect(gameCard.querySelector(".game-card-action svg")).toBeTruthy();
 
     fireEvent.click(gameCard);
     const backButton = screen.getByRole("button", { name: "กลับหน้าแรก" });
@@ -29,7 +592,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("opens King's Cup and reveals by interacting with the card itself", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม King's Cup" }));
+    fireEvent.click(getGameLaunchButton("King's Cup"));
 
     const faceDownCard = screen.getByRole("button", { name: /ไพ่คว่ำ/ });
     expect(faceDownCard).toBeTruthy();
@@ -42,7 +605,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("requires two valid unique entries before opening the wheel", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     const continueButton = screen.getByRole("button", { name: "ไปที่วงล้อ" });
     expect((continueButton as HTMLButtonElement).disabled).toBe(true);
 
@@ -61,7 +624,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("previews and appends multiple pasted tasks while preserving the manual editor", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
@@ -86,7 +649,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("marks duplicates in bulk preview and allows correction before import", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
@@ -114,7 +677,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("can replace the existing list only after preview confirmation", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "เดิมหนึ่ง" } });
@@ -134,7 +697,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("stops on the selected result, blocks double spins, and keeps the winner on the wheel", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
@@ -159,7 +722,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("returns to setup to edit entries without losing the current list", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
     fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
@@ -173,7 +736,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("asks before leaving the Spin Wheel and supports cancelling", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "กลับหน้าแรก" }));
     const dialog = screen.getByRole("alertdialog");
     expect(dialog).toBeTruthy();
@@ -184,7 +747,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
 
   it("returns home after explicit confirmation from Spin Wheel", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
     fireEvent.click(screen.getByRole("button", { name: "กลับหน้าแรก" }));
     const dialog = screen.getByRole("alertdialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "กลับหน้าแรก" }));
