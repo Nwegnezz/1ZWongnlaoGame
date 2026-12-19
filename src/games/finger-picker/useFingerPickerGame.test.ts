@@ -102,9 +102,7 @@ describe("useFingerPickerGame timers and lifecycle", () => {
 
     expect(result.current.state.stage).toBe("countdown");
     expect(result.current.state.contacts).toHaveLength(3);
-    expect(result.current.state.countdownDeadline).toBe(
-      quietDeadline + 3_000,
-    );
+    expect(result.current.state.countdownDeadline).toBe(quietDeadline + 3_000);
 
     now = (result.current.state.countdownDeadline ?? 0) + 1;
     act(() => {
