@@ -53,54 +53,97 @@ export function GameCoverArtwork({ kind }: GameCoverArtworkProps) {
         focusable="false"
         viewBox="0 0 168 176"
       >
-        <g transform="rotate(-7 84 88)">
+        <g transform="rotate(-6 84 88)">
+          <rect
+            className="game-cover__finger-picker-shadow"
+            x="25"
+            y="16"
+            width="126"
+            height="150"
+            rx="8"
+          />
           <rect
             className="game-cover__finger-picker-paper"
-            x="25"
-            y="18"
-            width="118"
-            height="140"
-            rx="7"
+            x="20"
+            y="10"
+            width="126"
+            height="150"
+            rx="8"
           />
           <rect
             className="game-cover__finger-picker-frame"
-            x="33"
-            y="26"
+            x="28"
+            y="18"
+            width="110"
+            height="134"
+            rx="4"
+          />
+          <rect
+            className="game-cover__finger-picker-plate"
+            x="32"
+            y="23"
             width="102"
             height="124"
             rx="4"
           />
-          <circle className="game-cover__finger-picker-ring" cx="61" cy="58" r="12" />
-          <circle className="game-cover__finger-picker-dot" cx="61" cy="58" r="4.5" />
-          <path className="game-cover__finger-picker-ticks" d="M61 41v5M61 70v5M44 58h5M73 58h5" />
-          <circle className="game-cover__finger-picker-ring" cx="109" cy="51" r="9" />
-          <circle
-            className="game-cover__finger-picker-dot game-cover__finger-picker-dot--paper"
-            cx="109"
-            cy="51"
-            r="3.5"
-          />
           <path
-            className="game-cover__finger-picker-ticks"
-            d="M109 37v4M109 61v4M95 51h4M119 51h4"
+            className="game-cover__finger-picker-connections"
+            d="M53 52 108 111M111 50 108 111M51 116 108 111"
           />
-          <circle className="game-cover__finger-picker-ring" cx="51" cy="116" r="8" />
           <circle
-            className="game-cover__finger-picker-dot game-cover__finger-picker-dot--brick"
+            className="game-cover__finger-picker-contact game-cover__finger-picker-contact--olive"
+            cx="53"
+            cy="52"
+            r="8"
+          />
+          <circle className="game-cover__finger-picker-contact-dot" cx="53" cy="52" r="3" />
+          <circle
+            className="game-cover__finger-picker-contact game-cover__finger-picker-contact--mustard"
+            cx="111"
+            cy="50"
+            r="8"
+          />
+          <circle
+            className="game-cover__finger-picker-contact-dot game-cover__finger-picker-contact-dot--ink"
+            cx="111"
+            cy="50"
+            r="3"
+          />
+          <circle
+            className="game-cover__finger-picker-contact game-cover__finger-picker-contact--brick"
+            cx="51"
+            cy="116"
+            r="8"
+          />
+          <circle
+            className="game-cover__finger-picker-contact-dot game-cover__finger-picker-contact-dot--paper"
             cx="51"
             cy="116"
             r="3"
           />
-          <path
-            className="game-cover__finger-picker-ticks"
-            d="M51 103v4M51 125v4M38 116h4M60 116h4"
+          <circle
+            className="game-cover__finger-picker-selected"
+            cx="108"
+            cy="111"
+            r="20"
           />
-          <circle className="game-cover__finger-picker-selected" cx="103" cy="111" r="22" />
-          <circle className="game-cover__finger-picker-selected-inner" cx="103" cy="111" r="15" />
-          <path className="game-cover__finger-picker-diamond" d="m103 103 8 8-8 8-8-8 8-8Z" />
+          <circle
+            className="game-cover__finger-picker-selected-inner"
+            cx="108"
+            cy="111"
+            r="13"
+          />
+          <path
+            className="game-cover__finger-picker-diamond"
+            d="m108 101 10 10-10 10-10-10 10-10Z"
+          />
+          <path
+            className="game-cover__finger-picker-selected-ticks"
+            d="M108 84v7M108 131v7M81 111h7M128 111h7"
+          />
           <path
             className="game-cover__finger-picker-registration"
-            d="M25 34h-6M31 18v-6M143 34h6M137 18v-6M25 142h-6M31 158v6M143 142h6M137 158v6"
+            d="M20 34h-7M28 18v-7M146 34h7M138 18v-7M20 138h-7M28 152v7M146 138h7M138 152v7"
           />
         </g>
       </svg>

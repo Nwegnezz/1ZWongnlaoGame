@@ -90,26 +90,46 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
     .nth(1);
   const gameCard = gameCards.locator(".game-card:has(.game-card-cover--finger-picker)");
   const kingsCupCard = gameCards.locator(".game-card:has(.game-card-cover--playing-card)");
+  const spinWheelCard = gameCards.getByRole("button", { name: "เปิดเกม Spin Wheel" });
   await expect(gameCard).toHaveCount(1);
   await expect(gameCard).toBeVisible();
   await expect(gameCard.locator(".game-card-cover--finger-picker")).toBeVisible();
   await expect(kingsCupCard).toHaveCount(1);
+  await expect(spinWheelCard).toHaveCount(1);
 
+  const homeBackgroundColor = await page
+    .locator(".home-screen")
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
   const coverSurfaceColors = await Promise.all([
     heroKingsCupButton.evaluate((element) => getComputedStyle(element).backgroundColor),
     heroButton.evaluate((element) => getComputedStyle(element).backgroundColor),
     kingsCupCard.evaluate((element) => getComputedStyle(element).backgroundColor),
+    spinWheelCard.evaluate((element) => getComputedStyle(element).backgroundColor),
     gameCard.evaluate((element) => getComputedStyle(element).backgroundColor),
   ]);
+  expect(homeBackgroundColor).toBe("rgb(25, 24, 20)");
   expect(coverSurfaceColors).toEqual([
     "rgb(228, 182, 79)",
     "rgb(25, 24, 20)",
     "rgb(228, 182, 79)",
-    "rgb(25, 24, 20)",
+    "rgb(185, 87, 64)",
+    "rgb(242, 235, 221)",
   ]);
+
+  const gameCardStyle = await gameCard.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { color: style.color, borderColor: style.borderTopColor, borderWidth: style.borderTopWidth };
+  });
+  expect(gameCardStyle).toEqual({
+    color: "rgb(25, 24, 20)",
+    borderColor: "rgb(25, 24, 20)",
+    borderWidth: "2px",
+  });
+  await expect(gameCard.locator(".game-cover__finger-picker-plate")).toHaveCount(1);
+  await expect(gameCard.locator(".game-cover__finger-picker-selected")).toHaveCount(1);
   await expect
-    .poll(() => gameCard.evaluate((element) => getComputedStyle(element).color))
-    .toBe("rgb(242, 235, 221)");
+    .poll(() => gameCard.locator(".game-cover__finger-picker-plate").evaluate((element) => getComputedStyle(element).fill))
+    .toBe("rgb(25, 24, 20)");
 
   const geometry = await Promise.all([
     heroButton.evaluate((button) => {

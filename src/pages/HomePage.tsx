@@ -43,7 +43,7 @@ export function HomePage({ onOpenGame }: HomePageProps) {
           {games.map((game, index) => (
             <button
               type="button"
-              className={`game-card game-card--${game.accent}`}
+              className={`game-card game-card--${game.cardSurface ?? game.accent}`}
               key={game.id}
               onClick={() => onOpenGame(game.id)}
               aria-label={`เปิดเกม ${game.title}`}

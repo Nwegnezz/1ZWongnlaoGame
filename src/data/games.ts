@@ -11,6 +11,7 @@ export type GameDefinition = {
   icon: IconName;
   cover: GameCoverKind;
   accent: "mustard" | "brick" | "ink";
+  cardSurface?: "mustard" | "brick" | "ink" | "paper";
   shellNote: string;
 };
 
@@ -43,6 +44,7 @@ export const games: GameDefinition[] = [
     icon: "finger-picker",
     cover: "finger-picker",
     accent: "ink",
+    cardSurface: "paper",
     shellNote: "วางนิ้วพร้อมกัน แล้วให้ 1Z เลือกผู้ได้ภารกิจ",
   },
 ];
