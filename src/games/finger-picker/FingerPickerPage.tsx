@@ -102,7 +102,7 @@ function getTouchInputSupportMessage(): string | null {
   const isCoarsePointer =
     window.matchMedia?.("(pointer: coarse)").matches ?? navigator.maxTouchPoints > 0;
 
-  if (isCoarsePointer && navigator.maxTouchPoints < 2) {
+  if (isCoarsePointer && (navigator.maxTouchPoints ?? 0) < 2) {
     return "อุปกรณ์นี้ไม่รองรับการแตะพร้อมกันอย่างน้อย 2 นิ้ว";
   }
 
@@ -159,7 +159,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
       }
 
       if (event.pointerType === "touch") {
-        if (navigator.maxTouchPoints < 2) {
+        if ((navigator.maxTouchPoints ?? 0) < 2) {
           return;
         }
 
