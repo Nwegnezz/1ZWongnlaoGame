@@ -16,21 +16,25 @@
 
 ## 2. Repository integration
 
-The current Phase 5 planning branch is based on the Phase 3 implementation branch. The following files were inspected on this branch; the implementation plan must target these actual structures unless a newly approved base branch changes them.
+**Selected implementation base:** `feature/phase-4-home-card-artwork` at `c8aae1b98e02361a1a8f0e7bec5d584f0b16f9ec`. This is the inspected Home branch selected by the owner for Phase 5 progression. The owner accepts the documented Desktop Hero horizontal-scroll issue as OPEN / DEFERRED; it is not considered fixed or passed. Preserve it as a known limitation and do not alter its behavior as part of Phase 5.
 
-| Existing location on this branch | Proposed Phase 5 change |
+The selected base has a data-driven Home in which the `games` registry is used by both the separate Game Cards section and `HeroGameCarousel`. The implementation must integrate with these actual files:
+
+| Existing location on selected base | Proposed Phase 5 change |
 |---|---|
-| `src/data/games.ts` | Extend `GameId` with `finger-picker`; add metadata for the third game. Review the existing accent union before selecting a token-backed card treatment. |
+| `src/data/games.ts` | Add `finger-picker` to `GameId`, add its metadata, and extend `GameCoverKind` with `finger-picker`. The registry feeds both Home game cards and Hero slides. |
 | `src/route.ts` | Accept `/games/finger-picker` and return the typed game route. |
 | `src/App.tsx` | Dispatch the new game ID to `FingerPickerPage`; preserve existing exit confirmation and browser back handling. |
-| `src/pages/HomePage.tsx` | Add the new game through the existing data-driven `games.map` card list. The Home game count and card list already derive from the registry. |
-| `src/components/Icon.tsx` | Add a bespoke inline SVG marker icon using the existing shared icon component; do not use platform-dependent Unicode glyphs. |
-| `src/styles.css` | Add only the scoped game-card accent treatment and shared-shell integration necessary for the new entry; use existing Design System tokens. |
+| `src/pages/HomePage.tsx` | The data-driven Game Cards section will include the new registry entry. Keep the existing Home layout and two-column desktop / single-column mobile grid unchanged. |
+| `src/components/GameCoverArtwork.tsx` | Add an original, bespoke Finger Picker SVG cover variant. It must render correctly in both the Game Cards section and Hero slides. Leave the existing King's Cup and Spin Wheel artwork unchanged. |
+| `src/components/HeroGameCarousel.tsx` | No intended behavior redesign. Its data-driven slides should include Finger Picker automatically. Add regression tests for three games, all loop copies/boundaries, active-game copy, and each card route. Preserve existing autoplay, scroll-snap/recenter, pause, reduced-motion, and diagnostic behavior. |
+| `src/components/Icon.tsx` | Add a bespoke inline SVG Finger Picker symbol for the game shell; do not use platform-dependent Unicode glyphs. |
+| `src/styles.css` | Add only scoped style rules needed for the new Finger Picker cover and game shell. Do not change existing Hero carousel geometry, Home layout, or existing cover styles. |
 | `src/games/finger-picker/` | Add isolated game page, styles, state model, input adapter, task data, and tests. |
 
-This branch does not contain `HeroGameCarousel.tsx` or `GameCoverArtwork.tsx`, and no Phase 4 specification is present here. Do not reference or modify those absent files under this plan. If the final implementation base is later changed to an accepted branch containing different Home architecture, re-read its documents and source before modifying anything.
+The current Phase 5 planning branch does not contain the Phase 4 files, so this section is based on the actual files fetched from the selected baseline at the exact SHA above. If that SHA changes before implementation, stop and repeat the branch/document/source inspection.
 
-The new game must not modify existing King's Cup or Spin Wheel modules, CSS, game rules, or storage formats.
+The new game must not modify existing King's Cup or Spin Wheel modules, rules, gameplay, or storage formats.
 
 ## 3. Proposed module structure
 
@@ -248,6 +252,9 @@ Keyboard and assistive-technology path:
 - Mouse clicks add virtual markers; clicking within 32 CSS px removes the nearest marker.
 - The countdown and selected marker are displayed correctly.
 - Result task is announced accessibly.
+- Home Game Cards and Hero both render the Finger Picker cover from the shared registry.
+- Hero carousel supports all three games across its loop copies and boundaries; each game's eyebrow/description and route remain correct.
+- Existing Hero autoplay, pause/resume conditions, manual input handling, reduced-motion behavior, scroll-settling/recenter logic, and diagnostics remain unchanged.
 - New round clears the old result and admits all participants.
 - Back navigation preserves the shared exit-confirmation behavior.
 - Existing King's Cup and Spin Wheel routes remain unchanged.
