@@ -155,7 +155,13 @@ describe("Finger Picker countdown eligibility and result", () => {
     const withNewJoiner = addFingerContact(countdown, contact("joined-during-countdown"), 2_000);
     const withoutLifted = removeFingerContact(withNewJoiner, "touch-1");
     const deadline = withoutLifted.countdownDeadline ?? 0;
-    const resolved = resolveFingerPickerCountdown(withoutLifted, deadline, 30, () => 0.999999, () => 0);
+    const resolved = resolveFingerPickerCountdown(
+      withoutLifted,
+      deadline,
+      30,
+      () => 0.999999,
+      () => 0,
+    );
 
     expect(resolved.stage).toBe("result");
     expect(resolved.winnerId).toBe("joined-during-countdown");
