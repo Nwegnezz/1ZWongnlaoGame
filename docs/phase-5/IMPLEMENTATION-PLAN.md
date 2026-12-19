@@ -50,7 +50,7 @@ The owner checked out this exact branch and ran the repository checks locally on
 
 The final local status showed only the pre-existing untracked `tsconfig.app.tsbuildinfo` and `tsconfig.node.tsbuildinfo`; they were not modified, removed, or committed. The Phase 4 feature branch remains unchanged at `2c506048a709f7dc6695e23138196386a6a32145`. GitHub Actions did not report a run for the remediation commit; the PASS evidence is the owner's local execution and reported exit codes, not a hosted CI run.
 
-**Phase 5 baseline uplift:** create `feature/phase-5-finger-picker-implementation` from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. This preserves the selected Phase 4 Home implementation and its latest UAT documentation while carrying forward the exact source fixes that passed the local Quality Gate. Do not branch from the Phase 3-only planning base, and do not merge the remediation into the Phase 4 feature branch as part of this step.
+**Phase 5 implementation branch created:** `feature/phase-5-finger-picker-implementation` was created directly from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`. The Phase 5 planning documents were copied into this branch after creation. At this checkpoint, the branch contains the verified Phase 4 source plus approved Phase 5 documents; Finger Picker production source has not yet been added. The Phase 4 feature branch and `main` remain unchanged.
 
 The owner's Desktop Hero horizontal-scroll carry-forward exception remains limited to allowing Phase 5 progression. The issue remains OPEN / DEFERRED and is not treated as fixed or passed.
 ## 2. Approved product behavior
@@ -229,7 +229,7 @@ The owner approved this Implementation Plan on 2026-12-19. On 2026-12-19, the ow
 No merge, release tag, or deployment is authorized by this decision. PR #5 and all existing Phase 1–4 pull requests remain untouched.
 ## 10. Approval gate
 
-The Implementation Plan and Detailed UX/UI Proposal are Owner Approved. The independent Baseline Quality Gate is now **PASSED** on 2026-12-19 using the exact remediation HEAD recorded above. The implementation branch may now be created from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`; do not use the Phase 3-only planning base.
+The Implementation Plan and Detailed UX/UI Proposal are Owner Approved. The independent Baseline Quality Gate **PASSED** on 2026-12-19 using the exact remediation HEAD recorded above. The implementation branch `feature/phase-5-finger-picker-implementation` has been created from `fix/phase-4-baseline-quality-gate` at `24ffc31f32aa32444a98cf5bef3551c19abe029f`, and all six approved Phase 5 planning documents have been carried into it. Do not use the Phase 3-only planning base.
 
 Before and during source implementation:
 - Preserve the approved Product Behavior and detailed UX/UI decisions; do not re-open them without new evidence or a scope conflict.
