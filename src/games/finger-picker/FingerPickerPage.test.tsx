@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FingerPickerPage } from "./FingerPickerPage";
 
 const surfaceBounds = {
@@ -79,9 +79,25 @@ function addTwoTouchContacts(surface: HTMLElement): void {
 }
 
 describe("FingerPickerPage", () => {
+  let originalMaxTouchPoints: PropertyDescriptor | undefined;
+
+  beforeEach(() => {
+    originalMaxTouchPoints = Object.getOwnPropertyDescriptor(navigator, "maxTouchPoints");
+    Object.defineProperty(navigator, "maxTouchPoints", {
+      configurable: true,
+      value: 5,
+    });
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+
+    if (originalMaxTouchPoints) {
+      Object.defineProperty(navigator, "maxTouchPoints", originalMaxTouchPoints);
+    } else {
+      Reflect.deleteProperty(navigator, "maxTouchPoints");
+    }
   });
 
   it("explains when Pointer Events are unavailable", () => {
