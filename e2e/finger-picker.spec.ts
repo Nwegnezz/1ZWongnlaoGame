@@ -246,7 +246,7 @@ test("Finger Picker selects a result and replays on desktop and mobile", async (
   await expectMarkersInsidePlaySurface(page);
   const visibleTaskPanel = page.locator(".finger-picker-task-panel:visible");
   await expect(visibleTaskPanel).toHaveCount(1);
-  await expect(visibleTaskPanel.locator(".finger-picker-task-copy")).toHaveText(/\\S+/);
+  await expect(visibleTaskPanel.locator(".finger-picker-task-copy")).toHaveText(/\S+/);
 
   if (testInfo.project.name === "chromium-mobile") {
     const taskBounds = await visibleTaskPanel.boundingBox();
