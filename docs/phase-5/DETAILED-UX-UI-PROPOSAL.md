@@ -381,15 +381,18 @@ Owner approved all detailed UX/UI decisions in this proposal on 2026-12-19. Prod
 
 ## 13. Approval Gate และขั้นตอนถัดไป
 
-**Detailed UX/UI approval: PASSED on 2026-12-19.** The remaining prerequisite is to verify the automated quality checks against the latest selected Home baseline source, then create the implementation branch from the approved baseline SHA. Do not use the Phase 3-only planning base.
+**Detailed UX/UI approval: PASSED on 2026-12-19. Baseline Quality Gate: PASSED on 2026-12-19** by owner-run local verification at `fix/phase-4-baseline-quality-gate` HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`. The verified checks are Biome format, lint, TypeScript typecheck, unit tests, production build, `git diff --check`, and PWA artifacts. Full command results and limitations are recorded in `IMPLEMENTATION-PLAN.md`.
 
-After the automated checks are verified:
-1. Re-inspect the implementation baseline branch, source files, and owner-approved decisions immediately before branch creation.
-2. Create `feature/phase-5-finger-picker-implementation` from the selected Home baseline, not from the Phase 3-only planning base.
-3. Implement only the approved scope and run the Design System / Anti-AI Design Audit on every rendered screen and component.
+The implementation branch `feature/phase-5-finger-picker-implementation` must be created from the verified remediation HEAD above. That parent retains the selected Phase 4 Home implementation, includes the latest Phase 4 UAT documentation, and carries only the approved baseline source corrections in `HeroGameCarousel.tsx` and `App.test.tsx`. Do not use the Phase 3-only planning base and do not alter the Phase 4 feature branch or `main`.
+
+During implementation:
+1. Preserve the approved Product Behavior and detailed UX/UI decisions.
+2. Implement only the approved Finger Picker scope.
+3. Run the Design System / Anti-AI Design Audit on every rendered screen and component; the pre-implementation proposal audit is not a substitute.
 4. Complete automated regression and Owner UAT on iPhone 17 Pro Max, installed PWA, and Desktop.
 
-The detailed UX/UI approval does not itself authorize merge, release, or deployment. Those require separate explicit owner approval.
+The Desktop Hero horizontal-scroll issue remains OPEN / DEFERRED and is not part of Phase 5. The detailed UX/UI approval and baseline PASS do not authorize merge, release, or deployment. Those require separate explicit owner approval.
+
 
 ## 14. References
 
