@@ -80,7 +80,6 @@
   border-radius: 50%;
 }
 
-
 .finger-picker-marker {
   position: absolute;
   z-index: 2;
@@ -164,7 +163,6 @@
   transform: rotate(45deg);
 }
 
-
 .finger-picker-marker-label {
   position: absolute;
   top: calc(100% + 4px);
@@ -242,7 +240,6 @@
   background: rgb(242 235 221 / 14%);
 }
 
-
 @keyframes finger-picker-quiet-fill {
   to {
     transform: scaleX(1);
@@ -256,7 +253,6 @@
   font-weight: 700;
   line-height: 1.55;
 }
-
 
 .finger-picker-notice {
   margin: 16px 0 0;
@@ -310,7 +306,6 @@
   cursor: not-allowed;
   opacity: 0.45;
 }
-
 
 .finger-picker-mouse-hint {
   margin: 12px 0 0;
