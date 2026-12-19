@@ -1,6 +1,6 @@
 # Phase 5 — Finger Picker Implementation Plan
 
-**Status:** Draft for owner review. This document is not authorization to modify production source code.  
+**Status:** Owner approved the implementation plan on 2026-12-19. Implementation branch creation is blocked until a Home baseline has passed Owner UAT and received explicit owner approval. This document is not authorization to modify production source code yet.  
 **Planning branch:** feature/phase-5-finger-picker-planning  
 **Current planning base:** feature/phase-3-spin-wheel-implementation at 9f79ddcb0bbca71344952d951e8cbe0841b647e4  
 **Proposed implementation branch:** feature/phase-5-finger-picker-implementation  
@@ -181,7 +181,28 @@ Apply the current branch's Design System, Master Design Rules, and Anti-AI Guide
 - No unrelated Home redesign or unrelated issue fixes.
 - No merge, release tag, or production deployment as part of implementation without separate owner authorization.
 
-## 8. Approval gate
+## 9. Owner approval record and Home baseline gate
+
+The owner explicitly approved this Implementation Plan on 2026-12-19. The approval covers the planned approach and the requirement that implementation branch creation must wait until a Home baseline has passed UAT and received explicit owner approval. It does not waive the baseline gate or authorize production source edits before that gate is met.
+
+### Repository evidence checked on 2026-12-19
+
+| Candidate / phase | GitHub state | Relevant repository evidence | Baseline decision |
+|---|---|---|---|
+| Phase 1 — PR #1 | Open, Draft, not merged | `docs/phase-1/TECHNICAL-SPECIFICATION.md` still says “Implementation in progress”; its Owner iPhone/Desktop UAT and explicit approval acceptance criteria remain unchecked. No Phase 1 UAT checklist file is present on the branch. | Not accepted as a completed baseline. |
+| Phase 3 — PR #3 | Open, Draft, not merged | Depends on the Phase 1 branch and does not provide an accepted Home sign-off. | Not an accepted Home baseline. |
+| Phase 4 planning — PR #4 | Open, Draft, not merged | Planning proposal only; not a completed implementation/UAT sign-off. | Not an accepted Home baseline. |
+| Phase 4 implementation — PR #5 | Open, Draft, not merged | `docs/phase-4/HOME-UAT-CHECKLIST.md` identifies the implementation as Draft, states visual review and owner UAT are outstanding, has 107 unchecked criteria at review time, and records Desktop Hero horizontal scrolling as OPEN / DEFERRED, not passed. | Not accepted as a completed Home baseline. |
+
+### Gate outcome
+
+**No eligible Home baseline was found. Do not create `feature/phase-5-finger-picker-implementation` and do not edit production source code yet.**
+
+When a candidate Home branch has completed the applicable automated checks, physical iPhone/Desktop UAT, Design Audit, and explicit owner approval, re-inspect its current repository state and all relevant documents. Then update this plan with the exact accepted base branch and commit SHA before creating the Phase 5 implementation branch.
+
+Do not infer approval from an open PR, a previously passed test, a planning approval, or an implementation that remains Draft. Do not use the Phase 4 branch while its owner UAT remains outstanding.
+
+## 10. Approval gate
 
 This plan is submitted for owner review only.
 
