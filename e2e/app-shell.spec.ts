@@ -69,10 +69,14 @@ test("game shell stays within both supported desktop viewports", async ({ page }
       clientWidth: element.clientWidth,
       clientHeight: element.clientHeight,
     }));
-    expect(metrics.scrollWidth, `Horizontal overflow at ${viewport.width}×${viewport.height}`)
-      .toBeLessThanOrEqual(metrics.clientWidth);
-    expect(metrics.scrollHeight, `Vertical overflow at ${viewport.width}×${viewport.height}`)
-      .toBeLessThanOrEqual(metrics.clientHeight);
+    expect(
+      metrics.scrollWidth,
+      `Horizontal overflow at ${viewport.width}×${viewport.height}`,
+    ).toBeLessThanOrEqual(metrics.clientWidth);
+    expect(
+      metrics.scrollHeight,
+      `Vertical overflow at ${viewport.width}×${viewport.height}`,
+    ).toBeLessThanOrEqual(metrics.clientHeight);
   }
 });
 
