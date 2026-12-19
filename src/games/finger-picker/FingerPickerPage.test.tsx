@@ -177,6 +177,35 @@ describe("FingerPickerPage", () => {
     ).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
   });
 
+  it("removes cancelled and lost-capture pointers from the eligible pool", () => {
+    const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+    const surface = screen.getByRole("group", { name: "พื้นที่เล่น Finger Picker" });
+    setSurfaceBounds(surface);
+
+    act(() => addTwoTouchContacts(surface));
+    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(2);
+
+    act(() => {
+      dispatchPointer(window, "pointercancel", {
+        pointerId: 1,
+        pointerType: "touch",
+        clientX: 200,
+        clientY: 200,
+      });
+    });
+    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(1);
+
+    act(() => {
+      dispatchPointer(window, "lostpointercapture", {
+        pointerId: 2,
+        pointerType: "touch",
+        clientX: 400,
+        clientY: 350,
+      });
+    });
+    expect(container.querySelectorAll(".finger-picker-marker")).toHaveLength(0);
+  });
+
   it("keeps the countdown running after a finger lifts and refuses a result with fewer than two active contacts", () => {
     vi.useFakeTimers();
     const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
