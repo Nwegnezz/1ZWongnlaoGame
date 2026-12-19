@@ -14,7 +14,7 @@ Diagnostic output must be useful without leaking player or account data. Sanitiz
 ## Hero carousel input diagnostics
 The Hero carousel emits sampled `wheel.event` diagnostics at most once per 100 ms. Each sample records wheel deltas and mode, modifier keys, cancellation state, pointer coordinates, the event target zone (Hero copy, card, strip, overlay, or other Hero content), Hero/strip bounds, and the strip's current horizontal offset. Events omitted by sampling are counted in the next sample.
 
-This instrumentation is observational only: it does not call `preventDefault()`, change scroll position, or replace browser-native wheel/trackpad behavior. It does not record text content or player/account data.
+This instrumentation uses a native `wheel` listener with `passive: true`, so it cannot call `preventDefault()`; it does not change scroll position or replace browser-native wheel/trackpad behavior. It does not record text content or player/account data.
 
 ## Playwright evidence
 The E2E suite records console warnings/errors, page runtime errors, failed requests, HTTP responses with status 400+, viewport and browser context, and attaches a JSON diagnostic summary. Trace, screenshot, and video are retained on failure.
