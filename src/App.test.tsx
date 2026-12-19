@@ -148,7 +148,7 @@ describe("Phase 1 app shell, Phase 2 King's Cup and Phase 3 Spin Wheel", () => {
     }
   });
 
-  it("logs sampled Hero wheel diagnostics over both copy and carousel cards without cancelling input", () => {
+  it("logs sampled Hero wheel diagnostics without cancelling input", () => {
     const diagnosticSpy = vi.spyOn(console, "info").mockImplementation(() => undefined);
     vi.useFakeTimers();
 
