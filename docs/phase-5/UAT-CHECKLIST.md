@@ -158,6 +158,16 @@ All completed Playwright browser-diagnostic attachments were empty. The new scre
 
 These are Chromium browser-regression results only. They do not replace physical iPhone 17 Pro Max Safari/PWA UAT, screen-reader testing, reduced-motion verification, or Owner acceptance. Playwright remains optional and non-gating.
 
+### Biome Lint warning review
+
+The successful Quality Workflow #62 completed Biome Lint with **16 non-blocking warnings and 7 informational notes**. The warning locations were reviewed:
+
+- \`lint/style/noDescendingSpecificity\`: 9 existing selectors in \`src/games/spin-wheel/spin-wheel.css\` (lines 332, 620, 655, 696, 727, 753, 754, 764, 771) and 3 existing selectors in \`src/styles.css\` (lines 297, 458, 483).
+- \`lint/complexity/noImportantStyles\`: 4 declarations in the existing global \`prefers-reduced-motion\` rule at \`src/styles.css:500\`.
+- The GitHub Actions Node toolchain also emitted \`[DEP0040]\` for the deprecated \`punycode\` module. This is a tooling/runtime deprecation notice, not a browser diagnostic from the app.
+
+These warnings are recorded as reviewed and non-blocking; no existing Home, Global, or Spin Wheel CSS was changed under this evidence-completion scope. The 7 informational notes were emitted alongside the same Biome lint analysis and did not fail the check.
+
 ### Previous verified automation baseline (before evidence additions)
 
 | Workflow | Run | Commit | Result | Scope |
