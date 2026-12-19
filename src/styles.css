@@ -326,6 +326,17 @@ button:focus-visible, a:focus-visible {
 .game-cover__pointer { fill: var(--mustard); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 .game-cover__hub { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
 .game-cover__hub-center { fill: var(--brick); stroke: var(--ink); stroke-width: 2; }
+.game-cover__finger-picker-paper { fill: var(--ink-soft); stroke: var(--ink); stroke-width: 3; }
+.game-cover__finger-picker-frame { fill: none; stroke: var(--paper-deep); stroke-width: 1.4; }
+.game-cover__finger-picker-ring { fill: none; stroke: var(--paper); stroke-width: 2.2; }
+.game-cover__finger-picker-dot { fill: var(--mustard); stroke: var(--ink); stroke-width: 1.5; }
+.game-cover__finger-picker-dot--paper { fill: var(--paper); }
+.game-cover__finger-picker-dot--brick { fill: var(--brick); }
+.game-cover__finger-picker-ticks { fill: none; stroke: var(--mustard); stroke-width: 1.8; stroke-linecap: square; }
+.game-cover__finger-picker-selected { fill: none; stroke: var(--mustard); stroke-width: 4; }
+.game-cover__finger-picker-selected-inner { fill: none; stroke: var(--paper); stroke-width: 1.5; }
+.game-cover__finger-picker-diamond { fill: var(--mustard); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.game-cover__finger-picker-registration { fill: none; stroke: var(--brick); stroke-width: 2; stroke-linecap: square; }
 .game-card-copy {
   position: relative;
   z-index: 1;
