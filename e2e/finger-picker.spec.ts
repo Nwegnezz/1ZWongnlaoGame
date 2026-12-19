@@ -153,11 +153,19 @@ test("Finger Picker selects a result and replays on desktop and mobile", async (
     timeout: 6_000,
   });
   await expect(page.locator(".finger-picker-task-copy:visible")).toHaveText(/\S+/);
-  await expect(page.getByRole("button", { name: "เล่นอีกรอบ" })).toBeVisible();
+  const mobileReplay = page.locator(".finger-picker-mobile-replay");
+  const desktopReplay = page.locator(".finger-picker-desktop-replay");
+  const replayButton =
+    testInfo.project.name === "chromium-mobile" ? mobileReplay : desktopReplay;
+
+  await expect(replayButton).toBeVisible();
+  await expect(
+    testInfo.project.name === "chromium-mobile" ? desktopReplay : mobileReplay,
+  ).toBeHidden();
 
   await attachScreenState(page, testInfo, "result");
 
-  await page.getByRole("button", { name: "เล่นอีกรอบ" }).click();
+  await replayButton.click();
 
   await expect(page.locator(".finger-picker-marker")).toHaveCount(0);
   await expect(page.locator(".finger-picker-task-copy:visible")).toHaveCount(0);
