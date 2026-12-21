@@ -222,7 +222,7 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 - [ ] No regression occurs in routes, game launch, back navigation, or exit confirmation.
 - [ ] Design System and Anti-AI Design Guidelines remain satisfied.
 - [ ] Automated checks pass on the final implementation commit.
-- [x] Owner UAT passes on iPhone 17 Pro Max and Desktop for the Drinking Dice cover-color follow-up (Owner-reported PASS, 2026-12-21).
+- [ ] Owner UAT passes on iPhone 17 Pro Max and Desktop.
 
 ## 11. Approval gate and recorded decisions
 
@@ -286,3 +286,8 @@ This is limited to Finger Picker's Home cover surface and typography treatment. 
 The Owner approved Muted Petrol (#456D68) as a cover-only Home surface for Drinking Dice because the previous Ink (#191814) surface blended into the global Home background. Assign `muted-petrol` in the shared game registry so the Game Card and Hero use the same background. Pair it with fully opaque Text Light (#F8F3E8), approximately 5.21:1 contrast.
 
 Preserve the global Ink background, the Drinking Dice SVG artwork, dice-game screens and accent palette, Home layout, Hero overlay/motion, routes, and game mechanics. Verify the rendered cover separation and Thai text readability on iPhone 17 Pro Max and Desktop before Owner UAT sign-off.
+
+
+### Focused Owner UAT result — Drinking Dice cover separation (2026-12-21)
+
+The Owner explicitly reported this specific Muted Petrol Drinking Dice Home cover follow-up as **PASS** on 2026-12-21. This focused result is recorded in `docs/phase-4/HOME-UAT-CHECKLIST.md`; it does not satisfy or close the broader Phase 4 Home UAT criterion above, the outstanding Desktop Hero horizontal-scroll issue, or final Owner Approval.
