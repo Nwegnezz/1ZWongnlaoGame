@@ -1,6 +1,6 @@
 # Phase 6 — Drinking Dice Gameplay Design Audit
 
-**Status:** Design Hard Gate: **PASS** — WCAG AA contrast is corrected and regression-tested; Owner-reported focused visual re-UAT on iPhone 17 Pro Max and Desktop: **PASS** (2026-12-21).
+**Status:** Design Hard Gate: **PASS** — WCAG AA contrast is corrected and regression-tested; Owner-reported focused visual re-UAT on iPhone 17 Pro Max and Desktop: **PASS** (2026-12-21). **Owner Approval: APPROVED — Phase 6 CLOSED (2026-12-21).**
 **Reviewed branch:** `feature/phase-7-croc-dentist`
 **Reviewed implementation commit:** `f5bbe19c585ebd9d24d67dba7d85205e728e28c9`
 **Owner gameplay UAT:** PASS (Owner-reported 2026-12-21; original gameplay verdict retained).
@@ -55,4 +55,4 @@ This uses existing Design System tokens only. The correction preserves the Brick
 - Visual system / Anti-AI source review: **PASS**.
 - Result-panel contrast: **PASS — 14.36:1**, verified by rendered-style regression tests in Desktop and Mobile Chromium.
 - Focused Owner visual re-UAT of the Brick result state on iPhone 17 Pro Max and Desktop: **PASS — Owner-reported 2026-12-21**.
-- Final phase closure and separate Owner Approval: **PENDING**.
+- Final phase closure and separate Owner Approval: **APPROVED — Phase 6 CLOSED (2026-12-21).**
