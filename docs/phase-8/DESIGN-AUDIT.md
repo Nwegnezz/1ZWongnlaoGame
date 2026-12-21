@@ -22,7 +22,7 @@ This audit covers the pilot only. It does not approve sound/effect rollout to th
 | Touch target and control hierarchy | **PASS — source review** | Both icon controls use 44 × 44 CSS px hit areas and remain secondary to the existing wheel center action. |
 | Accessibility | **PASS — source review** | Semantic fieldset/legend and buttons, accessible names, pressed state where supported, visible keyboard focus, and disabled unsupported haptics state. |
 | Motion and reduced motion | **PASS — source review** | Existing 4,600 ms wheel transition and selected result remain the source of truth. Reduced-motion mode skips the spin/tick sequence and reveals the same selected result with result feedback only. |
-| Failure tolerance | **PASS — source review** | Audio and vibration failures are caught; neither capability is required for selection or rendering. |
+| Failure tolerance | **PASS — source review** | Audio resume and tone-scheduling failures are caught; suspended contexts are resumed before scheduling, and neither audio nor vibration is required for selection or rendering. |
 | Offline/runtime dependencies | **PASS — source review** | Sound is synthesized locally with Web Audio; no remote audio assets, third-party audio package, or external requests were added. |
 
 ## 3. Non-regression review

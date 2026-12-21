@@ -62,7 +62,9 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
   const playSound = useCallback((sound: GameSoundCue) => {
     if (preferencesRef.current.soundEnabled) {
-      playGameSound(sound);
+      // playGameSound calls AudioContext.resume synchronously before its first await,
+      // preserving the user activation from the wheel's explicit tap.
+      void playGameSound(sound);
     }
   }, []);
 

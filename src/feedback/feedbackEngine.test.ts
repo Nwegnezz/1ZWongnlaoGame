@@ -28,6 +28,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.resetModules();
   Reflect.deleteProperty(window, "AudioContext");
+  Reflect.deleteProperty(window, "webkitAudioContext");
   Reflect.deleteProperty(navigator, "vibrate");
 });
 
@@ -52,11 +53,73 @@ describe("game feedback engine", () => {
     });
 
     const { playGameSound } = await import("./feedbackEngine");
-    expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).toBe(true);
+    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(true);
     expect(createOscillator).toHaveBeenCalledTimes(2);
     expect(createGain).toHaveBeenCalledTimes(2);
     expect(nodes.oscillator.start).toHaveBeenCalled();
     expect(nodes.oscillator.stop).toHaveBeenCalled();
+  });
+
+  it("waits for a suspended AudioContext to resume before scheduling sound", async () => {
+    const nodes = createMockAudioNodes();
+    const createOscillator = vi.fn(() => nodes.oscillator as unknown as OscillatorNode);
+    const createGain = vi.fn(() => nodes.gain as unknown as GainNode);
+    let completeResume: () => void = () => undefined;
+
+    class MockAudioContext {
+      state: AudioContextState = "suspended";
+      currentTime = 0;
+      destination = {} as AudioDestinationNode;
+      createOscillator = createOscillator;
+      createGain = createGain;
+      resume = vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            completeResume = () => {
+              this.state = "running";
+              resolve();
+            };
+          }),
+      );
+    }
+
+    Object.defineProperty(window, "AudioContext", {
+      configurable: true,
+      value: MockAudioContext,
+    });
+
+    const { playGameSound } = await import("./feedbackEngine");
+    const pendingSound = playGameSound({ game: "spin-wheel", cue: "spin-start" });
+
+    expect(createOscillator).not.toHaveBeenCalled();
+    completeResume();
+
+    await expect(pendingSound).resolves.toBe(true);
+    expect(createOscillator).toHaveBeenCalledTimes(2);
+    expect(createGain).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not schedule sound when the browser rejects AudioContext resume", async () => {
+    const nodes = createMockAudioNodes();
+    const createOscillator = vi.fn(() => nodes.oscillator as unknown as OscillatorNode);
+
+    class MockAudioContext {
+      state: AudioContextState = "suspended";
+      currentTime = 0;
+      destination = {} as AudioDestinationNode;
+      createOscillator = createOscillator;
+      createGain = vi.fn(() => nodes.gain as unknown as GainNode);
+      resume = vi.fn().mockRejectedValue(new Error("Audio output is unavailable"));
+    }
+
+    Object.defineProperty(window, "AudioContext", {
+      configurable: true,
+      value: MockAudioContext,
+    });
+
+    const { playGameSound } = await import("./feedbackEngine");
+    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(false);
+    expect(createOscillator).not.toHaveBeenCalled();
   });
 
   it("returns false when Web Audio is unavailable", async () => {
@@ -66,7 +129,7 @@ describe("game feedback engine", () => {
     });
 
     const { playGameSound } = await import("./feedbackEngine");
-    expect(playGameSound({ game: "spin-wheel", cue: "spin-tick" })).toBe(false);
+    await expect(playGameSound({ game: "spin-wheel", cue: "spin-tick" })).resolves.toBe(false);
   });
 
   it("fails silently when the audio device rejects node creation", async () => {
@@ -88,8 +151,8 @@ describe("game feedback engine", () => {
     });
 
     const { playGameSound } = await import("./feedbackEngine");
-    expect(() => playGameSound({ game: "spin-wheel", cue: "spin-start" })).not.toThrow();
-    expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).toBe(false);
+    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(false);
+    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(false);
   });
 
   it("uses device vibration only when the browser exposes the API", async () => {

@@ -12,7 +12,12 @@ type ToneOptions = {
   volume: number;
 };
 
+type AudioContextWindow = Window & {
+  webkitAudioContext?: typeof AudioContext;
+};
+
 let sharedAudioContext: AudioContext | null = null;
+let pendingResume: Promise<boolean> | null = null;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") {
@@ -21,6 +26,7 @@ function getAudioContext(): AudioContext | null {
 
   if (sharedAudioContext?.state === "closed") {
     sharedAudioContext = null;
+    pendingResume = null;
   }
 
   if (sharedAudioContext) {
@@ -28,15 +34,55 @@ function getAudioContext(): AudioContext | null {
   }
 
   try {
-    const AudioContextConstructor = window.AudioContext;
+    const audioWindow = window as AudioContextWindow;
+    const AudioContextConstructor = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
     if (typeof AudioContextConstructor !== "function") {
       return null;
     }
 
-    sharedAudioContext = new AudioContextConstructor();
+    try {
+      sharedAudioContext = new AudioContextConstructor({ latencyHint: "interactive" });
+    } catch {
+      sharedAudioContext = new AudioContextConstructor();
+    }
+
     return sharedAudioContext;
   } catch {
     return null;
+  }
+}
+
+function resumeAudioContext(context: AudioContext): Promise<boolean> {
+  if (context.state === "running") {
+    return Promise.resolve(true);
+  }
+
+  if (context.state === "closed") {
+    return Promise.resolve(false);
+  }
+
+  if (pendingResume) {
+    return pendingResume;
+  }
+
+  try {
+    // Call resume synchronously before the first await so browser user-activation
+    // policies can associate it with the player's explicit spin action.
+    const resumeResult = context.resume();
+    let attempt: Promise<boolean>;
+    attempt = Promise.resolve(resumeResult)
+      .then(() => context.state === "running")
+      .catch(() => false)
+      .finally(() => {
+        if (pendingResume === attempt) {
+          pendingResume = null;
+        }
+      });
+
+    pendingResume = attempt;
+    return attempt;
+  } catch {
+    return Promise.resolve(false);
   }
 }
 
@@ -60,35 +106,38 @@ function playTone(context: AudioContext, options: ToneOptions): void {
   oscillator.stop(endAt + 0.015);
 }
 
-export function playGameSound(sound: GameSoundCue): boolean {
+export async function playGameSound(sound: GameSoundCue): Promise<boolean> {
   try {
     const context = getAudioContext();
     if (!context) {
       return false;
     }
 
-    if (context.state === "suspended") {
-      void context.resume().catch(() => undefined);
+    // This invokes resume() synchronously during the initiating tap, then waits
+    // until the browser confirms that the audio output is running before scheduling.
+    const ready = context.state === "running" || await resumeAudioContext(context);
+    if (!ready || context.state !== "running") {
+      return false;
     }
 
-    const now = context.currentTime;
+    const now = context.currentTime + 0.008;
 
     if (sound.game === "spin-wheel" && sound.cue === "spin-start") {
       playTone(context, {
         type: "triangle",
-        startFrequency: 150,
-        endFrequency: 310,
+        startFrequency: 180,
+        endFrequency: 430,
         startAt: now,
-        duration: 0.2,
-        volume: 0.055,
+        duration: 0.24,
+        volume: 0.15,
       });
       playTone(context, {
         type: "sine",
-        startFrequency: 82,
-        endFrequency: 54,
+        startFrequency: 112,
+        endFrequency: 68,
         startAt: now + 0.035,
-        duration: 0.31,
-        volume: 0.045,
+        duration: 0.34,
+        volume: 0.095,
       });
       return true;
     }
@@ -97,10 +146,10 @@ export function playGameSound(sound: GameSoundCue): boolean {
       playTone(context, {
         type: "triangle",
         startFrequency: 1_480,
-        endFrequency: 920,
+        endFrequency: 880,
         startAt: now,
-        duration: 0.042,
-        volume: 0.035,
+        duration: 0.075,
+        volume: 0.13,
       });
       return true;
     }
@@ -108,19 +157,19 @@ export function playGameSound(sound: GameSoundCue): boolean {
     if (sound.game === "spin-wheel" && sound.cue === "spin-stop") {
       playTone(context, {
         type: "sawtooth",
-        startFrequency: 290,
-        endFrequency: 92,
+        startFrequency: 360,
+        endFrequency: 112,
         startAt: now,
-        duration: 0.19,
-        volume: 0.06,
+        duration: 0.26,
+        volume: 0.16,
       });
       playTone(context, {
         type: "sine",
-        startFrequency: 620,
-        endFrequency: 470,
+        startFrequency: 720,
+        endFrequency: 510,
         startAt: now + 0.025,
-        duration: 0.24,
-        volume: 0.028,
+        duration: 0.29,
+        volume: 0.075,
       });
       return true;
     }

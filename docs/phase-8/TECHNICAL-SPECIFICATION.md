@@ -20,10 +20,10 @@ Pause adding new games and improve the five existing games with game-specific so
 ## 3. Sound behavior
 
 - Use the Web Audio API to synthesize original local cues for this initial pilot; no remote audio service, third-party audio library, or external asset request is introduced.
-- The first Spin Wheel start cue is initiated from the user's explicit spin activation, allowing the browser to resume a suspended AudioContext from a user gesture.
+- The first Spin Wheel start cue is initiated from the user's explicit spin activation. Call `AudioContext.resume()` synchronously during that gesture, await its completion, and confirm the context is `running` before scheduling any tones.
 - Emit short ticks during the spin with progressively longer intervals to convey deceleration. Ticks stop immediately when the rotor completes or the spin is cancelled/unmounted.
 - Emit the stop cue only when the selected result is committed. Reduced-motion mode skips the spin sequence and emits only the result cue.
-- If Web Audio is unavailable, suspended, denied, or fails, game selection and animation continue unchanged.
+- If Web Audio is unavailable, resume is denied, or tone scheduling fails, game selection and animation continue unchanged. A suspended or interrupted context is retried on the next explicit player action.
 
 ## 4. Haptics compatibility
 
@@ -65,7 +65,8 @@ E2E remains optional and non-gating. Physical-device behavior must be verified b
 ## 8. Pilot implementation notes
 
 - Sound is generated locally with the Web Audio API; no external audio files, audio library, remote service, or network fetch is required.
-- Spin Wheel start uses a layered low mechanical sweep; segment ticks use a short, bright triangle tone; stop uses a descending mechanical tone with a softer upper accent. These cues form the Spin Wheel identity and must not become the generic profile for the other games.
+- Spin Wheel start uses a layered mid/low mechanical sweep; segment ticks use a short, bright triangle tone; stop uses a descending mechanical tone with a softer upper accent. Cue gain is tuned to remain clearly audible on built-in phone and desktop speakers without making the wheel unnecessarily loud. These cues form the Spin Wheel identity and must not become the generic profile for the other games.
+- AudioContext is created lazily from the explicit spin action. If suspended or interrupted, `resume()` is invoked synchronously during that action and tones are scheduled only after the resume promise resolves and the context reports `running`.
 - Tick intervals progressively widen and the final tick is scheduled shortly before the existing 4,600 ms rotor transition completes. The result cue and final haptic are emitted when the rotor transition commits the selected winner; the existing 4,950 ms timer remains a defensive fallback.
 - The settings use the local storage key `1z.feedback.preferences.v1`. Audio and Haptics can be disabled independently.
 - The top-bar controls use semantic buttons inside a fieldset, visible keyboard focus, screen-reader names, and 44 × 44 CSS px hit targets. When Vibration API is unavailable, the haptics control is disabled, labelled as unsupported, and does not expose an enabled pressed state.
