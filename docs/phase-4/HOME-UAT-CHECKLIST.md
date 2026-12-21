@@ -41,10 +41,11 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] The Spin Wheel artwork does not imply fixed/default outcomes or change its player-configured nature.
 - [ ] The King's Cup artwork avoids Unicode suit glyphs and generic glossy casino/poker styling.
 - [ ] Hero artwork is original to 1Z or constructed intentionally from approved CSS/SVG details.
-- [ ] The design follows the approved Ink, Ink Soft, Paper, Paper Deep, Mustard, Brick, restrained Olive, and Owner-approved Olive Deep cover variant palette.
-- [ ] The five current game covers use distinct primary surfaces: King's Cup — Mustard; Spin Wheel — Brick; Finger Picker — Olive Deep (#696C48); Drinking Dice — Ink; Croc Dentist — Paper Deep.
+- [ ] The design follows the approved Ink, Ink Soft, Paper, Paper Deep, Mustard, Brick, restrained Olive, Olive Deep, and Owner-approved Muted Petrol cover variant palette.
+- [ ] The five current game covers use distinct primary surfaces: King's Cup — Mustard; Spin Wheel — Brick; Finger Picker — Olive Deep (#696C48); Drinking Dice — Muted Petrol (#456D68); Croc Dentist — Paper Deep.
 - [ ] Each game's Game Card and Hero card use the same assigned primary surface from the shared game registry.
 - [ ] Finger Picker uses Olive Deep with fully opaque Text Light directly on the cover (approximately 4.94:1 contrast); the game index, copy, and action label have no Paper panels, enclosing borders, or text backgrounds.
+- [ ] Drinking Dice uses Muted Petrol with fully opaque Text Light directly on the cover (approximately 5.21:1 contrast); it remains clearly distinct from the global Ink Home background in both Game Cards and Hero.
 - [ ] Typography uses Chonburi and Anuphan consistently with the Design System.
 - [ ] Spacing follows the 4px rhythm.
 - [ ] Shapes and textures are purposeful, not repeated generic card/pill patterns.

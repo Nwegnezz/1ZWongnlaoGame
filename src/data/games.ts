@@ -13,7 +13,7 @@ export type GameDefinition = {
   icon: IconName;
   cover: GameCoverKind;
   accent: "mustard" | "brick" | "ink";
-  cardSurface?: "mustard" | "brick" | "ink" | "paper" | "paper-deep" | "olive-deep";
+  cardSurface?: "mustard" | "brick" | "ink" | "paper" | "paper-deep" | "olive-deep" | "muted-petrol";
   shellNote: string;
 };
 
@@ -57,7 +57,7 @@ export const games: GameDefinition[] = [
     icon: "dice",
     cover: "dice-trio",
     accent: "ink",
-    cardSurface: "ink",
+    cardSurface: "muted-petrol",
     shellNote: "เขย่าหรือแตะถาด เพื่อทอยลูกเต๋า 3 ลูกสไตล์ไฮโล",
   },
   {

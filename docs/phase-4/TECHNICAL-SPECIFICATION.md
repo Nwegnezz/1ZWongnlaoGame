@@ -279,3 +279,10 @@ The Owner approved Olive Deep (#696C48), a cover-only tonal variant of the exist
 Remove the Paper backgrounds, enclosing borders, and padding treatments that previously framed Finger Picker's game index, copy, and action label. Use fully opaque Text Light (#F8F3E8) directly on Olive Deep (approximately 4.94:1 contrast). The shared action underline remains as used by the other game cards.
 
 This is limited to Finger Picker's Home cover surface and typography treatment. Preserve the SVG artwork, card geometry, Home layout, Hero motion/overlay, routes, game mechanics, game-shell accents, and Owner-controlled Finger Picker task content. Physical-device visual UAT remains required.
+
+
+## 14. Owner-approved follow-up — Drinking Dice cover separation (2026-12-21)
+
+The Owner approved Muted Petrol (#456D68) as a cover-only Home surface for Drinking Dice because the previous Ink (#191814) surface blended into the global Home background. Assign `muted-petrol` in the shared game registry so the Game Card and Hero use the same background. Pair it with fully opaque Text Light (#F8F3E8), approximately 5.21:1 contrast.
+
+Preserve the global Ink background, the Drinking Dice SVG artwork, dice-game screens and accent palette, Home layout, Hero overlay/motion, routes, and game mechanics. Verify the rendered cover separation and Thai text readability on iPhone 17 Pro Max and Desktop before Owner UAT sign-off.

@@ -16,6 +16,7 @@
 | Brick | #B95740 | Secondary action and expressive accent |
 | Olive | #777A53 | Restrained supporting accent and existing artwork |
 | Olive Deep | #696C48 | Owner-approved Finger Picker Home cover surface only; pair with Text Light (4.94:1) |
+| Muted Petrol | #456D68 | Owner-approved Drinking Dice Home cover surface only; pair with Text Light (5.21:1) |
 | Text Light | #F8F3E8 | Text on dark surfaces |
 | Text Dark | #24221D | Text on paper |
 
@@ -54,3 +55,8 @@ Bundled typefaces:
 ### Owner-approved Home cover variant — 2026-12-21
 
 Olive Deep (#696C48) is a tonal variant of Olive approved specifically for the Finger Picker Home Game Card and Hero cover. It does not replace the existing Olive token (#777A53) for supporting accents or artwork. Use Text Light (#F8F3E8) directly on Olive Deep; the contrast ratio is approximately 4.94:1. Do not add Paper text panels or enclosing text frames to this cover.
+
+
+### Owner-approved Drinking Dice cover variant — 2026-12-21
+
+Muted Petrol (#456D68) is an owner-approved Home cover-only surface for Drinking Dice. Keep the global Ink background (#191814) unchanged. Use Text Light (#F8F3E8) directly on Muted Petrol; the contrast ratio is approximately 5.21:1. The token does not change the Drinking Dice game-screen palette or artwork.

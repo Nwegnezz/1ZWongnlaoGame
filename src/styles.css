@@ -13,6 +13,7 @@
   --brick: #b95740;
   --olive: #777a53;
   --olive-deep: #696c48;
+  --muted-petrol: #456d68;
   --text-light: #f8f3e8;
   --text-dark: #24221d;
   --line-dark: rgb(248 243 232 / 16%);
@@ -231,6 +232,7 @@ button:focus-visible, a:focus-visible {
 .hero-game-card--paper { border-color: transparent; background: var(--paper); }
 .hero-game-card--paper-deep { border-color: transparent; background: var(--paper-deep); }
 .hero-game-card--olive-deep { border-color: transparent; background: var(--olive-deep); }
+.hero-game-card--muted-petrol { border-color: transparent; background: var(--muted-petrol); }
 .hero-game-card-title {
   position: absolute;
   z-index: 2;
@@ -302,7 +304,11 @@ button:focus-visible, a:focus-visible {
 .game-card--ink { color: var(--paper); background: var(--ink); border: 2px solid var(--olive); }
 .game-card--paper-deep { color: var(--ink); background: var(--paper-deep); border: 2px solid var(--ink); }
 .game-card--olive-deep { color: var(--text-light); background: var(--olive-deep); border: 2px solid var(--ink); }
+.game-card--muted-petrol { color: var(--text-light); background: var(--muted-petrol); border: 2px solid var(--ink); }
 .game-card-index { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 1; opacity: 0.62; }
+.game-card--muted-petrol .game-card-index,
+.game-card--muted-petrol .game-card-eyebrow,
+.game-card--muted-petrol .game-card-description,
 .game-card--olive-deep .game-card-index,
 .game-card--olive-deep .game-card-eyebrow,
 .game-card--olive-deep .game-card-description { opacity: 1; }

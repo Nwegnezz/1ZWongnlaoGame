@@ -75,7 +75,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
   it("assigns a distinct approved 1Z surface to every Home game cover", () => {
     const surfaces = games.map((game) => game.cardSurface ?? game.accent);
 
-    expect(surfaces).toEqual(["mustard", "brick", "olive-deep", "ink", "paper-deep"]);
+    expect(surfaces).toEqual(["mustard", "brick", "olive-deep", "muted-petrol", "paper-deep"]);
     expect(new Set(surfaces).size).toBe(games.length);
 
     render(<App />);
@@ -86,6 +86,17 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
         true,
       );
     }
+  });
+
+  it("gives Drinking Dice a distinct Muted Petrol cover with readable light text", () => {
+    expect(homeStyles).toContain("--muted-petrol: #456d68;");
+    expect(homeStyles).toMatch(
+      /\.game-card--muted-petrol\s*\{\s*color:\s*var\(--text-light\);\s*background:\s*var\(--muted-petrol\);/,
+    );
+    expect(homeStyles).toMatch(
+      /\.game-card--muted-petrol \.game-card-index,\s*\.game-card--muted-petrol \.game-card-eyebrow,\s*\.game-card--muted-petrol \.game-card-description,/,
+    );
+    expect(homeStyles).toContain(".hero-game-card--muted-petrol");
   });
 
   it("keeps Finger Picker Home copy unboxed on the high-contrast Olive Deep surface", () => {

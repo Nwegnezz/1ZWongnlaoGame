@@ -12,7 +12,7 @@ Every current game has its own distinct primary cover surface. Do not reuse a pr
 | King's Cup | `mustard` (accent fallback) | Mustard | `#E4B64F` |
 | Spin Wheel | `brick` (accent fallback) | Brick | `#B95740` |
 | Finger Picker | `olive-deep` | Olive Deep (Owner-approved cover-only variant of Olive) | `#696C48` |
-| Drinking Dice | `ink` | Ink | `#191814` |
+| Drinking Dice | `muted-petrol` | Muted Petrol (Owner-approved cover-only surface) | `#456D68` |
 | Croc Dentist | `paper-deep` | Paper Deep | `#E7DDC8` |
 
 The surface assignment is shared by the Home Game Cards and Hero carousel. The Game Cards read `game.cardSurface ?? game.accent`; the Hero cards use the same registry value. Keep the assignments synchronized through `src/data/games.ts`.
@@ -35,3 +35,10 @@ The Home regression test asserts the current five-game surface mapping and uniqu
 
 
 The physical-device visual acceptance items for this allocation are tracked in `docs/phase-4/HOME-UAT-CHECKLIST.md`, under “Brand and visual quality”. Those checklist items remain open until the Owner completes visual UAT.
+
+
+### Drinking Dice contrast and separation
+
+- Drinking Dice uses Muted Petrol (#456D68) as its Home cover surface so the card is visibly distinct from the global Ink Home background (#191814).
+- Pair Muted Petrol with fully opaque Text Light (#F8F3E8); the contrast ratio is approximately 5.21:1 and meets WCAG AA for normal text.
+- Use the same `muted-petrol` registry surface in the Game Card and Hero carousel. Preserve the existing dice SVG and all game-screen accents.
