@@ -1,6 +1,6 @@
 # Phase 6 — Drinking Dice (3-Dice Hi-Lo) Technical Specification
 
-**Status:** Owner-approved direction with 3-dice Hi-Lo scope and suspenseful 3D roll animation (2026-12-21).
+**Status:** Owner-approved scope complete. **Phase 6 CLOSED — Owner Approval granted 2026-12-21.** Gameplay UAT, focused Result Panel visual re-UAT, Design Hard Gate and mandatory Automated Quality Gate: **PASS**.
 **Implementation branch:** `feature/phase-6-drinking-dice`
 **Base:** `fix/phase-4-baseline-quality-gate`
 **Scope:** New playable game `/games/drinking-dice` with 3 CSS-3D dice, Hi-Lo-inspired drinking rules, and shake-to-roll via `DeviceMotionEvent` with tap/click/keyboard fallback.
@@ -52,3 +52,14 @@
 ## 5. UAT and acceptance
 
 The owner-run gameplay UAT matrix is maintained in [`docs/phase-6/UAT-CHECKLIST.md`](./UAT-CHECKLIST.md). It separates Chromium automation from iPhone 17 Pro Max Safari / installed-PWA evidence. iOS motion permission and physical accelerometer behavior require a secure-origin physical-device test; they cannot be marked PASS from unit tests or desktop emulation.
+
+
+## 6. Phase closure and Owner Approval
+
+- **Owner Approval:** APPROVED — 2026-12-21.
+- **Phase status:** CLOSED.
+- Gameplay Owner UAT: PASS.
+- Focused Result Panel visual re-UAT: PASS on iPhone 17 Pro Max and Desktop (Owner-reported).
+- Design Hard Gate: PASS; normal text contrast on the updated Result Panel is 14.36:1.
+- Mandatory Quality Gate: PASS — TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build and PWA Output.
+- Merge / Deploy: **not performed**; this approval closes the phase only.
