@@ -1,6 +1,6 @@
 # Phase 7 — Croc Dentist Technical Specification
 
-**Status:** Owner-approved direction (2026-12-21). Owner selected **Option A**: direct jaw-size / tooth-count quick selector (`8 / 10 / 12 / 16`) instead of asking for player count, preserving `MASTER-DESIGN-RULES.md`.
+**Status:** Owner-approved scope complete. **Phase 7 CLOSED — Owner Approval granted 2026-12-21.** Gameplay UAT, focused snapped-result visual re-UAT, Design Hard Gate and mandatory Automated Quality Gate: **PASS**.
 **Target branch:** `feature/phase-7-croc-dentist` (note: sandboxed runs leave files in the working tree for owner branching/commit).
 **Scope:** New playable game `/games/croc-dentist` with bespoke inline SVG crocodile jaw, selectable tooth count (`8 / 10 / 12 / 16`), 1 uniform trap tooth per round, snap animation, and instant new round reset.
 
@@ -45,3 +45,14 @@
 ## 5. UAT and acceptance
 
 The owner-run gameplay UAT matrix is maintained in [`docs/phase-7/UAT-CHECKLIST.md`](./UAT-CHECKLIST.md). Automated Chromium geometry and state-transition checks supplement but do not replace physical iPhone 17 Pro Max Safari / installed-PWA UAT and Desktop owner verification.
+
+
+## 6. Phase closure and Owner Approval
+
+- **Owner Approval:** APPROVED — 2026-12-21.
+- **Phase status:** CLOSED.
+- Gameplay Owner UAT: PASS.
+- Focused Result Panel visual re-UAT: PASS on iPhone 17 Pro Max and Desktop (Owner-reported).
+- Design Hard Gate: PASS; normal text contrast on the updated Result Panel is 14.36:1.
+- Mandatory Quality Gate: PASS — TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build and PWA Output.
+- Merge / Deploy: **not performed**; this approval closes the phase only.
