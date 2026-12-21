@@ -2,7 +2,7 @@
 
 **Scope:** Gameplay behavior for `/games/drinking-dice`. The Home cover color has its own separate accepted UAT record and is not part of this gameplay verdict.
 
-**Current status:** Unit/component tests exist. Browser E2E is being added. Owner physical-device UAT remains pending. Do not mark gameplay PASS until the Owner completes the required device checks.
+**Current status:** Owner-reported Gameplay UAT: **PASS** (2026-12-21). The Owner explicitly confirmed that all checklist items passed. Automated Chromium E2E remains a separate non-gating diagnostic and must be recorded independently; earlier E2E run failures were test-authoring mismatches and have been corrected for rerun.
 
 **Specification:** `docs/phase-6/TECHNICAL-SPECIFICATION.md`
 **Primary device:** iPhone 17 Pro Max, Safari / installed PWA.
@@ -76,11 +76,18 @@ Record device/browser, OS version, implementation commit, test date, steps, expe
 |---|---|
 | Unit/component tests / Phase 7 quality workflow | Existing — verify latest run |
 | Playwright Chromium E2E | Pending new run |
-| iPhone 17 Pro Max Safari portrait | Pending Owner UAT |
-| iPhone 17 Pro Max landscape | Pending Owner UAT |
-| Installed PWA | Pending Owner UAT |
-| Desktop 1366×768 and 1920×1080 | Pending Owner UAT |
-| Reduced Motion | Pending Owner UAT |
-| Final gameplay verdict | **PENDING — Owner UAT required** |
+| iPhone 17 Pro Max Safari portrait | **PASS — Owner-reported** |
+| iPhone 17 Pro Max landscape | **PASS — Owner-reported** |
+| Installed PWA | **PASS — Owner-reported** |
+| Desktop 1366×768 and 1920×1080 | **PASS — Owner-reported** |
+| Reduced Motion | **PASS — Owner-reported** |
+| Final gameplay verdict | **PASS — Owner-reported 2026-12-21** |
 
 Chromium evidence does not prove iOS Safari motion permission, physical accelerometer behavior, installed-PWA behavior, or physical-device usability. Gameplay PASS requires the Owner's explicit verdict.
+
+
+## Owner UAT sign-off record — 2026-12-21
+
+**Owner-reported result: PASS for all Phase 6 gameplay UAT items.** The Owner explicitly stated “ผ่านหมด” after the iPhone 17 Pro Max and Desktop test plan was presented. This records the Owner's acceptance of all Phase 6 gameplay checks in this checklist.
+
+This is an Owner-reported verdict, not an independently captured hardware log. Exact OS/browser build numbers and device screenshots were not supplied in this conversation and are therefore not invented here. Automated Playwright E2E status is tracked separately and is non-gating under `docs/quality/DIAGNOSTICS-AND-UAT.md`.
