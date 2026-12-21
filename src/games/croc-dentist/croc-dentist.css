@@ -312,8 +312,8 @@
 }
 
 .croc-result-card.is-snapped {
-  color: var(--paper);
-  background: var(--brick);
+  color: var(--text-light);
+  background: var(--ink-soft);
   border-color: var(--mustard);
 }
 

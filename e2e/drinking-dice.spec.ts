@@ -173,3 +173,46 @@ test("Drinking Dice respects reduced motion and remains inside the viewport", as
   expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
   expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
 });
+
+
+test("Drinking Dice Brick result meets WCAG AA contrast and keeps its Brick accent", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await openDrinkingDice(page);
+  await page.locator(".dice-tray").click();
+  await expect(page.getByText("ซวยรับจบ", { exact: true })).toBeVisible({ timeout: 4000 });
+
+  const styles = await page.locator(".dice-result-card--brick").evaluate((element) => {
+    const card = getComputedStyle(element);
+    const description = getComputedStyle(element.querySelector(".dice-result-desc") as Element);
+    const channels = (value: string) => {
+      const matches = value.match(/\\d+(?:\\.\\d+)?/g);
+      if (!matches || matches.length < 3) throw new Error(`Unsupported color value: ${value}`);
+      return matches.slice(0, 3).map(Number);
+    };
+    const luminance = (value: string) => {
+      const [red, green, blue] = channels(value).map((channel) => {
+        const srgb = channel / 255;
+        return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    const [lighter, darker] = [luminance(description.color), luminance(card.backgroundColor)].sort(
+      (a, b) => b - a,
+    );
+    return {
+      foreground: description.color,
+      background: card.backgroundColor,
+      border: card.borderTopColor,
+      contrast: (lighter + 0.05) / (darker + 0.05),
+    };
+  });
+
+  expect(styles.foreground).toBe("rgb(248, 243, 232)");
+  expect(styles.background).toBe("rgb(36, 34, 29)");
+  expect(styles.border).toBe("rgb(185, 87, 64)");
+  expect(styles.contrast).toBeGreaterThanOrEqual(4.5);
+});

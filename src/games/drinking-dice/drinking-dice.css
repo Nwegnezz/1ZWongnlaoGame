@@ -268,9 +268,9 @@
 }
 
 .dice-result-card--brick {
-  color: var(--paper);
-  background: var(--brick);
-  border-color: var(--paper-deep);
+  color: var(--text-light);
+  background: var(--ink-soft);
+  border-color: var(--brick);
 }
 
 .dice-result-card--paper {
