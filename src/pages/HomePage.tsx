@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { games, type GameDefinition, type GameId } from "../data/games";
 import { Icon } from "../components/Icon";
 import { GameCoverArtwork } from "../components/GameCoverArtwork";
@@ -10,8 +10,10 @@ type HomePageProps = { onOpenGame: (gameId: GameId) => void };
 export function HomePage({ onOpenGame }: HomePageProps) {
   const [activeHeroGame, setActiveHeroGame] = useState<GameDefinition>(games[0]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const openSettings = useCallback(() => setSettingsOpen(true), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  const restoreSettingsFocus = useCallback(() => settingsButtonRef.current?.focus(), []);
 
   return (
     <main className="home-screen">
@@ -24,6 +26,7 @@ export function HomePage({ onOpenGame }: HomePageProps) {
           <span className="topbar-note">ONE PHONE · THE WHOLE CIRCLE</span>
           <button
             type="button"
+            ref={settingsButtonRef}
             className="home-settings-button"
             aria-label="เปิดการตั้งค่า"
             aria-haspopup="dialog"
@@ -94,7 +97,7 @@ export function HomePage({ onOpenGame }: HomePageProps) {
         <span>เล่นด้วยกัน · ดูจอให้น้อยลง</span>
       </footer>
 
-      {settingsOpen && <HomeSettingsDialog onClose={closeSettings} />}
+      {settingsOpen && <HomeSettingsDialog onClose={closeSettings} restoreFocus={restoreSettingsFocus} />}
     </main>
   );
 }

@@ -5,21 +5,19 @@ import "./HomeSettingsDialog.css";
 
 type HomeSettingsDialogProps = {
   onClose: () => void;
+  restoreFocus: () => void;
 };
 
 const FOCUSABLE_ELEMENTS =
   'button:not([disabled]):not([tabindex="-1"]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function HomeSettingsDialog({ onClose }: HomeSettingsDialogProps) {
+export function HomeSettingsDialog({ onClose, restoreFocus }: HomeSettingsDialogProps) {
   const { soundEnabled, hapticsEnabled, hapticsSupported, toggleSound, toggleHaptics } =
     useGameFeedback();
   const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const previousFocus =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -56,9 +54,9 @@ export function HomeSettingsDialog({ onClose }: HomeSettingsDialogProps) {
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      previousFocus?.focus();
+      restoreFocus();
     };
-  }, [onClose]);
+  }, [onClose, restoreFocus]);
 
   return (
     <div className="home-settings-backdrop">
