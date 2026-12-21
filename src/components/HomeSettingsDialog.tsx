@@ -8,7 +8,7 @@ type HomeSettingsDialogProps = {
 };
 
 const FOCUSABLE_ELEMENTS =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'button:not([disabled]):not([tabindex="-1"]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function HomeSettingsDialog({ onClose }: HomeSettingsDialogProps) {
   const { soundEnabled, hapticsEnabled, hapticsSupported, toggleSound, toggleHaptics } =

@@ -886,7 +886,13 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     const dialog = screen.getByRole("dialog", { name: "ตั้งค่า" });
     expect(within(dialog).getAllByRole("switch")).toHaveLength(1);
 
+    const closeButton = within(dialog).getByRole("button", { name: "ปิดการตั้งค่า" });
     const soundSwitch = within(dialog).getByRole("switch", { name: "เสียงเกม" });
+    expect(document.activeElement).toBe(closeButton);
+    fireEvent.keyDown(closeButton, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(soundSwitch);
+    fireEvent.keyDown(soundSwitch, { key: "Tab" });
+    expect(document.activeElement).toBe(closeButton);
     expect(soundSwitch.getAttribute("aria-checked")).toBe("true");
 
     fireEvent.click(soundSwitch);
