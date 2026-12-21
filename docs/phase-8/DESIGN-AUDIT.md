@@ -1,0 +1,56 @@
+# Phase 8 — Design Audit: Shared Feedback Engine & Spin Wheel Pilot
+
+**Status:** Source-level Design Hard Gate: **PASS**. Physical-device visual/audio/accessibility validation and Owner UAT: **PENDING**.
+
+## 1. Scope reviewed
+
+- Shared feedback preferences and provider.
+- Shared Web Audio / best-effort Haptics engine.
+- Spin Wheel sound identity and cue timing.
+- Sound and haptics controls in both Spin Wheel setup and play top bars.
+- Reduced-motion, unsupported-capability, keyboard-focus, and non-regression behavior.
+
+This audit covers the pilot only. It does not approve sound/effect rollout to the other four games.
+
+## 2. Design Hard Gate
+
+| Principle | Result | Evidence |
+| --- | --- | --- |
+| 1Z visual identity | **PASS — source review** | Controls use existing Paper/Ink/Mustard language and bespoke shared inline SVG icons. No new accent token, neon treatment, glass, blur, or stock artwork was added. |
+| Game-specific identity | **PASS — pilot scope** | Spin Wheel uses a layered mechanical start cue, bright short segment ticks, and a descending stop cue. No other game receives this profile in the pilot. |
+| Feedback and system status | **PASS — source review** | Players can see and independently toggle sound and supported haptics. Unsupported haptics are explicitly labelled rather than appearing active. |
+| Touch target and control hierarchy | **PASS — source review** | Both icon controls use 44 × 44 CSS px hit areas and remain secondary to the existing wheel center action. |
+| Accessibility | **PASS — source review** | Semantic fieldset/legend and buttons, accessible names, pressed state where supported, visible keyboard focus, and disabled unsupported haptics state. |
+| Motion and reduced motion | **PASS — source review** | Existing 4,600 ms wheel transition and selected result remain the source of truth. Reduced-motion mode skips the spin/tick sequence and reveals the same selected result with result feedback only. |
+| Failure tolerance | **PASS — source review** | Audio and vibration failures are caught; neither capability is required for selection or rendering. |
+| Offline/runtime dependencies | **PASS — source review** | Sound is synthesized locally with Web Audio; no remote audio assets, third-party audio package, or external requests were added. |
+
+## 3. Non-regression review
+
+- Random winner selection and target-rotation calculations remain unchanged.
+- Existing 4,600 ms rotor transition remains unchanged.
+- Existing setup flow, entry validation, saved entries, wheel artwork, and result presentation remain intact.
+- No sound plays on Home or before a player activates the wheel.
+- No other game's gameplay, artwork, CSS, or Owner-controlled task content is changed.
+- `src/games/finger-picker/tasks.ts` remains untouched.
+
+## 4. Design references and principles applied
+
+- 1Z Design System: high-contrast Ink/Paper/Mustard palette, consistent shared SVG icon language, 44 × 44 CSS px touch-target guidance, and purposeful interruptible motion.
+- 1Z Anti-AI Design Guidelines: avoid generic decorative motion and reusable off-the-shelf game styling; feedback must follow the user's action and communicate game state.
+- 1Z Master Design Rules: feedback/system-status clarity, Fitts's Law for touch targets, Recognition over Recall, accessibility, and mobile-first controls.
+
+## 5. Evidence still required
+
+| Validation | Status |
+| --- | --- |
+| TypeScript, Biome Lint, Biome Format | **PASS — GitHub Actions** |
+| Unit Tests | **PASS — GitHub Actions** |
+| Production Build and PWA output | **PASS — GitHub Actions** |
+| iPhone 17 Pro Max Safari audio behavior | **PENDING — Owner UAT** |
+| iPhone 17 Pro Max installed PWA behavior | **PENDING — Owner UAT** |
+| Desktop layout, audio, keyboard and accessibility | **PENDING — Owner UAT** |
+| Reduced-motion OS/browser preference | **PENDING — Owner UAT** |
+| Actual haptics on a supported device/browser, if available | **PENDING — optional capability check** |
+
+**Audit conclusion:** The source implementation passes the 1Z Design Hard Gate for this pilot. Do not mark the pilot delivered or close Phase 8 until the pending physical-device Owner UAT and explicit Owner Approval are recorded.

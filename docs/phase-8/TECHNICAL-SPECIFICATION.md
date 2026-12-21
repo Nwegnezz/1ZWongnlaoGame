@@ -11,7 +11,7 @@ Pause adding new games and improve the five existing games with game-specific so
 ## 2. Pilot scope
 
 - Add a shared feedback provider, sound engine, haptics capability check, and locally persisted preferences.
-- Add sound and haptics controls to the Spin Wheel top bar in both setup and play views.
+- Add sound and haptics controls with 44 × 44 CSS px hit targets to the Spin Wheel top bar in both setup and play views.
 - Implement the Spin Wheel sound identity for start, decelerating segment ticks, and stop/result.
 - Implement best-effort haptics for spin start, selected deceleration ticks, and stop.
 - Keep the pilot's controls accessible and show haptics as unsupported when the current browser does not expose the Vibration API.
@@ -60,3 +60,14 @@ Run required checks in the project order:
 6. Owner UAT on iPhone 17 Pro Max Safari / installed PWA and Desktop.
 
 E2E remains optional and non-gating. Physical-device behavior must be verified by Owner UAT. Do not merge, tag, deploy, or close this work without separate Owner approval.
+
+
+## 8. Pilot implementation notes
+
+- Sound is generated locally with the Web Audio API; no external audio files, audio library, remote service, or network fetch is required.
+- Spin Wheel start uses a layered low mechanical sweep; segment ticks use a short, bright triangle tone; stop uses a descending mechanical tone with a softer upper accent. These cues form the Spin Wheel identity and must not become the generic profile for the other games.
+- Tick intervals progressively widen and the final tick is scheduled shortly before the existing 4,600 ms rotor transition completes. The result cue and final haptic are emitted when the rotor transition commits the selected winner; the existing 4,950 ms timer remains a defensive fallback.
+- The settings use the local storage key `1z.feedback.preferences.v1`. Audio and Haptics can be disabled independently.
+- The top-bar controls use semantic buttons inside a fieldset, visible keyboard focus, screen-reader names, and 44 × 44 CSS px hit targets. When Vibration API is unavailable, the haptics control is disabled, labelled as unsupported, and does not expose an enabled pressed state.
+- Audio-engine exceptions are caught and return a failure result. They must not interrupt wheel selection, timers, animation, or result rendering.
+- The source-level implementation and automated checks do not replace Owner UAT on the actual target devices.
