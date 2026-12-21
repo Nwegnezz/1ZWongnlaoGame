@@ -18,7 +18,7 @@
 
 .croc-stage {
   display: flex;
-  width: min(640px, calc(100vw - var(--safe-left) - var(--safe-right)));
+  width: min(640px, 100%);
   flex: 1;
   min-height: 0;
   flex-direction: column;
@@ -183,7 +183,11 @@
 
 .croc-mouth-board[data-teeth-per-row="8"] .croc-teeth-row {
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 2px;
+  gap: 0;
+}
+
+.croc-mouth-board[data-teeth-per-row="8"] .croc-tooth-cap {
+  width: calc(100% - 4px);
 }
 
 .croc-tooth {
@@ -349,7 +353,8 @@
   }
 
   .croc-cavity {
-    padding: 8px 6px;
+    border-inline-width: 2px;
+    padding: 8px 1px;
   }
 }
 
