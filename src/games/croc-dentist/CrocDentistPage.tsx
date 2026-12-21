@@ -1,15 +1,14 @@
-import { useCallback, useState } from "react";
+import { useCallback, useReducer, useRef } from "react";
 import { Icon } from "../../components/Icon";
 import {
+  createCrocDentistGameState,
   createCrocRound,
-  DEFAULT_TOOTH_COUNT,
+  crocDentistReducer,
   getRemainingTeethCount,
-  pressTooth,
   TOOTH_COUNT_OPTIONS,
-  type CrocRoundState,
   type ToothCount,
 } from "./model";
-import { pickSnapPenalty, type CrocSnapPenalty } from "./tasks";
+import { pickSnapPenalty } from "./tasks";
 import "./croc-dentist.css";
 
 type CrocDentistPageProps = {
@@ -17,23 +16,42 @@ type CrocDentistPageProps = {
 };
 
 export function CrocDentistPage({ onBack }: CrocDentistPageProps) {
-  const [round, setRound] = useState<CrocRoundState>(() => createCrocRound(DEFAULT_TOOTH_COUNT));
-  const [penalty, setPenalty] = useState<CrocSnapPenalty | null>(null);
+  const [game, dispatch] = useReducer(
+    crocDentistReducer,
+    undefined,
+    createCrocDentistGameState,
+  );
+  const { round, penalty } = game;
+  const trapResolutionStartedRef = useRef(false);
 
   const startRound = useCallback((toothCount: ToothCount) => {
-    setRound(createCrocRound(toothCount));
-    setPenalty(null);
+    trapResolutionStartedRef.current = false;
+    dispatch({ type: "start-round", round: createCrocRound(toothCount) });
   }, []);
 
-  const handlePressTooth = useCallback((toothIndex: number) => {
-    setRound((current) => {
-      const next = pressTooth(current, toothIndex);
-      if (current.stage === "playing" && next.stage === "snapped") {
-        setPenalty(pickSnapPenalty());
+  const handlePressTooth = useCallback(
+    (toothIndex: number) => {
+      if (round.stage !== "playing") {
+        return;
       }
-      return next;
-    });
-  }, []);
+
+      const isTrap = round.trapIndex === toothIndex;
+      if (isTrap && trapResolutionStartedRef.current) {
+        return;
+      }
+
+      if (isTrap) {
+        trapResolutionStartedRef.current = true;
+      }
+
+      dispatch({
+        type: "press-tooth",
+        toothIndex,
+        penalty: isTrap ? pickSnapPenalty() : null,
+      });
+    },
+    [round.stage, round.trapIndex],
+  );
 
   const isSnapped = round.stage === "snapped";
   const half = round.toothCount / 2;

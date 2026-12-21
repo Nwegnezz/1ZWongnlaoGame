@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  createCrocDentistGameState,
   createCrocRound,
+  crocDentistReducer,
   getRemainingTeethCount,
   pickTrapIndex,
   pressTooth,
@@ -28,7 +30,6 @@ describe("croc-dentist model", () => {
     expect(afterFirst.pressedIndices).toEqual([0]);
     expect(getRemainingTeethCount(afterFirst)).toBe(9);
 
-    // Duplicate press on the same tooth is a no-op
     const afterDup = pressTooth(afterFirst, 0);
     expect(afterDup).toBe(afterFirst);
   });
@@ -54,5 +55,64 @@ describe("croc-dentist model", () => {
   it("picks snap penalties uniformly within bank bounds", () => {
     expect(pickSnapPenalty(() => 0)).toBe(CROC_SNAP_PENALTIES[0]);
     expect(pickSnapPenalty(() => 0.999)).toBe(CROC_SNAP_PENALTIES[CROC_SNAP_PENALTIES.length - 1]);
+  });
+});
+
+describe("croc-dentist reducer", () => {
+  it("keeps safe-tooth transitions pure and does not set a penalty", () => {
+    const initial = createCrocDentistGameState(() => 0.95);
+    const next = crocDentistReducer(initial, {
+      type: "press-tooth",
+      toothIndex: 0,
+      penalty: null,
+    });
+
+    expect(next.round.pressedIndices).toEqual([0]);
+    expect(next.round.stage).toBe("playing");
+    expect(next.penalty).toBeNull();
+    expect(initial.round.pressedIndices).toEqual([]);
+  });
+
+  it("stores the supplied penalty only when the trap tooth is pressed", () => {
+    const initial = createCrocDentistGameState(() => 0.2);
+    const penalty = {
+      title: "โดนงับเต็มเขี้ยว!",
+      description: "คนกดดื่ม 1 อึก",
+    };
+    const action = {
+      type: "press-tooth" as const,
+      toothIndex: initial.round.trapIndex,
+      penalty,
+    };
+
+    const snapped = crocDentistReducer(initial, action);
+    expect(snapped.round.stage).toBe("snapped");
+    expect(snapped.round.snappedIndex).toBe(initial.round.trapIndex);
+    expect(snapped.penalty).toEqual(penalty);
+
+    // Replaying the same queued action cannot replace the resolved penalty.
+    expect(crocDentistReducer(snapped, action)).toBe(snapped);
+    expect(initial.round.stage).toBe("playing");
+    expect(initial.penalty).toBeNull();
+  });
+
+  it("starts a new round and clears the previous penalty", () => {
+    const initial = createCrocDentistGameState(() => 0.2);
+    const snapped = crocDentistReducer(initial, {
+      type: "press-tooth",
+      toothIndex: initial.round.trapIndex,
+      penalty: { title: "ผลลัพธ์", description: "บทลงโทษ" },
+    });
+    const nextRound = createCrocRound(16, () => 0.99);
+    const restarted = crocDentistReducer(snapped, {
+      type: "start-round",
+      round: nextRound,
+    });
+
+    expect(restarted.round).toBe(nextRound);
+    expect(restarted.round.toothCount).toBe(16);
+    expect(restarted.round.pressedIndices).toEqual([]);
+    expect(restarted.round.stage).toBe("playing");
+    expect(restarted.penalty).toBeNull();
   });
 });

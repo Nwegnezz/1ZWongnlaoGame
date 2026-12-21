@@ -14,6 +14,27 @@ export type CrocRoundState = {
   snappedIndex: number | null;
 };
 
+export type CrocPenaltyContent = {
+  title: string;
+  description: string;
+};
+
+export type CrocDentistGameState = {
+  round: CrocRoundState;
+  penalty: CrocPenaltyContent | null;
+};
+
+export type CrocDentistAction =
+  | {
+      type: "press-tooth";
+      toothIndex: number;
+      penalty: CrocPenaltyContent | null;
+    }
+  | {
+      type: "start-round";
+      round: CrocRoundState;
+    };
+
 export function pickTrapIndex(toothCount: ToothCount, random: () => number = Math.random): number {
   const sample = random();
   const clamped = Math.min(Math.max(Number.isFinite(sample) ? sample : 0, 0), 0.999999999);
@@ -30,6 +51,15 @@ export function createCrocRound(
     pressedIndices: [],
     stage: "playing",
     snappedIndex: null,
+  };
+}
+
+export function createCrocDentistGameState(
+  random: () => number = Math.random,
+): CrocDentistGameState {
+  return {
+    round: createCrocRound(DEFAULT_TOOTH_COUNT, random),
+    penalty: null,
   };
 }
 
@@ -60,6 +90,44 @@ export function pressTooth(state: CrocRoundState, toothIndex: number): CrocRound
   return {
     ...state,
     pressedIndices: nextPressed,
+  };
+}
+
+/**
+ * Pure state transition for one Croc Dentist round.
+ * Random values and penalty selection are prepared by the UI event handler,
+ * never generated inside this reducer.
+ */
+export function crocDentistReducer(
+  state: CrocDentistGameState,
+  action: CrocDentistAction,
+): CrocDentistGameState {
+  if (action.type === "start-round") {
+    return {
+      round: action.round,
+      penalty: null,
+    };
+  }
+
+  const nextRound = pressTooth(state.round, action.toothIndex);
+  if (nextRound === state.round) {
+    return state;
+  }
+
+  if (state.round.stage === "playing" && nextRound.stage === "snapped") {
+    if (!action.penalty) {
+      throw new Error("A trap-tooth action must include its selected penalty.");
+    }
+
+    return {
+      round: nextRound,
+      penalty: action.penalty,
+    };
+  }
+
+  return {
+    ...state,
+    round: nextRound,
   };
 }
 
