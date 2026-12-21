@@ -39,16 +39,13 @@ test("Drinking Dice rolls three dice, locks during animation, and displays each 
     }
   });
 
-  await page.addInitScript((samples: number[]) => {
-    let cursor = 0;
-    Math.random = () => samples[cursor++] ?? 0;
-  }, [
-    0, 0, 0,
-    0.67, 0.67, 0,
-    0.17, 0.17, 0.67,
-    0, 0.17, 0.5,
-    0.5, 0.67, 0.84,
-  ]);
+  await page.addInitScript(
+    (samples: number[]) => {
+      let cursor = 0;
+      Math.random = () => samples[cursor++] ?? 0;
+    },
+    [0, 0, 0, 0.67, 0.67, 0, 0.17, 0.17, 0.67, 0, 0.17, 0.5, 0.5, 0.67, 0.84],
+  );
 
   await openDrinkingDice(page);
   await expect(page.locator(".die-scene")).toHaveCount(3);
@@ -83,7 +80,9 @@ test("Drinking Dice rolls three dice, locks during animation, and displays each 
   expect(diagnostics, `Unexpected browser diagnostics:\n${diagnostics.join("\n")}`).toEqual([]);
 });
 
-test("Drinking Dice grants motion permission and starts a roll from accelerometer events", async ({ page }) => {
+test("Drinking Dice grants motion permission and starts a roll from accelerometer events", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     class MockDeviceMotionEvent extends Event {}
     Object.defineProperty(MockDeviceMotionEvent, "requestPermission", {
@@ -121,7 +120,9 @@ test("Drinking Dice grants motion permission and starts a roll from acceleromete
   await expect(page.getByText("ซวยรับจบ", { exact: true })).toBeVisible({ timeout: 4000 });
 });
 
-test("Drinking Dice keeps tap-to-roll available when motion permission is denied", async ({ page }) => {
+test("Drinking Dice keeps tap-to-roll available when motion permission is denied", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     class MockDeviceMotionEvent extends Event {}
     Object.defineProperty(MockDeviceMotionEvent, "requestPermission", {
@@ -155,9 +156,9 @@ test("Drinking Dice respects reduced motion and remains inside the viewport", as
   await page.locator(".dice-tray").click();
 
   await expect(page.locator(".die-scene.is-rolling")).toHaveCount(3);
-  const animationNames = await page.locator(".die-scene.is-rolling").evaluateAll((elements) =>
-    elements.map((element) => getComputedStyle(element).animationName),
-  );
+  const animationNames = await page
+    .locator(".die-scene.is-rolling")
+    .evaluateAll((elements) => elements.map((element) => getComputedStyle(element).animationName));
   expect(animationNames.every((name) => name === "none")).toBe(true);
   await expect(page.getByText("ซวยรับจบ", { exact: true })).toBeVisible({ timeout: 1500 });
 

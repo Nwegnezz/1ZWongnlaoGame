@@ -73,7 +73,6 @@ test("Croc Dentist snap animation follows the specification and reduced-motion s
   await expect(page.getByRole("button", { name: "เล่นรอบใหม่" })).toBeVisible();
 });
 
-
 test("Croc Dentist marks safe teeth, locks after snap, and replays the selected tooth count", async ({
   page,
 }) => {
