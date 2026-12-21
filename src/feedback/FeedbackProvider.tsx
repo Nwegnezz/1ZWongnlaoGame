@@ -8,7 +8,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { isGameHapticsSupported, playGameSound, triggerGameHaptic, type GameSoundCue } from "./feedbackEngine";
+import {
+  isGameHapticsSupported,
+  playGameSound,
+  triggerGameHaptic,
+  type GameSoundCue,
+} from "./feedbackEngine";
 import {
   readFeedbackPreferences,
   writeFeedbackPreferences,

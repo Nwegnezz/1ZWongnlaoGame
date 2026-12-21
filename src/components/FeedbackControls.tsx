@@ -1,14 +1,10 @@
 import { Icon } from "./Icon";
 import { useGameFeedback } from "../feedback/FeedbackProvider";
+import "./FeedbackControls.css";
 
 export function FeedbackControls() {
-  const {
-    soundEnabled,
-    hapticsEnabled,
-    hapticsSupported,
-    toggleSound,
-    toggleHaptics,
-  } = useGameFeedback();
+  const { soundEnabled, hapticsEnabled, hapticsSupported, toggleSound, toggleHaptics } =
+    useGameFeedback();
 
   return (
     <fieldset className="feedback-controls">

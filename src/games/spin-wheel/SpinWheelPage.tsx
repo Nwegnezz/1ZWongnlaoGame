@@ -8,7 +8,7 @@ import {
   normalizeWheelEntry,
   parseWheelBulkEntries,
   selectWheelWinnerIndex,
-  validateWheelEntries
+  validateWheelEntries,
 } from "./model";
 import { loadWheelEntries, saveWheelEntries } from "./storage";
 import "./spin-wheel.css";
@@ -149,12 +149,15 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     spinTickTimersRef.current = [];
   }, []);
 
-  useEffect(() => () => {
-    if (spinTimeoutRef.current !== null) {
-      window.clearTimeout(spinTimeoutRef.current);
-    }
-    clearSpinTickTimers();
-  }, [clearSpinTickTimers]);
+  useEffect(
+    () => () => {
+      if (spinTimeoutRef.current !== null) {
+        window.clearTimeout(spinTimeoutRef.current);
+      }
+      clearSpinTickTimers();
+    },
+    [clearSpinTickTimers],
+  );
 
   const addEntry = () => setEntries((current) => [
     ...current,

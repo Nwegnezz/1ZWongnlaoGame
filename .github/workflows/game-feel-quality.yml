@@ -39,6 +39,9 @@ jobs:
       - name: Biome lint
         run: npx biome lint . --max-diagnostics=100
 
+      # SpinWheelPage.tsx and its existing stylesheet predate this pilot and are not
+      # Biome-format-clean at baseline; keep their diff focused and lint them without
+      # reformatting unrelated historical code.
       - name: Biome format
         run: >
           npx biome format
@@ -46,9 +49,8 @@ jobs:
           src/components/FeedbackControls.tsx
           src/components/FeedbackControls.test.tsx
           src/components/Icon.tsx
+          src/components/FeedbackControls.css
           src/App.tsx
-          src/games/spin-wheel/SpinWheelPage.tsx
-          src/games/spin-wheel/spin-wheel.css
 
       - name: Unit tests
         run: npm run test

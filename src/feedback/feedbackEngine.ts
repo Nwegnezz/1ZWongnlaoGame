@@ -48,10 +48,7 @@ function playTone(context: AudioContext, options: ToneOptions): void {
 
   oscillator.type = options.type;
   oscillator.frequency.setValueAtTime(options.startFrequency, options.startAt);
-  oscillator.frequency.exponentialRampToValueAtTime(
-    Math.max(1, options.endFrequency),
-    endAt,
-  );
+  oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, options.endFrequency), endAt);
 
   gain.gain.setValueAtTime(0.0001, options.startAt);
   gain.gain.linearRampToValueAtTime(options.volume, attackAt);
