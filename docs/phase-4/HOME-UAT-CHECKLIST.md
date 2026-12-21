@@ -45,7 +45,7 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] The five current game covers use distinct primary surfaces: King's Cup — Mustard; Spin Wheel — Brick; Finger Picker — Olive Deep (#696C48); Drinking Dice — Muted Petrol (#456D68); Croc Dentist — Paper Deep.
 - [ ] Each game's Game Card and Hero card use the same assigned primary surface from the shared game registry.
 - [ ] Finger Picker uses Olive Deep with fully opaque Text Light directly on the cover (approximately 4.94:1 contrast); the game index, copy, and action label have no Paper panels, enclosing borders, or text backgrounds.
-- [ ] Drinking Dice uses Muted Petrol with fully opaque Text Light directly on the cover (approximately 5.21:1 contrast); it remains clearly distinct from the global Ink Home background in both Game Cards and Hero.
+- [x] Drinking Dice uses Muted Petrol with fully opaque Text Light directly on the cover (approximately 5.21:1 contrast); it remains clearly distinct from the global Ink Home background in both Game Cards and Hero.
 - [ ] Typography uses Chonburi and Anuphan consistently with the Design System.
 - [ ] Spacing follows the 4px rhythm.
 - [ ] Shapes and textures are purposeful, not repeated generic card/pill patterns.
@@ -181,3 +181,10 @@ Boundaries of this verdict:
 - Automated validation is separate from the owner UAT verdict. In the owner's local verification attempt on 2026-12-19, `npm install --no-package-lock` completed successfully, with an npm warning that the `esbuild@0.25.12` install script was not yet approved by `allowScripts`. The Biome format check then **failed**, reporting 33 formatting diagnostics across 35 checked files; it reported that no fixes were applied. The fail-fast script stopped there, so lint, typecheck, unit tests, production build, and PWA artifact checks were **not run in that attempt**.
 - This overall UAT PASS does not mark the outstanding automated checks as passed and does not, by itself, close the itemized checklist or the full Phase 4 sign-off. The Desktop Hero issue, applicable Design Audit evidence, outstanding checks, and separate final owner sign-off remain tracked as stated above.
 
+
+
+## 12. Owner UAT verdict — Drinking Dice cover separation: PASS (2026-12-21)
+
+The Owner explicitly reported the Muted Petrol Drinking Dice Home cover follow-up as **PASS** on 2026-12-21. The accepted item is the specific cover treatment in both the Game Cards section and Hero: Muted Petrol (#456D68) separated from the global Ink Home background, with Text Light copy.
+
+This is a focused UAT result for the Drinking Dice cover-color change only. It does not close the complete Phase 4 Home UAT, does not resolve the separately tracked Desktop Hero horizontal-scroll issue, and does not constitute final Owner Approval to close or merge the follow-up.

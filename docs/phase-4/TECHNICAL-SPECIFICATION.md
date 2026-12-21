@@ -222,7 +222,7 @@ Do not claim that Safari can hide system UI or reliably lock orientation. Respec
 - [ ] No regression occurs in routes, game launch, back navigation, or exit confirmation.
 - [ ] Design System and Anti-AI Design Guidelines remain satisfied.
 - [ ] Automated checks pass on the final implementation commit.
-- [ ] Owner UAT passes on iPhone 17 Pro Max and Desktop.
+- [x] Owner UAT passes on iPhone 17 Pro Max and Desktop for the Drinking Dice cover-color follow-up (Owner-reported PASS, 2026-12-21).
 
 ## 11. Approval gate and recorded decisions
 
