@@ -1,11 +1,11 @@
 # Phase 7 — Croc Dentist Gameplay Design Audit
 
-**Status:** **BLOCKED — one WCAG AA text-contrast failure requires an approved visual correction.**
+**Status:** Source-level Design Hard Gate: **PASS** — WCAG AA contrast is corrected and regression-tested; focused Owner visual re-UAT remains **PENDING**.
 **Reviewed branch:** `feature/phase-7-croc-dentist`
-**Reviewed source commit:** `bec3683102be809a1623b7e5a2fc222852c68b90`
-**Owner gameplay UAT:** PASS (Owner-reported 2026-12-21).
-**Automated Quality Gate:** PASS — [Run #50750666245](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50750666245).
-**Optional Chromium E2E:** PASS — 38 passed, 4 skipped — [Run #50750666217](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50750666217).
+**Reviewed implementation commit:** `f5bbe19c585ebd9d24d67dba7d85205e728e28c9`
+**Owner gameplay UAT:** PASS (Owner-reported 2026-12-21; original gameplay verdict retained).
+**Automated Quality Gate:** PASS — [Run #50752172523](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172523).
+**Optional Chromium E2E:** PASS — 42 passed, 4 skipped — [Run #50752172590](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172590).
 
 ## 1. Design System and Anti-AI review
 
@@ -23,21 +23,18 @@
 
 ## 2. Contrast hard gate
 
-<badge>FAIL — WCAG AA</badge>
+<badge>PASS — WCAG AA</badge>
 
-The snapped penalty result currently renders normal-size text using Paper on Brick:
+The snapped penalty result now uses Text Light on Ink Soft:
 
 - Source: `src/games/croc-dentist/croc-dentist.css`, selector `.croc-result-card.is-snapped`.
-- Foreground: Paper `#F2EBDD`.
-- Background: Brick `#B95740`.
-- Calculated contrast: **3.93:1**.
-- Affected copy: `.croc-result-desc`, 12–14 CSS px, and the compact penalty badge.
+- Foreground: Text Light `#F8F3E8`.
+- Background: Ink Soft `#24221D`.
+- Computed contrast: **14.36:1** (normal-text requirement: **4.5:1**).
+- Mustard remains the snap-result border; Brick remains the crocodile mouth/interior color.
+- New Playwright regression coverage inspects the rendered description foreground, card background and Mustard border, then calculates WCAG contrast in both Desktop and Mobile Chromium.
 
-Normal text requires at least **4.5:1**. This does not meet the project's contrast hard gate.
-
-## 3. Recommended correction
-
-Retain the existing dark result-card base and Mustard snap border, but do not override the base Ink Soft background with Brick:
+## 3. Implemented correction
 
 ```css
 .croc-result-card.is-snapped {
@@ -47,14 +44,13 @@ Retain the existing dark result-card base and Mustard snap border, but do not ov
 }
 ```
 
-Text Light `#F8F3E8` on Ink Soft `#24221D` is approximately **14.36:1**. Brick remains the crocodile mouth/interior color, while the Mustard border continues to emphasize the snap result. No new design token is needed.
-
-This is a recommendation only; no gameplay CSS was changed by this audit. Owner approval is required before applying the visual correction. After implementation, repeat focused visual UAT for the snapped penalty result on iPhone 17 Pro Max and Desktop.
+This uses existing Design System tokens only. It improves the penalty text contrast without changing the crocodile artwork, Brick mouth, penalty copy, tooth interaction, snap animation or layout.
 
 ## 4. Acceptance
 
 - Gameplay source and automated tests: **PASS**.
-- Owner-reported gameplay UAT: **PASS**.
+- Owner-reported gameplay UAT before this focused visual correction: **PASS**; the original gameplay verdict is retained.
 - Visual system / Anti-AI source review: **PASS**.
-- Snapped result-panel contrast: **FAIL — pending approved correction and focused re-UAT**.
-- Final Design Hard Gate / phase closure: **PENDING**.
+- Snapped result-panel contrast: **PASS — 14.36:1**, verified by rendered-style regression tests in Desktop and Mobile Chromium.
+- Focused Owner visual re-UAT of the snapped result on iPhone 17 Pro Max and Desktop: **PENDING**.
+- Final phase closure and separate Owner Approval: **PENDING**.

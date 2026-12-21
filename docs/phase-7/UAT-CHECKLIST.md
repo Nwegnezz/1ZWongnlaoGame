@@ -2,7 +2,7 @@
 
 **Scope:** Gameplay behavior for `/games/croc-dentist`. The Home cover surface has its own separate acceptance and is not part of this gameplay verdict.
 
-**Current status:** Owner-reported Gameplay UAT: **PASS** (2026-12-21). All functional checklist items are marked complete from the Owner's report. Automated Quality Gate: **PASS** on commit `bec3683102be809a1623b7e5a2fc222852c68b90`. Optional Playwright Chromium E2E: **PASS — 38 passed, 4 skipped** (non-gating), run [#50750666217](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50750666217). Exact OS/browser build numbers and owner screenshots were not supplied here and are not invented.
+**Current status:** Owner-reported gameplay UAT: **PASS** (2026-12-21); original functional verdict retained. The post-UAT result-panel contrast correction is implemented at `f5bbe19c585ebd9d24d67dba7d85205e728e28c9`. Mandatory Quality Gate: **PASS** — run [#50752172523](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172523). Optional Chromium E2E: **PASS — 42 passed, 4 skipped** — run [#50752172590](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172590). Focused Owner visual re-UAT after the styling change remains **PENDING**. Exact OS/browser build numbers and screenshots have not been supplied and are not invented.
 
 **Specification:** `docs/phase-7/TECHNICAL-SPECIFICATION.md`
 **Primary device:** iPhone 17 Pro Max, Safari / installed PWA.
@@ -66,8 +66,8 @@ Record device/browser, OS version, implementation commit, test date, steps, expe
 
 | Evidence | Result |
 |---|---|
-| Unit/component tests / Automated Quality Gate | **PASS — Run [#50750666245](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50750666245)** |
-| Playwright Chromium E2E | **PASS — 38 passed, 4 skipped; Run [#50750666217](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50750666217)** |
+| Unit/component tests / Automated Quality Gate | **PASS — Run [#50752172523](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172523)** |
+| Playwright Chromium E2E | **PASS — 42 passed, 4 skipped; Run [#50752172590](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172590)** |
 | iPhone 17 Pro Max portrait | **PASS — Owner-reported** |
 | iPhone 17 Pro Max landscape | **PASS — Owner-reported** |
 | Installed PWA | **PASS — Owner-reported** |
@@ -87,7 +87,19 @@ This is an Owner-reported verdict, not an independently captured hardware log. E
 
 ## Automated verification update — 2026-12-21
 
-- Mandatory Quality Gate: **PASS** — TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build, PWA Output. [Run #50750666245](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50750666245).
-- Optional Chromium E2E: **PASS — 38 passed, 4 skipped**. [Run #50750666217](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50750666217).
+- Mandatory Quality Gate: **PASS** — TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build, PWA Output. [Run #50752172523](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172523).
+- Optional Chromium E2E: **PASS — 42 passed, 4 skipped**. [Run #50752172590](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172590).
 - Owner-reported physical-device/gameplay UAT: **PASS** (2026-12-21).
-- Design Hard Gate: **BLOCKED** by the result-panel text-contrast finding in `docs/phase-7/DESIGN-AUDIT.md`. The gameplay UAT verdict remains recorded as PASS; phase closure remains pending resolution of the independent Design Hard Gate and explicit Owner Approval.
+- Source-level Design Hard Gate: **PASS** — result-panel contrast is corrected to 14.36:1 and verified by rendered-style regression tests. Focused Owner visual re-UAT on iPhone 17 Pro Max and Desktop remains pending; the original gameplay UAT PASS is retained. Phase closure still requires the focused visual check and separate explicit Owner Approval.
+
+
+## Focused visual re-UAT after contrast correction — 2026-12-21
+
+This is a separate, narrowly scoped visual check after the approved result-panel color correction. It does not replace or invalidate the original Owner-reported gameplay UAT PASS above.
+
+- [x] Automated rendered-style check confirms Text Light `#F8F3E8` on Ink Soft `#24221D` at **14.36:1** in Desktop and Mobile Chromium.
+- [ ] Owner visually checks the result state on iPhone 17 Pro Max Safari / installed PWA.
+- [ ] Owner visually checks the result state on Desktop Chrome.
+- [ ] Owner confirms Thai copy, badge, result emphasis and surrounding layout remain visually correct after the color-only change.
+
+Target state: Croc Dentist snapped penalty result (`.croc-result-card.is-snapped`); Mustard remains its border and the Brick mouth artwork is unchanged.
