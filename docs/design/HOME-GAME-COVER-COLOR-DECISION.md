@@ -42,3 +42,16 @@ The physical-device visual acceptance items for this allocation are tracked in `
 - Drinking Dice uses Muted Petrol (#456D68) as its Home cover surface so the card is visibly distinct from the global Ink Home background (#191814).
 - Pair Muted Petrol with fully opaque Text Light (#F8F3E8); the contrast ratio is approximately 5.21:1 and meets WCAG AA for normal text.
 - Use the same `muted-petrol` registry surface in the Game Card and Hero carousel. Preserve the existing dice SVG and all game-screen accents.
+
+
+## Focused Drinking Dice cover follow-up — closed (2026-12-21)
+
+**Scoped task status: CLOSED — Owner-approved.**
+
+- Implementation: Muted Petrol (#456D68) is assigned to Drinking Dice in the shared registry and is used by both the Home Game Card and Hero.
+- Design / regression checks: source-level Design Audit and focused regression test are included.
+- Automated Quality Checks: PASS on implementation commit `c74bc54f4f24bedf60b0ac1a314cc42c0a026b7b`; the latest documentation commit `c6bb464bc376f9ef89848bfd76a22a83182100dc` also passed the Phase 7 quality workflow.
+- Owner UAT: PASS, explicitly reported by the Owner on 2026-12-21 and recorded in `docs/phase-4/HOME-UAT-CHECKLIST.md`.
+- Owner Approval to close this focused follow-up: granted through the Owner's instruction on 2026-12-21 to execute the recommended sequence, beginning with closing this item.
+
+This closure applies only to the Drinking Dice cover-color follow-up. It does not close the overall Phase 4 Home redesign, resolve the separately deferred Desktop Hero horizontal-scroll issue, authorize a merge, or authorize deployment. Merge remains subject to a separate explicit Owner command.

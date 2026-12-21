@@ -291,3 +291,10 @@ Preserve the global Ink background, the Drinking Dice SVG artwork, dice-game scr
 ### Focused Owner UAT result — Drinking Dice cover separation (2026-12-21)
 
 The Owner explicitly reported this specific Muted Petrol Drinking Dice Home cover follow-up as **PASS** on 2026-12-21. This focused result is recorded in `docs/phase-4/HOME-UAT-CHECKLIST.md`; it does not satisfy or close the broader Phase 4 Home UAT criterion above, the outstanding Desktop Hero horizontal-scroll issue, or final Owner Approval.
+
+
+### Owner Approval — Drinking Dice cover separation (2026-12-21)
+
+**Focused follow-up: CLOSED.** The Owner authorized closure of this specific Muted Petrol cover-color change after its implementation checks and focused UAT passed. The decision is recorded in `docs/design/HOME-GAME-COVER-COLOR-DECISION.md`.
+
+This is not final approval of the overall Phase 4 Home redesign, does not close the Desktop Hero horizontal-scroll issue, and is not a merge or deployment instruction.
