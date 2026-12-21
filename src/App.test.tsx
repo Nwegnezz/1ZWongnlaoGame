@@ -2,7 +2,9 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { games } from "./data/games";
-import homeStyles from "./styles.css?raw";
+import { readFileSync } from "node:fs";
+
+const homeStyles = readFileSync("src/styles.css", "utf8");
 
 function getGameSection() {
   return document.querySelector(".games-section") as HTMLElement;
