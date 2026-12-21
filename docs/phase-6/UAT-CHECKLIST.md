@@ -98,7 +98,7 @@ This is an Owner-reported verdict, not an independently captured hardware log. E
 - Mandatory Quality Gate: **PASS** — TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build, PWA Output. [Run #50752172523](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172523).
 - Optional Chromium E2E: **PASS — 42 passed, 4 skipped**. [Run #50752172590](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172590).
 - Owner-reported physical-device/gameplay UAT: **PASS** (2026-12-21).
-- Source-level Design Hard Gate: **PASS** — result-panel contrast is corrected to 14.36:1 and verified by rendered-style regression tests. Focused Owner visual re-UAT on iPhone 17 Pro Max and Desktop remains pending; the original gameplay UAT PASS is retained. Phase closure still requires the focused visual check and separate explicit Owner Approval.
+- Source-level Design Hard Gate: **PASS** — result-panel contrast is corrected to 14.36:1 and verified by rendered-style regression tests. Focused Owner visual re-UAT on iPhone 17 Pro Max and Desktop: **PASS — Owner-reported 2026-12-21**; the original gameplay UAT PASS is retained. Final Owner Approval for phase closure remains separate and pending.
 
 
 ## Focused visual re-UAT after contrast correction — 2026-12-21
@@ -106,8 +106,11 @@ This is an Owner-reported verdict, not an independently captured hardware log. E
 This is a separate, narrowly scoped visual check after the approved result-panel color correction. It does not replace or invalidate the original Owner-reported gameplay UAT PASS above.
 
 - [x] Automated rendered-style check confirms Text Light `#F8F3E8` on Ink Soft `#24221D` at **14.36:1** in Desktop and Mobile Chromium.
-- [ ] Owner visually checks the result state on iPhone 17 Pro Max Safari / installed PWA.
-- [ ] Owner visually checks the result state on Desktop Chrome.
-- [ ] Owner confirms Thai copy, badge, result emphasis and surrounding layout remain visually correct after the color-only change.
+- [x] Owner visually checks the result state on iPhone 17 Pro Max.
+- [x] Owner visually checks the result state on Desktop.
+- [x] Owner reports the result state passes visual inspection after the color-only change.
 
 Target state: Drinking Dice Brick-tone result (`.dice-result-card--brick`); Brick remains its border/accent.
+
+
+**Owner visual re-UAT sign-off — 2026-12-21:** The Owner explicitly reported “ผ่านหมด” after running the requested focused checks. Record the Drinking Dice Brick result panel as visually accepted on iPhone 17 Pro Max and Desktop. This is an Owner-reported result; exact OS/browser versions and screenshots were not supplied. Final phase closure still requires a separate explicit Owner Approval.
