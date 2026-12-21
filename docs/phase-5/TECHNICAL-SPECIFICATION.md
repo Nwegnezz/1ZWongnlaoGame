@@ -2,6 +2,8 @@
 
 > **Current Owner Amendment — 2026-12-21:** The authoritative task bank is the 12-entry Owner-controlled source at `src/games/finger-picker/tasks.ts`. This supersedes the earlier 30-task count in this historical specification. Keep that source file unchanged; select uniformly with replacement from its current 12 entries.
 
+> **Owner-approved Home cover amendment — 2026-12-21:** Finger Picker's Home surface is assigned `Olive` (`#777A53`) so the five current game covers have unique primary surfaces. Paper panels with Ink text preserve WCAG AA contrast. This changes only Home presentation; the Finger Picker game shell and Owner-controlled task source are unchanged. See `docs/design/HOME-GAME-COVER-COLOR-DECISION.md`.
+
 **Status:** Owner-approved Technical Specification (2026-12-19); implementation authorized after the Baseline Quality Gate passed.  
 **Planning source:** feature/phase-5-finger-picker-planning  
 **Implementation branch:** feature/phase-5-finger-picker-implementation, based on verified remediation HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`  

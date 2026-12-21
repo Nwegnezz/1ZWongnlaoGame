@@ -59,7 +59,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     window.history.replaceState({}, "", "/");
   });
 
-  it("shows the home headline and all three launch games", () => {
+  it("shows the home headline and all five launch games", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: /พร้อมยัง.*วงนี้ใครจะซวย/i })).toBeTruthy();
     expect(getGameLaunchButton("King's Cup")).toBeTruthy();
@@ -67,6 +67,22 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     expect(getGameLaunchButton("Finger Picker")).toBeTruthy();
     expect(getGameLaunchButton("Drinking Dice")).toBeTruthy();
     expect(getGameLaunchButton("Croc Dentist")).toBeTruthy();
+  });
+
+  it("assigns a distinct approved 1Z surface to every Home game cover", () => {
+    const surfaces = games.map((game) => game.cardSurface ?? game.accent);
+
+    expect(surfaces).toEqual(["mustard", "brick", "olive", "ink", "paper-deep"]);
+    expect(new Set(surfaces).size).toBe(games.length);
+
+    render(<App />);
+
+    for (const game of games) {
+      const surface = game.cardSurface ?? game.accent;
+      expect(getGameLaunchButton(game.title).classList.contains(`game-card--${surface}`)).toBe(
+        true,
+      );
+    }
   });
 
   it("shows a data-driven Hero card strip and updates game copy with the active card", () => {

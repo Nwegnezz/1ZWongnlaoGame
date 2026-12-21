@@ -263,3 +263,10 @@ Remaining Home work outside the approved Hero scope—such as Header, Footer, th
 The code-rendered game covers and the new Hero carousel still require normal code review and owner visual UAT; implementation and automated assertions do not count as UAT approval.
 
 Do not merge, tag, release, or change PR #1 / PR #3 as part of this planning task.
+
+
+## 12. Owner-approved follow-up — unique Home game-cover surfaces (2026-12-21)
+
+The Owner approved a cross-phase color allocation for the five current Home game covers after the original Phase 4 scope. Each game must have a distinct primary surface in both the Game Cards section and the Hero carousel. The binding decision and contrast rules are recorded in [`docs/design/HOME-GAME-COVER-COLOR-DECISION.md`](../../docs/design/HOME-GAME-COVER-COLOR-DECISION.md).
+
+This follow-up changes only the data-driven Home cover-surface assignment and its focused presentation styles. It does not change the original game-specific silhouettes, Home layout, Hero behavior, routes, game mechanics, or any game-screen accent.
