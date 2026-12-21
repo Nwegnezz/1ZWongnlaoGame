@@ -69,6 +69,29 @@ describe("game feedback engine", () => {
     expect(playGameSound({ game: "spin-wheel", cue: "spin-tick" })).toBe(false);
   });
 
+  it("fails silently when the audio device rejects node creation", async () => {
+    class FailingAudioContext {
+      state: AudioContextState = "running";
+      currentTime = 0;
+      destination = {} as AudioDestinationNode;
+      createOscillator(): OscillatorNode {
+        throw new Error("Audio output is unavailable");
+      }
+      createGain(): GainNode {
+        throw new Error("Audio output is unavailable");
+      }
+    }
+
+    Object.defineProperty(window, "AudioContext", {
+      configurable: true,
+      value: FailingAudioContext,
+    });
+
+    const { playGameSound } = await import("./feedbackEngine");
+    expect(() => playGameSound({ game: "spin-wheel", cue: "spin-start" })).not.toThrow();
+    expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).toBe(false);
+  });
+
   it("uses device vibration only when the browser exposes the API", async () => {
     const vibrate = vi.fn().mockReturnValue(true);
     Object.defineProperty(navigator, "vibrate", {

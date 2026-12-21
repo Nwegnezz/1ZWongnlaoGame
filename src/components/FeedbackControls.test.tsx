@@ -29,6 +29,29 @@ describe("FeedbackControls", () => {
     ).toMatchObject({ soundEnabled: false });
   });
 
+  it("allows haptics to be toggled and saved when the browser supports them", () => {
+    Object.defineProperty(navigator, "vibrate", {
+      configurable: true,
+      value: () => true,
+    });
+
+    render(
+      <FeedbackProvider>
+        <FeedbackControls />
+      </FeedbackProvider>,
+    );
+
+    const enabledButton = screen.getByRole("button", { name: "ปิดแรงสั่น" });
+    expect(enabledButton.getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(enabledButton);
+
+    const disabledButton = screen.getByRole("button", { name: "เปิดแรงสั่น" });
+    expect(disabledButton.getAttribute("aria-pressed")).toBe("false");
+    expect(JSON.parse(window.localStorage.getItem(FEEDBACK_PREFERENCES_STORAGE_KEY) ?? "{}"))
+      .toMatchObject({ hapticsEnabled: false });
+  });
+
   it("explains that haptics are unavailable instead of pretending to vibrate", () => {
     render(
       <FeedbackProvider>

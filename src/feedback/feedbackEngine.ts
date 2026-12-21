@@ -61,70 +61,75 @@ function playTone(context: AudioContext, options: ToneOptions): void {
 }
 
 export function playGameSound(sound: GameSoundCue): boolean {
-  const context = getAudioContext();
-  if (!context) {
+  try {
+    const context = getAudioContext();
+    if (!context) {
+      return false;
+    }
+
+    if (context.state === "suspended") {
+      void context.resume().catch(() => undefined);
+    }
+
+    const now = context.currentTime;
+
+    if (sound.game === "spin-wheel" && sound.cue === "spin-start") {
+      playTone(context, {
+        type: "triangle",
+        startFrequency: 150,
+        endFrequency: 310,
+        startAt: now,
+        duration: 0.2,
+        volume: 0.055,
+      });
+      playTone(context, {
+        type: "sine",
+        startFrequency: 82,
+        endFrequency: 54,
+        startAt: now + 0.035,
+        duration: 0.31,
+        volume: 0.045,
+      });
+      return true;
+    }
+
+    if (sound.game === "spin-wheel" && sound.cue === "spin-tick") {
+      playTone(context, {
+        type: "triangle",
+        startFrequency: 1_480,
+        endFrequency: 920,
+        startAt: now,
+        duration: 0.042,
+        volume: 0.035,
+      });
+      return true;
+    }
+
+    if (sound.game === "spin-wheel" && sound.cue === "spin-stop") {
+      playTone(context, {
+        type: "sawtooth",
+        startFrequency: 290,
+        endFrequency: 92,
+        startAt: now,
+        duration: 0.19,
+        volume: 0.06,
+      });
+      playTone(context, {
+        type: "sine",
+        startFrequency: 620,
+        endFrequency: 470,
+        startAt: now + 0.025,
+        duration: 0.24,
+        volume: 0.028,
+      });
+      return true;
+    }
+
+    return false;
+  } catch {
+    // Audio is an enhancement only; failures must never block gameplay.
     return false;
   }
-
-  if (context.state === "suspended") {
-    void context.resume().catch(() => undefined);
-  }
-
-  const now = context.currentTime;
-
-  if (sound.game === "spin-wheel" && sound.cue === "spin-start") {
-    playTone(context, {
-      type: "triangle",
-      startFrequency: 150,
-      endFrequency: 310,
-      startAt: now,
-      duration: 0.2,
-      volume: 0.055,
-    });
-    playTone(context, {
-      type: "sine",
-      startFrequency: 82,
-      endFrequency: 54,
-      startAt: now + 0.035,
-      duration: 0.31,
-      volume: 0.045,
-    });
-    return true;
-  }
-
-  if (sound.game === "spin-wheel" && sound.cue === "spin-tick") {
-    playTone(context, {
-      type: "triangle",
-      startFrequency: 1_480,
-      endFrequency: 920,
-      startAt: now,
-      duration: 0.042,
-      volume: 0.035,
-    });
-    return true;
-  }
-
-  if (sound.game === "spin-wheel" && sound.cue === "spin-stop") {
-    playTone(context, {
-      type: "sawtooth",
-      startFrequency: 290,
-      endFrequency: 92,
-      startAt: now,
-      duration: 0.19,
-      volume: 0.06,
-    });
-    playTone(context, {
-      type: "sine",
-      startFrequency: 620,
-      endFrequency: 470,
-      startAt: now + 0.025,
-      duration: 0.24,
-      volume: 0.028,
-    });
-    return true;
-  }
-
-  return false;
 }
 
 export function isGameHapticsSupported(): boolean {

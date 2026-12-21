@@ -8,7 +8,7 @@ export function FeedbackControls() {
 
   return (
     <fieldset className="feedback-controls">
-      <legend className="visually-hidden">ตั้งค่าเสียงและแรงสั่น</legend>
+      <legend className="feedback-controls-legend">ตั้งค่าเสียงและแรงสั่น</legend>
       <button
         type="button"
         className="feedback-control-button"
@@ -25,7 +25,7 @@ export function FeedbackControls() {
         aria-label={
           hapticsSupported ? (hapticsEnabled ? "ปิดแรงสั่น" : "เปิดแรงสั่น") : "แรงสั่นไม่รองรับบนอุปกรณ์นี้"
         }
-        aria-pressed={hapticsEnabled}
+        aria-pressed={hapticsSupported ? hapticsEnabled : undefined}
         title={
           hapticsSupported ? (hapticsEnabled ? "ปิดแรงสั่น" : "เปิดแรงสั่น") : "เบราว์เซอร์นี้ไม่รองรับแรงสั่น"
         }

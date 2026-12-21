@@ -289,7 +289,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     playSound({ game: "spin-wheel", cue: "spin-start" });
     triggerHaptic([10]);
 
-    const tickIntervals = [110, 125, 140, 155, 175, 200, 230, 265, 305, 355, 415, 480, 550, 620];
+    const tickIntervals = [110, 125, 140, 155, 175, 200, 230, 265, 305, 355, 415, 480, 550, 900];
     let elapsed = 0;
     tickIntervals.forEach((interval, index) => {
       elapsed += interval;
