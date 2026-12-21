@@ -4,7 +4,9 @@ for (const viewportWidth of [390, 440]) {
   test(`Croc Dentist touch targets stay at least 44px at ${viewportWidth}px`, async ({ page }) => {
     await page.setViewportSize({ width: viewportWidth, height: 844 });
     await page.goto("/");
-    await page.getByRole("button", { name: "เปิดเกม Croc Dentist" }).click();
+    await page.getByRole("region", { name: "คืนนี้เล่นอะไรดี?" })
+      .getByRole("button", { name: "เปิดเกม Croc Dentist" })
+      .click();
 
     for (const toothCount of [8, 10, 12, 16]) {
       await page.getByRole("button", { name: `${toothCount} ซี่` }).click();
@@ -46,7 +48,9 @@ test("Croc Dentist snap animation follows the specification and reduced-motion s
     Math.random = () => 0.21;
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "เปิดเกม Croc Dentist" }).click();
+  await page.getByRole("region", { name: "คืนนี้เล่นอะไรดี?" })
+      .getByRole("button", { name: "เปิดเกม Croc Dentist" })
+      .click();
 
   const motionDurations = await page
     .locator(".croc-snout-upper, .croc-cavity, .croc-jaw-lower")
