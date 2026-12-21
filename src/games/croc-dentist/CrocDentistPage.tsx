@@ -16,11 +16,7 @@ type CrocDentistPageProps = {
 };
 
 export function CrocDentistPage({ onBack }: CrocDentistPageProps) {
-  const [game, dispatch] = useReducer(
-    crocDentistReducer,
-    undefined,
-    createCrocDentistGameState,
-  );
+  const [game, dispatch] = useReducer(crocDentistReducer, undefined, createCrocDentistGameState);
   const { round, penalty } = game;
   const trapResolutionStartedRef = useRef(false);
 
