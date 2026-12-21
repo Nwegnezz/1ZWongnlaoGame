@@ -86,12 +86,12 @@ test("Croc Dentist marks safe teeth, locks after snap, and replays the selected 
     .click();
 
   await page.getByRole("button", { name: "12 ซี่" }).click();
-  const safeTooth = page.getByRole("button", { name: "ซี่ที่ 2" });
+  const safeTooth = page.getByRole("button", { name: "ซี่ที่ 2", exact: true });
   await safeTooth.click();
   await expect(safeTooth).toBeDisabled();
   await expect(page.getByText("เหลือ 11 ซี่")).toBeVisible();
 
-  await page.getByRole("button", { name: "ซี่ที่ 1" }).click();
+  await page.getByRole("button", { name: "ซี่ที่ 1", exact: true }).click();
   await expect(page.getByText("งับแล้ว!")).toBeVisible();
   await expect(page.getByText("ซี่ที่ 1 · กับดัก!")).toBeVisible();
   await expect(page.locator(".croc-tooth:disabled")).toHaveCount(12);
@@ -101,5 +101,5 @@ test("Croc Dentist marks safe teeth, locks after snap, and replays the selected 
   await expect(page.locator(".croc-mouth-board.is-snapped")).toHaveCount(0);
   await expect(page.locator(".croc-tooth")).toHaveCount(12);
   await expect(page.locator(".croc-tooth:disabled")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "ซี่ที่ 2" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "ซี่ที่ 2", exact: true })).toBeEnabled();
 });

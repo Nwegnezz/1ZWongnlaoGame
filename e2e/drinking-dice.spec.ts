@@ -9,7 +9,17 @@ async function openDrinkingDice(page: Page) {
   await expect(page.getByRole("heading", { name: "Drinking Dice" })).toBeVisible();
 }
 
-async function tapAndExpectRule(page: Page, badge: string, title: string) {
+async function tapAndExpectRule(
+  page: Page,
+  badge: string,
+  title: string,
+  randomSamples: [number, number, number],
+) {
+  await page.evaluate((samples: number[]) => {
+    let cursor = 0;
+    Math.random = () => samples[cursor++] ?? 0;
+  }, randomSamples);
+
   const tray = page.locator(".dice-tray");
   await tray.click();
   await expect(tray).toBeDisabled();
@@ -39,22 +49,14 @@ test("Drinking Dice rolls three dice, locks during animation, and displays each 
     }
   });
 
-  await page.addInitScript(
-    (samples: number[]) => {
-      let cursor = 0;
-      Math.random = () => samples[cursor++] ?? 0;
-    },
-    [0, 0, 0, 0.67, 0.67, 0, 0.17, 0.17, 0.67, 0, 0.17, 0.5, 0.5, 0.67, 0.84],
-  );
-
   await openDrinkingDice(page);
   await expect(page.locator(".die-scene")).toHaveCount(3);
 
-  await tapAndExpectRule(page, "ตองเอี่ยว 1-1-1", "ซวยรับจบ");
-  await tapAndExpectRule(page, "11 ไฮโล", "ทั้งวงมีเฮ!");
-  await tapAndExpectRule(page, "คู่ 2", "คู่หูชนแก้ว");
-  await tapAndExpectRule(page, "ต่ำ · 7 แต้ม", "เลขอาถรรพ์");
-  await tapAndExpectRule(page, "สูง · 15 แต้ม", "ยกทั้งวง");
+  await tapAndExpectRule(page, "ตองเอี่ยว 1-1-1", "ซวยรับจบ", [0, 0, 0]);
+  await tapAndExpectRule(page, "11 ไฮโล", "ทั้งวงมีเฮ!", [0.67, 0.67, 0]);
+  await tapAndExpectRule(page, "คู่ 2", "คู่หูชนแก้ว", [0.17, 0.17, 0.67]);
+  await tapAndExpectRule(page, "ต่ำ · 7 แต้ม", "เลขอาถรรพ์", [0, 0.17, 0.5]);
+  await tapAndExpectRule(page, "สูง · 15 แต้ม", "ยกทั้งวง", [0.5, 0.67, 0.84]);
 
   const shellGeometry = await page.locator(".game-screen").evaluate((element) => ({
     clientWidth: element.clientWidth,

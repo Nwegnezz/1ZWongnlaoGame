@@ -110,10 +110,10 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
   expect(homeBackgroundColor).toBe("rgb(25, 24, 20)");
   expect(coverSurfaceColors).toEqual([
     "rgb(228, 182, 79)",
-    "rgb(25, 24, 20)",
+    "rgb(105, 108, 72)",
     "rgb(228, 182, 79)",
     "rgb(185, 87, 64)",
-    "rgb(242, 235, 221)",
+    "rgb(105, 108, 72)",
   ]);
 
   const gameCardStyle = await gameCard.evaluate((element) => {
