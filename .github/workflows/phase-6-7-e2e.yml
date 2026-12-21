@@ -1,0 +1,58 @@
+name: 1Z Phase 6–7 Optional Gameplay E2E
+
+on:
+  push:
+    branches:
+      - feature/phase-7-croc-dentist
+    paths:
+      - "src/games/drinking-dice/**"
+      - "src/games/croc-dentist/**"
+      - "e2e/**"
+      - "playwright.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - "docs/phase-6/**"
+      - "docs/phase-7/**"
+      - ".github/workflows/phase-6-7-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-6-7-optional-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    name: Optional Desktop and mobile Chromium E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run optional Playwright E2E
+        run: npm run test:e2e
+
+      - name: Upload Playwright diagnostics and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-6-7-optional-e2e-${{ github.run_id }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14

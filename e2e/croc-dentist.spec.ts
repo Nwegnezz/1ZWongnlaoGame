@@ -72,3 +72,35 @@ test("Croc Dentist snap animation follows the specification and reduced-motion s
   await expect(page.getByText("งับแล้ว!")).toBeVisible();
   await expect(page.getByRole("button", { name: "เล่นรอบใหม่" })).toBeVisible();
 });
+
+
+test("Croc Dentist marks safe teeth, locks after snap, and replays the selected tooth count", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await page.goto("/");
+  await page
+    .getByRole("region", { name: "คืนนี้เล่นอะไรดี?" })
+    .getByRole("button", { name: "เปิดเกม Croc Dentist" })
+    .click();
+
+  await page.getByRole("button", { name: "12 ซี่" }).click();
+  const safeTooth = page.getByRole("button", { name: "ซี่ที่ 2" });
+  await safeTooth.click();
+  await expect(safeTooth).toBeDisabled();
+  await expect(page.getByText("เหลือ 11 ซี่")).toBeVisible();
+
+  await page.getByRole("button", { name: "ซี่ที่ 1" }).click();
+  await expect(page.getByText("งับแล้ว!")).toBeVisible();
+  await expect(page.getByText("ซี่ที่ 1 · กับดัก!")).toBeVisible();
+  await expect(page.locator(".croc-tooth:disabled")).toHaveCount(12);
+
+  await page.getByRole("button", { name: "เล่นรอบใหม่" }).click();
+  await expect(page.getByText("เหลือ 12 ซี่")).toBeVisible();
+  await expect(page.locator(".croc-mouth-board.is-snapped")).toHaveCount(0);
+  await expect(page.locator(".croc-tooth")).toHaveCount(12);
+  await expect(page.locator(".croc-tooth:disabled")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "ซี่ที่ 2" })).toBeEnabled();
+});

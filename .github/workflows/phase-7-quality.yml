@@ -40,7 +40,7 @@ jobs:
         run: npx biome lint . --max-diagnostics=100
 
       - name: Biome format
-        run: npx biome format src/games/croc-dentist e2e/croc-dentist.spec.ts src/games/finger-picker/tasks.test.ts src/App.test.tsx src/data/games.ts
+        run: npx biome format src/games/croc-dentist e2e/croc-dentist.spec.ts e2e/drinking-dice.spec.ts src/games/finger-picker/tasks.test.ts src/App.test.tsx src/data/games.ts
 
       - name: Unit tests
         run: npm run test
