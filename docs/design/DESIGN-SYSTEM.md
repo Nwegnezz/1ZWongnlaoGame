@@ -14,7 +14,8 @@
 | Paper Deep | #E7DDC8 | Borders and muted surfaces |
 | Mustard | #E4B64F | Primary action and highlight |
 | Brick | #B95740 | Secondary action and expressive accent |
-| Olive | #777A53 | Restrained supporting accent and existing artwork |\n| Olive Deep | #696C48 | Owner-approved Finger Picker Home cover surface only; pair with Text Light (4.94:1) |
+| Olive | #777A53 | Restrained supporting accent and existing artwork |
+| Olive Deep | #696C48 | Owner-approved Finger Picker Home cover surface only; pair with Text Light (4.94:1) |
 | Text Light | #F8F3E8 | Text on dark surfaces |
 | Text Dark | #24221D | Text on paper |
 
