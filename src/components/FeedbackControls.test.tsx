@@ -48,8 +48,9 @@ describe("FeedbackControls", () => {
 
     const disabledButton = screen.getByRole("button", { name: "เปิดแรงสั่น" });
     expect(disabledButton.getAttribute("aria-pressed")).toBe("false");
-    expect(JSON.parse(window.localStorage.getItem(FEEDBACK_PREFERENCES_STORAGE_KEY) ?? "{}"))
-      .toMatchObject({ hapticsEnabled: false });
+    expect(
+      JSON.parse(window.localStorage.getItem(FEEDBACK_PREFERENCES_STORAGE_KEY) ?? "{}"),
+    ).toMatchObject({ hapticsEnabled: false });
   });
 
   it("explains that haptics are unavailable instead of pretending to vibrate", () => {
