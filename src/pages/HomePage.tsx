@@ -97,7 +97,9 @@ export function HomePage({ onOpenGame }: HomePageProps) {
         <span>เล่นด้วยกัน · ดูจอให้น้อยลง</span>
       </footer>
 
-      {settingsOpen && <HomeSettingsDialog onClose={closeSettings} restoreFocus={restoreSettingsFocus} />}
+      {settingsOpen && (
+        <HomeSettingsDialog onClose={closeSettings} restoreFocus={restoreSettingsFocus} />
+      )}
     </main>
   );
 }
