@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { FeedbackControls } from "../../components/FeedbackControls";
 import { useGameFeedback } from "../../feedback/FeedbackProvider";
@@ -142,19 +142,19 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     setStorageAvailable((current) => current === saved ? current : saved);
   }, [entryValues, validation.valid]);
 
-  const clearSpinTickTimers = () => {
+  const clearSpinTickTimers = useCallback(() => {
     for (const timer of spinTickTimersRef.current) {
       window.clearTimeout(timer);
     }
     spinTickTimersRef.current = [];
-  };
+  }, []);
 
   useEffect(() => () => {
     if (spinTimeoutRef.current !== null) {
       window.clearTimeout(spinTimeoutRef.current);
     }
     clearSpinTickTimers();
-  }, []);
+  }, [clearSpinTickTimers]);
 
   const addEntry = () => setEntries((current) => [
     ...current,

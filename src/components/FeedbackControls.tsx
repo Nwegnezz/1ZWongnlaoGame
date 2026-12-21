@@ -11,7 +11,8 @@ export function FeedbackControls() {
   } = useGameFeedback();
 
   return (
-    <div className="feedback-controls" role="group" aria-label="ตั้งค่าเสียงและแรงสั่น">
+    <fieldset className="feedback-controls">
+      <legend className="visually-hidden">ตั้งค่าเสียงและแรงสั่น</legend>
       <button
         type="button"
         className="feedback-control-button"
@@ -45,6 +46,6 @@ export function FeedbackControls() {
       >
         <Icon name="vibrate" size={18} />
       </button>
-    </div>
+    </fieldset>
   );
 }

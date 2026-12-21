@@ -24,6 +24,10 @@
 
 .feedback-controls {
   display: flex;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
   flex: none;
   align-items: center;
   gap: 6px;
