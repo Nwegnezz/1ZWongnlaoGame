@@ -2,7 +2,7 @@
 
 **Scope:** Gameplay behavior for `/games/croc-dentist`. The Home cover surface has its own separate acceptance and is not part of this gameplay verdict.
 
-**Current status:** Owner-reported gameplay UAT: **PASS** (2026-12-21); original functional verdict retained. The post-UAT result-panel contrast correction is implemented at `f5bbe19c585ebd9d24d67dba7d85205e728e28c9`. Mandatory Quality Gate: **PASS** — run [#50752172523](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172523). Optional Chromium E2E: **PASS — 42 passed, 4 skipped** — run [#50752172590](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172590). Focused Owner visual re-UAT after the styling change remains **PENDING**. Exact OS/browser build numbers and screenshots have not been supplied and are not invented.
+**Current status:** **PHASE 7 CLOSED — Owner Approval granted 2026-12-21.** Gameplay UAT and focused Croc Dentist snapped-result visual re-UAT: **PASS** (Owner-reported). Mandatory Quality Gate: **PASS** — run [#50754429977](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50754429977). Optional Chromium E2E: **PASS — 42 passed, 4 skipped** — run [#50754429966](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50754429966).
 
 **Specification:** `docs/phase-7/TECHNICAL-SPECIFICATION.md`
 **Primary device:** iPhone 17 Pro Max, Safari / installed PWA.
@@ -90,7 +90,7 @@ This is an Owner-reported verdict, not an independently captured hardware log. E
 - Mandatory Quality Gate: **PASS** — TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build, PWA Output. [Run #50752172523](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172523).
 - Optional Chromium E2E: **PASS — 42 passed, 4 skipped**. [Run #50752172590](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50752172590).
 - Owner-reported physical-device/gameplay UAT: **PASS** (2026-12-21).
-- Source-level Design Hard Gate: **PASS** — result-panel contrast is corrected to 14.36:1 and verified by rendered-style regression tests. Focused Owner visual re-UAT on iPhone 17 Pro Max and Desktop: **PASS — Owner-reported 2026-12-21**; the original gameplay UAT PASS is retained. Final Owner Approval for phase closure remains separate and pending.
+- Source-level Design Hard Gate: **PASS** — result-panel contrast is corrected to 14.36:1 and verified by rendered-style regression tests. Focused Owner visual re-UAT on iPhone 17 Pro Max and Desktop: **PASS — Owner-reported 2026-12-21**; the original gameplay UAT PASS is retained. Separate Owner Approval for phase closure: **APPROVED — Phase 7 CLOSED (2026-12-21).**
 
 
 ## Focused visual re-UAT after contrast correction — 2026-12-21
@@ -105,4 +105,16 @@ This is a separate, narrowly scoped visual check after the approved result-panel
 Target state: Croc Dentist snapped penalty result (`.croc-result-card.is-snapped`); Mustard remains its border and the Brick mouth artwork is unchanged.
 
 
-**Owner visual re-UAT sign-off — 2026-12-21:** The Owner explicitly reported “ผ่านหมด” after running the requested focused checks. Record the Croc Dentist snapped penalty result panel as visually accepted on iPhone 17 Pro Max and Desktop. This is an Owner-reported result; exact OS/browser versions and screenshots were not supplied. Final phase closure still requires a separate explicit Owner Approval.
+**Owner visual re-UAT sign-off — 2026-12-21:** The Owner explicitly reported “ผ่านหมด” after running the requested focused checks. Record the Croc Dentist snapped penalty result panel as visually accepted on iPhone 17 Pro Max and Desktop. This is an Owner-reported result; exact OS/browser versions and screenshots were not supplied. Final phase closure: **APPROVED — Phase 7 CLOSED (2026-12-21).**
+
+
+## Owner Approval and Phase Closure — 2026-12-21
+
+- **Owner Approval:** APPROVED.
+- **Phase 7 status:** CLOSED.
+- Original gameplay UAT: PASS.
+- Focused visual re-UAT after the Result Panel contrast correction: PASS — iPhone 17 Pro Max and Desktop (Owner-reported).
+- Design Hard Gate: PASS.
+- Mandatory Quality Gate: PASS — [Run #50754429977](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50754429977).
+- Optional Chromium E2E (non-gating): PASS — 42 passed, 4 skipped — [Run #50754429966](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50754429966).
+- Merge / Deploy: not performed; Owner Approval applies to phase closure only.
