@@ -12,7 +12,7 @@ type ToneOptions = {
   volume: number;
 };
 
-type AudioContextWindow = Window & {
+type AudioContextWindow = Window & typeof globalThis & {
   webkitAudioContext?: typeof AudioContext;
 };
 
