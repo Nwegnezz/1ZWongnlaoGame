@@ -9,7 +9,9 @@ export type IconName =
   | "sparkle"
   | "twinkle"
   | "plus"
-  | "finger-picker";
+  | "finger-picker"
+  | "dice"
+  | "croc";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   name: IconName;
@@ -72,6 +74,29 @@ export function Icon({ name, size = 24, className, ...props }: IconProps) {
           <circle cx="18" cy="16.5" r="4.3" />
           <circle cx="18" cy="16.5" r="2.8" />
           <path d="m18 14.8 1.7 1.7-1.7 1.7-1.7-1.7 1.7-1.7Z" />
+        </>
+      );
+      break;
+    case "dice":
+      artwork = (
+        <>
+          <rect x="3.5" y="3.5" width="17" height="17" rx="3.2" />
+          <circle cx="8.5" cy="8.5" r="1.15" fill="currentColor" stroke="none" />
+          <circle cx="15.5" cy="8.5" r="1.15" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none" />
+          <circle cx="8.5" cy="15.5" r="1.15" fill="currentColor" stroke="none" />
+          <circle cx="15.5" cy="15.5" r="1.15" fill="currentColor" stroke="none" />
+        </>
+      );
+      break;
+    case "croc":
+      artwork = (
+        <>
+          <path d="M3 10c1-4 4.2-6 9-6s8 2 9 6" />
+          <path d="M3 14c1 4 4.2 6 9 6s8-2 9-6" />
+          <path d="M6.5 10v2.5M10 10v3M14 10v3M17.5 10v2.5" />
+          <circle cx="9.2" cy="7.2" r="0.9" fill="currentColor" stroke="none" />
+          <circle cx="14.8" cy="7.2" r="0.9" fill="currentColor" stroke="none" />
         </>
       );
       break;

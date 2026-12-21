@@ -140,6 +140,98 @@ export function GameCoverArtwork({ kind }: GameCoverArtworkProps) {
     );
   }
 
+  if (kind === "dice-trio") {
+    return (
+      <svg
+        aria-hidden="true"
+        className="game-card-cover game-card-cover--dice-trio"
+        focusable="false"
+        viewBox="0 0 168 176"
+      >
+        <circle className="game-cover__dice-plate" cx="84" cy="92" r="66" />
+        <circle className="game-cover__dice-ring" cx="84" cy="92" r="56" />
+        <g transform="rotate(-14 54 70)">
+          <rect className="game-cover__die-shadow" x="30" y="48" width="52" height="52" rx="10" />
+          <rect className="game-cover__die-body" x="26" y="43" width="52" height="52" rx="10" />
+          <circle className="game-cover__die-pip--brick" cx="52" cy="69" r="6.5" />
+        </g>
+        <g transform="rotate(11 114 68)">
+          <rect className="game-cover__die-shadow" x="92" y="46" width="50" height="50" rx="10" />
+          <rect
+            className="game-cover__die-body game-cover__die-body--mustard"
+            x="88"
+            y="41"
+            width="50"
+            height="50"
+            rx="10"
+          />
+          <circle className="game-cover__die-pip" cx="101" cy="54" r="4.2" />
+          <circle className="game-cover__die-pip" cx="125" cy="54" r="4.2" />
+          <circle className="game-cover__die-pip" cx="101" cy="78" r="4.2" />
+          <circle className="game-cover__die-pip" cx="125" cy="78" r="4.2" />
+        </g>
+        <g transform="rotate(-4 84 126)">
+          <rect className="game-cover__die-shadow" x="60" y="102" width="54" height="54" rx="11" />
+          <rect className="game-cover__die-body" x="56" y="97" width="54" height="54" rx="11" />
+          <circle className="game-cover__die-pip" cx="69" cy="110" r="4.2" />
+          <circle className="game-cover__die-pip" cx="97" cy="110" r="4.2" />
+          <circle className="game-cover__die-pip" cx="83" cy="124" r="4.2" />
+          <circle className="game-cover__die-pip" cx="69" cy="138" r="4.2" />
+          <circle className="game-cover__die-pip" cx="97" cy="138" r="4.2" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (kind === "croc-jaw") {
+    return (
+      <svg
+        aria-hidden="true"
+        className="game-card-cover game-card-cover--croc-jaw"
+        focusable="false"
+        viewBox="0 0 168 176"
+      >
+        <g transform="rotate(-6 84 90)">
+          <rect
+            className="game-cover__croc-shadow"
+            x="18"
+            y="42"
+            width="136"
+            height="106"
+            rx="22"
+          />
+          <path className="game-cover__croc-head" d="M16 74C18 40 44 26 84 26s66 14 68 48Z" />
+          <circle className="game-cover__croc-eye-bg" cx="56" cy="48" r="10" />
+          <circle className="game-cover__croc-pupil" cx="58" cy="48" r="4.5" />
+          <circle className="game-cover__croc-eye-bg" cx="112" cy="48" r="10" />
+          <circle className="game-cover__croc-pupil" cx="110" cy="48" r="4.5" />
+          <rect className="game-cover__croc-mouth" x="18" y="72" width="132" height="54" rx="10" />
+          <rect className="game-cover__croc-tooth" x="28" y="74" width="19" height="18" rx="4" />
+          <rect className="game-cover__croc-tooth" x="53" y="74" width="19" height="18" rx="4" />
+          <rect
+            className="game-cover__croc-tooth game-cover__croc-tooth--mustard"
+            x="78"
+            y="74"
+            width="19"
+            height="18"
+            rx="4"
+          />
+          <rect className="game-cover__croc-tooth" x="103" y="74" width="19" height="18" rx="4" />
+          <rect className="game-cover__croc-tooth" x="128" y="74" width="14" height="18" rx="4" />
+          <rect className="game-cover__croc-tooth" x="28" y="106" width="19" height="18" rx="4" />
+          <rect className="game-cover__croc-tooth" x="53" y="106" width="19" height="18" rx="4" />
+          <rect className="game-cover__croc-tooth" x="78" y="106" width="19" height="18" rx="4" />
+          <rect className="game-cover__croc-tooth" x="103" y="106" width="19" height="18" rx="4" />
+          <rect className="game-cover__croc-tooth" x="128" y="106" width="14" height="18" rx="4" />
+          <path
+            className="game-cover__croc-head"
+            d="M16 124h136v4c0 16-14 26-34 26H50c-20 0-34-10-34-26Z"
+          />
+        </g>
+      </svg>
+    );
+  }
+
   return (
     <svg
       aria-hidden="true"

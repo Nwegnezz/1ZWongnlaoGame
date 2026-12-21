@@ -65,6 +65,8 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     expect(getGameLaunchButton("King's Cup")).toBeTruthy();
     expect(getGameLaunchButton("Spin Wheel")).toBeTruthy();
     expect(getGameLaunchButton("Finger Picker")).toBeTruthy();
+    expect(getGameLaunchButton("Drinking Dice")).toBeTruthy();
+    expect(getGameLaunchButton("Croc Dentist")).toBeTruthy();
   });
 
   it("shows a data-driven Hero card strip and updates game copy with the active card", () => {
@@ -76,6 +78,17 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     const slides = Array.from(track.children) as HTMLElement[];
 
     expect(within(hero).getAllByRole("button")).toHaveLength(games.length);
+    for (const game of games) {
+      const surface = game.cardSurface ?? game.accent;
+      expect(
+        within(hero)
+          .getByRole("button", { name: `เปิดเกม ${game.title}` })
+          .classList.contains(`hero-game-card--${surface}`),
+      ).toBe(true);
+      expect(getGameLaunchButton(game.title).classList.contains(`game-card--${surface}`)).toBe(
+        true,
+      );
+    }
     expect(hero.querySelector(".hero-game-overlay")?.getAttribute("aria-hidden")).toBe("true");
     expect(
       screen.queryByRole("button", { name: /หยุดการเลื่อนการ์ดเกม|เล่นการเลื่อนการ์ดเกม/ }),
@@ -85,7 +98,11 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     expect(within(heroCopy).getByText(games[0].description)).toBeTruthy();
 
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 1600 });
+    Object.defineProperty(strip, "scrollLeft", {
+      configurable: true,
+      writable: true,
+      value: (games.length + 1) * 400,
+    });
     setHeroSlideOffsets(slides, 400);
 
     fireEvent.scroll(strip);
@@ -335,7 +352,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
 
     fireEvent(strip, new Event("scrollend"));
 
-    expect(strip.scrollLeft).toBe(1200);
+    expect(strip.scrollLeft).toBe(games.length * 400);
   });
 
   it("preserves the active game when manual scrolling settles at the end of the loop", () => {
@@ -346,17 +363,22 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     const track = strip.querySelector(".hero-game-track") as HTMLDivElement;
     const slides = Array.from(track.children) as HTMLElement[];
 
+    const endLoopOffset = (games.length * 2 + 2) * 400;
     Object.defineProperty(strip, "clientWidth", { configurable: true, value: 400 });
-    Object.defineProperty(strip, "scrollLeft", { configurable: true, writable: true, value: 3200 });
+    Object.defineProperty(strip, "scrollLeft", {
+      configurable: true,
+      writable: true,
+      value: endLoopOffset,
+    });
     setHeroSlideOffsets(slides, 400);
 
     fireEvent.scroll(strip);
 
-    expect(strip.scrollLeft).toBe(3200);
+    expect(strip.scrollLeft).toBe(endLoopOffset);
 
     fireEvent(strip, new Event("scrollend"));
 
-    expect(strip.scrollLeft).toBe(2000);
+    expect(strip.scrollLeft).toBe((games.length + 2) * 400);
   });
 
   it("uses a long, resettable inactivity fallback only when scrollend is unavailable", () => {
@@ -395,7 +417,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
       act(() => {
         vi.advanceTimersByTime(100);
       });
-      expect(strip.scrollLeft).toBe(1200);
+      expect(strip.scrollLeft).toBe(games.length * 400);
     } finally {
       vi.useRealTimers();
       restoreNativeScrollEnd();
@@ -431,7 +453,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
       expect(strip.scrollLeft).toBe(0);
 
       fireEvent(strip, new Event("scrollend"));
-      expect(strip.scrollLeft).toBe(1200);
+      expect(strip.scrollLeft).toBe(games.length * 400);
     } finally {
       vi.useRealTimers();
       if (originalDescriptor) {
@@ -474,7 +496,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
         vi.advanceTimersByTime(800);
       });
 
-      expect(strip.scrollLeft).toBe(1200);
+      expect(strip.scrollLeft).toBe(games.length * 400);
     } finally {
       vi.useRealTimers();
       restoreNativeScrollEnd();
@@ -500,7 +522,10 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
         vi.advanceTimersByTime(5200);
       });
 
-      expect(scrollTo).toHaveBeenCalledWith({ left: 1600, behavior: "smooth" });
+      expect(scrollTo).toHaveBeenCalledWith({
+        left: (games.length + 1) * 400,
+        behavior: "smooth",
+      });
     } finally {
       vi.useRealTimers();
     }
@@ -531,7 +556,10 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
       act(() => {
         vi.advanceTimersByTime(5200);
       });
-      expect(scrollTo).toHaveBeenCalledWith({ left: 1600, behavior: "smooth" });
+      expect(scrollTo).toHaveBeenCalledWith({
+        left: (games.length + 1) * 400,
+        behavior: "smooth",
+      });
     } finally {
       vi.useRealTimers();
     }

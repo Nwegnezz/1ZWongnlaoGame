@@ -6,6 +6,8 @@ import { getGameById, type GameId } from "./data/games";
 import { KingsCupPage } from "./games/kings-cup/KingsCupPage";
 import { SpinWheelPage } from "./games/spin-wheel/SpinWheelPage";
 import { FingerPickerPage } from "./games/finger-picker/FingerPickerPage";
+import { DrinkingDicePage } from "./games/drinking-dice/DrinkingDicePage";
+import { CrocDentistPage } from "./games/croc-dentist/CrocDentistPage";
 import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
 import { gamePath, parseRoute, type AppRoute } from "./route";
@@ -55,6 +57,10 @@ export default function App() {
         <SpinWheelPage onBack={onBackToHome} />
       ) : activeGame?.id === "finger-picker" ? (
         <FingerPickerPage onBack={onBackToHome} />
+      ) : activeGame?.id === "drinking-dice" ? (
+        <DrinkingDicePage onBack={onBackToHome} />
+      ) : activeGame?.id === "croc-dentist" ? (
+        <CrocDentistPage onBack={onBackToHome} />
       ) : activeGame ? (
         <GamePage game={activeGame} onBack={onBackToHome} />
       ) : (

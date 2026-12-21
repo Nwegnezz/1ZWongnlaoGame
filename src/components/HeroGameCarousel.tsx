@@ -731,7 +731,7 @@ export function HeroGameCarousel({
                 <button
                   type="button"
                   tabIndex={isLoopDuplicate ? -1 : undefined}
-                  className={`hero-game-card hero-game-card--${game.accent}${index === activeIndex ? " is-active" : ""}`}
+                  className={`hero-game-card hero-game-card--${game.cardSurface ?? game.accent}${index === activeIndex ? " is-active" : ""}`}
                   aria-label={`เปิดเกม ${game.title}`}
                   aria-current={
                     game.id === activeGameId && index === activeIndex ? "true" : undefined

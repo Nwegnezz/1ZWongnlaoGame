@@ -225,8 +225,10 @@ button:focus-visible, a:focus-visible {
 .hero-game-card:active { border-color: var(--paper); }
 .hero-game-card.is-active { border-color: rgb(228 182 79 / 72%); }
 .hero-game-card--mustard { background: var(--mustard); }
-.hero-game-card--brick { border-color: transparent; background: var(--paper-deep); }
+.hero-game-card--brick { border-color: transparent; background: var(--brick); }
 .hero-game-card--ink { border-color: var(--paper-deep); background: var(--ink); }
+.hero-game-card--paper { border-color: transparent; background: var(--paper); }
+.hero-game-card--paper-deep { border-color: transparent; background: var(--paper-deep); }
 .hero-game-card-title {
   position: absolute;
   z-index: 2;
@@ -295,6 +297,8 @@ button:focus-visible, a:focus-visible {
 .game-card--mustard { color: var(--ink); background: var(--mustard); }
 .game-card--brick { color: var(--paper); background: var(--brick); }
 .game-card--paper { color: var(--ink); background: var(--paper); border: 2px solid var(--ink); }
+.game-card--ink { color: var(--paper); background: var(--ink); border: 2px solid var(--olive); }
+.game-card--paper-deep { color: var(--ink); background: var(--paper-deep); border: 2px solid var(--ink); }
 .game-card-index { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 1; opacity: 0.62; }
 .game-card-cover {
   position: relative;
@@ -345,6 +349,20 @@ button:focus-visible, a:focus-visible {
 .game-cover__finger-picker-diamond { fill: var(--mustard); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .game-cover__finger-picker-selected-ticks { fill: none; stroke: var(--paper); stroke-width: 1.8; stroke-linecap: square; }
 .game-cover__finger-picker-registration { fill: none; stroke: var(--brick); stroke-width: 2; stroke-linecap: square; }
+.game-cover__dice-plate { fill: var(--olive); stroke: var(--paper-deep); stroke-width: 2; }
+.game-cover__dice-ring { fill: none; stroke: var(--paper); stroke-width: 1.5; stroke-dasharray: 4 5; opacity: 0.7; }
+.game-cover__die-shadow { fill: rgb(25 24 20 / 42%); }
+.game-cover__die-body { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.game-cover__die-body--mustard { fill: var(--mustard); }
+.game-cover__die-pip { fill: var(--ink); }
+.game-cover__die-pip--brick { fill: var(--brick); }
+.game-cover__croc-shadow { fill: rgb(25 24 20 / 22%); }
+.game-cover__croc-head { fill: var(--olive); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.game-cover__croc-eye-bg { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.game-cover__croc-pupil { fill: var(--ink); }
+.game-cover__croc-mouth { fill: var(--brick); stroke: var(--ink); stroke-width: 3; }
+.game-cover__croc-tooth { fill: var(--paper); stroke: var(--ink); stroke-width: 2.2; }
+.game-cover__croc-tooth--mustard { fill: var(--mustard); }
 .game-card-copy {
   position: relative;
   z-index: 1;
