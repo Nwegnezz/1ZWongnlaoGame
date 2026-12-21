@@ -11,7 +11,7 @@ Every current game has its own distinct primary cover surface. Do not reuse a pr
 |---|---|---|---|
 | King's Cup | `mustard` (accent fallback) | Mustard | `#E4B64F` |
 | Spin Wheel | `brick` (accent fallback) | Brick | `#B95740` |
-| Finger Picker | `olive` | Olive | `#777A53` |
+| Finger Picker | `olive-deep` | Olive Deep (Owner-approved cover-only variant of Olive) | `#696C48` |
 | Drinking Dice | `ink` | Ink | `#191814` |
 | Croc Dentist | `paper-deep` | Paper Deep | `#E7DDC8` |
 
@@ -19,9 +19,9 @@ The surface assignment is shared by the Home Game Cards and Hero carousel. The G
 
 ## Contrast and artwork constraints
 
-- Finger Picker's Olive background is a decorative surface, not a text surface. Its game index, copy panel, and action label use Paper panels with Ink text. Do not put normal-sized text directly on Olive.
-- Keep normal text at WCAG AA contrast (at least 4.5:1). Ink on Paper is approximately 14.98:1.
-- Continue using only existing Design System tokens. Do not add a new accent color for this change.
+- Finger Picker uses Olive Deep (#696C48), an Owner-approved tonal variant of Olive, as its Home cover surface. Preserve the existing Olive token (#777A53) for other supporting accents and artwork.
+- Use Text Light (#F8F3E8) directly on Olive Deep; the contrast ratio is approximately 4.94:1 and meets WCAG AA for normal text. Keep the game index, copy, and action label unboxed: no Paper panels, enclosing borders, or backgrounds around these text elements. Small copy must remain fully opaque.
+- Olive Deep is a cover-only surface variant, not a new general-purpose accent. Do not change other uses of the Olive token.
 - Preserve each game's own SVG artwork and silhouette. The colors within artwork may reuse the shared palette; the uniqueness rule applies to the primary Home cover surface.
 - Keep Hero overlay, carousel geometry/motion, Home layout, routes, game mechanics, and game-shell accents unchanged.
 

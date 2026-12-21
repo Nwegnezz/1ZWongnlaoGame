@@ -12,6 +12,7 @@
   --mustard: #e4b64f;
   --brick: #b95740;
   --olive: #777a53;
+  --olive-deep: #696c48;
   --text-light: #f8f3e8;
   --text-dark: #24221d;
   --line-dark: rgb(248 243 232 / 16%);
@@ -229,7 +230,7 @@ button:focus-visible, a:focus-visible {
 .hero-game-card--ink { border-color: var(--paper-deep); background: var(--ink); }
 .hero-game-card--paper { border-color: transparent; background: var(--paper); }
 .hero-game-card--paper-deep { border-color: transparent; background: var(--paper-deep); }
-.hero-game-card--olive { border-color: transparent; background: var(--olive); }
+.hero-game-card--olive-deep { border-color: transparent; background: var(--olive-deep); }
 .hero-game-card-title {
   position: absolute;
   z-index: 2;
@@ -300,34 +301,11 @@ button:focus-visible, a:focus-visible {
 .game-card--paper { color: var(--ink); background: var(--paper); border: 2px solid var(--ink); }
 .game-card--ink { color: var(--paper); background: var(--ink); border: 2px solid var(--olive); }
 .game-card--paper-deep { color: var(--ink); background: var(--paper-deep); border: 2px solid var(--ink); }
-.game-card--olive { color: var(--ink); background: var(--olive); border: 2px solid var(--ink); }
+.game-card--olive-deep { color: var(--text-light); background: var(--olive-deep); border: 2px solid var(--ink); }
 .game-card-index { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 1; opacity: 0.62; }
-.game-card--olive .game-card-index {
-  justify-self: start;
-  width: max-content;
-  border: 1px solid var(--ink);
-  padding: 2px 7px;
-  color: var(--ink);
-  background: var(--paper);
-  opacity: 1;
-}
-.game-card--olive .game-card-copy {
-  width: 100%;
-  border: 1px solid var(--ink);
-  padding: 8px 10px;
-  color: var(--ink);
-  background: var(--paper);
-}
-.game-card--olive .game-card-eyebrow,
-.game-card--olive .game-card-description { opacity: 1; }
-.game-card--olive .game-card-action {
-  width: max-content;
-  border: 1px solid var(--ink);
-  border-bottom-width: 2px;
-  padding: 4px 8px;
-  color: var(--ink);
-  background: var(--paper);
-}
+.game-card--olive-deep .game-card-index,
+.game-card--olive-deep .game-card-eyebrow,
+.game-card--olive-deep .game-card-description { opacity: 1; }
 .game-card-cover {
   position: relative;
   z-index: 0;

@@ -14,7 +14,7 @@
 | Paper Deep | #E7DDC8 | Borders and muted surfaces |
 | Mustard | #E4B64F | Primary action and highlight |
 | Brick | #B95740 | Secondary action and expressive accent |
-| Olive | #777A53 | Restrained supporting accent |
+| Olive | #777A53 | Restrained supporting accent and existing artwork |\n| Olive Deep | #696C48 | Owner-approved Finger Picker Home cover surface only; pair with Text Light (4.94:1) |
 | Text Light | #F8F3E8 | Text on dark surfaces |
 | Text Dark | #24221D | Text on paper |
 
@@ -48,3 +48,8 @@ Bundled typefaces:
 - Game shell fits 100svh/100dvh, respects safe areas, and prevents both-axis scrolling.
 - Narrow mobile landscape shows an instructional overlay.
 - Desktop retains the same brand language with balanced composition.
+
+
+### Owner-approved Home cover variant — 2026-12-21
+
+Olive Deep (#696C48) is a tonal variant of Olive approved specifically for the Finger Picker Home Game Card and Hero cover. It does not replace the existing Olive token (#777A53) for supporting accents or artwork. Use Text Light (#F8F3E8) directly on Olive Deep; the contrast ratio is approximately 4.94:1. Do not add Paper text panels or enclosing text frames to this cover.

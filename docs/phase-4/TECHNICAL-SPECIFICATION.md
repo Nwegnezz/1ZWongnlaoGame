@@ -270,3 +270,12 @@ Do not merge, tag, release, or change PR #1 / PR #3 as part of this planning tas
 The Owner approved a cross-phase color allocation for the five current Home game covers after the original Phase 4 scope. Each game must have a distinct primary surface in both the Game Cards section and the Hero carousel. The binding decision and contrast rules are recorded in [`docs/design/HOME-GAME-COVER-COLOR-DECISION.md`](../../docs/design/HOME-GAME-COVER-COLOR-DECISION.md).
 
 This follow-up changes only the data-driven Home cover-surface assignment and its focused presentation styles. It does not change the original game-specific silhouettes, Home layout, Hero behavior, routes, game mechanics, or any game-screen accent.
+
+
+## 13. Owner-approved follow-up — Finger Picker unboxed cover text (2026-12-21)
+
+The Owner approved Olive Deep (#696C48), a cover-only tonal variant of the existing Olive token, for Finger Picker's primary Home cover surface. Keep Olive (#777A53) unchanged for other accents and artwork. Apply the same `olive-deep` registry surface to both the Game Card and Hero carousel.
+
+Remove the Paper backgrounds, enclosing borders, and padding treatments that previously framed Finger Picker's game index, copy, and action label. Use fully opaque Text Light (#F8F3E8) directly on Olive Deep (approximately 4.94:1 contrast). The shared action underline remains as used by the other game cards.
+
+This is limited to Finger Picker's Home cover surface and typography treatment. Preserve the SVG artwork, card geometry, Home layout, Hero motion/overlay, routes, game mechanics, game-shell accents, and Owner-controlled Finger Picker task content. Physical-device visual UAT remains required.

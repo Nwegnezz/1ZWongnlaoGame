@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { games } from "./data/games";
+import homeStyles from "./styles.css?inline";
 
 function getGameSection() {
   return document.querySelector(".games-section") as HTMLElement;
@@ -72,7 +73,7 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
   it("assigns a distinct approved 1Z surface to every Home game cover", () => {
     const surfaces = games.map((game) => game.cardSurface ?? game.accent);
 
-    expect(surfaces).toEqual(["mustard", "brick", "olive", "ink", "paper-deep"]);
+    expect(surfaces).toEqual(["mustard", "brick", "olive-deep", "ink", "paper-deep"]);
     expect(new Set(surfaces).size).toBe(games.length);
 
     render(<App />);
@@ -83,6 +84,18 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
         true,
       );
     }
+  });
+
+  it("keeps Finger Picker Home copy unboxed on the high-contrast Olive Deep surface", () => {
+    expect(homeStyles).toContain("--olive-deep: #696c48;");
+    expect(homeStyles).toMatch(
+      /\.game-card--olive-deep\s*\{\s*color:\s*var\(--text-light\);\s*background:\s*var\(--olive-deep\);/,
+    );
+    expect(homeStyles).toMatch(
+      /\.game-card--olive-deep \.game-card-index,\s*\.game-card--olive-deep \.game-card-eyebrow,\s*\.game-card--olive-deep \.game-card-description\s*\{\s*opacity:\s*1;\s*\}/,
+    );
+    expect(homeStyles).not.toContain(".game-card--olive-deep .game-card-copy");
+    expect(homeStyles).not.toContain(".game-card--olive-deep .game-card-action");
   });
 
   it("shows a data-driven Hero card strip and updates game copy with the active card", () => {
