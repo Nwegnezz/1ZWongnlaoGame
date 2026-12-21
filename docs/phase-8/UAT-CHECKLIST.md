@@ -17,16 +17,19 @@ Record exact OS/browser version and test commit before reporting a verdict.
 - [ ] Existing setup flow still works; no new game settings step or extra setup is introduced.
 - [ ] Sound and haptics controls are visible in both setup and play top bars.
 - [ ] Both controls have comfortable 44 × 44 CSS px hit areas and visible keyboard focus.
-- [ ] Starting a spin plays the Spin Wheel start cue only after the explicit player action.
-- [ ] Short segment ticks become progressively more separated as the wheel slows.
-- [ ] The final tick occurs shortly before the wheel stops; the stop/result cue follows the actual selected result.
+- [ ] Before testing each environment, confirm Sound is enabled, device media volume is audible, and the desktop tab/site is not muted.
+- [ ] Starting a spin plays a clearly audible Spin Wheel start cue only after the explicit player action.
+- [ ] Short segment ticks are clearly audible and become progressively more separated as the wheel slows.
+- [ ] The final tick occurs shortly before the wheel stops; the stop/result cue is clearly audible and follows the actual selected result.
+- [ ] If the browser suspends audio, the next explicit spin action resumes audio before playing its cue.
 - [ ] The displayed winner is exactly the result selected by the existing random-selection logic.
 - [ ] Repeated spins, editing options, result text, and local option persistence continue to work.
 - [ ] No feedback sound plays on Home or without a player action.
 
 ## 3. Audio preferences and resilience
 
-- [ ] Sound can be switched off independently from haptics.
+- [ ] Sound can be switched off independently from haptics and is visibly/semantically enabled when expected.
+- [ ] Sound is audible from the built-in speaker on iPhone Safari, installed PWA, and Desktop at a normal listening volume.
 - [ ] Sound preference persists after changing between setup/play and after reload on the same device.
 - [ ] With sound disabled, the wheel still animates, selects, and announces the winner.
 - [ ] If Web Audio is unavailable or denied, the game remains fully playable and displays no blocking error.
