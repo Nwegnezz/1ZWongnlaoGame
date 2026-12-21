@@ -13,7 +13,14 @@ export type GameDefinition = {
   icon: IconName;
   cover: GameCoverKind;
   accent: "mustard" | "brick" | "ink";
-  cardSurface?: "mustard" | "brick" | "ink" | "paper" | "paper-deep" | "olive-deep" | "muted-petrol";
+  cardSurface?:
+    | "mustard"
+    | "brick"
+    | "ink"
+    | "paper"
+    | "paper-deep"
+    | "olive-deep"
+    | "muted-petrol";
   shellNote: string;
 };
 
