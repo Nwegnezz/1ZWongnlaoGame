@@ -104,7 +104,6 @@ test("Croc Dentist marks safe teeth, locks after snap, and replays the selected 
   await expect(page.getByRole("button", { name: "ซี่ที่ 2", exact: true })).toBeEnabled();
 });
 
-
 test("Croc Dentist snapped result meets WCAG AA contrast and keeps its Mustard border", async ({
   page,
 }) => {
@@ -123,7 +122,7 @@ test("Croc Dentist snapped result meets WCAG AA contrast and keeps its Mustard b
     const card = getComputedStyle(element);
     const description = getComputedStyle(element.querySelector(".croc-result-desc") as Element);
     const channels = (value: string) => {
-      const matches = value.match(/\\d+(?:\\.\\d+)?/g);
+      const matches = value.match(/\d+(?:\.\d+)?/g);
       if (!matches || matches.length < 3) throw new Error(`Unsupported color value: ${value}`);
       return matches.slice(0, 3).map(Number);
     };

@@ -174,7 +174,6 @@ test("Drinking Dice respects reduced motion and remains inside the viewport", as
   expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
 });
 
-
 test("Drinking Dice Brick result meets WCAG AA contrast and keeps its Brick accent", async ({
   page,
 }) => {
@@ -189,7 +188,7 @@ test("Drinking Dice Brick result meets WCAG AA contrast and keeps its Brick acce
     const card = getComputedStyle(element);
     const description = getComputedStyle(element.querySelector(".dice-result-desc") as Element);
     const channels = (value: string) => {
-      const matches = value.match(/\\d+(?:\\.\\d+)?/g);
+      const matches = value.match(/\d+(?:\.\d+)?/g);
       if (!matches || matches.length < 3) throw new Error(`Unsupported color value: ${value}`);
       return matches.slice(0, 3).map(Number);
     };
