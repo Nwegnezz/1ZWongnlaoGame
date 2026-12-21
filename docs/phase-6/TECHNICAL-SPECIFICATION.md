@@ -47,3 +47,8 @@
 
 - `src/games/finger-picker/tasks.test.ts` has a pre-existing TypeScript error (`TS2493`) on the base branch; left untouched to preserve strict Phase 6 scope.
 - Physical iOS `DeviceMotionEvent` shake sensitivity requires owner UAT on iPhone 17 Pro Max over HTTPS.
+
+
+## 5. UAT and acceptance
+
+The owner-run gameplay UAT matrix is maintained in [`docs/phase-6/UAT-CHECKLIST.md`](./UAT-CHECKLIST.md). It separates Chromium automation from iPhone 17 Pro Max Safari / installed-PWA evidence. iOS motion permission and physical accelerometer behavior require a secure-origin physical-device test; they cannot be marked PASS from unit tests or desktop emulation.
