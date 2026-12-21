@@ -32,3 +32,6 @@ A future game must not reuse one of the currently assigned primary surfaces. Use
 ## Verification
 
 The Home regression test asserts the current five-game surface mapping and uniqueness. Owner visual UAT must still verify the rendered cards on iPhone 17 Pro Max and Desktop; source assertions and CI do not replace visual UAT.
+
+
+The physical-device visual acceptance items for this allocation are tracked in `docs/phase-4/HOME-UAT-CHECKLIST.md`, under “Brand and visual quality”. Those checklist items remain open until the Owner completes visual UAT.

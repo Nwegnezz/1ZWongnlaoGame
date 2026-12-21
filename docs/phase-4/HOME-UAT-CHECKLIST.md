@@ -42,6 +42,9 @@ The implementation branch adds code-level assertions for the card silhouette/cro
 - [ ] The King's Cup artwork avoids Unicode suit glyphs and generic glossy casino/poker styling.
 - [ ] Hero artwork is original to 1Z or constructed intentionally from approved CSS/SVG details.
 - [ ] The design follows the approved Ink, Ink Soft, Paper, Paper Deep, Mustard, Brick, and restrained Olive palette.
+- [ ] The five current game covers use distinct primary surfaces: King's Cup — Mustard; Spin Wheel — Brick; Finger Picker — Olive; Drinking Dice — Ink; Croc Dentist — Paper Deep.
+- [ ] Each game's Game Card and Hero card use the same assigned primary surface from the shared game registry.
+- [ ] Finger Picker's Olive cover uses Paper panels with Ink text for its game index, copy, and action label; no normal-sized text is placed directly on Olive.
 - [ ] Typography uses Chonburi and Anuphan consistently with the Design System.
 - [ ] Spacing follows the 4px rhythm.
 - [ ] Shapes and textures are purposeful, not repeated generic card/pill patterns.
