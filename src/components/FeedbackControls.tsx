@@ -23,19 +23,11 @@ export function FeedbackControls() {
         type="button"
         className="feedback-control-button"
         aria-label={
-          hapticsSupported
-            ? hapticsEnabled
-              ? "ปิดแรงสั่น"
-              : "เปิดแรงสั่น"
-            : "แรงสั่นไม่รองรับบนอุปกรณ์นี้"
+          hapticsSupported ? (hapticsEnabled ? "ปิดแรงสั่น" : "เปิดแรงสั่น") : "แรงสั่นไม่รองรับบนอุปกรณ์นี้"
         }
         aria-pressed={hapticsEnabled}
         title={
-          hapticsSupported
-            ? hapticsEnabled
-              ? "ปิดแรงสั่น"
-              : "เปิดแรงสั่น"
-            : "เบราว์เซอร์นี้ไม่รองรับแรงสั่น"
+          hapticsSupported ? (hapticsEnabled ? "ปิดแรงสั่น" : "เปิดแรงสั่น") : "เบราว์เซอร์นี้ไม่รองรับแรงสั่น"
         }
         onClick={toggleHaptics}
         disabled={!hapticsSupported}
