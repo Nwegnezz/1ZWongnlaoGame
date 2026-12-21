@@ -88,7 +88,7 @@ test("Croc Dentist marks safe teeth, locks after snap, and replays the selected 
   await page.getByRole("button", { name: "12 ซี่" }).click();
   const safeTooth = page.getByRole("button", { name: "ซี่ที่ 2", exact: true });
   await safeTooth.click();
-  await expect(safeTooth).toBeDisabled();
+  await expect(page.getByRole("button", { name: "ซี่ที่ 2 กดแล้ว", exact: true })).toBeDisabled();
   await expect(page.getByText("เหลือ 11 ซี่")).toBeVisible();
 
   await page.getByRole("button", { name: "ซี่ที่ 1", exact: true }).click();

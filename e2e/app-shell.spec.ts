@@ -125,7 +125,7 @@ test("Home displays Finger Picker cover in the Hero and Game Cards", async ({ pa
     };
   });
   expect(gameCardStyle).toEqual({
-    color: "rgb(25, 24, 20)",
+    color: "rgb(248, 243, 232)",
     borderColor: "rgb(25, 24, 20)",
     borderWidth: "2px",
   });
