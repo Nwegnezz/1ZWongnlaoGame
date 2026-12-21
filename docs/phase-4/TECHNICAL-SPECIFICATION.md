@@ -298,3 +298,24 @@ The Owner explicitly reported this specific Muted Petrol Drinking Dice Home cove
 **Focused follow-up: CLOSED.** The Owner authorized closure of this specific Muted Petrol cover-color change after its implementation checks and focused UAT passed. The decision is recorded in `docs/design/HOME-GAME-COVER-COLOR-DECISION.md`.
 
 This is not final approval of the overall Phase 4 Home redesign, does not close the Desktop Hero horizontal-scroll issue, and is not a merge or deployment instruction.
+
+
+## 15. Owner-approved follow-up — Home Settings access for shared feedback preferences (2026-12-21)
+
+The Owner approved adding a Settings entry point to the existing Home Header. The button opens a focused Settings panel containing exactly two options:
+
+- **Sound:** independently enable or disable sound for games that provide sound feedback.
+- **Haptics:** independently enable or disable haptics where the current browser exposes the Vibration API; otherwise show an explicit unsupported status and do not present the option as active.
+
+Implementation requirements:
+
+- Place a visible Settings icon button at the right side of the existing Home Header, with a minimum 44 × 44 CSS px target and an accessible name.
+- Preserve the existing 1Z Brand Lockup, English topbar note where space allows, Hero copy and carousel, Hero CTA, Game Cards, footer, routes, and all game behavior.
+- Open a labelled modal/panel from the Home button. Support Escape and backdrop dismissal, visible keyboard focus, focus containment while open, and focus restoration to the opener.
+- Reuse the existing FeedbackProvider and 1z.feedback.preferences.v1 local preference storage. Changes apply immediately to existing game controls and save automatically; do not add another preference store or a save step.
+- Keep the panel limited to Sound and Haptics. Do not add volume sliders, music, theme, language, player, analytics, or other settings.
+- Do not play a sound or vibration from Home. The settings entry point only changes preferences for supported game feedback.
+- Reuse existing 1Z palette tokens, Anuphan controls, shared inline SVG icon language, purposeful paper-like surfaces, and the 4px spacing rhythm. No new global color token or generic glass/gradient treatment is authorized.
+- Keep Home vertically scrollable and verify the Header and panel on iPhone 17 Pro Max and Desktop.
+
+This is a separate Owner-approved Header follow-up, distinct from the previously approved Hero carousel and game-cover work. It does not close the broader Phase 4 UAT, the deferred Desktop Hero horizontal-scroll issue, or final Phase 4 sign-off.

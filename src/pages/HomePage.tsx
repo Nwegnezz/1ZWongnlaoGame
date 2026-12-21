@@ -1,13 +1,17 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { games, type GameDefinition, type GameId } from "../data/games";
 import { Icon } from "../components/Icon";
 import { GameCoverArtwork } from "../components/GameCoverArtwork";
 import { HeroGameCarousel } from "../components/HeroGameCarousel";
+import { HomeSettingsDialog } from "../components/HomeSettingsDialog";
 
 type HomePageProps = { onOpenGame: (gameId: GameId) => void };
 
 export function HomePage({ onOpenGame }: HomePageProps) {
   const [activeHeroGame, setActiveHeroGame] = useState<GameDefinition>(games[0]);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const openSettings = useCallback(() => setSettingsOpen(true), []);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
   return (
     <main className="home-screen">
@@ -16,7 +20,20 @@ export function HomePage({ onOpenGame }: HomePageProps) {
           <span className="brand-mark">1Z</span>
           <span className="brand-name">วงเหล้า</span>
         </a>
-        <span className="topbar-note">ONE PHONE · THE WHOLE CIRCLE</span>
+        <div className="home-topbar-actions">
+          <span className="topbar-note">ONE PHONE · THE WHOLE CIRCLE</span>
+          <button
+            type="button"
+            className="home-settings-button"
+            aria-label="เปิดการตั้งค่า"
+            aria-haspopup="dialog"
+            aria-expanded={settingsOpen}
+            title="การตั้งค่า"
+            onClick={openSettings}
+          >
+            <Icon name="settings" size={20} />
+          </button>
+        </div>
       </header>
 
       <section className="hero-section" aria-labelledby="home-title">
@@ -43,10 +60,10 @@ export function HomePage({ onOpenGame }: HomePageProps) {
           {games.map((game, index) => (
             <button
               type="button"
-              className={`game-card game-card--${game.cardSurface ?? game.accent}`}
+              className={"game-card game-card--" + (game.cardSurface ?? game.accent)}
               key={game.id}
               onClick={() => onOpenGame(game.id)}
-              aria-label={`เปิดเกม ${game.title}`}
+              aria-label={"เปิดเกม " + game.title}
             >
               <span className="game-card-index">0{index + 1} / GAME</span>
               <GameCoverArtwork kind={game.cover} />
@@ -64,6 +81,8 @@ export function HomePage({ onOpenGame }: HomePageProps) {
       <footer className="home-footer">
         <span>1Z วงเหล้า</span><span>เล่นด้วยกัน · ดูจอให้น้อยลง</span>
       </footer>
+
+      {settingsOpen && <HomeSettingsDialog onClose={closeSettings} />}
     </main>
   );
 }

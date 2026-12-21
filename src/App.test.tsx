@@ -59,6 +59,7 @@ function disableNativeScrollEnd() {
 describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    Reflect.deleteProperty(navigator, "vibrate");
     window.history.replaceState({}, "", "/");
   });
 
@@ -872,5 +873,62 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     const dialog = screen.getByRole("alertdialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "กลับหน้าแรก" }));
     expect(screen.getByRole("heading", { name: "คืนนี้เล่นอะไรดี?" })).toBeTruthy();
+  });
+
+  it("opens Home settings and shares the sound preference with Spin Wheel", () => {
+    render(<App />);
+
+    const settingsButton = screen.getByRole("button", { name: "เปิดการตั้งค่า" });
+    expect(settingsButton).toBeTruthy();
+    expect(settingsButton.querySelector("svg")).toBeTruthy();
+
+    fireEvent.click(settingsButton);
+    const dialog = screen.getByRole("dialog", { name: "ตั้งค่า" });
+    expect(within(dialog).getAllByRole("switch")).toHaveLength(1);
+
+    const soundSwitch = within(dialog).getByRole("switch", { name: "เสียงเกม" });
+    expect(soundSwitch.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(soundSwitch);
+    expect(soundSwitch.getAttribute("aria-checked")).toBe("false");
+    expect(
+      JSON.parse(window.localStorage.getItem("1z.feedback.preferences.v1") ?? "{}"),
+    ).toMatchObject({ soundEnabled: false });
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "ตั้งค่า" })).toBeNull();
+    expect(document.activeElement).toBe(settingsButton);
+
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
+    expect(screen.getByRole("button", { name: "เปิดเสียงเกม" })).toBeTruthy();
+  });
+
+  it("shows haptics as unsupported on browsers without the Vibration API", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "เปิดการตั้งค่า" }));
+
+    const dialog = screen.getByRole("dialog", { name: "ตั้งค่า" });
+    expect(within(dialog).getByText("ไม่รองรับบนอุปกรณ์นี้")).toBeTruthy();
+    expect(within(dialog).getByText("เบราว์เซอร์นี้ไม่รองรับแรงสั่นผ่านเว็บ")).toBeTruthy();
+  });
+
+  it("allows supported haptics to be changed and saved from Home settings", () => {
+    Object.defineProperty(navigator, "vibrate", {
+      configurable: true,
+      value: vi.fn().mockReturnValue(true),
+    });
+
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "เปิดการตั้งค่า" }));
+
+    const dialog = screen.getByRole("dialog", { name: "ตั้งค่า" });
+    const hapticsSwitch = within(dialog).getByRole("switch", { name: "แรงสั่น" });
+    expect(hapticsSwitch.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(hapticsSwitch);
+    expect(hapticsSwitch.getAttribute("aria-checked")).toBe("false");
+    expect(
+      JSON.parse(window.localStorage.getItem("1z.feedback.preferences.v1") ?? "{}"),
+    ).toMatchObject({ hapticsEnabled: false });
   });
 });

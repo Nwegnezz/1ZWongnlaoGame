@@ -14,7 +14,8 @@ export type IconName =
   | "croc"
   | "volume"
   | "volume-off"
-  | "vibrate";
+  | "vibrate"
+  | "settings";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   name: IconName;
@@ -25,6 +26,14 @@ export function Icon({ name, size = 24, className, ...props }: IconProps) {
   let artwork: ReactNode;
 
   switch (name) {
+    case "settings":
+      artwork = (
+        <>
+          <path d="M10 3.25h4l.58 2.1c.52.16 1.02.38 1.46.65l2-.65 2 3.46-1.48 1.48a6.3 6.3 0 0 1 0 1.42l1.48 1.48-2 3.46-2-.65c-.44.27-.94.49-1.46.65l-.58 2.1h-4l-.58-2.1a6.3 6.3 0 0 1-1.46-.65l-2 .65-2-3.46 1.48-1.48a6.3 6.3 0 0 1 0-1.42L3.96 8.81l2-3.46 2 .65c.44-.27.94-.49 1.46-.65l.58-2.1Z" />
+          <circle cx="12" cy="11" r="2.6" />
+        </>
+      );
+      break;
     case "crown":
       artwork = (
         <>

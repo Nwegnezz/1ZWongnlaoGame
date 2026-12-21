@@ -36,6 +36,7 @@ Pause adding new games and improve the five existing games with game-specific so
 ## 5. Preferences
 
 - Store soundEnabled and hapticsEnabled under 1z.feedback.preferences.v1 in local storage.
+- The same shared preferences are also accessible from the Owner-approved Home Settings panel; both entry points use the same provider and storage key.
 - Default both preferences to enabled. A player can independently disable sound and haptics.
 - If local storage is unavailable or malformed, use safe defaults and preserve the current game session.
 - Haptics controls are disabled and labelled as unsupported when navigator.vibrate is absent.

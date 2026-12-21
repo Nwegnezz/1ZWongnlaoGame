@@ -188,3 +188,23 @@ Boundaries of this verdict:
 The Owner explicitly reported the Muted Petrol Drinking Dice Home cover follow-up as **PASS** on 2026-12-21. The accepted item is the specific cover treatment in both the Game Cards section and Hero: Muted Petrol (#456D68) separated from the global Ink Home background, with Text Light copy.
 
 This is a focused UAT result for the Drinking Dice cover-color change only. It does not close the complete Phase 4 Home UAT, does not resolve the separately tracked Desktop Hero horizontal-scroll issue, and does not constitute final Owner Approval to close or merge the follow-up.
+
+
+## 13. Owner-approved follow-up — Home Settings access (2026-12-21)
+
+- [ ] The Home Header shows a Settings icon button with a minimum 44 × 44 CSS px target.
+- [ ] The button has an accessible name and a visible focus/pressed state.
+- [ ] Activating it opens a labelled Settings panel without navigating away from Home.
+- [ ] The panel contains exactly Sound and Haptics; no additional settings are shown.
+- [ ] Sound can be independently enabled/disabled and the visible switch state updates immediately.
+- [ ] Haptics can be independently enabled/disabled when supported.
+- [ ] When Vibration API is unavailable, Haptics displays an explicit unsupported state and cannot appear enabled.
+- [ ] Changes are saved automatically using the existing shared preferences and are reflected by the Spin Wheel controls.
+- [ ] Escape and backdrop dismissal close the panel; focus returns to the Settings button.
+- [ ] Keyboard focus stays inside the modal while it is open.
+- [ ] The panel does not play sounds or trigger vibration from Home.
+- [ ] Header, Hero, cards, footer, and vertical scrolling remain usable on iPhone 17 Pro Max and Desktop.
+- [ ] The panel does not overflow or sit behind the iOS safe areas on supported mobile viewports.
+- [ ] No new console errors, unhandled promise rejections, or failed critical resources are introduced.
+
+This is a focused UAT checklist for the Settings entry point only. It does not resolve the separately deferred Desktop Hero horizontal-scroll issue or close the full Phase 4 Home UAT.

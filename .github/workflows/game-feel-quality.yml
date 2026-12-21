@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/game-feel-shared-engine-spin-wheel
+      - feature/home-settings-entry
   pull_request:
     branches:
       - main
@@ -47,6 +48,10 @@ jobs:
           npx biome format
           src/feedback
           src/components/FeedbackControls.tsx
+          src/components/HomeSettingsDialog.tsx
+          src/components/HomeSettingsDialog.css
+          src/pages/HomePage.tsx
+          src/App.test.tsx
           src/components/FeedbackControls.test.tsx
           src/components/Icon.tsx
           src/components/FeedbackControls.css
