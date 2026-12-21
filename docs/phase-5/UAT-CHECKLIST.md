@@ -5,6 +5,8 @@
 **Implementation branch:** feature/phase-5-finger-picker-implementation  
 **Related documents:** PRODUCT-REQUIREMENTS.md, TECHNICAL-SPECIFICATION.md, DESIGN-DIRECTION.md
 
+> **Owner Amendment — 2026-12-21:** The current task bank is the 12-entry Owner-controlled source in `src/games/finger-picker/tasks.ts`. This supersedes the earlier 30-task count in this checklist. Do not edit or reformat the source file.
+
 ## 1. UAT purpose
 
 Verify that Finger Picker accurately registers simultaneous contacts, automatically begins its countdown, selects only from contacts still active at the deadline, supplies the approved game task, and remains usable on iPhone 17 Pro Max and Desktop.
@@ -13,7 +15,7 @@ A test pass must be based on the actual implementation and recorded device/brows
 
 ## 2. Preconditions
 
-- [x] The owner has approved the exact 30-task bank, uniform selection with replacement (including immediate repeats), and the “เล่นอีกรอบ” result-to-next-round interaction.
+- [x] The owner initially approved a 30-task bank on 2026-12-19, then confirmed the current 12-entry `tasks.ts` bank on 2026-12-21; uniform selection with replacement (including immediate repeats) and the “เล่นอีกรอบ” interaction remain the policy.
 - [x] The owner has approved Desktop virtual markers with 32 CSS px nearest-marker removal and keyboard/assistive-technology add/remove actions.
 - [ ] The owner has reviewed the detailed UI and Design Audit.
 - [x] The implementation passed TypeScript → Lint → Format → Unit Test → Production Build/PWA checks on source-test commit `0b72c7cce98c92c3a6ff4094543c1f6a70b5ad89` (Quality Workflow #60).
@@ -84,7 +86,7 @@ Record the browser and OS version actually used. Do not assume the device OS ver
 - [ ] The selected marker is visually distinguishable without color alone.
 - [ ] The game displays the built-in task assigned by the game.
 - [ ] The complete task text is readable and not silently truncated.
-- [ ] The displayed task matches one of the 30 exact owner-approved Thai task strings.
+- [ ] The displayed task matches one of the 12 current Owner-confirmed Thai task strings in `src/games/finger-picker/tasks.ts`.
 - [ ] Every task has equal probability; task selection uses replacement.
 - [ ] A task may repeat immediately in consecutive rounds.
 - [ ] Task repeat behavior matches the owner-approved policy.
@@ -210,7 +212,7 @@ Do not record player names, personal information, or task content in diagnostic 
 
 ## 9. Sign-off
 
-- [x] Owner has approved the 30 built-in task strings, uniform selection, and repeat-with-replacement policy.
+- [x] Owner confirmed the current 12 built-in task strings in `src/games/finger-picker/tasks.ts`, uniform selection, and repeat-with-replacement policy on 2026-12-21.
 - [x] Owner has approved the “เล่นอีกรอบ” control to clear markers and return to waiting.
 - [ ] Owner confirms Mobile UAT on iPhone 17 Pro Max.
 - [ ] Owner confirms installed-PWA UAT.

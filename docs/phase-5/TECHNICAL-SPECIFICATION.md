@@ -1,5 +1,7 @@
 # Phase 5 — Finger Picker Technical Specification
 
+> **Current Owner Amendment — 2026-12-21:** The authoritative task bank is the 12-entry Owner-controlled source at `src/games/finger-picker/tasks.ts`. This supersedes the earlier 30-task count in this historical specification. Keep that source file unchanged; select uniformly with replacement from its current 12 entries.
+
 **Status:** Owner-approved Technical Specification (2026-12-19); implementation authorized after the Baseline Quality Gate passed.  
 **Planning source:** feature/phase-5-finger-picker-planning  
 **Implementation branch:** feature/phase-5-finger-picker-implementation, based on verified remediation HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`  
@@ -158,9 +160,9 @@ The selected contact must never be derived from the visual animation. The select
 - Test empty and single-contact inputs as defensive cases; neither may return a winner.
 - Test that every eligible contact can be returned and that no ineligible ID can be returned.
 - Do not use the animation to generate or modify the winner.
-- Select one task uniformly from the 30 owner-approved tasks, independently of contact selection.
+- Select one task uniformly from the 12 current Owner-confirmed entries in `src/games/finger-picker/tasks.ts`, independently of contact selection.
 - Task selection is with replacement; the same task may appear in consecutive rounds.
-- Keep the exact approved task text in docs/phase-5/PRODUCT-REQUIREMENTS.md and ship it as static local data.
+- Treat `src/games/finger-picker/tasks.ts` as the authoritative Owner-controlled content source and ship it as static local data. The historical 30-task list in Product Requirements is not current gameplay content.
 
 A statistical distribution test may be useful as a supplemental check, but deterministic unit tests of bounds and eligibility are mandatory and should not become flaky.
 
@@ -185,9 +187,9 @@ Keyboard and assistive-technology path:
 
 ## 9. Task data and result
 
-- Ship the exact 30-task bank approved by the owner in `docs/phase-5/PRODUCT-REQUIREMENTS.md` as static local app data.
-- Do not populate this bank with Spin Wheel entries or offer a user-editable task list.
-- After contact selection is locked, independently select one task uniformly from all 30 approved tasks.
+- Ship the current 12-entry Owner-confirmed task bank from `src/games/finger-picker/tasks.ts` as static local app data; do not copy the historical 30-task archive from Product Requirements into gameplay.
+- Do not populate this bank with Spin Wheel entries or offer a user-editable task list, and do not edit or reformat the Owner-controlled source file.
+- After contact selection is locked, independently select one task uniformly from the current 12 entries.
 - Task selection is **with replacement**. The same task may appear in consecutive rounds; do not remove, rotate, or temporarily disable a task after it appears.
 - Keep the task-selection function separate from contact selection so both can be tested independently.
 - Show the complete selected task together with the winning contact. Do not silently truncate task text.
@@ -243,7 +245,7 @@ Keyboard and assistive-technology path:
 - Previous winner can join a later round.
 - Uniform-selection function bounds and deterministic injection.
 - Timer cleanup and stale-callback prevention.
-- Task selection isolated from contact selection; the 30 approved tasks are uniform and selected with replacement, including immediate repeats.
+- Task selection isolated from contact selection; the current 12 Owner-confirmed tasks are uniform and selected with replacement, including immediate repeats.
 
 ### Component/integration tests
 
@@ -279,7 +281,7 @@ Keyboard and assistive-technology path:
 
 ## 15. Implementation authorization
 
-The owner approved the Phase 5 Product Requirements, exact 30-task bank, task-selection policy, repeat behavior, next-round control, Desktop 32 CSS px marker-removal rule, and keyboard/assistive-technology marker controls. The owner also approved the Implementation Plan and Detailed UX/UI Proposal on 2026-12-19.
+The Owner approved the original Phase 5 Product Requirements, 30-task bank, task-selection policy, repeat behavior, next-round control, Desktop 32 CSS px marker-removal rule, and keyboard/assistive-technology marker controls on 2026-12-19. On 2026-12-21, the Owner confirmed the current 12-entry source in `src/games/finger-picker/tasks.ts`, superseding the earlier task count for current gameplay. The Owner also approved the Implementation Plan and Detailed UX/UI Proposal on 2026-12-19.
 
 The independent Baseline Quality Gate passed on the verified remediation commit `24ffc31f32aa32444a98cf5bef3551c19abe029f`. Implementation is authorized on `feature/phase-5-finger-picker-implementation`, which inherits the selected Phase 4 Home baseline and the approved baseline fixes.
 

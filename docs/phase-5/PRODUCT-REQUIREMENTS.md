@@ -6,6 +6,10 @@
 **Scope:** Add a new game named **Finger Picker** as a separate phase.  
 **Out of scope:** Changes to King's Cup, Spin Wheel, Phase 4 Home redesign, or existing game rules.
 
+## Current Owner Amendment — 2026-12-21
+
+The Owner confirms that the 12 entries currently present in `src/games/finger-picker/tasks.ts` are the authoritative Finger Picker task bank. This Owner-edited source is the current source of truth for task content and count. The earlier 30-task approval dated 2026-12-19 is retained below as historical product-decision evidence, but it is superseded for current gameplay. Selection is uniform across the current 12 entries and uses replacement, so immediate repeats remain allowed. Do not edit, reformat, regenerate, or overwrite `tasks.ts` as part of this quality remediation.
+
 ## 1. Product goal
 
 Let a group use one shared phone or supported desktop input surface to place multiple finger markers at the same time. After a short quiet period and an automatic countdown, the game selects one marker that is still active and displays a built-in game task for the selected participant.
@@ -90,11 +94,13 @@ The 1.5-second quiet period is a debounce/stabilization period, not a requiremen
 
 ### Built-in task
 
-The owner approved the following exact Thai task bank of **30 tasks** on 2026-12-19. These are built into Finger Picker; they are not user-entered Spin Wheel options.
+The Owner originally approved the following exact Thai task bank of **30 tasks** on 2026-12-19. This list is retained as historical decision evidence only. On 2026-12-21, the Owner confirmed that the 12 entries in `src/games/finger-picker/tasks.ts` supersede this historical bank for current gameplay. These tasks are built into Finger Picker; they are not user-entered Spin Wheel options.
 
-**Selection policy:** select uniformly from all 30 tasks. Selection is with replacement, so any task may appear again, including in consecutive rounds.
+**Historical selection policy (superseded 2026-12-21):** select uniformly from the historical 30 tasks with replacement.
 
-#### Owner-approved task bank
+**Current selection policy (Owner-confirmed 2026-12-21):** select uniformly from the 12 entries in `src/games/finger-picker/tasks.ts` with replacement, so a task may repeat immediately.
+
+#### Historical Owner-approved 30-task bank (superseded for current gameplay)
 
 1. กล่าวคำชนแก้วประจำวง แล้วจิบหนึ่งครั้ง
 2. เลือกเพื่อนหนึ่งคนมาชนแก้ว แล้วจิบพร้อมกัน
@@ -127,8 +133,8 @@ The owner approved the following exact Thai task bank of **30 tasks** on 2026-12
 29. เลือกคนหนึ่งคนมาเล่าความทรงจำสนุก ๆ ในวง แล้วชนแก้วด้วยกัน
 30. กล่าวปิดท้ายว่า “วงนี้ยังอีกยาว” แล้วชวนทั้งวงชนแก้ว
 
-- Keep these 30 approved task strings as app-supplied static data.
-- Do not turn them into an editor or use the Spin Wheel local option storage.
+- Keep the current 12 Owner-edited task strings in `src/games/finger-picker/tasks.ts` as static local data; this file remains Owner-controlled.
+- Do not edit or reformat the Owner-controlled task file, turn the bank into an editor, or use the Spin Wheel local option storage.
 - The result screen displays the selected task together with the winning contact.
 
 ### Desktop virtual markers
@@ -169,7 +175,7 @@ The result-to-next-round control, task presentation, marker geometry, mobile/des
 - Add an original Finger Picker icon using the shared inline SVG icon system and an approved existing 1Z palette token for the game shell.
 - Preserve the approved Hero carousel's layout, autoplay interval, looping, scroll-snap/recenter behavior, input handling, reduced-motion behavior, copy hierarchy, and diagnostic instrumentation. The new game should appear from the data-driven registry without unrelated carousel redesign.
 - Add touch multi-contact capture, active-marker rendering, timing state machine, random marker selection, and result presentation.
-- Bundle the owner-approved 30-task bank as static app data; select uniformly with replacement and allow immediate repeats.
+- Use the current 12-entry Owner-confirmed bank in `src/games/finger-picker/tasks.ts`; select uniformly with replacement and allow immediate repeats.
 - Add Desktop mouse virtual markers with the approved 32 CSS px nearest-marker removal rule.
 - Add keyboard/assistive-technology actions to add a virtual marker and remove each marker independently.
 - Add the approved “เล่นอีกรอบ” control to clear all markers and return to the waiting state.
@@ -183,7 +189,7 @@ The result-to-next-round control, task presentation, marker geometry, mobile/des
 - Reworking the existing Home layout, changing the approved Hero carousel behavior/composition, or changing the existing King's Cup and Spin Wheel artwork.
 - Any Phase 4 Home change beyond adding Finger Picker's required original cover variant to the shared artwork component and allowing the data-driven Hero/Game Cards lists to include it.
 - Player names, player registration, player count setup, accounts, cloud sync, networking, analytics, or a person-to-marker identity system.
-- User-defined task editing, changes to the approved 30 task strings, or a task-history feature.
+- User-defined task editing, unapproved changes to the current 12 Owner-edited task strings, or a task-history feature.
 - Sound effects, music, or haptic feedback unless separately proposed and approved.
 - Any merge, release tag, production deployment, or Phase 5 implementation authorization.
 
@@ -219,8 +225,8 @@ The result-to-next-round control, task presentation, marker geometry, mobile/des
 - [ ] If fewer than two contacts remain at the deadline, no participant is selected and collection resumes.
 - [ ] Active markers have equal selection probability independent of position, duration, or entry order.
 - [ ] The selected marker is clearly highlighted and paired with an app-supplied task.
-- [x] The exact 30-task bank is owner-approved.
-- [x] Uniform selection across all 30 tasks with replacement is approved; a task may repeat immediately.
+- [x] Owner confirmed the current 12-entry task bank in `src/games/finger-picker/tasks.ts` on 2026-12-21.
+- [x] Uniform selection across the current 12 entries with replacement is confirmed; a task may repeat immediately.
 - [ ] The previous winner may participate in the next round.
 - [ ] Desktop mouse can add markers and remove the nearest marker within the approved 32 CSS px radius.
 - [ ] The keyboard “เพิ่ม Marker” action and per-marker “ลบ Marker [ลำดับ]” actions are operable without a mouse.
@@ -236,12 +242,12 @@ The owner-selected Phase 4 Home baseline and its carry-forward exception are rec
 
 The approved Home architecture uses one shared `games` registry for Home Game Cards and the Hero carousel. Finger Picker therefore needs a bespoke cover variant supported by `GameCoverArtwork`; adding only a registry entry would leave its Home artwork incomplete. Existing artwork, carousel behavior, and Home composition must remain unchanged except for the approved third-game integration.
 
-The detailed Finger Picker screen layout, marker geometry, keyboard-control presentation, cover composition, game-shell icon, Task typography, and Thai microcopy were explicitly Owner Approved in `DETAILED-UX-UI-PROPOSAL.md` on 2026-12-19. Product Behavior and the exact 30-task bank remain locked as recorded in this document. No open product or UX/UI decision blocks implementation at this point.
+The detailed Finger Picker screen layout, marker geometry, keyboard-control presentation, cover composition, game-shell icon, Task typography, and Thai microcopy were explicitly Owner Approved in `DETAILED-UX-UI-PROPOSAL.md` on 2026-12-19. The current 12-entry task bank in `src/games/finger-picker/tasks.ts` was confirmed by the Owner on 2026-12-21; the historical 30-task list above is retained for audit history only. No open task-bank decision blocks implementation at this point.
 
 
 ## 12. Phase gate
 
-The owner approved the Product Requirements, the 30-task bank, the Implementation Plan, and the Detailed UX/UI Proposal on 2026-12-19. The independent Phase 4 Baseline Quality Gate subsequently passed on the exact remediation HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`, as detailed in `IMPLEMENTATION-PLAN.md`.
+The owner approved the original Product Requirements, 30-task bank, Implementation Plan, and Detailed UX/UI Proposal on 2026-12-19. The Owner confirmed the current 12-entry task bank on 2026-12-21, superseding the earlier count for current gameplay. The independent Phase 4 Baseline Quality Gate subsequently passed on the exact remediation HEAD `24ffc31f32aa32444a98cf5bef3551c19abe029f`, as detailed in `IMPLEMENTATION-PLAN.md`.
 
 Implementation is authorized on `feature/phase-5-finger-picker-implementation`. This branch includes the selected Phase 4 Home baseline and approved Baseline remediation. Preserve all owner-approved behavior and design decisions. Do not change existing King's Cup or Spin Wheel behavior, and do not fix the Deferred Hero horizontal-scroll issue as part of Phase 5.
 

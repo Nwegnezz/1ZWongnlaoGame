@@ -39,4 +39,4 @@
 
 ## 4. Known constraints
 
-- Pre-existing TypeScript error in `src/games/finger-picker/tasks.test.ts` (`TS2493`) remains untouched outside Phase 7 scope.
+- Cross-phase quality dependency (Owner-authorized remediation 2026-12-21): the previous `TS2493` and four Finger Picker task-test failures came from assertions that still expected the superseded 30-entry task bank. Remediation is limited to updating `src/games/finger-picker/tasks.test.ts` and the related Phase 5 documentation to match the Owner-confirmed 12-entry source. The Owner-controlled `src/games/finger-picker/tasks.ts` must remain byte-for-byte unchanged.

@@ -6,6 +6,8 @@
 **เอกสารที่เกี่ยวข้อง:** `PRODUCT-REQUIREMENTS.md`, `TECHNICAL-SPECIFICATION.md`, `DESIGN-DIRECTION.md`, `IMPLEMENTATION-PLAN.md`, `UAT-CHECKLIST.md`
 
 > Owner approved this detailed UX/UI proposal on 2026-12-19, including the marker geometry, result/task composition, Desktop and keyboard-control presentation, Home cover/icon direction, and Thai microcopy. The independent Baseline Quality Gate passed on the owner-verified remediation commit, and the approved implementation branch has been created from it. This does not waive the post-implementation Design Audit, Owner UAT, or separate merge/release/deployment approval.
+>
+> **Owner Amendment — 2026-12-21:** Current gameplay uses the 12 Owner-confirmed entries in `src/games/finger-picker/tasks.ts`. This supersedes the proposal’s earlier 30-task count; the Owner-controlled source file must remain unchanged.
 
 ---
 
@@ -30,7 +32,7 @@ Finger Picker ควรให้ความรู้สึกเหมือน
 - นิ้วที่ยกหรือถูกยกเลิกการสัมผัสจะออกจาก pool ทันที
 - เมื่อครบ Countdown ให้เลือกจาก Marker ที่ยัง active ณ เวลานั้นเท่านั้น
 - ต้องมี active contacts อย่างน้อย 2 จุด ณ เวลาตัดสิน มิฉะนั้นไม่เลือกผู้ชนะและกลับไปรอ
-- Task 30 ข้อเป็นเนื้อหาที่ติดมากับเกม สุ่มแบบ Uniform และ With Replacement จึงซ้ำติดกันได้
+- Task 12 รายการปัจจุบันจาก `src/games/finger-picker/tasks.ts` เป็นเนื้อหาที่ติดมากับเกม สุ่มแบบ Uniform และ With Replacement จึงซ้ำติดกันได้
 - ปุ่ม **“เล่นอีกรอบ”** ล้างผล Task และ Marker ทั้งหมด จากนั้นกลับไปหน้า Waiting
 - ผู้ชนะเดิมมีสิทธิ์เข้ารอบถัดไปได้เหมือนทุกคน
 - Desktop mouse/keyboard ใช้ Virtual Marker ตามกติกา 32 CSS px และ Accessible controls ที่อนุมัติไว้แล้ว

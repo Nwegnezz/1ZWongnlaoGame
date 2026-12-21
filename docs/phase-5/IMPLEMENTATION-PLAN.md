@@ -6,6 +6,8 @@
 **Active implementation branch:** `feature/phase-5-finger-picker-implementation`  
 **Plan date:** 2026-12-19
 
+**Owner Amendment — 2026-12-21:** Current Finger Picker gameplay uses the 12 Owner-confirmed entries in `src/games/finger-picker/tasks.ts`, superseding the earlier 30-task count. Treat that source as Owner-controlled and do not edit or reformat it. The historical 30-task approval details below are retained only where explicitly marked as historical evidence.
+
 ## 1. Source of truth and prerequisite gate
 
 This plan is derived from the Phase 5 documents on this planning branch and the Phase 1–3 documents/source files that exist on its base:
@@ -64,8 +66,8 @@ Implementation must use the approved details recorded in PRODUCT-REQUIREMENTS.md
 - A released/cancelled contact is removed immediately; a participant may re-enter before the deadline.
 - Select uniformly from only the contacts still active at the countdown deadline. At least two active contacts are required.
 - No app-defined touch-point maximum, player names, or player-count setup.
-- The game supplies one task from the 30 owner-approved Thai tasks.
-- Task selection is uniform from all 30 with replacement; immediate repeats are allowed.
+- The game supplies one task from the 12 current Owner-confirmed Thai tasks in `src/games/finger-picker/tasks.ts`.
+- Task selection is uniform from the current 12 entries with replacement; immediate repeats are allowed.
 - Desktop clicks add virtual markers; a click within 32 CSS px of one or more marker centers removes the nearest marker, otherwise it adds a marker.
 - Keyboard/assistive-technology users can use the accessible “เพิ่ม Marker” action and each marker's “ลบ Marker [ลำดับ]” action.
 - The only next-round action is “เล่นอีกรอบ”; it clears the result, task, and all markers, then returns to waiting.
@@ -95,7 +97,7 @@ Expected responsibilities:
 - Pure model/state machine: idle, collecting, countdown, result.
 - Pointer-event adapter: register, move, release, cancel, and clean up contacts by pointer ID.
 - Game hook/controller: own quiet-period/countdown deadlines and timer cleanup.
-- Static task data: exact 30 approved task strings.
+- Static task data: the 12 current Owner-controlled task strings in `src/games/finger-picker/tasks.ts`; preserve this file unchanged.
 - Page and scoped styles: play surface, active markers, countdown, result, task, and next-round control.
 - Unit, component, and input-adapter tests.
 
@@ -128,7 +130,7 @@ Do not add a new router dependency, backend, account, analytics, player identity
 
 ### 3.5 Task and result
 
-- Store the approved 30 task strings as static app data, separate from contact-selection logic.
+- Use the 12 current Owner-controlled task strings from `src/games/finger-picker/tasks.ts` as static app data, separate from contact-selection logic; do not edit or reformat that file.
 - Select one task uniformly with replacement after the winning contact is locked.
 - Do not maintain task history or remove a task after use.
 - Present the selected contact and the complete task together.
@@ -174,7 +176,7 @@ Every Phase follows the owner's current five-stage delivery order:
 - Selection uses only active contacts at the exact deadline.
 - Contacts added after the deadline cannot change the result.
 - Every active contact has equal selection probability and no inactive contact can be returned.
-- Task selection is uniform across all 30 approved tasks and permits immediate repeats.
+- Task selection is uniform across the current 12 Owner-confirmed tasks and permits immediate repeats.
 - “เล่นอีกรอบ” clears all round state.
 - Timer/listener cleanup and stale-callback prevention.
 
@@ -237,7 +239,7 @@ No merge, release tag, or deployment is authorized by this decision. PR #5 and a
 The following Phase 5 implementation and approved-scope remediation are present on the active implementation branch:
 
 - Finger Picker deterministic state model, timing/eligibility rules, and uniform selection helper.
-- Exact 30-task bank from the owner-approved Product Requirements. Task #11 was corrected to the exact approved wording, `เลือกคนที่มาถึงวงเป็นคนสุดท้าย แล้วชนแก้วต้อนรับ`, and a unit regression test asserts that exact text.
+- **Historical baseline note (superseded 2026-12-21):** the original implementation used the 30-task bank recorded in the then-approved Product Requirements and tested its former Task 11 wording. The Owner later edited `src/games/finger-picker/tasks.ts` to the current 12-entry bank and confirmed it as authoritative. Current tests must assert the current source content without modifying that Owner-controlled file.
 - Pointer coordinate adapter with exact 32 CSS px desktop removal radius, 34 CSS px marker-center insets to keep 48/68px markers visible at surface edges, and keyboard marker positioning.
 - Timer/lifecycle hook with visibility cancellation, cleanup, and deadline reconciliation when browser callbacks are delayed so contacts are eligible only at the exact Countdown deadline.
 - Mobile/Desktop Finger Picker page, independent touch contacts, mouse virtual markers, keyboard add/remove controls, selected-marker result, accessible Task live region, and separate replay action.
