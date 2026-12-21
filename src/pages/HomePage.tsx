@@ -38,29 +38,38 @@ export function HomePage({ onOpenGame }: HomePageProps) {
 
       <section className="hero-section" aria-labelledby="home-title">
         <div className="hero-copy">
-          <p className="eyebrow hero-eyebrow" aria-live="off">{activeHeroGame.eyebrow}</p>
-          <h1 id="home-title">พร้อมยัง<br /><span>วงนี้ใครจะซวย?</span></h1>
-          <p className="hero-description" aria-live="off">{activeHeroGame.description}</p>
+          <p className="eyebrow hero-eyebrow" aria-live="off">
+            {activeHeroGame.eyebrow}
+          </p>
+          <h1 id="home-title">
+            พร้อมยัง
+            <br />
+            <span>วงนี้ใครจะซวย?</span>
+          </h1>
+          <p className="hero-description" aria-live="off">
+            {activeHeroGame.description}
+          </p>
           <a className="button button--primary hero-cta" href="#games">
-            <span>เลือกเกมเลย</span><Icon name="arrow-down-right" size={18} />
+            <span>เลือกเกมเลย</span>
+            <Icon name="arrow-down-right" size={18} />
           </a>
         </div>
-        <HeroGameCarousel
-          onOpenGame={onOpenGame}
-          onActiveGameChange={setActiveHeroGame}
-        />
+        <HeroGameCarousel onOpenGame={onOpenGame} onActiveGameChange={setActiveHeroGame} />
       </section>
 
       <section className="games-section" id="games" aria-labelledby="games-title">
         <div className="section-heading">
-          <div><p className="eyebrow">เลือกความวุ่นวาย</p><h2 id="games-title">คืนนี้เล่นอะไรดี?</h2></div>
+          <div>
+            <p className="eyebrow">เลือกความวุ่นวาย</p>
+            <h2 id="games-title">คืนนี้เล่นอะไรดี?</h2>
+          </div>
           <span className="game-count">0{games.length} GAMES</span>
         </div>
         <div className="game-grid">
           {games.map((game, index) => (
             <button
               type="button"
-              className={`game-card game-card--${game.cardSurface ?? game.accent}`}
+              className={"game-card game-card--" + (game.cardSurface ?? game.accent)}
               key={game.id}
               onClick={() => onOpenGame(game.id)}
               aria-label={"เปิดเกม " + game.title}
@@ -72,14 +81,17 @@ export function HomePage({ onOpenGame }: HomePageProps) {
                 <span className="game-card-title">{game.title}</span>
                 <span className="game-card-description">{game.description}</span>
               </span>
-              <span className="game-card-action">เปิดเกม <Icon name="arrow-up-right" size={16} /></span>
+              <span className="game-card-action">
+                เปิดเกม <Icon name="arrow-up-right" size={16} />
+              </span>
             </button>
           ))}
         </div>
       </section>
 
       <footer className="home-footer">
-        <span>1Z วงเหล้า</span><span>เล่นด้วยกัน · ดูจอให้น้อยลง</span>
+        <span>1Z วงเหล้า</span>
+        <span>เล่นด้วยกัน · ดูจอให้น้อยลง</span>
       </footer>
 
       {settingsOpen && <HomeSettingsDialog onClose={closeSettings} />}

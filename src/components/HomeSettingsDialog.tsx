@@ -11,13 +11,8 @@ const FOCUSABLE_ELEMENTS =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function HomeSettingsDialog({ onClose }: HomeSettingsDialogProps) {
-  const {
-    soundEnabled,
-    hapticsEnabled,
-    hapticsSupported,
-    toggleSound,
-    toggleHaptics,
-  } = useGameFeedback();
+  const { soundEnabled, hapticsEnabled, hapticsSupported, toggleSound, toggleHaptics } =
+    useGameFeedback();
   const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -147,9 +142,7 @@ export function HomeSettingsDialog({ onClose }: HomeSettingsDialogProps) {
             {hapticsSupported ? (
               <button
                 type="button"
-                className={
-                  hapticsEnabled ? "home-settings-switch is-on" : "home-settings-switch"
-                }
+                className={hapticsEnabled ? "home-settings-switch is-on" : "home-settings-switch"}
                 role="switch"
                 aria-checked={hapticsEnabled}
                 aria-labelledby="home-settings-haptics-title"
@@ -159,9 +152,7 @@ export function HomeSettingsDialog({ onClose }: HomeSettingsDialogProps) {
                 <span className="home-settings-switch-track" aria-hidden="true">
                   <span className="home-settings-switch-thumb" />
                 </span>
-                <span className="home-settings-switch-state">
-                  {hapticsEnabled ? "เปิด" : "ปิด"}
-                </span>
+                <span className="home-settings-switch-state">{hapticsEnabled ? "เปิด" : "ปิด"}</span>
               </button>
             ) : (
               <span className="home-settings-status" role="status">

@@ -51,10 +51,7 @@
   place-items: center;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding:
-    max(20px, var(--safe-top))
-    max(20px, var(--safe-right))
-    max(20px, var(--safe-bottom))
+  padding: max(20px, var(--safe-top)) max(20px, var(--safe-right)) max(20px, var(--safe-bottom))
     max(20px, var(--safe-left));
   background: rgb(16 15 12 / 82%);
 }
