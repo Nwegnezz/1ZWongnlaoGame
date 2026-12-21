@@ -8,7 +8,9 @@ describe("Finger Picker approved task bank", () => {
   });
 
   it("preserves the current Owner-edited wording for task 11", () => {
-    expect(FINGER_PICKER_TASKS[10]).toBe("ซวยแบบคลาสสิก ดื่มรวดเดียวครึ่งแก้ว แล้วห้ามกินกับแกล้มจนกว่าจะผ่านไป 1 รอบ");
+    expect(FINGER_PICKER_TASKS[10]).toBe(
+      "ซวยแบบคลาสสิก ดื่มรวดเดียวครึ่งแก้ว แล้วห้ามกินกับแกล้มจนกว่าจะผ่านไป 1 รอบ",
+    );
   });
 
   it("returns valid task text and rejects an out-of-range index", () => {
