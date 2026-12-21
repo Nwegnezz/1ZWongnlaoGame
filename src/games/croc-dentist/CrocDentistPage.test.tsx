@@ -9,8 +9,6 @@ describe("CrocDentistPage", () => {
 
   it("renders default 10 teeth, marks safe tooth pressed, and snaps on trap tooth", () => {
     // floor(0.21 * 10) = 2 -> trap is tooth #3 (index 2)
-    vi.spyOn(Math, "random").mockReturnValueOnce(0.21).mockReturnValueOnce(0);
-
     const randomSpy = vi.spyOn(Math, "random").mockReturnValueOnce(0.21).mockReturnValueOnce(0);
     const onBack = vi.fn();
     render(<CrocDentistPage onBack={onBack} />);
