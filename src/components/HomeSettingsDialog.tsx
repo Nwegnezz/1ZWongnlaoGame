@@ -66,14 +66,14 @@ export function HomeSettingsDialog({ onClose }: HomeSettingsDialogProps) {
   }, [onClose]);
 
   return (
-    <div
-      className="home-settings-backdrop"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
-    >
+    <div className="home-settings-backdrop">
+      <button
+        type="button"
+        className="home-settings-scrim"
+        aria-label="ปิดการตั้งค่า"
+        tabIndex={-1}
+        onClick={onClose}
+      />
       <section
         ref={dialogRef}
         className="home-settings-panel"
