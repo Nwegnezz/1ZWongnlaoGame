@@ -11,7 +11,10 @@ export type IconName =
   | "plus"
   | "finger-picker"
   | "dice"
-  | "croc";
+  | "croc"
+  | "volume"
+  | "volume-off"
+  | "vibrate";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   name: IconName;
@@ -86,6 +89,31 @@ export function Icon({ name, size = 24, className, ...props }: IconProps) {
           <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none" />
           <circle cx="8.5" cy="15.5" r="1.15" fill="currentColor" stroke="none" />
           <circle cx="15.5" cy="15.5" r="1.15" fill="currentColor" stroke="none" />
+        </>
+      );
+      break;
+    case "volume":
+      artwork = (
+        <>
+          <path d="M3.5 9v6h4l5 4V5l-5 4h-4Z" />
+          <path d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+        </>
+      );
+      break;
+    case "volume-off":
+      artwork = (
+        <>
+          <path d="M3.5 9v6h4l5 4V5l-5 4h-4Z" />
+          <path d="m16 9 5 6m0-6-5 6" />
+        </>
+      );
+      break;
+    case "vibrate":
+      artwork = (
+        <>
+          <rect x="7" y="3" width="10" height="18" rx="2" />
+          <path d="M3.5 8v8M20.5 8v8M4.5 5.5v2M19.5 5.5v2M4.5 16.5v2M19.5 16.5v2" />
+          <path d="M11 17h2" />
         </>
       );
       break;

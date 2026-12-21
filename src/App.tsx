@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "./components/ConfirmDialog";
+import { FeedbackProvider } from "./feedback/FeedbackProvider";
 import { LandscapeNotice } from "./components/LandscapeNotice";
 import { RuntimeDiagnostics } from "./components/RuntimeDiagnostics";
 import { getGameById, type GameId } from "./data/games";
@@ -48,7 +49,8 @@ export default function App() {
   const onBackToHome = () => setShowExitConfirm(true);
 
   return (
-    <div className="app-root">
+    <FeedbackProvider>
+      <div className="app-root">
       <RuntimeDiagnostics />
       <LandscapeNotice />
       {activeGame?.id === "kings-cup" ? (
@@ -76,6 +78,7 @@ export default function App() {
           onCancel={() => setShowExitConfirm(false)}
         />
       )}
-    </div>
+      </div>
+    </FeedbackProvider>
   );
 }

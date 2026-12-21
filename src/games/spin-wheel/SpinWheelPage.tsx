@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
+import { FeedbackControls } from "../../components/FeedbackControls";
+import { useGameFeedback } from "../../feedback/FeedbackProvider";
 import {
   getWheelEntryGraphemeCount,
   getWheelTargetRotation,
@@ -79,6 +81,8 @@ function createWinnerPath(winnerIndex: number, entryCount: number): string {
 
 export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const initialStorage = useMemo(() => loadWheelEntries(), []);
+  const { playSound, triggerHaptic } = useGameFeedback();
+  const spinTickTimersRef = useRef<number[]>([]);
   const nextEntryIdRef = useRef(0);
   const [entries, setEntries] = useState<WheelEntryDraft[]>(() => (
     initialStorage.entries.map((value) => ({ id: nextEntryIdRef.current++, value }))
@@ -138,10 +142,18 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     setStorageAvailable((current) => current === saved ? current : saved);
   }, [entryValues, validation.valid]);
 
+  const clearSpinTickTimers = () => {
+    for (const timer of spinTickTimersRef.current) {
+      window.clearTimeout(timer);
+    }
+    spinTickTimersRef.current = [];
+  };
+
   useEffect(() => () => {
     if (spinTimeoutRef.current !== null) {
       window.clearTimeout(spinTimeoutRef.current);
     }
+    clearSpinTickTimers();
   }, []);
 
   const addEntry = () => setEntries((current) => [
@@ -235,12 +247,15 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     if (selected === null) return;
 
     pendingWinnerRef.current = null;
+    clearSpinTickTimers();
     if (spinTimeoutRef.current !== null) {
       window.clearTimeout(spinTimeoutRef.current);
       spinTimeoutRef.current = null;
     }
     setWinnerIndex(selected);
     setIsSpinning(false);
+    playSound({ game: "spin-wheel", cue: "spin-stop" });
+    triggerHaptic([18, 22, 30]);
     spinRoundRef.current += 1;
     setAnnouncement(`ผลการหมุนครั้งที่ ${spinRoundRef.current}: ${entryValues[selected]}`);
   };
@@ -261,10 +276,29 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
       pendingWinnerRef.current = null;
       setWinnerIndex(selected);
       setIsSpinning(false);
+      playSound({ game: "spin-wheel", cue: "spin-stop" });
+      triggerHaptic([12]);
       spinRoundRef.current += 1;
       setAnnouncement(`ผลการหมุนครั้งที่ ${spinRoundRef.current}: ${entryValues[selected]}`);
       return;
     }
+
+    playSound({ game: "spin-wheel", cue: "spin-start" });
+    triggerHaptic([10]);
+
+    const tickIntervals = [110, 125, 140, 155, 175, 200, 230, 265, 305, 355, 415, 480, 550, 620];
+    let elapsed = 0;
+    tickIntervals.forEach((interval, index) => {
+      elapsed += interval;
+      const timer = window.setTimeout(() => {
+        if (pendingWinnerRef.current === null) return;
+        playSound({ game: "spin-wheel", cue: "spin-tick" });
+        if (index === 3 || index === 7 || index === 11) {
+          triggerHaptic([5]);
+        }
+      }, elapsed);
+      spinTickTimersRef.current.push(timer);
+    });
 
     spinTimeoutRef.current = window.setTimeout(finishSpin, 4950);
   };
@@ -278,6 +312,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
             <span>หน้าแรก</span>
           </button>
           <span className="game-topbar-brand">1Z / SPIN WHEEL</span>
+          <FeedbackControls />
         </header>
 
         <section className="spin-wheel-setup-content" aria-labelledby="spin-wheel-setup-title">
@@ -534,6 +569,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
           <span>หน้าแรก</span>
         </button>
         <span className="game-topbar-brand">1Z / SPIN WHEEL</span>
+        <FeedbackControls />
       </header>
 
       <section className="spin-wheel-stage" aria-label="วงล้อสุ่มตัวเลือก">
