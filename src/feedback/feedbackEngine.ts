@@ -12,9 +12,10 @@ type ToneOptions = {
   volume: number;
 };
 
-type AudioContextWindow = Window & typeof globalThis & {
-  webkitAudioContext?: typeof AudioContext;
-};
+type AudioContextWindow = Window &
+  typeof globalThis & {
+    webkitAudioContext?: typeof AudioContext;
+  };
 
 let sharedAudioContext: AudioContext | null = null;
 let pendingResume: Promise<boolean> | null = null;
@@ -115,7 +116,7 @@ export async function playGameSound(sound: GameSoundCue): Promise<boolean> {
 
     // This invokes resume() synchronously during the initiating tap, then waits
     // until the browser confirms that the audio output is running before scheduling.
-    const ready = context.state === "running" || await resumeAudioContext(context);
+    const ready = context.state === "running" || (await resumeAudioContext(context));
     if (!ready || context.state !== "running") {
       return false;
     }
