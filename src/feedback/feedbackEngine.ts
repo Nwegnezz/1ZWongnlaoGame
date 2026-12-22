@@ -31,6 +31,7 @@ type DiceImpact = {
   startDelay: number;
   duration: number;
   centerFrequency: number;
+  bodyFrequency: number;
   peakGain: number;
 };
 
@@ -491,27 +492,46 @@ export function playFingerPickerSelectionLock(): void {
 }
 
 const DICE_RATTLE_NORMAL: DiceImpact[] = [
-  { startDelay: 0, duration: 0.042, centerFrequency: 720, peakGain: 0.14 },
-  { startDelay: 0.075, duration: 0.039, centerFrequency: 1_450, peakGain: 0.13 },
-  { startDelay: 0.16, duration: 0.037, centerFrequency: 850, peakGain: 0.12 },
-  { startDelay: 0.255, duration: 0.036, centerFrequency: 1_850, peakGain: 0.115 },
-  { startDelay: 0.37, duration: 0.034, centerFrequency: 1_050, peakGain: 0.105 },
-  { startDelay: 0.5, duration: 0.032, centerFrequency: 1_650, peakGain: 0.095 },
-  { startDelay: 0.65, duration: 0.03, centerFrequency: 900, peakGain: 0.085 },
-  { startDelay: 0.82, duration: 0.029, centerFrequency: 1_450, peakGain: 0.075 },
-  { startDelay: 1.02, duration: 0.028, centerFrequency: 780, peakGain: 0.065 },
-  { startDelay: 1.24, duration: 0.026, centerFrequency: 1_300, peakGain: 0.055 },
-  { startDelay: 1.43, duration: 0.024, centerFrequency: 950, peakGain: 0.045 },
+  { startDelay: 0.02, duration: 0.055, centerFrequency: 1_180, bodyFrequency: 260, peakGain: 0.105 },
+  { startDelay: 0.1, duration: 0.053, centerFrequency: 1_420, bodyFrequency: 330, peakGain: 0.102 },
+  { startDelay: 0.21, duration: 0.057, centerFrequency: 1_060, bodyFrequency: 220, peakGain: 0.099 },
+  { startDelay: 0.33, duration: 0.054, centerFrequency: 1_560, bodyFrequency: 295, peakGain: 0.096 },
+  { startDelay: 0.47, duration: 0.056, centerFrequency: 1_240, bodyFrequency: 245, peakGain: 0.093 },
+  { startDelay: 0.62, duration: 0.052, centerFrequency: 1_680, bodyFrequency: 350, peakGain: 0.09 },
+  { startDelay: 0.78, duration: 0.055, centerFrequency: 1_120, bodyFrequency: 205, peakGain: 0.087 },
+  { startDelay: 0.95, duration: 0.053, centerFrequency: 1_480, bodyFrequency: 315, peakGain: 0.084 },
+  { startDelay: 1.13, duration: 0.054, centerFrequency: 1_300, bodyFrequency: 275, peakGain: 0.081 },
+  { startDelay: 1.32, duration: 0.052, centerFrequency: 1_620, bodyFrequency: 340, peakGain: 0.078 },
+  { startDelay: 1.52, duration: 0.054, centerFrequency: 1_100, bodyFrequency: 225, peakGain: 0.075 },
+  { startDelay: 1.73, duration: 0.052, centerFrequency: 1_430, bodyFrequency: 300, peakGain: 0.072 },
+  { startDelay: 1.95, duration: 0.053, centerFrequency: 1_220, bodyFrequency: 250, peakGain: 0.069 },
+  { startDelay: 2.18, duration: 0.051, centerFrequency: 1_580, bodyFrequency: 325, peakGain: 0.066 },
+  { startDelay: 2.42, duration: 0.052, centerFrequency: 1_040, bodyFrequency: 215, peakGain: 0.063 },
+  { startDelay: 2.67, duration: 0.05, centerFrequency: 1_360, bodyFrequency: 285, peakGain: 0.06 },
+  { startDelay: 2.92, duration: 0.051, centerFrequency: 1_640, bodyFrequency: 345, peakGain: 0.057 },
+  { startDelay: 3.17, duration: 0.05, centerFrequency: 1_160, bodyFrequency: 235, peakGain: 0.054 },
+  { startDelay: 3.42, duration: 0.05, centerFrequency: 1_460, bodyFrequency: 305, peakGain: 0.051 },
+  { startDelay: 3.66, duration: 0.049, centerFrequency: 1_260, bodyFrequency: 255, peakGain: 0.048 },
+  { startDelay: 3.89, duration: 0.048, centerFrequency: 1_540, bodyFrequency: 325, peakGain: 0.045 },
+  { startDelay: 4.1, duration: 0.047, centerFrequency: 1_100, bodyFrequency: 220, peakGain: 0.042 },
+  { startDelay: 4.29, duration: 0.046, centerFrequency: 1_390, bodyFrequency: 290, peakGain: 0.039 },
+  { startDelay: 4.46, duration: 0.045, centerFrequency: 1_190, bodyFrequency: 240, peakGain: 0.036 },
+  { startDelay: 4.61, duration: 0.044, centerFrequency: 1_490, bodyFrequency: 310, peakGain: 0.033 },
+  { startDelay: 4.74, duration: 0.042, centerFrequency: 1_240, bodyFrequency: 255, peakGain: 0.03 },
 ];
 
 const DICE_RATTLE_REDUCED: DiceImpact[] = [
-  { startDelay: 0, duration: 0.027, centerFrequency: 850, peakGain: 0.13 },
-  { startDelay: 0.045, duration: 0.024, centerFrequency: 1_850, peakGain: 0.11 },
-  { startDelay: 0.09, duration: 0.022, centerFrequency: 1_050, peakGain: 0.085 },
-  { startDelay: 0.135, duration: 0.02, centerFrequency: 2_350, peakGain: 0.065 },
+  { startDelay: 0.008, duration: 0.026, centerFrequency: 1_240, bodyFrequency: 270, peakGain: 0.085 },
+  { startDelay: 0.05, duration: 0.025, centerFrequency: 1_520, bodyFrequency: 325, peakGain: 0.075 },
+  { startDelay: 0.096, duration: 0.024, centerFrequency: 1_100, bodyFrequency: 225, peakGain: 0.065 },
+  { startDelay: 0.14, duration: 0.022, centerFrequency: 1_380, bodyFrequency: 295, peakGain: 0.055 },
 ];
 
-/** Short irregular impacts, with a compact pattern for reduced-motion rolls. */
+/**
+ * Dry, rounded dice-on-tray clacks. The low-passed transient supplies the contact,
+ * while a short falling triangle tone adds a little body without electrical hiss.
+ * The normal pattern decelerates across the full five-second roll.
+ */
 export function playDrinkingDiceRattle(reducedMotion = false): void {
   const impacts = reducedMotion ? DICE_RATTLE_REDUCED : DICE_RATTLE_NORMAL;
   const cue = reducedMotion ? "drinking-dice-rattle-reduced" : "drinking-dice-rattle";
@@ -523,62 +543,68 @@ export function playDrinkingDiceRattle(reducedMotion = false): void {
         {
           startDelay: impact.startDelay,
           duration: impact.duration,
-          filterType: "bandpass",
+          filterType: "lowpass",
           filterFrequency: impact.centerFrequency,
-          peakGain: impact.peakGain,
+          peakGain: impact.peakGain * 0.62,
           attack: 0.001,
-          resonance: 0.95,
+          resonance: 0.58,
         },
-        "drinking-dice-rattle-body",
+        "drinking-dice-rattle-clack",
       );
-      scheduleNoiseBurst(
+      scheduleTone(
         context,
         {
-          startDelay: impact.startDelay + 0.009,
-          duration: Math.min(0.021, impact.duration),
-          filterType: "highpass",
-          filterFrequency: 3_200 + impact.centerFrequency * 0.18,
-          peakGain: impact.peakGain * 0.42,
+          frequency: impact.bodyFrequency,
+          endFrequency: impact.bodyFrequency * 0.62,
+          startDelay: impact.startDelay,
+          duration: impact.duration + 0.018,
+          waveform: "triangle",
+          filterType: "lowpass",
+          filterFrequency: 880,
+          peakGain: impact.peakGain,
           attack: 0.001,
-          resonance: 0.72,
+          resonance: 0.62,
         },
-        "drinking-dice-rattle-grit",
+        "drinking-dice-rattle-body",
       );
     }
     logAudioInfo("drinking-dice.rattle-scheduled", {
       reducedMotion,
       impactCount: impacts.length,
+      patternDuration: reducedMotion ? 0.18 : 4.782,
     });
   });
 }
 
-/** A dull final tray impact, played when the existing roll timer commits the result. */
+/** A low, compact tray thud at the exact moment the committed result appears. */
 export function playDrinkingDiceSettle(): void {
   withReadyContext("drinking-dice-settle", (context) => {
     scheduleNoiseBurst(
       context,
       {
-        duration: 0.095,
+        duration: 0.09,
         filterType: "lowpass",
-        filterFrequency: 1_050,
-        peakGain: 0.19,
-        attack: 0.001,
-        resonance: 0.8,
+        filterFrequency: 760,
+        peakGain: 0.105,
+        attack: 0.002,
+        resonance: 0.55,
       },
-      "drinking-dice-settle-body",
+      "drinking-dice-settle-contact",
     );
-    scheduleNoiseBurst(
+    scheduleTone(
       context,
       {
-        startDelay: 0.006,
-        duration: 0.027,
-        filterType: "highpass",
-        filterFrequency: 3_500,
-        peakGain: 0.07,
-        attack: 0.001,
-        resonance: 0.75,
+        frequency: 150,
+        endFrequency: 78,
+        duration: 0.16,
+        waveform: "sine",
+        filterType: "lowpass",
+        filterFrequency: 430,
+        peakGain: 0.16,
+        attack: 0.002,
+        resonance: 0.6,
       },
-      "drinking-dice-settle-click",
+      "drinking-dice-settle-body",
     );
   });
 }
