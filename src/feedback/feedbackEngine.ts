@@ -12,15 +12,34 @@ type ToneOptions = {
 };
 
 type ActiveVoice = {
-  oscillator: OscillatorNode;
+  source: AudioScheduledSourceNode;
   filter: BiquadFilterNode;
   gain: GainNode;
+};
+
+type NoiseBurstOptions = {
+  startDelay?: number;
+  duration: number;
+  filterType: BiquadFilterType;
+  filterFrequency: number;
+  peakGain: number;
+  attack: number;
+  resonance?: number;
+};
+
+type DiceImpact = {
+  startDelay: number;
+  duration: number;
+  centerFrequency: number;
+  peakGain: number;
 };
 
 let audioContext: AudioContext | null = null;
 let resumePromise: Promise<boolean> | null = null;
 let isMuted = false;
 const activeVoices = new Set<ActiveVoice>();
+let noiseBufferContext: AudioContext | null = null;
+let diceNoiseBuffer: AudioBuffer | null = null;
 
 const AUDIO_DIAGNOSTICS_ENABLED = import.meta.env.DEV && import.meta.env.MODE !== "test";
 
@@ -162,6 +181,89 @@ function withReadyContext(cue: string, schedule: (context: AudioContext) => void
   });
 }
 
+function trackActiveVoice(
+  source: AudioScheduledSourceNode,
+  filter: BiquadFilterNode,
+  gain: GainNode,
+): void {
+  const voice: ActiveVoice = { source, filter, gain };
+  activeVoices.add(voice);
+  source.onended = () => {
+    activeVoices.delete(voice);
+    try {
+      source.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    } catch {
+      // A completed voice is already silent.
+    }
+  };
+}
+
+function getDiceNoiseBuffer(context: AudioContext): AudioBuffer {
+  if (noiseBufferContext === context && diceNoiseBuffer) return diceNoiseBuffer;
+
+  const sampleRate = context.sampleRate;
+  const sampleCount = Math.max(1, Math.ceil(sampleRate * 0.06));
+  const buffer = context.createBuffer(1, sampleCount, sampleRate);
+  const samples = buffer.getChannelData(0);
+
+  for (let index = 0; index < samples.length; index += 1) {
+    samples[index] = Math.random() * 2 - 1;
+  }
+
+  noiseBufferContext = context;
+  diceNoiseBuffer = buffer;
+  return buffer;
+}
+
+function scheduleNoiseBurst(
+  context: AudioContext,
+  options: NoiseBurstOptions,
+  cue: string,
+): void {
+  if (isMuted) return;
+
+  try {
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    const startAt = context.currentTime + (options.startDelay ?? 0);
+    const endAt = startAt + options.duration;
+
+    source.buffer = getDiceNoiseBuffer(context);
+    filter.type = options.filterType;
+    filter.frequency.setValueAtTime(options.filterFrequency, startAt);
+    filter.Q.setValueAtTime(options.resonance ?? 0.85, startAt);
+
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(
+      Math.max(0.0001, options.peakGain),
+      startAt + Math.min(options.attack, options.duration * 0.35),
+    );
+    gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(context.destination);
+    trackActiveVoice(source, filter, gain);
+
+    source.start(startAt, 0, options.duration);
+    source.stop(endAt + 0.004);
+    logAudioInfo("noise.scheduled", {
+      cue,
+      state: context.state,
+      duration: options.duration,
+      startAt,
+      filterType: options.filterType,
+      filterFrequency: options.filterFrequency,
+      peakGain: options.peakGain,
+    });
+  } catch (error) {
+    logAudioWarning("noise.schedule-failed", { cue, state: context.state }, error);
+  }
+}
+
 function scheduleTone(context: AudioContext, options: ToneOptions, cue: string): void {
   if (isMuted) return;
 
@@ -194,18 +296,7 @@ function scheduleTone(context: AudioContext, options: ToneOptions, cue: string):
     filter.connect(gain);
     gain.connect(context.destination);
 
-    const voice: ActiveVoice = { oscillator, filter, gain };
-    activeVoices.add(voice);
-    oscillator.onended = () => {
-      activeVoices.delete(voice);
-      try {
-        oscillator.disconnect();
-        filter.disconnect();
-        gain.disconnect();
-      } catch {
-        // A completed voice is already silent.
-      }
-    };
+    trackActiveVoice(oscillator, filter, gain);
 
     oscillator.start(startAt);
     oscillator.stop(endAt + 0.004);
@@ -397,6 +488,144 @@ export function playFingerPickerSelectionLock(): void {
   ]);
 }
 
+const DICE_RATTLE_NORMAL: DiceImpact[] = [
+  { startDelay: 0, duration: 0.042, centerFrequency: 720, peakGain: 0.14 },
+  { startDelay: 0.075, duration: 0.039, centerFrequency: 1_450, peakGain: 0.13 },
+  { startDelay: 0.16, duration: 0.037, centerFrequency: 850, peakGain: 0.12 },
+  { startDelay: 0.255, duration: 0.036, centerFrequency: 1_850, peakGain: 0.115 },
+  { startDelay: 0.37, duration: 0.034, centerFrequency: 1_050, peakGain: 0.105 },
+  { startDelay: 0.5, duration: 0.032, centerFrequency: 1_650, peakGain: 0.095 },
+  { startDelay: 0.65, duration: 0.03, centerFrequency: 900, peakGain: 0.085 },
+  { startDelay: 0.82, duration: 0.029, centerFrequency: 1_450, peakGain: 0.075 },
+  { startDelay: 1.02, duration: 0.028, centerFrequency: 780, peakGain: 0.065 },
+  { startDelay: 1.24, duration: 0.026, centerFrequency: 1_300, peakGain: 0.055 },
+  { startDelay: 1.43, duration: 0.024, centerFrequency: 950, peakGain: 0.045 },
+];
+
+const DICE_RATTLE_REDUCED: DiceImpact[] = [
+  { startDelay: 0, duration: 0.027, centerFrequency: 850, peakGain: 0.13 },
+  { startDelay: 0.045, duration: 0.024, centerFrequency: 1_850, peakGain: 0.11 },
+  { startDelay: 0.09, duration: 0.022, centerFrequency: 1_050, peakGain: 0.085 },
+  { startDelay: 0.135, duration: 0.02, centerFrequency: 2_350, peakGain: 0.065 },
+];
+
+/** Short irregular impacts, with a compact pattern for reduced-motion rolls. */
+export function playDrinkingDiceRattle(reducedMotion = false): void {
+  const impacts = reducedMotion ? DICE_RATTLE_REDUCED : DICE_RATTLE_NORMAL;
+  const cue = reducedMotion ? "drinking-dice-rattle-reduced" : "drinking-dice-rattle";
+
+  withReadyContext(cue, (context) => {
+    for (const impact of impacts) {
+      scheduleNoiseBurst(
+        context,
+        {
+          startDelay: impact.startDelay,
+          duration: impact.duration,
+          filterType: "bandpass",
+          filterFrequency: impact.centerFrequency,
+          peakGain: impact.peakGain,
+          attack: 0.001,
+          resonance: 0.95,
+        },
+        "drinking-dice-rattle-body",
+      );
+      scheduleNoiseBurst(
+        context,
+        {
+          startDelay: impact.startDelay + 0.009,
+          duration: Math.min(0.021, impact.duration),
+          filterType: "highpass",
+          filterFrequency: 3_200 + impact.centerFrequency * 0.18,
+          peakGain: impact.peakGain * 0.42,
+          attack: 0.001,
+          resonance: 0.72,
+        },
+        "drinking-dice-rattle-grit",
+      );
+    }
+    logAudioInfo("drinking-dice.rattle-scheduled", {
+      reducedMotion,
+      impactCount: impacts.length,
+    });
+  });
+}
+
+/** A dull final tray impact, played when the existing roll timer commits the result. */
+export function playDrinkingDiceSettle(): void {
+  withReadyContext("drinking-dice-settle", (context) => {
+    scheduleNoiseBurst(
+      context,
+      {
+        duration: 0.095,
+        filterType: "lowpass",
+        filterFrequency: 1_050,
+        peakGain: 0.19,
+        attack: 0.001,
+        resonance: 0.8,
+      },
+      "drinking-dice-settle-body",
+    );
+    scheduleNoiseBurst(
+      context,
+      {
+        startDelay: 0.006,
+        duration: 0.027,
+        filterType: "highpass",
+        filterFrequency: 3_500,
+        peakGain: 0.07,
+        attack: 0.001,
+        resonance: 0.75,
+      },
+      "drinking-dice-settle-click",
+    );
+  });
+}
+
+/** A bespoke three-note rising accent, called only after a triple result is committed. */
+export function playDrinkingDiceTriple(): void {
+  scheduleCue(
+    "drinking-dice-triple",
+    [
+      {
+        frequency: 520,
+        endFrequency: 570,
+        duration: 0.075,
+        startDelay: 0,
+        waveform: "triangle",
+        filterType: "bandpass",
+        filterFrequency: 1_900,
+        peakGain: 0.13,
+        attack: 0.002,
+        resonance: 1.05,
+      },
+      {
+        frequency: 700,
+        endFrequency: 790,
+        duration: 0.09,
+        startDelay: 0.095,
+        waveform: "triangle",
+        filterType: "bandpass",
+        filterFrequency: 2_450,
+        peakGain: 0.15,
+        attack: 0.002,
+        resonance: 1.05,
+      },
+      {
+        frequency: 980,
+        endFrequency: 1_180,
+        duration: 0.19,
+        startDelay: 0.2,
+        waveform: "triangle",
+        filterType: "bandpass",
+        filterFrequency: 3_100,
+        peakGain: 0.19,
+        attack: 0.002,
+        resonance: 1.1,
+      },
+    ],
+  );
+}
+
 export function playPunishment(): void {
   scheduleCue("punishment", [
     {
@@ -435,7 +664,7 @@ export function stopGameSounds(): void {
       voice.gain.gain.cancelScheduledValues(now);
       voice.gain.gain.setValueAtTime(Math.max(0.0001, voice.gain.gain.value), now);
       voice.gain.gain.linearRampToValueAtTime(0.0001, now + 0.008);
-      voice.oscillator.stop(now + 0.01);
+      voice.source.stop(now + 0.01);
     } catch {
       // The voice may already have completed naturally.
     }
