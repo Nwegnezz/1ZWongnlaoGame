@@ -1,7 +1,7 @@
 # Phase 9 — Quality Check Log
 
-**Current source commit for retest:** `4d7f247291c79a2d63d82af4fcb8b219734f364a`.
-**Current full Quality Gate:** pending a fresh run on this revision.
+**Tested branch HEAD:** `8ac4c05719e9538be957f74a278d03fdb515a30f`.
+**Current full Quality Gate:** **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)**.
 
 ## Previous runs and corrections
 
@@ -10,3 +10,15 @@
 - Noise-buffer generation was also isolated from `Math.random()` with a private deterministic sequence, and a unit regression test now asserts that audio generation does not consume the dice RNG.
 
 Do not mark the current Quality Gate PASS until a complete run on the current branch revision succeeds through TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build, and PWA output verification.
+
+
+## Final successful run — 2026-12-22
+
+- TypeScript: **PASS**.
+- Biome Lint: **PASS**.
+- Biome Format: **PASS**.
+- Unit Tests: **PASS — 19 files / 161 tests**.
+- Production Build: **PASS**.
+- PWA output verification: **PASS — 17 precache entries**.
+- Final result: **PASS — [Run #89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)**.
+- Physical Owner UAT remains **PENDING** and is not inferred from CI.
