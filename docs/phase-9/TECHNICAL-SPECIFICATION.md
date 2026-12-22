@@ -28,7 +28,7 @@ The same Rattle / Settle / Triple sequence applies whether a roll starts from th
 ## 3. Audio implementation
 
 - Use the existing shared Web Audio AudioContext and the existing preference-aware `FeedbackProvider`.
-- Generate one short white-noise AudioBuffer in memory per AudioContext and reuse it for the impacts. Shape each burst through BiquadFilterNode and GainNode envelopes. Use short oscillator notes for the original Triple Accent.
+- Generate one short white-noise AudioBuffer in memory per AudioContext and reuse it for the impacts. Use a private deterministic noise sequence, never Math.random(), so generating audio cannot consume or change the dice game's random values. Shape each burst through BiquadFilterNode and GainNode envelopes. Use short oscillator notes for the original Triple Accent.
 - Track AudioBufferSourceNode voices and OscillatorNode voices through the same active-voice lifecycle so mute stops both kinds of scheduled sound immediately and disconnects completed voices.
 - Keep the existing shared cues and preference storage/API behavior unchanged. Drinking Dice receives three dedicated functions:
   - `playDrinkingDiceRattle(reducedMotion)`
