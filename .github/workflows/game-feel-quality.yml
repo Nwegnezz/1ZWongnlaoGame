@@ -48,6 +48,8 @@ jobs:
         run: >
           npx biome format
           src/feedback
+          src/games/spin-wheel/model.ts
+          src/games/spin-wheel/model.test.ts
           src/components/FeedbackControls.tsx
           src/components/HomeSettingsDialog.tsx
           src/components/HomeSettingsDialog.css
