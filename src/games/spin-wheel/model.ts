@@ -183,7 +183,6 @@ export function getWheelTargetRotation(
   return currentRotation + extraTurns * 360 + alignment;
 }
 
-
 /** Counts wheel segment boundaries crossed during an observed clockwise rotation. */
 export function countWheelSegmentBoundariesCrossed(
   previousRotation: number,
