@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "../../components/Icon";
+import { useGameFeedback } from "../../feedback/FeedbackProvider";
 import { getFingerPickerTask } from "./tasks";
 import {
   findNearestContactWithinRadius,
@@ -116,6 +117,12 @@ function getTouchInputSupportMessage(): string | null {
 
 export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   const {
+    unlockAudio,
+    playFingerPickerCountdownStart,
+    playFingerPickerCountdownTick,
+    playFingerPickerSelectionLock,
+  } = useGameFeedback();
+  const {
     state,
     countdownSeconds,
     notice,
@@ -126,6 +133,9 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   } = useFingerPickerGame();
 
   const surfaceRef = useRef<HTMLElement>(null);
+  const audioUnlockRequestedRef = useRef(false);
+  const lastCountdownCueRef = useRef<string | null>(null);
+  const lastSelectionCueRef = useRef<string | null>(null);
   const pointerContactIdsRef = useRef(new Map<number, string>());
   const markerElementsRef = useRef(new Map<string, HTMLSpanElement>());
   const nextContactIdRef = useRef(0);
@@ -140,6 +150,66 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   const statusCopy = getStatusCopy(state);
   const isResult = state.stage === "result";
   const inputSupportMessage = getTouchInputSupportMessage();
+
+  const requestAudioUnlock = useCallback(() => {
+    if (audioUnlockRequestedRef.current) {
+      return;
+    }
+
+    audioUnlockRequestedRef.current = true;
+    void unlockAudio()
+      .then((unlocked) => {
+        if (!unlocked) {
+          audioUnlockRequestedRef.current = false;
+        }
+      })
+      .catch(() => {
+        audioUnlockRequestedRef.current = false;
+      });
+  }, [unlockAudio]);
+
+  useEffect(() => {
+    if (state.stage !== "countdown" || state.countdownDeadline === null) {
+      lastCountdownCueRef.current = null;
+      return;
+    }
+
+    if (countdownSeconds < 1 || countdownSeconds > 3) {
+      return;
+    }
+
+    const cueKey = `${state.countdownDeadline}:${countdownSeconds}`;
+    if (lastCountdownCueRef.current === cueKey) {
+      return;
+    }
+
+    lastCountdownCueRef.current = cueKey;
+    if (countdownSeconds === 3) {
+      playFingerPickerCountdownStart();
+    }
+    playFingerPickerCountdownTick(countdownSeconds as 3 | 2 | 1);
+  }, [
+    countdownSeconds,
+    playFingerPickerCountdownStart,
+    playFingerPickerCountdownTick,
+    state.countdownDeadline,
+    state.stage,
+  ]);
+
+  useEffect(() => {
+    if (state.stage !== "result" || !state.winnerId) {
+      lastSelectionCueRef.current = null;
+      return;
+    }
+
+    const cueKey = `${state.round}:${state.winnerId}`;
+    if (lastSelectionCueRef.current === cueKey) {
+      return;
+    }
+
+    lastSelectionCueRef.current = cueKey;
+    playFingerPickerSelectionLock();
+  }, [playFingerPickerSelectionLock, state.round, state.stage, state.winnerId]);
 
   const registerMarkerElement = useCallback((id: string, node: HTMLSpanElement | null) => {
     if (node) {
@@ -171,6 +241,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
           return;
         }
 
+        requestAudioUnlock();
         const id = `touch-${event.pointerId}-${++nextContactIdRef.current}`;
         pointerContactIdsRef.current.set(event.pointerId, id);
         addContact({ id, ...point, source: "touch" });
@@ -204,10 +275,11 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
         return;
       }
 
+      requestAudioUnlock();
       const id = `mouse-${++nextContactIdRef.current}`;
       addContact({ id, ...markerPoint, source: "mouse" });
     },
-    [addContact, isResult, removeContact, state.contacts],
+    [addContact, isResult, removeContact, requestAudioUnlock, state.contacts],
   );
 
   const handleNextRound = useCallback(() => {
@@ -229,9 +301,10 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
       width: bounds.width,
       height: bounds.height,
     });
+    requestAudioUnlock();
     const id = `keyboard-${++nextContactIdRef.current}`;
     addContact({ id, ...point, source: "keyboard" });
-  }, [addContact]);
+  }, [addContact, requestAudioUnlock]);
 
   useLayoutEffect(() => {
     if (!isResult || !winner) {
