@@ -25,7 +25,7 @@ Pause adding new games and improve the five existing games with game-specific so
 ### 3.1 Audio engine and browser activation
 
 - No audio files, media elements, remote audio services, CDNs, external audio URLs, or third-party audio libraries are permitted.
-- Create AudioContext lazily; do not instantiate it on Home or during initial page load.
+- Create AudioContext lazily; do not instantiate it during initial Home render or while Home is idle. The explicit Finger Picker launch click is the only permitted Home-time creation/unlock path.
 - Call unlockAudio() directly inside an explicit user gesture before scheduling the first cue. Resume the context when its state is not running, including an iOS Safari interrupted state where the browser permits recovery.
 - Finger Picker exception: the explicit Home click that launches Finger Picker must silently create and unlock the shared AudioContext before the route changes. This activation schedules no oscillator, creates no audible cue, and does not play sound on Home. Do not create AudioContext during initial Home render or when launching any other game. Retain the first accepted Finger Picker participant input as a fallback unlock request.
 - Use OscillatorNode → BiquadFilterNode → GainNode → AudioContext.destination for each voice. Shape frequency, filter, gain envelope, waveform, duration, and note timing to create original effects.

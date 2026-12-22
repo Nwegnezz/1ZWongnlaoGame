@@ -5,6 +5,34 @@ import { games } from "./data/games";
 import { RESULT_REVEAL_DELAY_MS } from "./games/spin-wheel/model";
 import { readFileSync } from "node:fs";
 
+const feedbackMocks = vi.hoisted(() => ({
+  unlockAudio: vi.fn(),
+  toggleSound: vi.fn(),
+  toggleHaptics: vi.fn(),
+  playClick: vi.fn(),
+  playWheelTick: vi.fn(),
+  playCountdown: vi.fn(),
+  playFingerPickerCountdownStart: vi.fn(),
+  playFingerPickerCountdownTick: vi.fn(),
+  playFingerPickerSelectionLock: vi.fn(),
+  playWin: vi.fn(),
+  playPunishment: vi.fn(),
+  triggerHaptic: vi.fn(() => false),
+}));
+
+vi.mock("./feedback/FeedbackProvider", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./feedback/FeedbackProvider")>();
+  return {
+    ...actual,
+    useGameFeedback: () => ({
+      soundEnabled: true,
+      hapticsEnabled: true,
+      hapticsSupported: false,
+      ...feedbackMocks,
+    }),
+  };
+});
+
 const homeStyles = readFileSync("src/styles.css", "utf8");
 
 function getGameSection() {
@@ -13,31 +41,6 @@ function getGameSection() {
 
 function getGameLaunchButton(title: string) {
   return within(getGameSection()).getByRole("button", { name: `เปิดเกม ${title}` });
-}
-
-function stubSuspendedAudioContext(creationPaths: string[]) {
-  class MockAudioContext {
-    static instances: MockAudioContext[] = [];
-    state: AudioContextState = "suspended";
-    sampleRate = 48_000;
-    baseLatency = 0;
-    outputLatency = 0;
-    currentTime = 0;
-    destination = {} as AudioDestinationNode;
-    createOscillator = vi.fn();
-    resume = vi.fn(async () => {
-      this.state = "running";
-    });
-
-    constructor() {
-      creationPaths.push(window.location.pathname);
-      MockAudioContext.instances.push(this);
-    }
-  }
-
-  MockAudioContext.instances = [];
-  vi.stubGlobal("AudioContext", MockAudioContext);
-  return MockAudioContext;
 }
 
 function setHeroSlideOffsets(slides: HTMLElement[], slideWidth: number) {
@@ -84,6 +87,7 @@ function disableNativeScrollEnd() {
 
 describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     window.localStorage.clear();
     Reflect.deleteProperty(navigator, "vibrate");
     window.history.replaceState({}, "", "/");
@@ -394,62 +398,52 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
   });
 
   it("silently unlocks Finger Picker audio from the Home grid click before navigation", () => {
-    const creationPaths: string[] = [];
-    const MockAudioContext = stubSuspendedAudioContext(creationPaths);
+    const pathsAtUnlock: string[] = [];
+    feedbackMocks.unlockAudio.mockImplementation(() => {
+      pathsAtUnlock.push(window.location.pathname);
+      return Promise.resolve(true);
+    });
 
-    try {
-      render(<App />);
-      expect(MockAudioContext.instances).toHaveLength(0);
+    render(<App />);
+    expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
 
-      fireEvent.click(getGameLaunchButton("Finger Picker"));
+    fireEvent.click(getGameLaunchButton("Finger Picker"));
 
-      expect(creationPaths).toEqual(["/"]);
-      expect(MockAudioContext.instances).toHaveLength(1);
-      expect(MockAudioContext.instances[0].resume).toHaveBeenCalledOnce();
-      expect(MockAudioContext.instances[0].createOscillator).not.toHaveBeenCalled();
-      expect(window.location.pathname).toBe("/games/finger-picker");
-      expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(pathsAtUnlock).toEqual(["/"]);
+    expect(feedbackMocks.unlockAudio).toHaveBeenCalledOnce();
+    expect(feedbackMocks.playFingerPickerSelectionLock).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe("/games/finger-picker");
+    expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
   });
 
   it("silently unlocks Finger Picker audio from the Home Hero click before navigation", () => {
-    const creationPaths: string[] = [];
-    const MockAudioContext = stubSuspendedAudioContext(creationPaths);
+    const pathsAtUnlock: string[] = [];
+    feedbackMocks.unlockAudio.mockImplementation(() => {
+      pathsAtUnlock.push(window.location.pathname);
+      return Promise.resolve(true);
+    });
 
-    try {
-      render(<App />);
-      const hero = screen.getByRole("region", { name: "เลือกเกม" });
-      const launchButton = within(hero).getAllByRole("button", {
-        name: "เปิดเกม Finger Picker",
-      })[0];
+    render(<App />);
+    const hero = screen.getByRole("region", { name: "เลือกเกม" });
+    const launchButton = within(hero).getAllByRole("button", {
+      name: "เปิดเกม Finger Picker",
+    })[0];
 
-      fireEvent.click(launchButton);
+    fireEvent.click(launchButton);
 
-      expect(creationPaths).toEqual(["/"]);
-      expect(MockAudioContext.instances[0].resume).toHaveBeenCalledOnce();
-      expect(MockAudioContext.instances[0].createOscillator).not.toHaveBeenCalled();
-      expect(window.location.pathname).toBe("/games/finger-picker");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(pathsAtUnlock).toEqual(["/"]);
+    expect(feedbackMocks.unlockAudio).toHaveBeenCalledOnce();
+    expect(feedbackMocks.playFingerPickerSelectionLock).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe("/games/finger-picker");
   });
 
-  it("does not create an AudioContext when Home launches another game", () => {
-    const creationPaths: string[] = [];
-    const MockAudioContext = stubSuspendedAudioContext(creationPaths);
+  it("does not unlock audio when Home launches another game", () => {
+    render(<App />);
 
-    try {
-      render(<App />);
-      fireEvent.click(getGameLaunchButton("Spin Wheel"));
+    fireEvent.click(getGameLaunchButton("Spin Wheel"));
 
-      expect(creationPaths).toEqual([]);
-      expect(MockAudioContext.instances).toHaveLength(0);
-      expect(window.location.pathname).toBe("/games/spin-wheel");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe("/games/spin-wheel");
   });
 
   it("opens the matching game when a Hero game card is tapped", () => {

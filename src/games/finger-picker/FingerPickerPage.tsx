@@ -169,7 +169,6 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   const isResult = state.stage === "result";
   const inputSupportMessage = getTouchInputSupportMessage();
 
-
   const requestAudioUnlock = useCallback(
     (source: "touch" | "mouse" | "keyboard") => {
       if (audioUnlockRequestedRef.current) {
