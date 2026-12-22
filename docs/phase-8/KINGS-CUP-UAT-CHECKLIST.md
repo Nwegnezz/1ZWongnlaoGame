@@ -1,10 +1,14 @@
 # King's Cup Sound Integration — Owner UAT Checklist
 
-**Status:** Pending preview build and Owner UAT.
+**Status:** Automated Quality Checks PASS; Owner UAT pending.
 **Target branch:** feature/phase-8-kings-cup-sounds
 **Primary device:** iPhone 17 Pro Max.
+**Implementation commit:** 3b3a001e2fa26dbe8e4cf693d3992b866a9b7869
+**Automated Quality Checks:** ${qualityLine}
 
-Record test commit, OS version, browser version, and exact build URL before testing.
+Automated test evidence: GitHub Actions run #50959227005 on commit 3b3a001e2fa26dbe8e4cf693d3992b866a9b7869: PASS (TypeScript, Biome Lint, Biome Format, 19 test files / 156 tests, Production Build, PWA verification).
+
+Record the Owner UAT build commit, OS version, browser version, and exact build URL before physical-device testing.
 
 ## Audio activation and cues
 
