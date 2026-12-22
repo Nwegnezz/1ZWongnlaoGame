@@ -250,9 +250,14 @@ describe("FingerPickerPage", () => {
       });
     });
 
-    act(() => vi.advanceTimersByTime(3_000));
+    act(() => vi.advanceTimersByTime(1_040));
+    expect(soundMocks.playFingerPickerCountdownTick.mock.calls).toEqual([[3], [2]]);
 
+    act(() => vi.advanceTimersByTime(1_040));
     expect(soundMocks.playFingerPickerCountdownTick.mock.calls).toEqual([[3], [2], [1]]);
+
+    act(() => vi.advanceTimersByTime(920));
+
     expect(soundMocks.playFingerPickerSelectionLock).toHaveBeenCalledOnce();
     expect(container.querySelectorAll(".finger-picker-marker.is-selected")).toHaveLength(1);
   });
