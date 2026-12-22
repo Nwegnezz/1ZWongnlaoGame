@@ -111,7 +111,9 @@ describe("synthesized game feedback engine", () => {
     expect(context.oscillators).toHaveLength(2);
     expect(context.oscillators[0].frequency.setValueAtTime.mock.calls[0][0]).toBe(560);
     expect(context.oscillators[1].frequency.setValueAtTime.mock.calls[0][0]).toBe(1_720);
-    expect(context.oscillators.every((node) => node.stop.mock.calls[0][0])).toBeCloseTo(1.044, 5);
+    for (const oscillator of context.oscillators) {
+      expect(oscillator.stop.mock.calls[0][0]).toBeCloseTo(1.044, 5);
+    }
   });
 
   it("provides distinct countdown, win fanfare and descending punishment cues", async () => {
