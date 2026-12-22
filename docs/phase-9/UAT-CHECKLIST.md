@@ -57,6 +57,7 @@
 - [ ] Unmuting does not replay a previous cue; the next roll works normally.
 - [ ] Reduced Motion uses the compact rattle and retains the existing 180 ms roll-settle timing.
 - [ ] Triple Accent is distinct from the shared Spin Wheel `playWin()` sound.
+- [ ] Audio noise-buffer generation does not consume the dice game's random-number stream; the same RNG remains responsible for dice values.
 - [ ] Existing dice values, classification, rules, animation, roll lock and result copy are unchanged.
 - [ ] Existing Spin Wheel and Finger Picker audio remain unchanged.
 - [ ] Croc Dentist remains untouched.
