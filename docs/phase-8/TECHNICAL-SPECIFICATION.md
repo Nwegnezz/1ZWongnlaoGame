@@ -1,6 +1,6 @@
 # Phase 8 — Game Feel & Sensory Feedback
 
-**Status:** Owner-approved revised scope. Build a complete shared synthesized Sound Engine, but integrate gameplay cues into Spin Wheel only for this pilot. Countdown and Punishment APIs are prepared for later game-specific integrations and must not be connected to other games in this phase.
+**Status:** Owner-approved shared synthesized Sound Engine with game-by-game integrations. Spin Wheel remains the completed pilot integration; Finger Picker — Selection Tension is the only newly authorized game in the current work. Do not begin Drinking Dice or Croc Dentist until the Owner explicitly approves proceeding or declares the current game passed. King’s Cup Card Draw sound Owner UAT: **FAILED / DEFERRED / OPEN (2026-12-22)**; it must be revisited, fixed, and retested later. This branch intentionally excludes the failed King’s Cup recording experiment.
 
 ## 1. Product direction
 
@@ -14,9 +14,10 @@ Pause adding new games and improve the five existing games with game-specific so
 - Build a shared Web Audio engine using one lazily-created AudioContext and synthesized OscillatorNode, BiquadFilterNode, and GainNode voices.
 - Provide five approved sound functions: playClick(), playWheelTick(speedRatio), playCountdown(isUrgent), playWin(), and playPunishment().
 - Provide init() / unlockAudio() for explicit user-gesture activation on mobile Safari/Chrome, plus an internal isMuted flag synchronized with the existing sound preference.
-- Integrate only Spin Wheel in this pilot: a click acknowledgement when a normal spin starts, segment ticks derived from observed wheel rotation, and a win fanfare after the selected winner is committed.
+- Integrate Spin Wheel with a click acknowledgement when a normal spin starts, segment ticks derived from observed wheel rotation, and a win fanfare after the selected winner is committed.
+- Current game-specific integration: Finger Picker — Selection Tension. Play a separate countdown-start cue, the 3–2–1 cues, and one selection-lock cue only after the existing state machine commits a valid winner. Do not play sound for each contact, movement, or lift.
 - Keep sound and haptics controls in the Spin Wheel top bar in both setup and play views.
-- Do not connect Countdown or Punishment to Finger Picker, Croc Dentist, Drinking Dice, or King's Cup until a later separately scoped integration.
+- Do not connect the general playCountdown() or playPunishment() APIs to other games. Finger Picker uses its own dedicated Selection Tension functions. Drinking Dice and Croc Dentist remain unapproved and untouched.
 
 ## 3. Synthesized sound behavior
 
@@ -39,8 +40,11 @@ Pause adding new games and improve the five existing games with game-specific so
 | playCountdown(isUrgent) | Tick-tock countdown | Paired short cue. Urgent mode is higher, brighter, and more insistent. |
 | playWin() | Game-show fanfare | Original short rising multi-note phrase; do not copy a known tune. |
 | playPunishment() | Comic trombone-like loss | Original descending brass-like glissando using a sawtooth source and low-pass shaping; do not imitate an identifiable recording. |
+| playFingerPickerCountdownStart() | Rising tension marker | A separate low, rising two-pulse cue at the start of the 3-second countdown. |
+| playFingerPickerCountdownTick(count) | Escalating 3–2–1 | One short cue per displayed integer; pitch and brightness rise as the count approaches 1. |
+| playFingerPickerSelectionLock() | Winner lock | A short, distinct two-layer lock cue, emitted only after a valid winner is committed. |
 
-These five functions form the shared engine API. This pilot only wires Click, Wheel Tick, and Win to Spin Wheel.
+These five functions form the shared engine API. Spin Wheel uses Click, Wheel Tick, and Win. Finger Picker uses only its three dedicated Selection Tension functions above; it does not reuse the generic Spin Wheel Countdown or Win cues.
 
 ## 4. Spin Wheel event integration
 
@@ -82,8 +86,9 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 
 - Do not change Spin Wheel random selection, selected winner, stored entries, entry validation, or the target-alignment formula; only the default full-turn count increases to 12.
 - Preserve the setup flow, wheel artwork, result presentation, and reduced-motion accessibility. The approved motion is 12 full turns over a 15,000 ms ease-out spin, followed by a 1,000 ms result-reveal hold; the defensive spin-end fallback is 15,250 ms.
-- Do not change gameplay logic, layout geometry, or artwork of the other four games.
-- Do not connect Countdown or Punishment to other games in this pilot.
+- Do not change Finger Picker gameplay logic, selection eligibility, state timing, task content, layout geometry, or artwork as part of its sound integration. Do not change the gameplay, layout, or artwork of any other game.
+- Do not connect the generic Countdown or Punishment cues to other games. Only the dedicated Finger Picker Selection Tension functions are in scope for Finger Picker.
+- King’s Cup Card Draw sound remains FAILED / DEFERRED / OPEN after Owner UAT; do not treat the failed attempt as passed or closed. Return to it in a separately authorized follow-up and retest it on Owner devices.
 - Do not play sound on Home or before an explicit user action.
 - Sound is never a source of truth for game state.
 - Preserve existing haptics behavior, focus visibility, keyboard operation, and PWA offline operation.
@@ -94,6 +99,16 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 - Segment ticks follow measured rotor movement and become more widely spaced and lower in pitch as the wheel slows; the speed ratio is normalized against a 500 degrees/second reference.
 - The selected result remains hidden for 1,000 ms after the wheel stops; the center communicates the reveal hold and cannot be activated during it.
 - Reduced-motion skips wheel rotation and ticks but retains the same 1,000 ms reveal hold.
+
+### 9.1 Finger Picker — Selection Tension
+
+- The accepted first participant input silently requests AudioContext unlock; no sound is emitted on contact registration.
+- When the 1.5-second quiet period expires and the state enters countdown, play one distinct countdown-start cue followed by the 3, 2, and 1 cues, once each and in order.
+- Play one Selection Lock cue only when the state machine commits a valid winner and enters result with a non-null winner ID.
+- Do not play sound for contact add/remove/move, pointer release/cancel, mouse or keyboard marker edits, or a countdown that ends without a valid winner.
+- Additional contacts during countdown do not restart or duplicate the current countdown cue.
+- Muting stops the current cue; unmuting does not replay it. Missing or interrupted Web Audio remains enhancement-only.
+- The existing quiet-period duration, countdown duration, contact eligibility, random selection, task selection, UI, and Owner-controlled task source remain unchanged.
 
 Run required checks in project order:
 1. TypeScript.
