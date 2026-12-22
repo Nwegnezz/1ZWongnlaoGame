@@ -26,7 +26,8 @@ Pause adding new games and improve the five existing games with game-specific so
 
 - No audio files, media elements, remote audio services, CDNs, external audio URLs, or third-party audio libraries are permitted.
 - Create AudioContext lazily; do not instantiate it on Home or during initial page load.
-- Call unlockAudio() directly from an explicit user action before scheduling the first cue. Resume the context when its state is not running, including an iOS Safari interrupted state where the browser permits recovery.
+- Call unlockAudio() directly inside an explicit user gesture before scheduling the first cue. Resume the context when its state is not running, including an iOS Safari interrupted state where the browser permits recovery.
+- Finger Picker exception: the explicit Home click that launches Finger Picker must silently create and unlock the shared AudioContext before the route changes. This activation schedules no oscillator, creates no audible cue, and does not play sound on Home. Do not create AudioContext during initial Home render or when launching any other game. Retain the first accepted Finger Picker participant input as a fallback unlock request.
 - Use OscillatorNode → BiquadFilterNode → GainNode → AudioContext.destination for each voice. Shape frequency, filter, gain envelope, waveform, duration, and note timing to create original effects.
 - Use one context for the app session and disconnect completed voices. Synthesis failure, unsupported Web Audio, a closed/interrupted context, or a rejected resume must fail silently and never block gameplay.
 - Keep a private isMuted flag synchronized with soundEnabled. Muting must stop active voices immediately; unmuting must not replay old sounds. The first subsequent user-initiated action may unlock/resume and play new cues.
@@ -90,7 +91,7 @@ The five baseline functions form the shared engine API. Spin Wheel uses Click, W
 - Do not change Finger Picker gameplay logic, selection eligibility, state timing, task content, layout geometry, or artwork as part of its sound integration. Do not change the gameplay, layout, or artwork of any other game.
 - Do not connect the generic Countdown or Punishment cues to other games. Only the dedicated Finger Picker Selection Tension functions are in scope for Finger Picker.
 - King’s Cup Card Draw sound remains FAILED / DEFERRED / OPEN after Owner UAT; do not treat the failed attempt as passed or closed. Return to it in a separately authorized follow-up and retest it on Owner devices.
-- Do not play sound on Home or before an explicit user action.
+- Do not emit audible cues on Home. The only permitted Home audio operation is the silent AudioContext create/unlock synchronously invoked by the explicit click that launches Finger Picker; do not create the context during Home initialization or when launching another game.
 - Sound is never a source of truth for game state.
 - Preserve existing haptics behavior, focus visibility, keyboard operation, and PWA offline operation.
 
@@ -103,7 +104,8 @@ The five baseline functions form the shared engine API. Spin Wheel uses Click, W
 
 ### 9.1 Finger Picker — Selection Tension
 
-- The accepted first participant input silently requests AudioContext unlock; no sound is emitted on contact registration.
+- The explicit Finger Picker Home launch click silently creates and unlocks AudioContext before route navigation; it does not schedule a tone or emit audible feedback on Home. Initial Home render and other game launches do not create AudioContext.
+- The accepted first participant input retains a silent fallback AudioContext unlock request; no sound is emitted on contact registration.
 - When the 1.5-second quiet period expires and the state enters countdown, play one distinct countdown-start cue followed by the 3, 2, and 1 cues, once each and in order.
 - Play one Selection Lock cue only when the state machine commits a valid winner and enters result with a non-null winner ID.
 - Do not play sound for contact add/remove/move, pointer release/cancel, mouse or keyboard marker edits, or a countdown that ends without a valid winner.

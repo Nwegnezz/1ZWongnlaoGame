@@ -8,7 +8,7 @@
 - Sound mute preference synchronization and immediate voice cleanup.
 - Spin Wheel actual-motion segment tick tracking.
 - Finger Picker Selection Tension: countdown-start cue, escalating 3–2–1 cues, and one valid-winner lock cue tied to existing state transitions.
-- Silent AudioContext unlock from accepted user input; no sound on individual touch events.
+- Silent AudioContext create/unlock from the explicit Home click that launches Finger Picker, before route navigation; the first accepted participant input remains a fallback unlock request. No audible cue or oscillator is scheduled on Home.
 - Existing Sound and Haptics controls in setup and play top bars.
 - Reduced-motion, unsupported-capability, and non-regression behavior.
 
@@ -20,7 +20,7 @@ This audit covers the existing Spin Wheel integration and the current Finger Pic
 | --- | --- | --- |
 | 1Z visual and audio identity | **SOURCE REVIEW PASS; audible UAT pending** | Five bespoke synthesized cues use original oscillator/filter/envelope combinations; no stock or third-party audio files are bundled. |
 | Game-specific identity | **SOURCE REVIEW PASS; audible UAT pending** | Spin Wheel uses a short tap, motion-synchronized pin ticks, and a rising result fanfare. Countdown/Punishment APIs exist but are not applied to other games in this pilot. |
-| Feedback and system status | **PASS — source review** | Existing Sound/Haptics controls remain independently available and synchronized with persisted preferences. |
+| Feedback and system status | **PASS — source review** | Existing Sound/Haptics controls remain independently available and synchronized with persisted preferences. Finger Picker silently initializes/unlocks Web Audio only from its explicit Home launch click; no extra player step or Home sound is introduced. |
 | Touch target and control hierarchy | **PASS — existing geometry preserved** | Existing 44 × 44 CSS px feedback controls and central wheel action remain unchanged. |
 | Accessibility | **PASS — source review** | Existing semantic buttons, accessible names, pressed states, visible focus, and disabled unsupported haptics state remain. |
 | Motion and reduced motion | **PASS — source review; device UAT pending** | 12 full turns over a 15,000 ms ease-out transition (`cubic-bezier(.2, .7, .55, 1)`) decelerate throughout the full spin; measured transform drives segment ticks normalized to 500°/s; a separate 1,000 ms reveal hold communicates the result-pending state. Reduced-motion skips rotation/ticks but retains the same reveal hold. |
@@ -35,8 +35,9 @@ This audit covers the existing Spin Wheel integration and the current Finger Pic
 - The rotor now completes 12 full turns over 15,000 ms with a progressive ease-out curve; a 15,250 ms defensive fallback starts the 1,000 ms reveal hold. The winner is committed only after the hold.
 - Existing setup flow, entry validation, saved entries, wheel artwork, and result presentation remain intact.
 - The former fixed 14-timeout tick schedule has been removed in favor of computed-transform boundary tracking.
-- Sound does not play on Home or before the player starts a spin.
-- Finger Picker requests silent AudioContext unlock from an accepted user gesture; audible cues only follow countdown and valid result transitions.
+- No audible sound plays on Home. Finger Picker silently creates/unlocks AudioContext only from the explicit Home launch click, before route navigation; initial Home render and other game launches do not initialize audio.
+- The first accepted Finger Picker participant input retains a silent fallback unlock request; audible cues only follow countdown and valid result transitions.
+- The temporary development-only Diagnostic button used to isolate iOS click activation has been removed after it confirmed that iPhone playback works from a direct click.
 - Finger Picker task content, selection state machine, quiet/countdown timing, marker interaction, UI geometry, and artwork remain unchanged.
 - King’s Cup Card Draw sound is excluded from this branch because its Owner UAT failed; it remains open for later remediation.
 - Countdown and Punishment are available in the shared API but are not connected to the other four games.
@@ -71,6 +72,7 @@ This audit covers the existing Spin Wheel integration and the current Finger Pic
 | Finger Picker TypeScript, Lint, Format, Unit Tests, and Build | **PASS — GitHub Actions run #52 on `7c7018c`; 18 files / 152 tests, Production Build and PWA verification** |
 | Finger Picker countdown-start and 3–2–1 cue ordering | **PASS — source review and automated tests; run #52** |
 | Finger Picker valid winner lock / no-lock on insufficient pool | **PASS — source review and automated tests; run #52** |
+| Finger Picker silent Home-launch AudioContext activation and no audible Home cue | **PASS — source review and automated launch tests; physical-device regression UAT pending** |
 | Finger Picker iPhone Safari / installed PWA audible cues | **PENDING — Owner UAT** |
 | Finger Picker Desktop audible cues and keyboard marker flow | **PENDING — Owner UAT** |
 | Finger Picker no sound on touch, movement, or lift | **PASS — source review and integration tests; run #52** |

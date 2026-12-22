@@ -102,7 +102,6 @@ describe("FingerPickerPage", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    vi.unstubAllEnvs();
 
     if (originalMaxTouchPoints) {
       Object.defineProperty(navigator, "maxTouchPoints", originalMaxTouchPoints);
@@ -206,19 +205,6 @@ describe("FingerPickerPage", () => {
     expect(getMobileStatusText()).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
     expect(screen.queryByRole("button", { name: /เริ่มสุ่ม|สุ่มเลย|randomize/i })).toBeNull();
     expect(screen.getByRole("button", { name: "กลับหน้าแรก" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "ทดสอบเสียง" })).toBeNull();
-  });
-
-  it("plays a diagnostic cue directly from an explicit development tap", () => {
-    vi.stubEnv("DEV", true);
-    vi.stubEnv("MODE", "development");
-
-    render(<FingerPickerPage onBack={vi.fn()} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "ทดสอบเสียง" }));
-
-    expect(soundMocks.unlockAudio).toHaveBeenCalledOnce();
-    expect(soundMocks.playFingerPickerSelectionLock).toHaveBeenCalledOnce();
   });
 
   it("plays Selection Tension only at countdown digits and after a winner is locked", () => {

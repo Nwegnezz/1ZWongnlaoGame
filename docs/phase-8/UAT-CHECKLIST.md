@@ -17,7 +17,9 @@
 
 - [ ] Confirm there are no OGG/MP3/WAV audio files in the application build.
 - [ ] Confirm no audio CDN, remote audio URL, HTMLAudioElement, or audio network request is used.
-- [ ] First sound is unlocked only after an explicit player tap/action.
+- [ ] The explicit Home click that launches Finger Picker silently creates/unlocks AudioContext before navigation; no audible cue plays on Home.
+- [ ] Initial Home render and launch clicks for other games do not create AudioContext.
+- [ ] The first accepted Finger Picker participant input retains a silent fallback unlock request.
 - [ ] If the browser blocks or interrupts AudioContext, gameplay remains usable and a later user action can recover where the browser permits it.
 - [ ] No audio plays on Home or before the player initiates an action.
 - [ ] Sound preference persists after navigation and reload.
@@ -58,7 +60,8 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 
 ## 5. Finger Picker — Selection Tension
 
-- [ ] First accepted touch / mouse / keyboard marker input unlocks audio without emitting a sound.
+- [ ] Finger Picker Home Hero and Game Grid launch clicks silently request AudioContext unlock before route navigation, without playing any sound on Home.
+- [ ] First accepted touch / mouse / keyboard marker input retains the silent fallback unlock request without emitting a sound.
 - [ ] No sound plays during the 1.5-second quiet period.
 - [ ] Countdown start cue is audible once when the 3-second countdown begins.
 - [ ] The 3, 2, and 1 cues each play once, in order, and rise in pitch / brightness toward 1.

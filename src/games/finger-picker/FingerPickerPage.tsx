@@ -169,21 +169,6 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   const isResult = state.stage === "result";
   const inputSupportMessage = getTouchInputSupportMessage();
 
-  const showAudioDiagnosticButton = import.meta.env.DEV && import.meta.env.MODE !== "test";
-
-  const handleAudioDiagnostic = useCallback(() => {
-    logFingerPickerAudio("diagnostic-button.pressed", { gesture: "click" });
-    const unlockPromise = unlockAudio();
-    playFingerPickerSelectionLock();
-
-    void unlockPromise
-      .then((unlocked) => {
-        logFingerPickerAudio("diagnostic-button.unlock-result", { unlocked });
-      })
-      .catch((error: unknown) => {
-        warnFingerPickerAudio("diagnostic-button.unlock-rejected", {}, error);
-      });
-  }, [playFingerPickerSelectionLock, unlockAudio]);
 
   const requestAudioUnlock = useCallback(
     (source: "touch" | "mouse" | "keyboard") => {
@@ -499,15 +484,6 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
           <Icon name="finger-picker" size={18} />
           <span>1Z / FINGER PICKER</span>
         </span>
-        {showAudioDiagnosticButton && (
-          <button
-            type="button"
-            className="finger-picker-audio-diagnostic-button"
-            onClick={handleAudioDiagnostic}
-          >
-            ทดสอบเสียง
-          </button>
-        )}
       </header>
       <h1 className="finger-picker-sr-only" id="finger-picker-page-title">
         Finger Picker

@@ -4,16 +4,49 @@ import { Icon } from "../components/Icon";
 import { GameCoverArtwork } from "../components/GameCoverArtwork";
 import { HeroGameCarousel } from "../components/HeroGameCarousel";
 import { HomeSettingsDialog } from "../components/HomeSettingsDialog";
+import { useGameFeedback } from "../feedback/FeedbackProvider";
 
 type HomePageProps = { onOpenGame: (gameId: GameId) => void };
 
+const AUDIO_DIAGNOSTICS_ENABLED = import.meta.env.DEV && import.meta.env.MODE !== "test";
+
+function logFingerPickerHomeAudio(event: string, details: Record<string, unknown> = {}): void {
+  if (AUDIO_DIAGNOSTICS_ENABLED) {
+    console.info("[1Z Finger Picker Audio]", event, details);
+  }
+}
+
 export function HomePage({ onOpenGame }: HomePageProps) {
+  const { unlockAudio } = useGameFeedback();
   const [activeHeroGame, setActiveHeroGame] = useState<GameDefinition>(games[0]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const openSettings = useCallback(() => setSettingsOpen(true), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const restoreSettingsFocus = useCallback(() => settingsButtonRef.current?.focus(), []);
+  const handleOpenGame = useCallback(
+    (gameId: GameId) => {
+      if (gameId === "finger-picker") {
+        logFingerPickerHomeAudio("home-launch-unlock-requested", {
+          gameId,
+          gesture: "click",
+        });
+        void unlockAudio()
+          .then((unlocked) => {
+            logFingerPickerHomeAudio("home-launch-unlock-result", { gameId, unlocked });
+          })
+          .catch((error: unknown) => {
+            logFingerPickerHomeAudio("home-launch-unlock-rejected", {
+              gameId,
+              message: error instanceof Error ? error.message : String(error),
+            });
+          });
+      }
+
+      onOpenGame(gameId);
+    },
+    [onOpenGame, unlockAudio],
+  );
 
   return (
     <main className="home-screen">
@@ -57,7 +90,7 @@ export function HomePage({ onOpenGame }: HomePageProps) {
             <Icon name="arrow-down-right" size={18} />
           </a>
         </div>
-        <HeroGameCarousel onOpenGame={onOpenGame} onActiveGameChange={setActiveHeroGame} />
+        <HeroGameCarousel onOpenGame={handleOpenGame} onActiveGameChange={setActiveHeroGame} />
       </section>
 
       <section className="games-section" id="games" aria-labelledby="games-title">
@@ -74,7 +107,7 @@ export function HomePage({ onOpenGame }: HomePageProps) {
               type="button"
               className={"game-card game-card--" + (game.cardSurface ?? game.accent)}
               key={game.id}
-              onClick={() => onOpenGame(game.id)}
+              onClick={() => handleOpenGame(game.id)}
               aria-label={"เปิดเกม " + game.title}
             >
               <span className="game-card-index">0{index + 1} / GAME</span>

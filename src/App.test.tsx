@@ -15,6 +15,31 @@ function getGameLaunchButton(title: string) {
   return within(getGameSection()).getByRole("button", { name: `เปิดเกม ${title}` });
 }
 
+function stubSuspendedAudioContext(creationPaths: string[]) {
+  class MockAudioContext {
+    static instances: MockAudioContext[] = [];
+    state: AudioContextState = "suspended";
+    sampleRate = 48_000;
+    baseLatency = 0;
+    outputLatency = 0;
+    currentTime = 0;
+    destination = {} as AudioDestinationNode;
+    createOscillator = vi.fn();
+    resume = vi.fn(async () => {
+      this.state = "running";
+    });
+
+    constructor() {
+      creationPaths.push(window.location.pathname);
+      MockAudioContext.instances.push(this);
+    }
+  }
+
+  MockAudioContext.instances = [];
+  vi.stubGlobal("AudioContext", MockAudioContext);
+  return MockAudioContext;
+}
+
 function setHeroSlideOffsets(slides: HTMLElement[], slideWidth: number) {
   slides.forEach((slide, index) => {
     Object.defineProperty(slide, "offsetLeft", {
@@ -365,6 +390,65 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
       } else {
         Reflect.deleteProperty(prototype, "onscrollend");
       }
+    }
+  });
+
+  it("silently unlocks Finger Picker audio from the Home grid click before navigation", () => {
+    const creationPaths: string[] = [];
+    const MockAudioContext = stubSuspendedAudioContext(creationPaths);
+
+    try {
+      render(<App />);
+      expect(MockAudioContext.instances).toHaveLength(0);
+
+      fireEvent.click(getGameLaunchButton("Finger Picker"));
+
+      expect(creationPaths).toEqual(["/"]);
+      expect(MockAudioContext.instances).toHaveLength(1);
+      expect(MockAudioContext.instances[0].resume).toHaveBeenCalledOnce();
+      expect(MockAudioContext.instances[0].createOscillator).not.toHaveBeenCalled();
+      expect(window.location.pathname).toBe("/games/finger-picker");
+      expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("silently unlocks Finger Picker audio from the Home Hero click before navigation", () => {
+    const creationPaths: string[] = [];
+    const MockAudioContext = stubSuspendedAudioContext(creationPaths);
+
+    try {
+      render(<App />);
+      const hero = screen.getByRole("region", { name: "เลือกเกม" });
+      const launchButton = within(hero).getAllByRole("button", {
+        name: "เปิดเกม Finger Picker",
+      })[0];
+
+      fireEvent.click(launchButton);
+
+      expect(creationPaths).toEqual(["/"]);
+      expect(MockAudioContext.instances[0].resume).toHaveBeenCalledOnce();
+      expect(MockAudioContext.instances[0].createOscillator).not.toHaveBeenCalled();
+      expect(window.location.pathname).toBe("/games/finger-picker");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("does not create an AudioContext when Home launches another game", () => {
+    const creationPaths: string[] = [];
+    const MockAudioContext = stubSuspendedAudioContext(creationPaths);
+
+    try {
+      render(<App />);
+      fireEvent.click(getGameLaunchButton("Spin Wheel"));
+
+      expect(creationPaths).toEqual([]);
+      expect(MockAudioContext.instances).toHaveLength(0);
+      expect(window.location.pathname).toBe("/games/spin-wheel");
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 
