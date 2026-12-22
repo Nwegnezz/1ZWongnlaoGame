@@ -112,3 +112,4 @@ describe("King's Cup recorded card-draw cue", () => {
     expect(instances[0].play).toHaveBeenCalledOnce();
     expect(warning).toHaveBeenCalledOnce();
   });
+});
