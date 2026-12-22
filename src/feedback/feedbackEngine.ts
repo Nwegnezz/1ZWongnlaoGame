@@ -212,6 +212,89 @@ export function playWin(): void {
   );
 }
 
+export type FingerPickerCountdownNumber = 3 | 2 | 1;
+
+/** A low, rising two-pulse cue that marks the start of Finger Picker's countdown. */
+export function playFingerPickerCountdownStart(): void {
+  scheduleCue([
+    {
+      frequency: 294,
+      endFrequency: 350,
+      duration: 0.13,
+      waveform: "triangle",
+      filterType: "lowpass",
+      filterFrequency: 1_250,
+      peakGain: 0.13,
+      attack: 0.012,
+    },
+    {
+      frequency: 392,
+      endFrequency: 470,
+      duration: 0.11,
+      startDelay: 0.085,
+      waveform: "triangle",
+      filterType: "lowpass",
+      filterFrequency: 1_650,
+      peakGain: 0.12,
+      attack: 0.009,
+    },
+  ]);
+}
+
+/** Rising, increasingly bright count cues; the first number follows the start pulse. */
+export function playFingerPickerCountdownTick(count: FingerPickerCountdownNumber): void {
+  const tones = {
+    3: { frequency: 540, filterFrequency: 1_850, peakGain: 0.12 },
+    2: { frequency: 680, filterFrequency: 2_350, peakGain: 0.145 },
+    1: { frequency: 840, filterFrequency: 2_900, peakGain: 0.17 },
+  } satisfies Record<FingerPickerCountdownNumber, { frequency: number; filterFrequency: number; peakGain: number }>;
+  const tone = tones[count];
+
+  scheduleCue([
+    {
+      frequency: tone.frequency,
+      endFrequency: tone.frequency * 0.88,
+      duration: 0.068,
+      startDelay: count === 3 ? 0.22 : 0,
+      waveform: "triangle",
+      filterType: "bandpass",
+      filterFrequency: tone.filterFrequency,
+      peakGain: tone.peakGain,
+      attack: 0.003,
+      resonance: 1.1,
+    },
+  ]);
+}
+
+/** A short, two-layer lock sound played only after a winner has been committed. */
+export function playFingerPickerSelectionLock(): void {
+  scheduleCue([
+    {
+      frequency: 165,
+      endFrequency: 118,
+      duration: 0.12,
+      waveform: "sine",
+      filterType: "lowpass",
+      filterFrequency: 620,
+      peakGain: 0.19,
+      attack: 0.002,
+      resonance: 0.9,
+    },
+    {
+      frequency: 980,
+      endFrequency: 690,
+      duration: 0.048,
+      startDelay: 0.018,
+      waveform: "triangle",
+      filterType: "bandpass",
+      filterFrequency: 2_800,
+      peakGain: 0.13,
+      attack: 0.001,
+      resonance: 1.05,
+    },
+  ]);
+}
+
 export function playPunishment(): void {
   scheduleCue([
     {
