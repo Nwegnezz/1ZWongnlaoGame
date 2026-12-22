@@ -117,7 +117,7 @@ describe("synthesized game feedback engine", () => {
     expect(context.oscillators[4].frequency.setValueAtTime.mock.calls[0][0]).toBe(988);
     expect(context.oscillators[5].frequency.setValueAtTime.mock.calls[0][0]).toBe(1_480);
     expect(context.oscillators[0].stop.mock.calls[0][0]).toBeCloseTo(1.059, 5);
-    expect(context.oscillators[5].stop.mock.calls[0][0]).toBeCloseTo(1.284, 5);
+    expect(context.oscillators[5].stop.mock.calls[0][0]).toBeCloseTo(1.324, 5);
   });
 
   it("changes wheel tick pitch by speed and uses a 40 ms envelope", async () => {
@@ -180,8 +180,16 @@ describe("synthesized game feedback engine", () => {
 
   it("fails silently when Web Audio is unavailable", async () => {
     vi.stubGlobal("AudioContext", undefined);
-    const { unlockAudio, playClick, playCardFlip, playFinalKing, playWheelTick, playCountdown, playWin, playPunishment } =
-      await import("./feedbackEngine");
+    const {
+      unlockAudio,
+      playClick,
+      playCardFlip,
+      playFinalKing,
+      playWheelTick,
+      playCountdown,
+      playWin,
+      playPunishment,
+    } = await import("./feedbackEngine");
 
     await expect(unlockAudio()).resolves.toBe(false);
     expect(() => {

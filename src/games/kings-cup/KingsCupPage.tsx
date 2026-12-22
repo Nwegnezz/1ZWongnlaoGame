@@ -16,7 +16,8 @@ type KingsCupPageProps = {
 };
 
 export function KingsCupPage({ onBack }: KingsCupPageProps) {
-  const { session, currentCard, activateCard, startNewGame, drawnCount, remainingCount } = useKingsCupGame();
+  const { session, currentCard, activateCard, startNewGame, drawnCount, remainingCount } =
+    useKingsCupGame();
   const { unlockAudio, playCardFlip, playFinalKing } = useGameFeedback();
   const [showRestartConfirm, setShowRestartConfirm] = useState(false);
 
@@ -59,7 +60,9 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
 
       <section className="kings-cup-progress" aria-label="ความคืบหน้าสำรับ">
         <div className="kings-cup-progress-copy">
-          <span>เปิดแล้ว <strong>{drawnCount} / 52</strong></span>
+          <span>
+            เปิดแล้ว <strong>{drawnCount} / 52</strong>
+          </span>
           <span className="kings-cup-remaining">เหลือ {remainingCount} ใบ</span>
         </div>
         <div
@@ -72,17 +75,31 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
         >
           <span style={{ width: `${(drawnCount / 52) * 100}%` }} />
         </div>
-        <div className="kings-cup-king-counter" role="img" aria-label={`King ${session.kingCount} จาก 4 ใบ`}>
+        <div
+          className="kings-cup-king-counter"
+          role="img"
+          aria-label={`King ${session.kingCount} จาก 4 ใบ`}
+        >
           <span aria-hidden="true">KING</span>
           {KING_MARKERS.map((marker, index) => (
-            <Icon key={marker} name="crown" size={15} className={index < session.kingCount ? "is-collected" : ""} />
+            <Icon
+              key={marker}
+              name="crown"
+              size={15}
+              className={index < session.kingCount ? "is-collected" : ""}
+            />
           ))}
         </div>
       </section>
 
       <section className="kings-cup-main" aria-label="พื้นที่เล่น King's Cup">
         <div className="kings-cup-card-column">
-          <PlayingCard card={currentCard} isFaceUp={isFaceUp} isFinished={isFinished} onActivate={handleCardActivate} />
+          <PlayingCard
+            card={currentCard}
+            isFaceUp={isFaceUp}
+            isFinished={isFinished}
+            onActivate={handleCardActivate}
+          />
           <p className="kings-cup-card-hint" aria-live="polite">
             {isFinished
               ? "สำรับนี้จบแล้ว"
@@ -96,7 +113,9 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
           {currentRule ? (
             <>
               <p className="eyebrow kings-cup-rule-eyebrow">
-                {currentCard?.rank === "K" ? `KING ${session.kingCount} / 4` : `CARD ${drawnCount} / 52`}
+                {currentCard?.rank === "K"
+                  ? `KING ${session.kingCount} / 4`
+                  : `CARD ${drawnCount} / 52`}
               </p>
               <h1 className="kings-cup-rule-title">{currentRule.title}</h1>
               <p className="kings-cup-rule-instruction">{currentRule.instruction}</p>
@@ -114,20 +133,30 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
           {activeRuleLabels.length > 0 && (
             <div className="kings-cup-active-rules">
               <span className="kings-cup-active-heading">กฎที่ยังทำงาน</span>
-              {activeRuleLabels.map((label) => <span className="kings-cup-active-rule" key={label}>{label}</span>)}
+              {activeRuleLabels.map((label) => (
+                <span className="kings-cup-active-rule" key={label}>
+                  {label}
+                </span>
+              ))}
             </div>
           )}
 
           {isFinished && (
             <div className="kings-cup-finish-panel">
-              <span className="kings-cup-finish-mark"><Icon name="crown" size={22} /></span>
+              <span className="kings-cup-finish-mark">
+                <Icon name="crown" size={22} />
+              </span>
               <h2>{isFinalKing ? "The Final King" : "จบสำรับแล้ว"}</h2>
               <p>
                 {isFinalKing
                   ? "King ใบที่ 4 ปรากฏแล้ว ทำตามกติกาใบสุดท้าย จากนั้นเกมจบลง"
                   : "ไพ่ครบ 52 ใบแล้ว เริ่มเกมใหม่เพื่อสับสำรับอีกครั้ง"}
               </p>
-              <button type="button" className="kings-cup-restart-button" onClick={() => setShowRestartConfirm(true)}>
+              <button
+                type="button"
+                className="kings-cup-restart-button"
+                onClick={() => setShowRestartConfirm(true)}
+              >
                 เริ่มเกมใหม่ <Icon name="arrow-up-right" size={17} />
               </button>
             </div>

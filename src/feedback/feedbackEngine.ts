@@ -234,7 +234,7 @@ export function playFinalKing(): void {
     {
       frequency: 1_480,
       endFrequency: 1_180,
-      duration: 0.18,
+      duration: 0.22,
       startDelay: 0.1,
       waveform: "triangle",
       filterType: "bandpass",

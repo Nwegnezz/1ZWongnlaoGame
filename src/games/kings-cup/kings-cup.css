@@ -69,7 +69,7 @@
   color: rgb(242 235 221 / 35%);
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
 }
 
 .kings-cup-king-counter svg {
@@ -84,7 +84,7 @@
   display: grid;
   width: min(1040px, 100%);
   flex: 1;
-  grid-template-columns: minmax(210px, .9fr) minmax(300px, 1.1fr);
+  grid-template-columns: minmax(210px, 0.9fr) minmax(300px, 1.1fr);
   align-items: center;
   gap: clamp(28px, 5vw, 72px);
   margin: 12px auto;
@@ -157,7 +157,7 @@
   display: block;
   -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
-  transition: transform 520ms cubic-bezier(.2, .76, .22, 1);
+  transition: transform 520ms cubic-bezier(0.2, 0.76, 0.22, 1);
 }
 
 .playing-card.is-flipped .playing-card-inner {
@@ -180,9 +180,11 @@
   color: var(--mustard);
   background-color: #292720;
   background-image:
-    radial-gradient(rgb(242 235 221 / 5%) .65px, transparent .65px),
+    radial-gradient(rgb(242 235 221 / 5%) 0.65px, transparent 0.65px),
     linear-gradient(145deg, rgb(255 255 255 / 3%), transparent 52%);
-  background-size: 6px 6px, 100% 100%;
+  background-size:
+    6px 6px,
+    100% 100%;
 }
 
 .card-back-ornament {
@@ -219,7 +221,7 @@
   color: var(--paper-deep);
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: .2em;
+  letter-spacing: 0.2em;
   text-align: center;
 }
 
@@ -230,7 +232,7 @@
   left: 0;
   color: rgb(242 235 221 / 48%);
   font-size: 9px;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
   text-align: center;
 }
 
@@ -241,9 +243,11 @@
   color: #24221d;
   background-color: var(--paper);
   background-image:
-    radial-gradient(rgb(25 24 20 / 5%) .55px, transparent .55px),
+    radial-gradient(rgb(25 24 20 / 5%) 0.55px, transparent 0.55px),
     linear-gradient(120deg, rgb(255 255 255 / 55%), transparent 48%);
-  background-size: 5px 5px, 100% 100%;
+  background-size:
+    5px 5px,
+    100% 100%;
   -webkit-transform: rotateY(180deg);
   transform: rotateY(180deg);
 }
@@ -313,7 +317,7 @@
   color: rgb(36 34 29 / 37%);
   font-size: 7px;
   font-weight: 800;
-  letter-spacing: .18em;
+  letter-spacing: 0.18em;
   text-align: center;
 }
 
@@ -449,8 +453,14 @@
 }
 
 @keyframes kings-cup-finish-in {
-  from { opacity: 0; transform: translateY(7px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 360px) {
@@ -558,16 +568,31 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .playing-card-inner { transition: opacity 120ms ease; }
-  .playing-card.is-flipped .playing-card-inner { transform: none; }
-  .playing-card-face--back { opacity: 1; transition: opacity 120ms ease; }
-  .playing-card.is-flipped .playing-card-face--back { opacity: 0; }
+  .playing-card-inner {
+    transition: opacity 120ms ease;
+  }
+  .playing-card.is-flipped .playing-card-inner {
+    transform: none;
+  }
+  .playing-card-face--back {
+    opacity: 1;
+    transition: opacity 120ms ease;
+  }
+  .playing-card.is-flipped .playing-card-face--back {
+    opacity: 0;
+  }
   .playing-card-face--front {
     opacity: 0;
     transform: none;
     transition: opacity 120ms ease;
   }
-  .playing-card.is-flipped .playing-card-face--front { opacity: 1; }
-  .kings-cup-finish-panel { animation: none; }
-  .kings-cup-progress-track span { transition: none; }
+  .playing-card.is-flipped .playing-card-face--front {
+    opacity: 1;
+  }
+  .kings-cup-finish-panel {
+    animation: none;
+  }
+  .kings-cup-progress-track span {
+    transition: none;
+  }
 }
