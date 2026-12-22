@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DrinkingDicePage } from "./DrinkingDicePage";
 
+const originalMatchMediaDescriptor = Object.getOwnPropertyDescriptor(window, "matchMedia");
+
 const mocks = vi.hoisted(() => ({
   feedback: {
     unlockAudio: vi.fn(() => Promise.resolve(true)),
@@ -39,6 +41,11 @@ describe("DrinkingDicePage", () => {
     vi.clearAllMocks();
     mocks.shake.status = "idle";
     mocks.shake.onShake = null;
+    if (originalMatchMediaDescriptor) {
+      Object.defineProperty(window, "matchMedia", originalMatchMediaDescriptor);
+    } else {
+      Reflect.deleteProperty(window, "matchMedia");
+    }
   });
 
   it("plays the roll and settle cues, then adds the triple accent after a triple result", () => {
