@@ -72,7 +72,7 @@ This audit covers the existing Spin Wheel integration and the current Finger Pic
 | Finger Picker TypeScript, Lint, Format, Unit Tests, and Build | **PASS — GitHub Actions run #52 on `7c7018c`; 18 files / 152 tests, Production Build and PWA verification** |
 | Finger Picker countdown-start and 3–2–1 cue ordering | **PASS — source review and automated tests; run #52** |
 | Finger Picker valid winner lock / no-lock on insufficient pool | **PASS — source review and automated tests; run #52** |
-| Finger Picker silent Home-launch AudioContext activation and no audible Home cue | **PASS — source review and automated launch tests; physical-device regression UAT pending** |
+| Finger Picker silent Home-launch AudioContext activation and no audible Home cue | **SOURCE REVIEW PASS; targeted unit tests added; automated CI and physical-device regression UAT pending** |
 | Finger Picker iPhone Safari / installed PWA audible cues | **PENDING — Owner UAT** |
 | Finger Picker Desktop audible cues and keyboard marker flow | **PENDING — Owner UAT** |
 | Finger Picker no sound on touch, movement, or lift | **PASS — source review and integration tests; run #52** |

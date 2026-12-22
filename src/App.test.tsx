@@ -5,34 +5,6 @@ import { games } from "./data/games";
 import { RESULT_REVEAL_DELAY_MS } from "./games/spin-wheel/model";
 import { readFileSync } from "node:fs";
 
-const feedbackMocks = vi.hoisted(() => ({
-  unlockAudio: vi.fn(),
-  toggleSound: vi.fn(),
-  toggleHaptics: vi.fn(),
-  playClick: vi.fn(),
-  playWheelTick: vi.fn(),
-  playCountdown: vi.fn(),
-  playFingerPickerCountdownStart: vi.fn(),
-  playFingerPickerCountdownTick: vi.fn(),
-  playFingerPickerSelectionLock: vi.fn(),
-  playWin: vi.fn(),
-  playPunishment: vi.fn(),
-  triggerHaptic: vi.fn(() => false),
-}));
-
-vi.mock("./feedback/FeedbackProvider", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./feedback/FeedbackProvider")>();
-  return {
-    ...actual,
-    useGameFeedback: () => ({
-      soundEnabled: true,
-      hapticsEnabled: true,
-      hapticsSupported: false,
-      ...feedbackMocks,
-    }),
-  };
-});
-
 const homeStyles = readFileSync("src/styles.css", "utf8");
 
 function getGameSection() {
@@ -87,7 +59,6 @@ function disableNativeScrollEnd() {
 
 describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     window.localStorage.clear();
     Reflect.deleteProperty(navigator, "vibrate");
     window.history.replaceState({}, "", "/");
@@ -395,55 +366,6 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
         Reflect.deleteProperty(prototype, "onscrollend");
       }
     }
-  });
-
-  it("silently unlocks Finger Picker audio from the Home grid click before navigation", () => {
-    const pathsAtUnlock: string[] = [];
-    feedbackMocks.unlockAudio.mockImplementation(() => {
-      pathsAtUnlock.push(window.location.pathname);
-      return Promise.resolve(true);
-    });
-
-    render(<App />);
-    expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
-
-    fireEvent.click(getGameLaunchButton("Finger Picker"));
-
-    expect(pathsAtUnlock).toEqual(["/"]);
-    expect(feedbackMocks.unlockAudio).toHaveBeenCalledOnce();
-    expect(feedbackMocks.playFingerPickerSelectionLock).not.toHaveBeenCalled();
-    expect(window.location.pathname).toBe("/games/finger-picker");
-    expect(screen.getByRole("heading", { name: "Finger Picker" })).toBeTruthy();
-  });
-
-  it("silently unlocks Finger Picker audio from the Home Hero click before navigation", () => {
-    const pathsAtUnlock: string[] = [];
-    feedbackMocks.unlockAudio.mockImplementation(() => {
-      pathsAtUnlock.push(window.location.pathname);
-      return Promise.resolve(true);
-    });
-
-    render(<App />);
-    const hero = screen.getByRole("region", { name: "เลือกเกม" });
-    const launchButton = within(hero).getAllByRole("button", {
-      name: "เปิดเกม Finger Picker",
-    })[0];
-
-    fireEvent.click(launchButton);
-
-    expect(pathsAtUnlock).toEqual(["/"]);
-    expect(feedbackMocks.unlockAudio).toHaveBeenCalledOnce();
-    expect(feedbackMocks.playFingerPickerSelectionLock).not.toHaveBeenCalled();
-    expect(window.location.pathname).toBe("/games/finger-picker");
-  });
-
-  it("does not unlock audio when Home launches another game", () => {
-    render(<App />);
-
-    fireEvent.click(getGameLaunchButton("Spin Wheel"));
-
-    expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
-    expect(window.location.pathname).toBe("/games/spin-wheel");
   });
 
   it("opens the matching game when a Hero game card is tapped", () => {

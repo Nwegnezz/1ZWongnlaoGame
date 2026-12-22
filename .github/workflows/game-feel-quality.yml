@@ -59,6 +59,7 @@ jobs:
           src/components/HomeSettingsDialog.css
           src/pages/HomePage.tsx
           src/App.test.tsx
+          src/pages/HomePage.test.tsx
           src/components/FeedbackControls.test.tsx
           src/components/Icon.tsx
           src/components/FeedbackControls.css

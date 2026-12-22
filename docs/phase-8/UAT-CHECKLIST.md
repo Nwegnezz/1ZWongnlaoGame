@@ -21,7 +21,6 @@
 - [ ] Initial Home render and launch clicks for other games do not create AudioContext.
 - [ ] The first accepted Finger Picker participant input retains a silent fallback unlock request.
 - [ ] If the browser blocks or interrupts AudioContext, gameplay remains usable and a later user action can recover where the browser permits it.
-- [ ] No audible cue plays on Home; the only permitted Home audio operation is silent AudioContext creation/unlock from the explicit Finger Picker launch click.
 - [ ] Sound preference persists after navigation and reload.
 - [ ] Muting stops active synthesized voices immediately.
 - [ ] Turning sound back on does not replay the previous cue.
