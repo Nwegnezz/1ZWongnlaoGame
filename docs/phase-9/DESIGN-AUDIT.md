@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Design Audit
 
-**Status:** Owner-approved Dice Rattle direction — 2026-12-22. Implementation review and final Design Hard Gate: **PENDING**. Automated Quality Gate: **PENDING**. Physical Owner UAT: **PENDING**. Croc Dentist sound is out of scope.
+**Status:** Owner-approved Dice Rattle direction — 2026-12-22. Source-level Design Hard Gate: **PASS**. Automated Quality Gate: **PASS — GitHub Actions run #89 on tested branch HEAD `8ac4c05719e9538be957f74a278d03fdb515a30f` (19 test files / 161 tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA verification passed)**. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Croc Dentist sound is out of scope.
 
 ## 1. Scope reviewed
 
@@ -14,16 +14,16 @@
 
 | Area | Result | Audit requirement |
 |---|---|---|
-| 1Z identity / Anti-AI | **PENDING** | Original synthesized sound character; no stock audio, third-party sound pack, or generic game template. |
-| Tactile Dice Rattle | **PENDING** | Irregular impacts with a clear taper; three-dice collisions should read as a physical tray event rather than a continuous buzz. |
-| Result feedback | **PENDING** | Settle occurs exactly when the existing result is committed; Triple Accent is distinct and triple-only. |
-| Interaction hierarchy | **PENDING** | Keep one tray action. No additional roll button, step, or sound settings UI. |
-| Motion and reduced motion | **PENDING** | Normal sound cadence fits the existing 1,650 ms roll; compact pattern fits the 180 ms reduced-motion settle path. |
-| Audio activation | **PENDING** | Tray tap activates audio from its gesture. Shake-mode activation silently unlocks audio before permission; no sound on toggle. |
-| Mute / failure tolerance | **PENDING** | Muting stops tone and noise voices immediately. Missing/interrupted Web Audio never blocks gameplay. |
-| Accessibility / responsive UI | **PENDING** | No visual or keyboard behavior regression; existing controls remain unchanged. |
-| RNG integrity | **PENDING** | Noise-buffer generation uses a private deterministic seed and never consumes the dice game's Math.random stream. A regression test must prove this. |
-| Non-regression | **PENDING** | Spin Wheel, Finger Picker, Croc Dentist, King's Cup, dice rules, task sources, and gameplay logic remain untouched. |
+| 1Z identity / Anti-AI | **PASS — source review** | Original synthesized sound character; no stock audio, third-party sound pack, or generic game template. |
+| Tactile Dice Rattle | **PASS — source review; audible quality PENDING Owner UAT** | Irregular impacts with a clear taper; three-dice collisions should read as a physical tray event rather than a continuous buzz. |
+| Result feedback | **PASS — source review and component tests; audible timing PENDING Owner UAT** | Settle occurs exactly when the existing result is committed; Triple Accent is distinct and triple-only. |
+| Interaction hierarchy | **PASS — source review** | Keep one tray action. No additional roll button, step, or sound settings UI. |
+| Motion and reduced motion | **PASS — source review and automated tests** | Normal sound cadence fits the existing 1,650 ms roll; compact pattern fits the 180 ms reduced-motion settle path. |
+| Audio activation | **PASS — source review and component tests; physical iOS behavior PENDING Owner UAT** | Tray tap activates audio from its gesture. Shake-mode activation silently unlocks audio before permission; no sound on toggle. |
+| Mute / failure tolerance | **PASS — source review and automated tests** | Muting stops tone and noise voices immediately. Missing/interrupted Web Audio never blocks gameplay. |
+| Accessibility / responsive UI | **PASS — source review; existing UI unchanged** | No visual or keyboard behavior regression; existing controls remain unchanged. |
+| RNG integrity | **PASS — private deterministic noise sequence and regression test** | Noise-buffer generation uses a private deterministic seed and never consumes the dice game's Math.random stream. A regression test must prove this. |
+| Non-regression | **PASS — compare against Phase 8 base; no changes to the other game modules or task sources** | Spin Wheel, Finger Picker, Croc Dentist, King's Cup, dice rules, task sources, and gameplay logic remain untouched. |
 
 ## 3. Design references and principles applied
 
@@ -36,12 +36,12 @@
 
 | Evidence | Result |
 |---|---|
-| Source review of changed audio engine and provider | **PENDING** |
-| Source review of Drinking Dice event integration | **PENDING** |
-| TypeScript / Biome Lint / Biome Format | **PENDING** |
-| Unit tests for noise buffer reuse, voice cleanup, mute, reduced-motion pattern and triple-only cue | **PENDING** |
-| Production Build and PWA verification | **PENDING** |
-| No added audio asset / remote dependency | **PENDING** |
+| Source review of changed audio engine and provider | **PASS** |
+| Source review of Drinking Dice event integration | **PASS** |
+| TypeScript / Biome Lint / Biome Format | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| Unit tests for noise buffer reuse, voice cleanup, mute, reduced-motion pattern, RNG isolation and triple-only cue | **PASS — 19 test files / 161 tests; Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| Production Build and PWA verification | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| No added audio asset / remote dependency | **PASS — source review and PWA checks** |
 | iPhone 17 Pro Max Safari — tap-to-roll audio | **PENDING — Owner UAT** |
 | iPhone 17 Pro Max Safari — shake-to-roll audio | **PENDING — Owner UAT** |
 | iPhone installed PWA — tap and shake audio | **PENDING — Owner UAT** |
@@ -49,4 +49,4 @@
 | Triple Accent / non-triple behavior | **PENDING — Owner UAT** |
 | Mute, reduced motion, and failure tolerance | **PENDING — Owner UAT** |
 
-**Audit conclusion:** Design direction is approved, but no implementation or UAT item is considered passed until evidence is recorded. Phase 9 remains open. Do not begin Croc Dentist sound work without separate Owner approval after Drinking Dice closure.
+**Audit conclusion:** Source-level Design Hard Gate and automated Quality Gate are **PASS**. Audible sound quality, iPhone Safari / installed-PWA activation, physical shake behavior, and Desktop audible acceptance remain **PENDING — Owner UAT**. Phase 9 remains open and Croc Dentist sound work is not authorized.
