@@ -426,11 +426,34 @@
   display: none;
 }
 
+.finger-picker-audio-diagnostic-button {
+  display: inline-flex;
+  min-width: 88px;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--mustard);
+  border-radius: 6px;
+  padding: 0 8px;
+  color: var(--mustard);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.finger-picker-audio-diagnostic-button:active {
+  transform: translateY(1px);
+}
+
 .finger-picker-replay-button:active {
   transform: translateY(1px);
 }
 
 .finger-picker-topbar .back-button:focus-visible,
+.finger-picker-audio-diagnostic-button:focus-visible,
 .finger-picker-add-marker-button:focus-visible,
 .finger-picker-marker-list button:focus-visible,
 .finger-picker-replay-button:focus-visible {
@@ -439,6 +462,7 @@
 }
 
 .finger-picker-add-marker-button:hover:not(:disabled),
+.finger-picker-audio-diagnostic-button:hover,
 .finger-picker-replay-button:hover {
   filter: brightness(1.06);
 }
