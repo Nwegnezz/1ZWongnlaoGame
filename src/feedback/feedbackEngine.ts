@@ -247,7 +247,10 @@ export function playFingerPickerCountdownTick(count: FingerPickerCountdownNumber
     3: { frequency: 540, filterFrequency: 1_850, peakGain: 0.12 },
     2: { frequency: 680, filterFrequency: 2_350, peakGain: 0.145 },
     1: { frequency: 840, filterFrequency: 2_900, peakGain: 0.17 },
-  } satisfies Record<FingerPickerCountdownNumber, { frequency: number; filterFrequency: number; peakGain: number }>;
+  } satisfies Record<
+    FingerPickerCountdownNumber,
+    { frequency: number; filterFrequency: number; peakGain: number }
+  >;
   const tone = tones[count];
 
   scheduleCue([
