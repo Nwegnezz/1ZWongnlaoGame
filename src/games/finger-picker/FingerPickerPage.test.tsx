@@ -1,5 +1,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const soundMocks = vi.hoisted(() => ({
+  unlockAudio: vi.fn(() => Promise.resolve(true)),
+  playFingerPickerCountdownStart: vi.fn(),
+  playFingerPickerCountdownTick: vi.fn(),
+  playFingerPickerSelectionLock: vi.fn(),
+}));
+
+vi.mock("../../feedback/FeedbackProvider", () => ({
+  useGameFeedback: () => soundMocks,
+}));
+
 import { FingerPickerPage } from "./FingerPickerPage";
 
 const surfaceBounds = {
@@ -74,6 +85,7 @@ describe("FingerPickerPage", () => {
   let originalPointerEvent: PropertyDescriptor | undefined;
 
   beforeEach(() => {
+    vi.clearAllMocks();
     originalMaxTouchPoints = Object.getOwnPropertyDescriptor(navigator, "maxTouchPoints");
     originalPointerEvent = Object.getOwnPropertyDescriptor(window, "PointerEvent");
 
@@ -193,6 +205,56 @@ describe("FingerPickerPage", () => {
     expect(getMobileStatusText()).toBe("จิ้มพร้อมกัน แล้วกดค้างไว้");
     expect(screen.queryByRole("button", { name: /เริ่มสุ่ม|สุ่มเลย|randomize/i })).toBeNull();
     expect(screen.getByRole("button", { name: "กลับหน้าแรก" })).toBeTruthy();
+  });
+
+  it("plays Selection Tension only at countdown digits and after a winner is locked", () => {
+    vi.useFakeTimers();
+    const { container } = render(<FingerPickerPage onBack={vi.fn()} />);
+    const surface = screen.getByRole("region", { name: "พื้นที่เล่น Finger Picker" });
+    setSurfaceBounds(surface);
+
+    act(() => addTwoTouchContacts(surface));
+
+    expect(soundMocks.unlockAudio).toHaveBeenCalledOnce();
+    expect(soundMocks.playFingerPickerCountdownStart).not.toHaveBeenCalled();
+    expect(soundMocks.playFingerPickerCountdownTick).not.toHaveBeenCalled();
+    expect(soundMocks.playFingerPickerSelectionLock).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(1_499));
+    expect(soundMocks.playFingerPickerCountdownStart).not.toHaveBeenCalled();
+    expect(soundMocks.playFingerPickerCountdownTick).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(1));
+    expect(soundMocks.playFingerPickerCountdownStart).toHaveBeenCalledOnce();
+    expect(soundMocks.playFingerPickerCountdownTick.mock.calls).toEqual([[3]]);
+
+    act(() => {
+      dispatchPointer(surface, "pointerdown", {
+        pointerId: 3,
+        pointerType: "touch",
+        clientX: 300,
+        clientY: 250,
+        button: 0,
+      });
+      dispatchPointer(window, "pointermove", {
+        pointerId: 3,
+        pointerType: "touch",
+        clientX: 320,
+        clientY: 260,
+      });
+      dispatchPointer(window, "pointerup", {
+        pointerId: 3,
+        pointerType: "touch",
+        clientX: 320,
+        clientY: 260,
+      });
+    });
+
+    act(() => vi.advanceTimersByTime(3_000));
+
+    expect(soundMocks.playFingerPickerCountdownTick.mock.calls).toEqual([[3], [2], [1]]);
+    expect(soundMocks.playFingerPickerSelectionLock).toHaveBeenCalledOnce();
+    expect(container.querySelectorAll(".finger-picker-marker.is-selected")).toHaveLength(1);
   });
 
   it("tracks independent touch pointers, updates their positions, and removes them on release", () => {
@@ -362,6 +424,7 @@ describe("FingerPickerPage", () => {
     expect(container.querySelector(".finger-picker-notice")?.textContent).toBe(
       "ยังไม่พอสุ่ม · วางนิ้วเพิ่มอีก",
     );
+    expect(soundMocks.playFingerPickerSelectionLock).not.toHaveBeenCalled();
   });
 
   it("adds desktop mouse markers and removes the nearest marker within 32 CSS pixels", () => {
