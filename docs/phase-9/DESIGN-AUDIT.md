@@ -22,6 +22,7 @@
 | Audio activation | **PENDING** | Tray tap activates audio from its gesture. Shake-mode activation silently unlocks audio before permission; no sound on toggle. |
 | Mute / failure tolerance | **PENDING** | Muting stops tone and noise voices immediately. Missing/interrupted Web Audio never blocks gameplay. |
 | Accessibility / responsive UI | **PENDING** | No visual or keyboard behavior regression; existing controls remain unchanged. |
+| RNG integrity | **PENDING** | Noise-buffer generation uses a private deterministic seed and never consumes the dice game's Math.random stream. A regression test must prove this. |
 | Non-regression | **PENDING** | Spin Wheel, Finger Picker, Croc Dentist, King's Cup, dice rules, task sources, and gameplay logic remain untouched. |
 
 ## 3. Design references and principles applied
