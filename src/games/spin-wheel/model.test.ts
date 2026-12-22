@@ -88,7 +88,6 @@ describe("Spin Wheel selection", () => {
   });
 });
 
-
 describe("Spin Wheel audio boundary tracking", () => {
   it("counts boundaries crossed by the observed clockwise rotation", () => {
     expect(countWheelSegmentBoundariesCrossed(10, 100, 4)).toBe(1);
