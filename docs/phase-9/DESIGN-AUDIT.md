@@ -15,7 +15,7 @@
 | Area | Result | Audit requirement |
 |---|---|---|
 | 1Z identity / Anti-AI | **PASS — source review** | Original synthesized sound character; no stock audio, third-party sound pack, or generic game template. |
-| Tactile Dice Rattle | **PASS — source review; audible quality PASS — Owner UAT (2026-12-22)** | Dry rounded low-passed clacks with falling body resonance; no sharp high-pass grit, zap-like sizzle, or continuous buzz. Impacts progressively space out and taper across the five-second roll. Physical sound character must still be accepted by the Owner. |
+| Tactile Dice Rattle | **PASS — source review; audible quality PASS — Owner UAT (2026-12-22)** | Dry rounded low-passed clacks with falling body resonance; no sharp high-pass grit, zap-like sizzle, or continuous buzz. Impacts progressively space out and taper across the five-second roll. Physical sound character was accepted by the Owner in the passing UAT reported on 2026-12-22. |
 | Result feedback | **PASS — source review and component tests; audible timing PASS — Owner UAT (2026-12-22)** | Settle occurs exactly when the existing result is committed; Triple Accent is distinct and triple-only. |
 | Interaction hierarchy | **PASS — source review** | Keep one tray action. No additional roll button, step, or sound settings UI. |
 | Motion and reduced motion | **PASS — source review and automated tests** | Normal dice rotation, diminishing bounces, roll lock, and result commit align at 5,000 ms; four-hit reduced pattern fits the 180 ms path. Physical timing/feel accepted by Owner UAT (2026-12-22). |

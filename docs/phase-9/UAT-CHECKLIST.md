@@ -79,7 +79,7 @@
 | Unit Tests | **PASS — 19 files / 161 tests; Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
 | Production Build | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
 | PWA output verification | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
-| Design Hard Gate | **PASS — source-level audit; physical Owner UAT remains separate** |
+| Design Hard Gate | **PASS — source-level audit and separate Physical Owner UAT (2026-12-22)** |
 | iPhone Safari tap-to-roll | **PASS — Owner UAT (2026-12-22)** |
 | iPhone Safari shake-to-roll | **PASS — Owner UAT (2026-12-22)** |
 | iPhone installed PWA tap / shake | **PASS — Owner UAT (2026-12-22)** |
