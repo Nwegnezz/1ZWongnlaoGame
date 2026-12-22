@@ -1,22 +1,24 @@
 # Phase 9 — Drinking Dice Sound Implementation Report
 
-**Status:** Source implementation is committed on `feature/phase-9-drinking-dice-sound`. Automated Quality Gate: **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814) on tested HEAD `8ac4c05719e9538be957f74a278d03fdb515a30f` (19 test files / 161 tests)**. Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Phase 9 remains open.
+**Status:** Owner-approved sound and motion revision — 2026-12-22. Normal Drinking Dice roll is **5,000 ms** with synchronized dice rotation/bounce; Reduced Motion remains **180 ms**. Quality recheck and revised Design Audit are **PENDING**. Physical Owner UAT remains **PENDING**. Phase 9 remains open.
 
 ## 1. Implementation summary
 
 - Added three dedicated synthesized sound APIs: `playDrinkingDiceRattle(reducedMotion)`, `playDrinkingDiceSettle()`, and `playDrinkingDiceTriple()`.
-- Added one in-memory noise AudioBuffer per shared AudioContext and reuses it for short filtered impact bursts; no sound asset, external audio request, CDN, or library was added.
+- Reworked the Rattle from sharp layered noise/grit into 26 dry, low-passed dice-on-tray clacks with short falling triangle body resonances. The impact spacing and gain taper across 4.74 seconds; no high-pass grit or electronic hiss is scheduled.
+- Settle is a rounded low tray thud with a soft low-passed contact transient. No sound asset, external audio request, CDN, or library was added.
 - Uses a private deterministic noise sequence instead of `Math.random()`, so sound-buffer generation cannot consume or change the game's dice random-number stream.
 - Active oscillator and noise-buffer voices now share mute/cleanup tracking.
 - Routed both tap-to-roll and shake-to-roll through the existing `triggerRoll`; tray activation requests audio unlock from the tap gesture, while enabling shake requests a silent unlock before motion permission.
 - Dice Settle is tied to the existing result-commit timer. Triple Accent starts after Settle and only after the rendered result is committed as category `triple`.
-- Reduced Motion uses a compact Rattle pattern that fits the existing 180 ms settle duration. Normal Rattle fits the existing 1,650 ms roll duration.
+- Normal roll lock, dice rotation, and a sequence of progressively smaller bounces now finish together at **5,000 ms**; Settle and result reveal occur at that exact commit.
+- Reduced Motion keeps the **180 ms** settle path with four compact clacks.
 - Added engine and component tests for buffer reuse, RNG isolation, mute, settle/triple sequencing, non-triple results, reduced motion, and shake activation.
 - Added the Phase 9 Technical Specification, Design Audit, and Owner UAT Checklist.
 
 ## 2. Scope boundaries
 
-No changes were made to dice generation/classification/rules, roll timing, CSS 3D animation, UI layout, Home, Spin Wheel, Finger Picker, Croc Dentist, King's Cup, or any `tasks.ts` file.
+Only Drinking Dice sound synthesis, the approved 5,000 ms normal roll timing/animation, related tests, and Phase 9 documents changed. Dice generation/classification/rules, UI layout, Home, Spin Wheel, Finger Picker, Croc Dentist, King's Cup, and all `tasks.ts` files remain untouched.
 
 ## 3. Design principles and references
 
@@ -33,8 +35,8 @@ No changes were made to dice generation/classification/rules, roll timing, CSS 3
 
 ## 5. Remaining gates
 
-1. Automated Quality Gate — **PASS** (Run #89).
-2. Source-level Design Hard Gate — **PASS**.
+1. Automated Quality Gate for this revision — **PENDING recheck**. Run #89 validates the prior 1,650 ms implementation only.
+2. Revised source-level Design Hard Gate — **PENDING re-audit**. The prior audit predates the approved five-second motion and sound revision.
 3. Owner UAT on iPhone 17 Pro Max Safari, iPhone 17 Pro Max installed PWA, and Desktop remains **PENDING**. The iPhone must test both tray tap and actual shake-to-roll.
 4. Separate Owner Approval for Phase 9 closure remains required.
 
