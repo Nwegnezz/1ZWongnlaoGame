@@ -1,10 +1,10 @@
-# Phase 8 — Owner UAT Checklist: Synthesized Sound Engine & Spin Wheel Pilot
+# Phase 8 — Owner UAT Checklist: Synthesized Sound Engine, Spin Wheel & Finger Picker
 
-**Status:** Baseline sound-engine Quality Gate: **PASS — GitHub Actions run #34 on base commit `5c346af755b3013079f0659f65a9694c43cd3b82` (18 test files / 147 tests, production build, 17 PWA precache entries). Automated checks for the 12-turn timing adjustment: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT: **PASS — owner-reported 2026-12-22**. Owner Approval to close this Spin Wheel timing adjustment: **RECEIVED — 2026-12-22**. Phase 8 as a whole remains open.
+**Status:** Spin Wheel 12-turn adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension: **automated checks and Owner UAT PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN — Owner-reported 2026-12-22; must return for remediation and retest**. Phase 8 remains open.
 
 ## 1. Test build
 
-- Branch: fix/phase-8-spin-wheel-15s-decay
+- Branch: feature/phase-8-finger-picker-sound
 - Test the latest commit proposed for Owner UAT.
 - Primary device: iPhone 17 Pro Max.
 - Required surfaces: iPhone Safari, installed PWA, and Desktop browser.
@@ -55,7 +55,22 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 - [ ] playPunishment() is an original comic descending trombone-like glissando.
 - [ ] Countdown and Punishment remain unconnected to other games until a separate approved integration phase.
 
-## 5. Haptics, accessibility, and resilience
+## 5. Finger Picker — Selection Tension
+
+- [ ] First accepted touch / mouse / keyboard marker input unlocks audio without emitting a sound.
+- [ ] No sound plays during the 1.5-second quiet period.
+- [ ] Countdown start cue is audible once when the 3-second countdown begins.
+- [ ] The 3, 2, and 1 cues each play once, in order, and rise in pitch / brightness toward 1.
+- [ ] The initial countdown-start cue is distinct and perceptibly separate from the 3 cue.
+- [ ] One Selection Lock cue plays only after the state machine commits a valid winner and displays the result.
+- [ ] No Selection Lock cue plays when fewer than two contacts remain eligible at the deadline.
+- [ ] Touch add / move / lift / cancel, mouse marker add / remove, and keyboard marker add / remove do not emit per-input sounds.
+- [ ] A new contact during countdown does not restart the countdown or duplicate a digit cue.
+- [ ] Muting during countdown/result immediately stops active sound; unmuting does not replay a past cue.
+- [ ] Sound failures or interrupted AudioContext do not affect timing, eligibility, winner selection, task selection, or rendering.
+- [ ] Replay begins a silent new round; no old cue is replayed.
+
+## 6. Haptics, accessibility, and resilience
 
 - [ ] On iPhone Safari and installed PWA, haptics reports unsupported when the Vibration API is unavailable.
 - [ ] On supported desktop/mobile browsers, haptics toggles independently of Sound.
@@ -65,7 +80,7 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 - [ ] With prefers-reduced-motion: reduce, the selected winner is unchanged and only the result cue plays.
 - [ ] Returning from an iOS app/tab interruption is tested; note browser-specific context recovery limitations.
 
-## 6. Device-specific matrix
+## 7. Device-specific matrix
 
 | Environment | Synthesized audio / controls | Haptics | Result |
 | --- | --- | --- | --- |
@@ -74,9 +89,9 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 | Desktop browser | **PENDING** | Best effort only if exposed | **PENDING** |
 | Supported Android Chromium (optional) | **PENDING** | Best effort | **PENDING** |
 
-## 7. Owner verdict
+## 8. Owner verdict
 
-**Overall focused UAT verdict: PASS — owner-reported on 2026-12-22 for the 12-turn / 15-second deceleration / 1-second reveal adjustment.** Detailed per-device evidence remains unrecorded here; do not infer OS/browser versions from this overall verdict.
+**Spin Wheel focused UAT verdict: PASS — owner-reported on 2026-12-22 for the 12-turn / 15-second deceleration / 1-second reveal adjustment.** Finger Picker Owner UAT: **PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN**; return and retest required. Do not infer per-device Finger Picker results before the Owner records them.
 
 - [ ] Owner UAT passed on iPhone 17 Pro Max Safari.
 - [ ] Owner UAT passed on iPhone 17 Pro Max installed PWA.
@@ -84,5 +99,11 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 - [ ] The 12 full turns, 15-second deceleration, increasingly spaced/lower-pitched ticks, one-second reveal hold, and delayed result fanfare are satisfactory.
 - [ ] Any defects found have been fixed and retested.
 - [x] Owner approves closure of this Spin Wheel timing adjustment — received 2026-12-22. This does not close Phase 8 as a whole.
+- [ ] Owner UAT passed for Finger Picker Selection Tension on iPhone 17 Pro Max Safari.
+- [ ] Owner UAT passed for Finger Picker Selection Tension on iPhone 17 Pro Max installed PWA.
+- [ ] Owner UAT passed for Finger Picker Selection Tension on Desktop.
+- [ ] Owner separately approves proceeding to the next game's sound integration.
+
+King’s Cup Card Draw sound is not part of this test build; its failed UAT remains open for later remediation.
 
 **Do not merge, tag, deploy, or close this work based only on automated tests.** A separate explicit owner authorization is required.
