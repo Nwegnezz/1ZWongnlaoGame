@@ -37,17 +37,47 @@ class MockGainNode extends MockAudioNode {
   gain = new MockAudioParam();
 }
 
+class MockAudioBuffer {
+  channels: Float32Array[];
+  constructor(channelCount: number, length: number) {
+    this.channels = Array.from({ length: channelCount }, () => new Float32Array(length));
+  }
+  getChannelData(channel: number) {
+    return this.channels[channel];
+  }
+}
+
+class MockBufferSourceNode extends MockAudioNode {
+  buffer: AudioBuffer | null = null;
+  start = vi.fn();
+  stop = vi.fn();
+  onended: ((event: Event) => void) | null = null;
+}
+
 class MockAudioContext {
   static instances: MockAudioContext[] = [];
   static nextState: AudioContextState = "running";
   state: AudioContextState;
   currentTime = 1;
+  sampleRate = 44_100;
   destination = {};
   oscillators: MockOscillatorNode[] = [];
+  bufferSources: MockBufferSourceNode[] = [];
+  buffers: MockAudioBuffer[] = [];
   filters: MockBiquadFilterNode[] = [];
   gains: MockGainNode[] = [];
   resume = vi.fn(async () => {
     this.state = "running";
+  });
+  createBuffer = vi.fn((channels: number, length: number) => {
+    const buffer = new MockAudioBuffer(channels, length);
+    this.buffers.push(buffer);
+    return buffer;
+  });
+  createBufferSource = vi.fn(() => {
+    const node = new MockBufferSourceNode();
+    this.bufferSources.push(node);
+    return node;
   });
   createOscillator = vi.fn(() => {
     const node = new MockOscillatorNode();
@@ -157,6 +187,39 @@ describe("synthesized game feedback engine", () => {
     );
   });
 
+  it("synthesizes Dice Rattle with one cached noise buffer and a shorter reduced-motion pattern", async () => {
+    const ContextMock = stubAudioContext();
+    const { playDrinkingDiceRattle } = await import("./feedbackEngine");
+
+    playDrinkingDiceRattle(false);
+    const context = ContextMock.instances[0];
+    const fullMotionSourceCount = context.bufferSources.length;
+
+    expect(fullMotionSourceCount).toBeGreaterThan(8);
+    expect(context.buffers).toHaveLength(1);
+    expect(context.bufferSources.every((source) => source.start.mock.calls.length === 1)).toBe(true);
+    expect(context.bufferSources.every((source) => source.stop.mock.calls.length === 1)).toBe(true);
+
+    playDrinkingDiceRattle(true);
+    expect(context.buffers).toHaveLength(1);
+    expect(context.bufferSources.length - fullMotionSourceCount).toBeLessThan(fullMotionSourceCount);
+  });
+
+  it("plays a settle impact and a distinct three-note triple accent", async () => {
+    const ContextMock = stubAudioContext();
+    const { playDrinkingDiceSettle, playDrinkingDiceTriple } = await import("./feedbackEngine");
+
+    playDrinkingDiceSettle();
+    playDrinkingDiceTriple();
+
+    const context = ContextMock.instances[0];
+    expect(context.bufferSources).toHaveLength(2);
+    expect(context.oscillators).toHaveLength(3);
+    expect(
+      context.oscillators.map((oscillator) => oscillator.frequency.setValueAtTime.mock.calls[0][0]),
+    ).toEqual([520, 700, 980]);
+  });
+
   it("unlocks a suspended AudioContext after a user interaction", async () => {
     const ContextMock = stubAudioContext();
     ContextMock.nextState = "suspended";
@@ -168,17 +231,25 @@ describe("synthesized game feedback engine", () => {
     expect(context.state).toBe("running");
   });
 
-  it("stops active voices on mute and stays silent until unmuted", async () => {
+  it("stops oscillator and noise voices on mute", async () => {
     const ContextMock = stubAudioContext();
-    const { playWin, playClick, setMuted } = await import("./feedbackEngine");
+    const {
+      playWin,
+      playDrinkingDiceRattle,
+      playClick,
+      setMuted,
+    } = await import("./feedbackEngine");
     playWin();
+    playDrinkingDiceRattle();
 
     const context = ContextMock.instances[0];
     expect(context.oscillators).toHaveLength(4);
+    expect(context.bufferSources.length).toBeGreaterThan(0);
     setMuted(true);
     expect(context.oscillators.every((oscillator) => oscillator.stop.mock.calls.length === 2)).toBe(
       true,
     );
+    expect(context.bufferSources.every((source) => source.stop.mock.calls.length === 2)).toBe(true);
     playClick();
     expect(context.oscillators).toHaveLength(4);
     setMuted(false);
