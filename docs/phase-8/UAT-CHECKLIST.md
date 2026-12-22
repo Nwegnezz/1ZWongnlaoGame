@@ -1,6 +1,6 @@
 # Phase 8 — Owner UAT Checklist: Synthesized Sound Engine & Spin Wheel Pilot
 
-**Status:** Baseline sound-engine Quality Gate: **PASS — GitHub Actions run #34 on base commit `5c346af755b3013079f0659f65a9694c43cd3b82` (18 test files / 147 tests, production build, 17 PWA precache entries). Automated checks for this timing adjustment: **PENDING**. The Owner reported the earlier Phase 8 sound pilot UAT as PASS; focused UAT for the revised wheel timing and final approval: **PENDING**.
+**Status:** Baseline sound-engine Quality Gate: **PASS — GitHub Actions run #34 on base commit `5c346af755b3013079f0659f65a9694c43cd3b82` (18 test files / 147 tests, production build, 17 PWA precache entries). Automated checks for the 12-turn timing adjustment: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT for the revised wheel feel: **PASS — owner-reported 2026-12-22**. Separate Owner Approval for closure: **PENDING**.
 
 ## 1. Test build
 
@@ -9,6 +9,7 @@
 - Primary device: iPhone 17 Pro Max.
 - Required surfaces: iPhone Safari, installed PWA, and Desktop browser.
 - Record exact OS/browser version and test commit before reporting a verdict.
+- Owner-reported focused UAT verdict for the 12-turn spin adjustment: **PASS (2026-12-22)**. Per-device OS/browser versions and individual matrix notes were not separately recorded in this status update.
 - Optional Android Chromium test may be used for comparison.
 
 ## 2. Audio source and activation
@@ -74,6 +75,8 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 | Supported Android Chromium (optional) | **PENDING** | Best effort | **PENDING** |
 
 ## 7. Owner verdict
+
+**Overall focused UAT verdict: PASS — owner-reported on 2026-12-22 for the 12-turn / 15-second deceleration / 1-second reveal adjustment.** Detailed per-device evidence remains unrecorded here; do not infer OS/browser versions from this overall verdict.
 
 - [ ] Owner UAT passed on iPhone 17 Pro Max Safari.
 - [ ] Owner UAT passed on iPhone 17 Pro Max installed PWA.

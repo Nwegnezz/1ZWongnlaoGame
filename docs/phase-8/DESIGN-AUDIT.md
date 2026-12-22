@@ -1,6 +1,6 @@
 # Phase 8 — Design Audit: Synthesized Feedback Engine & Spin Wheel Pilot
 
-**Status:** Source-level Design Hard Gate: **PASS for the revised 12-turn / 15,000 ms spin / 1,000 ms reveal interaction**. Baseline sound-engine Quality Gate: **PASS — GitHub Actions run #34 on base commit `5c346af755b3013079f0659f65a9694c43cd3b82`**. Automated checks for this timing adjustment and revised Owner UAT: **PENDING**. The Owner reported the earlier Phase 8 sound pilot UAT as PASS; this timing adjustment requires a focused re-UAT.
+**Status:** Source-level Design Hard Gate: **PASS for the revised 12-turn / 15,000 ms spin / 1,000 ms reveal interaction**. Automated Quality Checks: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT for the 12-turn adjustment: **PASS — owner-reported 2026-12-22**. Separate Owner Approval for closure: **PENDING**.
 
 ## 1. Scope reviewed
 
@@ -51,8 +51,8 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Baseline Unit Tests | **PASS — 18 files / 147 tests; run #34** |
 | Baseline Production Build and PWA output | **PASS — 17 precache entries; run #34** |
 | Baseline no-audio-file / no old OGG precache checks | **PASS — run #34** |
-| Revised 12-turn timing-adjustment TypeScript, Lint, Format, Unit Tests, Build and PWA | **PENDING — this branch** |
-| 12 full turns with 15-second deceleration, one-second reveal hold and delayed win cue | **PENDING — Owner UAT** |
+| Revised 12-turn timing-adjustment TypeScript, Lint, Format, Unit Tests, Build and PWA | **PASS — run #50954269772** |
+| 12 full turns with 15-second deceleration, one-second reveal hold and delayed win cue | **PASS — Owner-reported 2026-12-22; per-device details not recorded** |
 | iPhone 17 Pro Max Safari synthesized audio | **PENDING — Owner UAT** |
 | iPhone 17 Pro Max installed PWA synthesized audio | **PENDING — Owner UAT** |
 | Actual segment tick timing in fast and decelerating motion | **PENDING — Owner UAT** |
@@ -61,4 +61,4 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Reduced-motion preference | **PENDING — Owner UAT** |
 | AudioContext interruption recovery on iOS | **PENDING — Owner UAT** |
 
-**Audit conclusion:** The revised source follows the 1Z motion and feedback principles and preserves the pilot scope. The 12-turn, 15-second deceleration and one-second reveal hold still require automated validation and Owner UAT on iPhone 17 Pro Max and Desktop. Do not merge, deploy, or close the adjustment without the required checks and separate explicit Owner Approval.
+**Audit conclusion:** Source review, automated quality checks, and the focused 12-turn Owner UAT verdict are PASS. Per-device evidence details were not separately recorded in this document. Do not merge, deploy, or close this adjustment without separate explicit Owner Approval.
