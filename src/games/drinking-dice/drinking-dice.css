@@ -328,17 +328,32 @@
   0% {
     transform: translateY(0) scale(1);
   }
-  20% {
-    transform: translateY(-22px) scale(1.06);
+  7% {
+    transform: translateY(-24px) scale(1.055);
   }
-  45% {
-    transform: translateY(4px) scale(0.96);
+  14% {
+    transform: translateY(3px) scale(0.97);
   }
-  65% {
-    transform: translateY(-10px) scale(1.03);
+  23% {
+    transform: translateY(-19px) scale(1.04);
   }
-  84% {
-    transform: translateY(2px) scale(0.99);
+  32% {
+    transform: translateY(2px) scale(0.978);
+  }
+  43% {
+    transform: translateY(-13px) scale(1.028);
+  }
+  54% {
+    transform: translateY(1px) scale(0.986);
+  }
+  66% {
+    transform: translateY(-8px) scale(1.018);
+  }
+  77% {
+    transform: translateY(1px) scale(0.992);
+  }
+  88% {
+    transform: translateY(-3px) scale(1.007);
   }
   100% {
     transform: translateY(0) scale(1);
