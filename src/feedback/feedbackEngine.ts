@@ -837,25 +837,33 @@ export function playDrinkingDiceTriple(): void {
  */
 export function playCrocDentistSafeTooth(): void {
   withReadyContext("croc-dentist-safe-tooth", (context) => {
-    scheduleNoiseBurst(context, {
-      duration: 0.032,
-      filterType: "lowpass",
-      filterFrequency: 1_650,
-      peakGain: 0.045,
-      attack: 0.001,
-      resonance: 0.55,
-    }, "croc-dentist-safe-tooth-contact");
-    scheduleTone(context, {
-      frequency: 520,
-      endFrequency: 360,
-      duration: 0.048,
-      waveform: "triangle",
-      filterType: "lowpass",
-      filterFrequency: 1_200,
-      peakGain: 0.055,
-      attack: 0.001,
-      resonance: 0.7,
-    }, "croc-dentist-safe-tooth-body");
+    scheduleNoiseBurst(
+      context,
+      {
+        duration: 0.032,
+        filterType: "lowpass",
+        filterFrequency: 1_650,
+        peakGain: 0.045,
+        attack: 0.001,
+        resonance: 0.55,
+      },
+      "croc-dentist-safe-tooth-contact",
+    );
+    scheduleTone(
+      context,
+      {
+        frequency: 520,
+        endFrequency: 360,
+        duration: 0.048,
+        waveform: "triangle",
+        filterType: "lowpass",
+        filterFrequency: 1_200,
+        peakGain: 0.055,
+        attack: 0.001,
+        resonance: 0.7,
+      },
+      "croc-dentist-safe-tooth-body",
+    );
   });
 }
 
@@ -865,46 +873,62 @@ export function playCrocDentistSafeTooth(): void {
  */
 export function playCrocDentistJawSnap(): void {
   withReadyContext("croc-dentist-jaw-snap", (context) => {
-    scheduleNoiseBurst(context, {
-      duration: 0.105,
-      filterType: "lowpass",
-      filterFrequency: 1_150,
-      peakGain: 0.17,
-      attack: 0.001,
-      resonance: 0.75,
-    }, "croc-dentist-jaw-body");
-    scheduleNoiseBurst(context, {
-      startDelay: 0.055,
-      duration: 0.065,
-      filterType: "lowpass",
-      filterFrequency: 1_850,
-      peakGain: 0.13,
-      attack: 0.001,
-      resonance: 0.65,
-    }, "croc-dentist-tooth-clack");
-    scheduleTone(context, {
-      frequency: 118,
-      endFrequency: 52,
-      duration: 0.2,
-      waveform: "sine",
-      filterType: "lowpass",
-      filterFrequency: 360,
-      peakGain: 0.21,
-      attack: 0.003,
-      resonance: 0.7,
-    }, "croc-dentist-jaw-thump");
-    scheduleTone(context, {
-      frequency: 720,
-      endFrequency: 330,
-      duration: 0.07,
-      startDelay: 0.045,
-      waveform: "triangle",
-      filterType: "lowpass",
-      filterFrequency: 1_400,
-      peakGain: 0.075,
-      attack: 0.001,
-      resonance: 0.65,
-    }, "croc-dentist-jaw-clack");
+    scheduleNoiseBurst(
+      context,
+      {
+        duration: 0.105,
+        filterType: "lowpass",
+        filterFrequency: 1_150,
+        peakGain: 0.17,
+        attack: 0.001,
+        resonance: 0.75,
+      },
+      "croc-dentist-jaw-body",
+    );
+    scheduleNoiseBurst(
+      context,
+      {
+        startDelay: 0.055,
+        duration: 0.065,
+        filterType: "lowpass",
+        filterFrequency: 1_850,
+        peakGain: 0.13,
+        attack: 0.001,
+        resonance: 0.65,
+      },
+      "croc-dentist-tooth-clack",
+    );
+    scheduleTone(
+      context,
+      {
+        frequency: 118,
+        endFrequency: 52,
+        duration: 0.2,
+        waveform: "sine",
+        filterType: "lowpass",
+        filterFrequency: 360,
+        peakGain: 0.21,
+        attack: 0.003,
+        resonance: 0.7,
+      },
+      "croc-dentist-jaw-thump",
+    );
+    scheduleTone(
+      context,
+      {
+        frequency: 720,
+        endFrequency: 330,
+        duration: 0.07,
+        startDelay: 0.045,
+        waveform: "triangle",
+        filterType: "lowpass",
+        filterFrequency: 1_400,
+        peakGain: 0.075,
+        attack: 0.001,
+        resonance: 0.65,
+      },
+      "croc-dentist-jaw-clack",
+    );
   });
 }
 

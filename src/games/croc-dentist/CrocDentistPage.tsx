@@ -54,7 +54,14 @@ export function CrocDentistPage({ onBack }: CrocDentistPageProps) {
         penalty: isTrap ? pickSnapPenalty() : null,
       });
     },
-    [round.pressedIndices, round.stage, round.trapIndex, unlockAudio, playCrocDentistJawSnap, playCrocDentistSafeTooth],
+    [
+      round.pressedIndices,
+      round.stage,
+      round.trapIndex,
+      unlockAudio,
+      playCrocDentistJawSnap,
+      playCrocDentistSafeTooth,
+    ],
   );
 
   const isSnapped = round.stage === "snapped";
