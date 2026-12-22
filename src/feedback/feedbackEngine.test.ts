@@ -58,7 +58,9 @@ describe("game feedback engine", () => {
 
     await playGameSound({ game: "spin-wheel", cue: "spin-tick" });
     await playGameSound({ game: "spin-wheel", cue: "spin-tick" });
-    expect(AudioMock.instances.slice(1, 5).filter((audio) => audio.play.mock.calls.length === 1)).toHaveLength(2);
+    expect(
+      AudioMock.instances.slice(1, 5).filter((audio) => audio.play.mock.calls.length === 1),
+    ).toHaveLength(2);
   });
 
   it("stops the rolling cue and ticks before playing the result jingle", async () => {
@@ -98,9 +100,7 @@ describe("game feedback engine", () => {
     vi.stubGlobal("Audio", undefined);
     const { playGameSound } = await import("./feedbackEngine");
 
-    await expect(
-      playGameSound({ game: "spin-wheel", cue: "spin-start" }),
-    ).resolves.toBe(false);
+    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(false);
   });
 
   it("uses device vibration only when the browser exposes the API", async () => {
