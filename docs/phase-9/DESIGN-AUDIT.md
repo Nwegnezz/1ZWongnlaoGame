@@ -38,9 +38,9 @@
 |---|---|
 | Source review of changed audio engine and provider | **PASS** |
 | Source review of Drinking Dice event integration | **PASS** |
-| TypeScript / Biome Lint / Biome Format | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
-| Unit tests for noise buffer reuse, voice cleanup, mute, reduced-motion pattern, RNG isolation and triple-only cue | **PASS — 19 test files / 161 tests; Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
-| Production Build and PWA verification | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| TypeScript / Biome Lint / Biome Format | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
+| Unit tests for noise buffer reuse, voice cleanup, mute, reduced-motion pattern, RNG isolation and triple-only cue | **PASS — 19 test files / 161 tests; Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
+| Production Build and PWA verification | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
 | No added audio asset / remote dependency | **PASS — source review and PWA checks** |
 | iPhone 17 Pro Max Safari — tap-to-roll audio | **PENDING — Owner UAT** |
 | iPhone 17 Pro Max Safari — shake-to-roll audio | **PENDING — Owner UAT** |
