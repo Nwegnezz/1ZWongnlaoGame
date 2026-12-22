@@ -91,6 +91,7 @@ export function DiceCube({
   const cubeStyle = {
     transform: `rotateX(${target.x + spinTurnsX}deg) rotateY(${target.y + spinTurnsY}deg)`,
     transitionDuration: rollCount === 0 ? "0ms" : `${durationMs}ms`,
+    transitionDelay: rollCount === 0 ? "0ms" : ``${staggerMs}ms``,
   } as CSSProperties;
 
   const wrapperStyle = {
