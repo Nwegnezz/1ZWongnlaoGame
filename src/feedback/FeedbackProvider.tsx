@@ -10,8 +10,10 @@ import {
 } from "react";
 import {
   isGameHapticsSupported,
+  playCardFlip as synthesizeCardFlip,
   playClick as synthesizeClick,
   playCountdown as synthesizeCountdown,
+  playFinalKing as synthesizeFinalKing,
   playPunishment as synthesizePunishment,
   playWheelTick as synthesizeWheelTick,
   playWin as synthesizeWin,
@@ -31,6 +33,8 @@ type GameFeedbackContextValue = FeedbackPreferences & {
   toggleHaptics: () => void;
   unlockAudio: () => Promise<boolean>;
   playClick: () => void;
+  playCardFlip: () => void;
+  playFinalKing: () => void;
   playWheelTick: (speedRatio: number) => void;
   playCountdown: (isUrgent: boolean) => void;
   playWin: () => void;
@@ -46,6 +50,8 @@ const fallbackValue: GameFeedbackContextValue = {
   toggleHaptics: () => undefined,
   unlockAudio: () => Promise.resolve(false),
   playClick: () => undefined,
+  playCardFlip: () => undefined,
+  playFinalKing: () => undefined,
   playWheelTick: () => undefined,
   playCountdown: () => undefined,
   playWin: () => undefined,
@@ -88,6 +94,14 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     if (preferencesRef.current.soundEnabled) synthesizeClick();
   }, []);
 
+  const playCardFlip = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) synthesizeCardFlip();
+  }, []);
+
+  const playFinalKing = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) synthesizeFinalKing();
+  }, []);
+
   const playWheelTick = useCallback((speedRatio: number) => {
     if (preferencesRef.current.soundEnabled) synthesizeWheelTick(speedRatio);
   }, []);
@@ -117,6 +131,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       toggleHaptics,
       unlockAudio,
       playClick,
+      playCardFlip,
+      playFinalKing,
       playWheelTick,
       playCountdown,
       playWin,
