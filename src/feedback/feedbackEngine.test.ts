@@ -130,6 +130,35 @@ describe("synthesized game feedback engine", () => {
     expect(context.oscillators.some((oscillator) => oscillator.type === "sawtooth")).toBe(true);
   });
 
+  it("synthesizes distinct Finger Picker start, rising countdown, and selection-lock cues", async () => {
+    const ContextMock = stubAudioContext();
+    const {
+      playFingerPickerCountdownStart,
+      playFingerPickerCountdownTick,
+      playFingerPickerSelectionLock,
+    } = await import("./feedbackEngine");
+
+    playFingerPickerCountdownStart();
+    playFingerPickerCountdownTick(3);
+    playFingerPickerCountdownTick(2);
+    playFingerPickerCountdownTick(1);
+    playFingerPickerSelectionLock();
+
+    const context = ContextMock.instances[0];
+    expect(context.oscillators).toHaveLength(7);
+    expect(
+      context.oscillators.map(
+        (oscillator) => oscillator.frequency.setValueAtTime.mock.calls[0][0],
+      ),
+    ).toEqual([294, 392, 540, 680, 840, 165, 980]);
+    expect(context.oscillators.every((oscillator) => oscillator.start.mock.calls.length === 1)).toBe(
+      true,
+    );
+    expect(context.oscillators.every((oscillator) => oscillator.stop.mock.calls.length === 1)).toBe(
+      true,
+    );
+  });
+
   it("unlocks a suspended AudioContext after a user interaction", async () => {
     const ContextMock = stubAudioContext();
     ContextMock.nextState = "suspended";
