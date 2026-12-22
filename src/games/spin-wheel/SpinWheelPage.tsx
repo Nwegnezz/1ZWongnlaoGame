@@ -321,7 +321,6 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     if (selected === null) return;
 
     pendingWinnerRef.current = null;
-    clearSpinTickTimers();
     if (spinTimeoutRef.current !== null) {
       window.clearTimeout(spinTimeoutRef.current);
       spinTimeoutRef.current = null;
@@ -354,7 +353,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
       setWinnerIndex(selected);
       setIsSpinning(false);
       stopGameSounds();
-    playWin();
+      playWin();
       triggerHaptic([12]);
       spinRoundRef.current += 1;
       setAnnouncement(`ผลการหมุนครั้งที่ ${spinRoundRef.current}: ${entryValues[selected]}`);
