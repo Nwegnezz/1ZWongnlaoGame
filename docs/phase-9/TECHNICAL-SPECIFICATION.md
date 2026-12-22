@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound: Dice Rattle
 
-**Status:** Owner-approved revision — 2026-12-22. Normal Drinking Dice roll and matching animation are now **5,000 ms**; Reduced Motion remains **180 ms**. Automated Quality Gate: **PASS — Run [#51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585) on source revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d` (19 test files / 161 tests; TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build and PWA verification passed)**. Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound-quality acceptance: **PENDING** on iPhone 17 Pro Max Safari, installed PWA, and Desktop. This phase covers Drinking Dice only. Do not begin Croc Dentist sound work until Drinking Dice has completed Owner UAT and the Owner separately approves proceeding.
+**Status:** **CLOSED — 2026-12-22.** Normal Drinking Dice roll and matching animation are **5,000 ms**; Reduced Motion remains **180 ms**. Automated Quality Gate: **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585) on source revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d` (19 test files / 161 tests)**; latest documentation revision passed all checks in Run [#120](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51016352725). Source-level Design Hard Gate: **PASS**. Physical Owner UAT: **PASS — owner-reported across iPhone 17 Pro Max Safari, installed PWA, and Desktop Chrome**. The Owner separately approved Phase 9 closure on 2026-12-22. Croc Dentist sound work remains unauthorized without separate approval.
 
 **Base:** Phase 8 approved closure commit `7ba8a29918fb9cc31eda04c413309ce854997237`.
 **Scope:** Add original synthesized audio feedback to the existing `/games/drinking-dice` roll lifecycle: Dice Rattle, Dice Settle, and a special Triple Accent.
@@ -45,7 +45,7 @@ The same Rattle / Settle / Triple sequence applies whether a roll starts from th
 - Do not add a separate roll button or audio setting. Respect the shared `soundEnabled` preference.
 - Do not alter Spin Wheel or Finger Picker sound behavior or their existing cue timings.
 - Do not modify Croc Dentist, King's Cup, any other game, or owner-controlled `tasks.ts` files.
-- Do not merge, tag, deploy, close Phase 9, or start another game's sound integration without separate Owner approval.
+- Phase 9 closure was separately approved by the Owner on 2026-12-22. Do not merge, tag, deploy, or start another game's sound integration without separate explicit approval.
 
 ## 5. Design references and principles
 
@@ -63,6 +63,6 @@ Run in the repository's required order:
 4. Unit Tests.
 5. Production Build and PWA output verification.
 6. Design Audit of every changed screen/component and the shared audio-engine change.
-7. Owner UAT on iPhone 17 Pro Max Safari, installed PWA, and Desktop. Physical-device shake activation must be tested on the iPhone; Desktop cannot substitute for motion UAT.
+7. Owner UAT on iPhone 17 Pro Max Safari, installed PWA, and Desktop — **PASS, Owner-reported 2026-12-22**. Physical-device shake activation was included in the Owner's passing UAT.
 
-E2E is informational / non-gating. Phase 9 is not complete until all required gates and Owner UAT pass and the Owner separately approves closure.
+E2E is informational / non-gating. All required gates and Owner UAT passed, and the Owner separately approved closure. **Phase 9 is CLOSED as of 2026-12-22.** Merge, tag, deployment, and another game's sound integration remain outside this closure.

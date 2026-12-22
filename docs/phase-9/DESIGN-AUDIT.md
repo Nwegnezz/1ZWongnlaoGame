@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Design Audit
 
-**Status:** Owner-approved revision — 2026-12-22. Automated Quality Gate: **PASS — [Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** (19 test files / 161 tests). Source-level Design Hard Gate re-audit: **PASS**. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Croc Dentist sound is out of scope.
+**Status:** **CLOSED — 2026-12-22.** Automated Quality Gate: **PASS** (Run #117 on five-second source revision; 19 test files / 161 tests) and latest documentation revision passed Run #120. Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound-quality acceptance: **PASS — Owner-reported across iPhone 17 Pro Max Safari, installed PWA, and Desktop Chrome.** Separate Owner Approval to close Phase 9: **GRANTED 2026-12-22**. Croc Dentist sound remains out of scope.
 
 ## 1. Scope reviewed
 
@@ -15,11 +15,11 @@
 | Area | Result | Audit requirement |
 |---|---|---|
 | 1Z identity / Anti-AI | **PASS — source review** | Original synthesized sound character; no stock audio, third-party sound pack, or generic game template. |
-| Tactile Dice Rattle | **PASS — source review; audible quality PENDING Owner UAT** | Dry rounded low-passed clacks with falling body resonance; no sharp high-pass grit, zap-like sizzle, or continuous buzz. Impacts progressively space out and taper across the five-second roll. Physical sound character must still be accepted by the Owner. |
-| Result feedback | **PASS — source review and component tests; audible timing PENDING Owner UAT** | Settle occurs exactly when the existing result is committed; Triple Accent is distinct and triple-only. |
+| Tactile Dice Rattle | **PASS — source review; audible quality PASS — Owner UAT (2026-12-22)** | Dry rounded low-passed clacks with falling body resonance; no sharp high-pass grit, zap-like sizzle, or continuous buzz. Impacts progressively space out and taper across the five-second roll. Physical sound character must still be accepted by the Owner. |
+| Result feedback | **PASS — source review and component tests; audible timing PASS — Owner UAT (2026-12-22)** | Settle occurs exactly when the existing result is committed; Triple Accent is distinct and triple-only. |
 | Interaction hierarchy | **PASS — source review** | Keep one tray action. No additional roll button, step, or sound settings UI. |
-| Motion and reduced motion | **PASS — source review and automated tests** | Normal dice rotation, diminishing bounces, roll lock, and result commit align at 5,000 ms; four-hit reduced pattern fits the 180 ms path. Physical timing/feel still requires Owner UAT. |
-| Audio activation | **PASS — source review and component tests; physical iOS behavior PENDING Owner UAT** | Tray tap activates audio from its gesture. Shake-mode activation silently unlocks audio before permission; no sound on toggle. |
+| Motion and reduced motion | **PASS — source review and automated tests** | Normal dice rotation, diminishing bounces, roll lock, and result commit align at 5,000 ms; four-hit reduced pattern fits the 180 ms path. Physical timing/feel accepted by Owner UAT (2026-12-22). |
+| Audio activation | **PASS — source review and component tests; physical iOS behavior PASS — Owner UAT (2026-12-22)** | Tray tap activates audio from its gesture. Shake-mode activation silently unlocks audio before permission; no sound on toggle. |
 | Mute / failure tolerance | **PASS — source review and automated tests** | Muting stops tone and noise voices immediately. Missing/interrupted Web Audio never blocks gameplay. |
 | Accessibility / responsive UI | **PASS — source review; existing UI unchanged** | No visual or keyboard behavior regression; existing controls remain unchanged. |
 | RNG integrity | **PASS — private deterministic noise sequence and regression test** | Noise-buffer generation uses a private deterministic seed and never consumes the dice game's Math.random stream. A regression test must prove this. |
@@ -42,11 +42,11 @@
 | Unit tests for noise buffer reuse, voice cleanup, mute, reduced-motion pattern, RNG isolation and triple-only cue | **PASS — 19 test files / 161 tests; Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
 | Production Build and PWA verification | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
 | No added audio asset / remote dependency | **PASS — source review and PWA checks** |
-| iPhone 17 Pro Max Safari — tap-to-roll audio | **PENDING — Owner UAT** |
-| iPhone 17 Pro Max Safari — shake-to-roll audio | **PENDING — Owner UAT** |
-| iPhone installed PWA — tap and shake audio | **PENDING — Owner UAT** |
-| Desktop — tap-to-roll audio | **PENDING — Owner UAT** |
-| Triple Accent / non-triple behavior | **PENDING — Owner UAT** |
-| Mute, reduced motion, and failure tolerance | **PENDING — Owner UAT** |
+| iPhone 17 Pro Max Safari — tap-to-roll audio | **PASS — Owner UAT (2026-12-22)** |
+| iPhone 17 Pro Max Safari — shake-to-roll audio | **PASS — Owner UAT (2026-12-22)** |
+| iPhone installed PWA — tap and shake audio | **PASS — Owner UAT (2026-12-22)** |
+| Desktop — tap-to-roll audio | **PASS — Owner UAT (2026-12-22)** |
+| Triple Accent / non-triple behavior | **PASS — Owner UAT (2026-12-22)** |
+| Mute, reduced motion, and failure tolerance | **PASS — Owner UAT (2026-12-22)** |
 
-**Audit conclusion:** Revised source-level Design Hard Gate and automated Quality Gate are **PASS** ([Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)). Audible sound quality, five-second animation feel, iPhone Safari / installed-PWA activation, physical shake behavior, and Desktop audible acceptance remain **PENDING — Owner UAT**. Phase 9 remains open and Croc Dentist sound work is not authorized.
+**Audit conclusion:** Automated Quality Gate, source-level Design Hard Gate, and Physical Owner UAT are **PASS**. The Owner separately approved Phase 9 closure on **2026-12-22**. Phase 9 is **CLOSED**. No merge, tag, deployment, or Croc Dentist sound integration is authorized by this closure; those actions require separate explicit approval.

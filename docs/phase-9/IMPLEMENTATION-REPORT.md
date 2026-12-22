@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Implementation Report
 
-**Status:** Owner-approved sound and motion revision — 2026-12-22. Normal Drinking Dice roll is **5,000 ms** with synchronized dice rotation/bounce; Reduced Motion remains **180 ms**. Automated Quality Gate: **PASS — [Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** on source revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d` (19 test files / 161 tests). Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound-quality acceptance remain **PENDING**. Phase 9 remains open.
+**Status:** **CLOSED — Owner UAT PASS and separate Owner closure approval recorded 2026-12-22.** Normal Drinking Dice roll is **5,000 ms** with synchronized dice rotation/bounce; Reduced Motion remains **180 ms**. Automated Quality Gate: **PASS — [Run #117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** on source revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d` (19 test files / 161 tests). The latest documentation revision also passed the full workflow in [Run #120](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51016352725). Source-level Design Hard Gate: **PASS**. Physical Owner UAT: **PASS — owner-reported across iPhone 17 Pro Max Safari, installed PWA, and Desktop Chrome**. Phase 9 closure approved by the Owner on 2026-12-22.
 
 ## 1. Implementation summary
 
@@ -34,11 +34,11 @@ Only Drinking Dice sound synthesis, the approved 5,000 ms normal roll timing/ani
 - Unit test result: **19 test files / 161 tests passed**. PWA build generated **17 precache entries**.
 - E2E is informational and non-gating under the project rules.
 
-## 5. Remaining gates
+## 5. Final status and closure
 
-1. Automated Quality Gate for this revision — **PASS** ([Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585); source revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d`; 19 test files / 161 tests).
-2. Revised source-level Design Hard Gate — **PASS**. Rotation, bounce, result timing and reduced-motion paths have source-level and automated coverage; physical feel and audible acceptance remain separate Owner UAT.
-3. Owner UAT on iPhone 17 Pro Max Safari, iPhone 17 Pro Max installed PWA, and Desktop remains **PENDING**. The iPhone must test both tray tap and actual shake-to-roll.
-4. Separate Owner Approval for Phase 9 closure remains required.
+1. Automated Quality Gate — **PASS** on the five-second source revision (Run #117: 19 test files / 161 tests); latest documentation revision also passed all workflow steps (Run #120).
+2. Source-level Design Hard Gate — **PASS**.
+3. Physical Owner UAT — **PASS**, as reported by the Owner on 2026-12-22 across iPhone 17 Pro Max Safari, iPhone 17 Pro Max installed PWA, and Desktop Chrome.
+4. Separate Owner Approval to close Phase 9 — **GRANTED 2026-12-22**.
 
-Croc Dentist sound integration remains unauthorized until Drinking Dice completes these steps and the Owner separately approves proceeding.
+**Phase 9 is formally CLOSED.** This closure does not authorize merge, tag, deployment, or sound integration for another game. Croc Dentist sound work remains out of scope and requires separate explicit Owner approval.
