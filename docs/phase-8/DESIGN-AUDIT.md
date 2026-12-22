@@ -1,6 +1,6 @@
 # Phase 8 — Design Audit: Shared Feedback Engine & Spin Wheel Pilot
 
-**Status:** Source-level Design Hard Gate: **PENDING automated verification of the CC0 audio implementation**. Physical-device audio quality and Owner UAT: **PENDING**.
+**Status:** Source-level Design Hard Gate: **PASS**. Automated Quality Gate: **PASS — GitHub Actions run #22**. Physical-device audio quality and Owner UAT: **PENDING**.
 
 ## 1. Scope reviewed
 
@@ -17,13 +17,13 @@ This audit covers the pilot only. It does not approve sound/effect rollout to th
 | Principle | Result | Evidence |
 | --- | --- | --- |
 | 1Z visual identity | **PASS — source review** | Controls use existing Paper/Ink/Mustard language and bespoke shared inline SVG icons. No new accent token, neon treatment, glass, blur, or stock artwork was added. |
-| Game-specific identity | **PENDING — source review** | The Spin Wheel uses a looped mechanical rolling sample, short segment ticks, and a one-shot result jingle. Auditory fit and balance remain subject to Owner UAT. No other game receives this profile in the pilot. |
+| Game-specific identity | **PASS — source review; audible quality pending Owner UAT** | The Spin Wheel uses a looped mechanical rolling sample, short segment ticks, and a one-shot result jingle. Actual sample fit, perceived loudness, and balance remain subject to Owner UAT. No other game receives this profile in the pilot. |
 | Feedback and system status | **PASS — source review** | Players can see and independently toggle sound and supported haptics. Unsupported haptics are explicitly labelled rather than appearing active. |
 | Touch target and control hierarchy | **PASS — source review** | Both icon controls use 44 × 44 CSS px hit areas and remain secondary to the existing wheel center action. |
 | Accessibility | **PASS — source review** | Semantic fieldset/legend and buttons, accessible names, pressed state where supported, visible keyboard focus, and disabled unsupported haptics state. |
 | Motion and reduced motion | **PASS — source review** | Existing 4,600 ms wheel transition and selected result remain the source of truth. Reduced-motion mode skips the spin/tick sequence and reveals the same selected result with result feedback only. |
-| Failure tolerance | **PENDING — automated verification** | HTML Audio creation/load/play failures are caught; media playback is enhancement-only and must not be required for selection or rendering. |
-| Offline/runtime dependencies | **PENDING — automated verification** | CC0 OGG assets are bundled locally and Workbox is configured to precache them. No remote runtime request, audio CDN, or third-party audio package is introduced. |
+| Failure tolerance | **PASS — source review and automated tests** | HTML Audio creation/load/play failures are caught; media playback is enhancement-only and must not be required for selection or rendering. Unit tests verify rejected playback and missing Audio support. |
+| Offline/runtime dependencies | **PASS — PWA verification** | CI confirms all three OGG files exist in dist and their paths are present in dist/sw.js precache manifest. No remote runtime request, audio CDN, or third-party audio package is introduced. |
 
 ## 3. Non-regression review
 
@@ -44,13 +44,15 @@ This audit covers the pilot only. It does not approve sound/effect rollout to th
 
 | Validation | Status |
 | --- | --- |
-| TypeScript, Biome Lint, Biome Format | **PENDING — CC0 implementation branch** |
-| Unit Tests | **PENDING — CC0 implementation branch** |
-| Production Build and PWA output | **PENDING — verify OGG precache output** |
+| TypeScript, Biome Lint, Biome Format | **PASS — GitHub Actions run #22** |
+| Unit Tests | **PASS — 18 files / 145 tests; GitHub Actions run #22** |
+| Production Build and PWA output | **PASS — GitHub Actions run #22; 3 OGG files verified in dist and sw.js** |
 | iPhone 17 Pro Max Safari audio behavior | **PENDING — Owner UAT** |
 | iPhone 17 Pro Max installed PWA behavior | **PENDING — Owner UAT** |
 | Desktop layout, audio, keyboard and accessibility | **PENDING — Owner UAT** |
 | Reduced-motion OS/browser preference | **PENDING — Owner UAT** |
 | Actual haptics on a supported device/browser, if available | **PENDING — optional capability check** |
 
-**Audit conclusion:** Do not mark the pilot delivered or close Phase 8 until automated checks, physical-device Owner UAT, and explicit Owner Approval are recorded.
+**Automated evidence:** [GitHub Actions run #22](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50942932022) on commit `c9d9ee6`. TypeScript, Biome Lint, Biome Format, Unit Tests (18 files / 145 tests), Production Build, and explicit local OGG + service-worker precache assertions passed.
+
+**Audit conclusion:** The source-level Design Hard Gate and automated Quality Gate pass. Do not mark the pilot delivered or close Phase 8 until physical-device Owner UAT and explicit Owner Approval are recorded.
