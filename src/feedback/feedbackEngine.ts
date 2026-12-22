@@ -204,7 +204,7 @@ function getDiceNoiseBuffer(context: AudioContext): AudioBuffer {
   if (noiseBufferContext === context && diceNoiseBuffer) return diceNoiseBuffer;
 
   const sampleRate = context.sampleRate;
-  const sampleCount = Math.max(1, Math.ceil(sampleRate * 0.06));
+  const sampleCount = Math.max(1, Math.ceil(sampleRate * 0.12));
   const buffer = context.createBuffer(1, sampleCount, sampleRate);
   const samples = buffer.getChannelData(0);
 
