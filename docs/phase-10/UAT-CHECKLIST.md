@@ -1,13 +1,13 @@
 # Phase 10 — Croc Dentist Jaw Snap Owner UAT
 
-**Status:** Implementation and automated Quality Gate pending.
+**Status:** Implementation and Automated Quality Gate: **PASS — Run #125** on source revision `3271af588f63735b9fdf5b6b594bd711c8fc5de1` (19 test files / 164 tests). Source-level Design Hard Gate: **PASS**. Physical Owner UAT: **PENDING**.
 **Branch:** `feature/phase-10-croc-dentist-jaw-snap`
 **Route:** `/games/croc-dentist`
 **Primary device:** iPhone 17 Pro Max Safari / installed PWA.
 **Desktop:** Chrome.
 
 ## 1. Preflight
-- [ ] Pull exact Phase 10 candidate commit.
+- [ ] Pull exact Phase 10 candidate source revision `3271af588f63735b9fdf5b6b594bd711c8fc5de1`.
 - [ ] Confirm branch and HEAD.
 - [ ] Open `/games/croc-dentist`.
 - [ ] Confirm Sound preference enabled.
@@ -23,7 +23,7 @@
 - [ ] Each other accepted safe press plays only one cue.
 
 ## 3. Jaw Snap
-- [ ] Press the known trap tooth in a controlled test round.
+- [ ] Continue a round until the trap tooth is triggered.
 - [ ] One distinct “ควับ–แคล็ก” signature plays.
 - [ ] It feels heavier than Safe Tooth but remains playful and comfortable.
 - [ ] Existing 380 ms jaw animation and penalty result are unchanged.
@@ -51,14 +51,15 @@
 
 | Gate | Result |
 |---|---|
-| TypeScript | PENDING |
-| Biome Lint | PENDING |
-| Biome Format | PENDING |
-| Unit Tests | PENDING |
-| Production Build | PENDING |
-| PWA verification | PENDING |
-| Design Hard Gate | PENDING |
+| TypeScript | PASS — Run #125 |
+| Biome Lint | PASS — Run #125 |
+| Biome Format | PASS — Run #125 |
+| Unit Tests | PASS — 19 files / 164 tests; Run #125 |
+| Production Build | PASS — Run #125 |
+| PWA verification | PASS — 17 precache entries; Run #125 |
+| Design Hard Gate | PASS — source-level |
 | Owner UAT | PENDING |
+
 
 ## 7. Closure
 - [ ] Owner reports all Croc Dentist sound UAT passed.
