@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Owner UAT Checklist
 
-**Status:** Approved scope — 2026-12-22. Automated Quality Gate: **PENDING**. Design Hard Gate: **PENDING**. Owner UAT: **PENDING**. Phase 9 remains open.
+**Status:** Approved scope — 2026-12-22. Automated Quality Gate: **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814) (19 test files / 161 tests)**. Source-level Design Hard Gate: **PASS**. Physical Owner UAT: **PENDING**. Phase 9 remains open.
 
 **Implementation branch:** `feature/phase-9-drinking-dice-sound`
 **Base commit:** `7ba8a29918fb9cc31eda04c413309ce854997237`
@@ -9,7 +9,7 @@
 
 ## 1. Preflight
 
-- [ ] Pull and test the exact Phase 9 implementation commit.
+- [ ] Pull and test the exact Phase 9 implementation commit `8ac4c05719e9538be957f74a278d03fdb515a30f`.
 - [ ] Confirm the game opens at `/games/drinking-dice`.
 - [ ] Confirm sound preference is enabled before audio checks.
 - [ ] Record commit, iOS version, Safari/PWA mode, desktop browser/version, and diagnostics.
@@ -66,13 +66,13 @@
 
 | Evidence | Result |
 |---|---|
-| TypeScript | **PENDING** |
-| Biome Lint | **PENDING** |
-| Biome Format | **PENDING** |
-| Unit Tests | **PENDING** |
-| Production Build | **PENDING** |
-| PWA output verification | **PENDING** |
-| Design Hard Gate | **PENDING** |
+| TypeScript | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| Biome Lint | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| Biome Format | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| Unit Tests | **PASS — 19 files / 161 tests; Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| Production Build | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| PWA output verification | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| Design Hard Gate | **PASS — source-level audit; physical Owner UAT remains separate** |
 | iPhone Safari tap-to-roll | **PENDING — Owner UAT** |
 | iPhone Safari shake-to-roll | **PENDING — Owner UAT** |
 | iPhone installed PWA tap / shake | **PENDING — Owner UAT** |
