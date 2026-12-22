@@ -682,7 +682,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
                 "--spin-wheel-duration": `${SPIN_DURATION_MS}ms`,
               } as CSSProperties}
               onTransitionEnd={(event) => {
-                if (event.currentTarget === event.target && event.propertyName === "transform") {
+                if (event.currentTarget === event.target) {
                   scheduleWinnerReveal();
                 }
               }}
