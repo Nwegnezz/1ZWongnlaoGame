@@ -1,16 +1,18 @@
-# Phase 8 — Design Audit: Synthesized Feedback Engine & Spin Wheel Pilot
+# Phase 8 — Design Audit: Synthesized Feedback Engine, Spin Wheel & Finger Picker
 
-**Status:** Source-level Design Hard Gate: **PASS for the revised 12-turn / 15,000 ms spin / 1,000 ms reveal interaction**. Automated Quality Checks: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT for the 12-turn adjustment: **PASS — owner-reported 2026-12-22**. Owner Approval to close this Spin Wheel timing adjustment: **RECEIVED — 2026-12-22**. Phase 8 as a whole remains open.
+**Status:** Spin Wheel 12-turn / 15,000 ms / 1,000 ms reveal adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension: **source-level review PASS; automated checks and Owner UAT PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN — Owner-reported 2026-12-22; revisit and retest required**. Phase 8 remains open.
 
 ## 1. Scope reviewed
 
 - Shared synthesized Web Audio feedback engine and five cue APIs.
 - Sound mute preference synchronization and immediate voice cleanup.
 - Spin Wheel actual-motion segment tick tracking.
+- Finger Picker Selection Tension: countdown-start cue, escalating 3–2–1 cues, and one valid-winner lock cue tied to existing state transitions.
+- Silent AudioContext unlock from accepted user input; no sound on individual touch events.
 - Existing Sound and Haptics controls in setup and play top bars.
 - Reduced-motion, unsupported-capability, and non-regression behavior.
 
-This audit covers the Spin Wheel integration only. It does not authorize sound rollout to the other four games.
+This audit covers the existing Spin Wheel integration and the current Finger Picker Selection Tension integration only. It does not authorize sound rollout to Drinking Dice or Croc Dentist. King’s Cup Card Draw remains failed and deferred.
 
 ## 2. Design Hard Gate
 
@@ -24,6 +26,8 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Motion and reduced motion | **PASS — source review; device UAT pending** | 12 full turns over a 15,000 ms ease-out transition (`cubic-bezier(.2, .7, .55, 1)`) decelerate throughout the full spin; measured transform drives segment ticks normalized to 500°/s; a separate 1,000 ms reveal hold communicates the result-pending state. Reduced-motion skips rotation/ticks but retains the same reveal hold. |
 | Failure tolerance | **PASS — source review; CI pending** | Missing/failed Web Audio is enhancement-only; sound errors do not affect winner selection, animation, or rendering. |
 | Offline/runtime dependencies | **PASS — source review; CI pending** | No sound files, CDN, audio request, media element, or third-party audio package. Web Audio nodes are generated at runtime. |
+| Finger Picker game-specific identity | **PASS — source review; audible UAT pending** | Dedicated rising tension start, escalating count cues, and a distinct selection lock; it does not reuse Spin Wheel’s click/tick/fanfare identity. |
+| Finger Picker event integrity | **PASS — source review; CI pending** | Cues are keyed to countdown integer/deadline and committed winner state, not contact pointer events. Invalid selection does not play the winner cue. |
 
 ## 3. Non-regression review
 
@@ -32,6 +36,9 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 - Existing setup flow, entry validation, saved entries, wheel artwork, and result presentation remain intact.
 - The former fixed 14-timeout tick schedule has been removed in favor of computed-transform boundary tracking.
 - Sound does not play on Home or before the player starts a spin.
+- Finger Picker requests silent AudioContext unlock from an accepted user gesture; audible cues only follow countdown and valid result transitions.
+- Finger Picker task content, selection state machine, quiet/countdown timing, marker interaction, UI geometry, and artwork remain unchanged.
+- King’s Cup Card Draw sound is excluded from this branch because its Owner UAT failed; it remains open for later remediation.
 - Countdown and Punishment are available in the shared API but are not connected to the other four games.
 - No other game's gameplay, artwork, CSS, or Owner-controlled task content is changed.
 - src/games/finger-picker/tasks.ts remains untouched.
@@ -42,6 +49,7 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 - 1Z Anti-AI Design Guidelines: original game-specific feedback rather than stock sound assets or generic decoration; action feedback must follow player input and reveal state.
 - 1Z Master Design Rules: feedback/system-status clarity, Fitts's Law, recognition over recall, accessibility, and mobile-first use.
 - Web Audio approach: short scheduled voices with envelopes and filters; browser activation is requested from the player's explicit action.
+- Finger Picker: escalating auditory tension aligned with the visible 3–2–1 countdown and a short confirmation only after winner commitment; touch gestures themselves remain silent.
 
 ## 5. Evidence still required
 
@@ -60,5 +68,11 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Desktop audio, keyboard, and accessibility | **PENDING — Owner UAT** |
 | Reduced-motion preference | **PENDING — Owner UAT** |
 | AudioContext interruption recovery on iOS | **PENDING — Owner UAT** |
+| Finger Picker TypeScript, Lint, Format, Unit Tests, and Build | **PENDING — current feature branch CI** |
+| Finger Picker countdown-start and 3–2–1 cue ordering | **PASS — source review; automated tests pending** |
+| Finger Picker valid winner lock / no-lock on insufficient pool | **PASS — source review; automated tests pending** |
+| Finger Picker iPhone Safari / installed PWA audible cues | **PENDING — Owner UAT** |
+| Finger Picker Desktop audible cues and keyboard marker flow | **PENDING — Owner UAT** |
+| Finger Picker no sound on touch, movement, lift, or marker editing | **PASS — source review; automated tests pending** |
 
-**Audit conclusion:** Source review, automated quality checks, and the focused 12-turn Owner UAT verdict are PASS. Per-device evidence details were not separately recorded in this document. Owner Approval for this Spin Wheel timing adjustment was explicitly received on 2026-12-22. This authorizes merging and closing this adjustment only; it does not authorize closing Phase 8 as a whole.
+**Audit conclusion:** Spin Wheel’s focused timing adjustment retains its separately approved PASS. Finger Picker’s design-source review is PASS, with automated checks and physical-device Owner UAT still pending. King’s Cup Card Draw sound remains FAILED / DEFERRED / OPEN and must be revisited. No part of this work closes Phase 8 or authorizes work on another game.
