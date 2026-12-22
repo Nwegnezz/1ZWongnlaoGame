@@ -196,18 +196,21 @@ describe("synthesized game feedback engine", () => {
     const context = ContextMock.instances[0];
     const fullMotionSourceCount = context.bufferSources.length;
 
-    expect(fullMotionSourceCount).toBeGreaterThan(8);
+    expect(fullMotionSourceCount).toBe(26);
     expect(context.buffers).toHaveLength(1);
     expect(context.bufferSources.every((source) => source.start.mock.calls.length === 1)).toBe(
       true,
     );
     expect(context.bufferSources.every((source) => source.stop.mock.calls.length === 1)).toBe(true);
+    expect(context.filters.every((filter) => filter.type === "lowpass")).toBe(true);
+    expect(
+      Math.max(...context.bufferSources.map((source) => source.start.mock.calls[0][0])) -
+        context.currentTime,
+    ).toBeCloseTo(4.74, 2);
 
     playDrinkingDiceRattle(true);
     expect(context.buffers).toHaveLength(1);
-    expect(context.bufferSources.length - fullMotionSourceCount).toBeLessThan(
-      fullMotionSourceCount,
-    );
+    expect(context.bufferSources.length - fullMotionSourceCount).toBe(4);
   });
 
   it("does not consume Math.random while generating the cached noise buffer", async () => {
@@ -229,11 +232,11 @@ describe("synthesized game feedback engine", () => {
     playDrinkingDiceTriple();
 
     const context = ContextMock.instances[0];
-    expect(context.bufferSources).toHaveLength(2);
-    expect(context.oscillators).toHaveLength(3);
+    expect(context.bufferSources).toHaveLength(1);
+    expect(context.oscillators).toHaveLength(4);
     expect(
       context.oscillators.map((oscillator) => oscillator.frequency.setValueAtTime.mock.calls[0][0]),
-    ).toEqual([520, 700, 980]);
+    ).toEqual([150, 520, 700, 980]);
   });
 
   it("unlocks a suspended AudioContext after a user interaction", async () => {
@@ -256,18 +259,19 @@ describe("synthesized game feedback engine", () => {
     playDrinkingDiceRattle();
 
     const context = ContextMock.instances[0];
-    expect(context.oscillators).toHaveLength(4);
-    expect(context.bufferSources.length).toBeGreaterThan(0);
+    const scheduledOscillatorCount = context.oscillators.length;
+    expect(scheduledOscillatorCount).toBeGreaterThan(20);
+    expect(context.bufferSources.length).toBeGreaterThan(20);
     setMuted(true);
     expect(context.oscillators.every((oscillator) => oscillator.stop.mock.calls.length === 2)).toBe(
       true,
     );
     expect(context.bufferSources.every((source) => source.stop.mock.calls.length === 2)).toBe(true);
     playClick();
-    expect(context.oscillators).toHaveLength(4);
+    expect(context.oscillators).toHaveLength(scheduledOscillatorCount);
     setMuted(false);
     playClick();
-    expect(context.oscillators).toHaveLength(5);
+    expect(context.oscillators).toHaveLength(scheduledOscillatorCount + 1);
   });
 
   it("fails silently when Web Audio is unavailable", async () => {
