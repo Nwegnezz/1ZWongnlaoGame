@@ -65,16 +65,29 @@ const fallbackValue: GameFeedbackContextValue = {
 
 const GameFeedbackContext = createContext<GameFeedbackContextValue>(fallbackValue);
 
+const AUDIO_DIAGNOSTICS_ENABLED = import.meta.env.DEV && import.meta.env.MODE !== "test";
+
+function logFeedbackDiagnostics(event: string, details: Record<string, unknown>): void {
+  if (AUDIO_DIAGNOSTICS_ENABLED) {
+    console.info("[1Z Feedback]", event, details);
+  }
+}
+
 export function FeedbackProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<FeedbackPreferences>(readFeedbackPreferences);
   const preferencesRef = useRef(preferences);
   preferencesRef.current = preferences;
 
   useEffect(() => {
+    logFeedbackDiagnostics("preferences.loaded-or-changed", preferences);
     writeFeedbackPreferences(preferences);
   }, [preferences]);
 
   useEffect(() => {
+    logFeedbackDiagnostics("mute-sync", {
+      soundEnabled: preferences.soundEnabled,
+      muted: !preferences.soundEnabled,
+    });
     setMuted(!preferences.soundEnabled);
   }, [preferences.soundEnabled]);
 
@@ -89,10 +102,18 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     setPreferences((current) => ({ ...current, hapticsEnabled: !current.hapticsEnabled }));
   }, []);
 
-  const unlockAudio = useCallback(
-    () => (preferencesRef.current.soundEnabled ? unlockSynthAudio() : Promise.resolve(false)),
-    [],
-  );
+  const unlockAudio = useCallback(() => {
+    if (!preferencesRef.current.soundEnabled) {
+      logFeedbackDiagnostics("unlock-blocked", { reason: "sound-preference-disabled" });
+      return Promise.resolve(false);
+    }
+
+    logFeedbackDiagnostics("unlock-requested", { soundEnabled: true });
+    return unlockSynthAudio().then((unlocked) => {
+      logFeedbackDiagnostics("unlock-result", { unlocked });
+      return unlocked;
+    });
+  }, []);
 
   const playClick = useCallback(() => {
     if (preferencesRef.current.soundEnabled) synthesizeClick();

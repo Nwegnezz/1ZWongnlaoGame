@@ -15,6 +15,24 @@ type FingerPickerPageProps = {
   onBack: () => void;
 };
 
+const AUDIO_DIAGNOSTICS_ENABLED = import.meta.env.DEV && import.meta.env.MODE !== "test";
+
+function logFingerPickerAudio(event: string, details: Record<string, unknown> = {}): void {
+  if (AUDIO_DIAGNOSTICS_ENABLED) {
+    console.info("[1Z Finger Picker Audio]", event, details);
+  }
+}
+
+function warnFingerPickerAudio(
+  event: string,
+  details: Record<string, unknown> = {},
+  error?: unknown,
+): void {
+  if (AUDIO_DIAGNOSTICS_ENABLED) {
+    console.warn("[1Z Finger Picker Audio]", event, details, error);
+  }
+}
+
 type TaskPanelProps = {
   task: string;
   className: string;
@@ -151,22 +169,28 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   const isResult = state.stage === "result";
   const inputSupportMessage = getTouchInputSupportMessage();
 
-  const requestAudioUnlock = useCallback(() => {
-    if (audioUnlockRequestedRef.current) {
-      return;
-    }
+  const requestAudioUnlock = useCallback(
+    (source: "touch" | "mouse" | "keyboard") => {
+      if (audioUnlockRequestedRef.current) {
+        return;
+      }
 
-    audioUnlockRequestedRef.current = true;
-    void unlockAudio()
-      .then((unlocked) => {
-        if (!unlocked) {
+      audioUnlockRequestedRef.current = true;
+      logFingerPickerAudio("unlock-requested-from-gesture", { source });
+      void unlockAudio()
+        .then((unlocked) => {
+          logFingerPickerAudio("unlock-result", { source, unlocked });
+          if (!unlocked) {
+            audioUnlockRequestedRef.current = false;
+          }
+        })
+        .catch((error: unknown) => {
           audioUnlockRequestedRef.current = false;
-        }
-      })
-      .catch(() => {
-        audioUnlockRequestedRef.current = false;
-      });
-  }, [unlockAudio]);
+          warnFingerPickerAudio("unlock-rejected", { source }, error);
+        });
+    },
+    [unlockAudio],
+  );
 
   useEffect(() => {
     if (state.stage !== "countdown" || state.countdownDeadline === null) {
@@ -175,16 +199,29 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
     }
 
     if (countdownSeconds < 1 || countdownSeconds > 3) {
+      logFingerPickerAudio("countdown-cue-skipped", {
+        countdownSeconds,
+        reason: "outside-audible-count-range",
+      });
       return;
     }
 
     const cueKey = `${state.countdownDeadline}:${countdownSeconds}`;
     if (lastCountdownCueRef.current === cueKey) {
+      logFingerPickerAudio("countdown-cue-skipped", {
+        countdownSeconds,
+        reason: "duplicate-state-transition",
+      });
       return;
     }
 
     lastCountdownCueRef.current = cueKey;
+    logFingerPickerAudio("countdown-cue-triggered", {
+      countdownSeconds,
+      countdownDeadline: state.countdownDeadline,
+    });
     if (countdownSeconds === 3) {
+      logFingerPickerAudio("countdown-start-cue-triggered");
       playFingerPickerCountdownStart();
     }
     playFingerPickerCountdownTick(countdownSeconds as 3 | 2 | 1);
@@ -197,17 +234,35 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   ]);
 
   useEffect(() => {
-    if (state.stage !== "result" || !state.winnerId) {
+    if (state.stage !== "result") {
+      lastSelectionCueRef.current = null;
+      return;
+    }
+
+    if (!state.winnerId) {
+      logFingerPickerAudio("selection-lock-skipped", {
+        reason: "result-without-winner-id",
+        round: state.round,
+      });
       lastSelectionCueRef.current = null;
       return;
     }
 
     const cueKey = `${state.round}:${state.winnerId}`;
     if (lastSelectionCueRef.current === cueKey) {
+      logFingerPickerAudio("selection-lock-skipped", {
+        reason: "duplicate-result-transition",
+        round: state.round,
+        winnerId: state.winnerId,
+      });
       return;
     }
 
     lastSelectionCueRef.current = cueKey;
+    logFingerPickerAudio("selection-lock-triggered", {
+      round: state.round,
+      winnerId: state.winnerId,
+    });
     playFingerPickerSelectionLock();
   }, [playFingerPickerSelectionLock, state.round, state.stage, state.winnerId]);
 
@@ -241,7 +296,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
           return;
         }
 
-        requestAudioUnlock();
+        requestAudioUnlock("touch");
         const id = `touch-${event.pointerId}-${++nextContactIdRef.current}`;
         pointerContactIdsRef.current.set(event.pointerId, id);
         addContact({ id, ...point, source: "touch" });
@@ -275,7 +330,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
         return;
       }
 
-      requestAudioUnlock();
+      requestAudioUnlock("mouse");
       const id = `mouse-${++nextContactIdRef.current}`;
       addContact({ id, ...markerPoint, source: "mouse" });
     },
@@ -301,7 +356,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
       width: bounds.width,
       height: bounds.height,
     });
-    requestAudioUnlock();
+    requestAudioUnlock("keyboard");
     const id = `keyboard-${++nextContactIdRef.current}`;
     addContact({ id, ...point, source: "keyboard" });
   }, [addContact, requestAudioUnlock]);

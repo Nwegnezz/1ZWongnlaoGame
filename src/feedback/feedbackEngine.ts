@@ -22,61 +22,147 @@ let resumePromise: Promise<boolean> | null = null;
 let isMuted = false;
 const activeVoices = new Set<ActiveVoice>();
 
+const AUDIO_DIAGNOSTICS_ENABLED = import.meta.env.DEV && import.meta.env.MODE !== "test";
+
+function getAudioErrorDetails(error: unknown): Record<string, string> {
+  if (error instanceof Error) {
+    return { name: error.name, message: error.message };
+  }
+  return { message: String(error) };
+}
+
+function logAudioInfo(event: string, details: Record<string, unknown> = {}): void {
+  if (AUDIO_DIAGNOSTICS_ENABLED) {
+    console.info("[1Z Audio]", event, details);
+  }
+}
+
+function logAudioWarning(
+  event: string,
+  details: Record<string, unknown> = {},
+  error?: unknown,
+): void {
+  if (AUDIO_DIAGNOSTICS_ENABLED) {
+    console.warn(
+      "[1Z Audio]",
+      event,
+      details,
+      error === undefined ? "" : getAudioErrorDetails(error),
+    );
+  }
+}
+
 function getAudioContext(): AudioContext | null {
   if (audioContext) return audioContext;
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined") {
+    logAudioWarning("context.unavailable", { reason: "window-unavailable" });
+    return null;
+  }
 
   const audioWindow = window as Window & { webkitAudioContext?: typeof AudioContext };
   const AudioContextConstructor = window.AudioContext ?? audioWindow.webkitAudioContext;
-  if (!AudioContextConstructor) return null;
+  if (!AudioContextConstructor) {
+    logAudioWarning("context.unavailable", { reason: "web-audio-unsupported" });
+    return null;
+  }
 
   try {
     audioContext = new AudioContextConstructor();
+    logAudioInfo("context.created", {
+      state: audioContext.state,
+      sampleRate: audioContext.sampleRate,
+      baseLatency: audioContext.baseLatency,
+      outputLatency: audioContext.outputLatency,
+    });
     return audioContext;
-  } catch {
+  } catch (error) {
+    logAudioWarning("context.create-failed", {}, error);
     return null;
   }
 }
 
 /** Call directly from a user gesture on mobile Safari/Chrome. */
 export function unlockAudio(): Promise<boolean> {
-  if (isMuted) return Promise.resolve(false);
+  if (isMuted) {
+    logAudioInfo("unlock.skipped", { reason: "muted" });
+    return Promise.resolve(false);
+  }
+
   const context = getAudioContext();
-  if (!context) return Promise.resolve(false);
-  if (context.state === "running") return Promise.resolve(true);
-  if (resumePromise) return resumePromise;
+  if (!context) {
+    logAudioWarning("unlock.failed", { reason: "context-unavailable" });
+    return Promise.resolve(false);
+  }
+
+  if (context.state === "running") {
+    logAudioInfo("unlock.already-running", { state: context.state });
+    return Promise.resolve(true);
+  }
+
+  if (resumePromise) {
+    logAudioInfo("unlock.reusing-pending-resume", { state: context.state });
+    return resumePromise;
+  }
 
   try {
+    logAudioInfo("unlock.resume-requested", { state: context.state });
     const pendingResume = context.resume();
     resumePromise = pendingResume
-      .then(() => context.state === "running")
-      .catch(() => false)
+      .then(() => {
+        const unlocked = context.state === "running";
+        logAudioInfo("unlock.resume-resolved", { unlocked, state: context.state });
+        return unlocked;
+      })
+      .catch((error: unknown) => {
+        logAudioWarning("unlock.resume-rejected", { state: context.state }, error);
+        return false;
+      })
       .finally(() => {
         resumePromise = null;
       });
     return resumePromise;
-  } catch {
+  } catch (error) {
+    logAudioWarning("unlock.resume-threw", { state: context.state }, error);
     return Promise.resolve(false);
   }
 }
 
 export const init = unlockAudio;
 
-function withReadyContext(schedule: (context: AudioContext) => void): void {
-  if (isMuted) return;
+function withReadyContext(cue: string, schedule: (context: AudioContext) => void): void {
+  if (isMuted) {
+    logAudioInfo("cue.skipped", { cue, reason: "muted" });
+    return;
+  }
+
   const context = getAudioContext();
-  if (!context) return;
+  if (!context) {
+    logAudioWarning("cue.skipped", { cue, reason: "context-unavailable" });
+    return;
+  }
+
+  logAudioInfo("cue.context-state", { cue, state: context.state });
   if (context.state === "running") {
     schedule(context);
     return;
   }
 
+  logAudioInfo("cue.waiting-for-resume", { cue, state: context.state });
   void unlockAudio().then((unlocked) => {
-    if (unlocked && !isMuted && audioContext === context) schedule(context);
+    logAudioInfo("cue.resume-result", { cue, unlocked, state: context.state, muted: isMuted });
+    if (unlocked && !isMuted && audioContext === context) {
+      schedule(context);
+    } else {
+      logAudioWarning("cue.not-scheduled", {
+        cue,
+        reason: isMuted ? "muted" : "audio-context-not-running",
+        state: context.state,
+      });
+    }
   });
 }
 
-function scheduleTone(context: AudioContext, options: ToneOptions): void {
+function scheduleTone(context: AudioContext, options: ToneOptions, cue: string): void {
   if (isMuted) return;
 
   try {
@@ -123,19 +209,30 @@ function scheduleTone(context: AudioContext, options: ToneOptions): void {
 
     oscillator.start(startAt);
     oscillator.stop(endAt + 0.004);
-  } catch {
-    // Audio is enhancement-only; synthesis failures never affect gameplay.
+    logAudioInfo("tone.scheduled", {
+      cue,
+      state: context.state,
+      frequency: options.frequency,
+      duration: options.duration,
+      startAt,
+      waveform: options.waveform,
+      filterType: options.filterType,
+      peakGain: options.peakGain,
+    });
+  } catch (error) {
+    logAudioWarning("tone.schedule-failed", { cue, state: context.state }, error);
   }
 }
 
-function scheduleCue(notes: ToneOptions[]): void {
-  withReadyContext((context) => {
-    for (const note of notes) scheduleTone(context, note);
+function scheduleCue(cue: string, notes: ToneOptions[]): void {
+  logAudioInfo("cue.requested", { cue, noteCount: notes.length, muted: isMuted });
+  withReadyContext(cue, (context) => {
+    for (const note of notes) scheduleTone(context, note, cue);
   });
 }
 
 export function playClick(): void {
-  scheduleCue([
+  scheduleCue("click", [
     {
       frequency: 1_080,
       endFrequency: 720,
@@ -152,7 +249,7 @@ export function playClick(): void {
 /** 0 = slow/darker, 1 = fast/brighter; nominal envelope is 40 ms. */
 export function playWheelTick(speedRatio: number): void {
   const ratio = Number.isFinite(speedRatio) ? Math.min(1, Math.max(0, speedRatio)) : 0;
-  scheduleCue([
+  scheduleCue("wheel-tick", [
     {
       frequency: 560 + ratio * 1_160,
       endFrequency: 340 + ratio * 520,
@@ -179,6 +276,7 @@ export function playCountdown(isUrgent: boolean): void {
       ];
 
   scheduleCue(
+    isUrgent ? "countdown-urgent" : "countdown",
     notes.map((note) => ({
       ...note,
       duration: 0.065,
@@ -201,6 +299,7 @@ export function playWin(): void {
   ];
 
   scheduleCue(
+    "win",
     melody.map((note) => ({
       ...note,
       waveform: "triangle",
@@ -216,7 +315,7 @@ export type FingerPickerCountdownNumber = 3 | 2 | 1;
 
 /** A low, rising two-pulse cue that marks the start of Finger Picker's countdown. */
 export function playFingerPickerCountdownStart(): void {
-  scheduleCue([
+  scheduleCue("finger-picker-countdown-start", [
     {
       frequency: 294,
       endFrequency: 350,
@@ -253,7 +352,7 @@ export function playFingerPickerCountdownTick(count: FingerPickerCountdownNumber
   >;
   const tone = tones[count];
 
-  scheduleCue([
+  scheduleCue("finger-picker-countdown-tick", [
     {
       frequency: tone.frequency,
       endFrequency: tone.frequency * 0.88,
@@ -271,7 +370,7 @@ export function playFingerPickerCountdownTick(count: FingerPickerCountdownNumber
 
 /** A short, two-layer lock sound played only after a winner has been committed. */
 export function playFingerPickerSelectionLock(): void {
-  scheduleCue([
+  scheduleCue("finger-picker-selection-lock", [
     {
       frequency: 165,
       endFrequency: 118,
@@ -299,7 +398,7 @@ export function playFingerPickerSelectionLock(): void {
 }
 
 export function playPunishment(): void {
-  scheduleCue([
+  scheduleCue("punishment", [
     {
       frequency: 220,
       endFrequency: 82,
@@ -345,6 +444,7 @@ export function stopGameSounds(): void {
 
 export function setMuted(muted: boolean): void {
   isMuted = muted;
+  logAudioInfo("mute.changed", { muted });
   if (muted) stopGameSounds();
 }
 
