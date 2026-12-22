@@ -79,9 +79,10 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     setPreferences((current) => ({ ...current, hapticsEnabled: !current.hapticsEnabled }));
   }, []);
 
-  const unlockAudio = useCallback(() => (
-    preferencesRef.current.soundEnabled ? unlockSynthAudio() : Promise.resolve(false)
-  ), []);
+  const unlockAudio = useCallback(
+    () => (preferencesRef.current.soundEnabled ? unlockSynthAudio() : Promise.resolve(false)),
+    [],
+  );
 
   const playClick = useCallback(() => {
     if (preferencesRef.current.soundEnabled) synthesizeClick();

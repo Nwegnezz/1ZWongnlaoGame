@@ -90,10 +90,7 @@ function scheduleTone(context: AudioContext, options: ToneOptions): void {
     oscillator.type = options.waveform;
     oscillator.frequency.setValueAtTime(Math.max(20, options.frequency), startAt);
     if (options.endFrequency !== undefined) {
-      oscillator.frequency.exponentialRampToValueAtTime(
-        Math.max(20, options.endFrequency),
-        endAt,
-      );
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, options.endFrequency), endAt);
     }
 
     filter.type = options.filterType;
@@ -138,32 +135,36 @@ function scheduleCue(notes: ToneOptions[]): void {
 }
 
 export function playClick(): void {
-  scheduleCue([{
-    frequency: 1_080,
-    endFrequency: 720,
-    duration: 0.035,
-    waveform: "triangle",
-    filterType: "lowpass",
-    filterFrequency: 3_400,
-    peakGain: 0.12,
-    attack: 0.003,
-  }]);
+  scheduleCue([
+    {
+      frequency: 1_080,
+      endFrequency: 720,
+      duration: 0.035,
+      waveform: "triangle",
+      filterType: "lowpass",
+      filterFrequency: 3_400,
+      peakGain: 0.12,
+      attack: 0.003,
+    },
+  ]);
 }
 
 /** 0 = slow/darker, 1 = fast/brighter; nominal envelope is 40 ms. */
 export function playWheelTick(speedRatio: number): void {
   const ratio = Number.isFinite(speedRatio) ? Math.min(1, Math.max(0, speedRatio)) : 0;
-  scheduleCue([{
-    frequency: 560 + ratio * 1_160,
-    endFrequency: 340 + ratio * 520,
-    duration: 0.04,
-    waveform: "triangle",
-    filterType: "bandpass",
-    filterFrequency: 1_700 + ratio * 2_600,
-    peakGain: 0.16,
-    attack: 0.002,
-    resonance: 1.15,
-  }]);
+  scheduleCue([
+    {
+      frequency: 560 + ratio * 1_160,
+      endFrequency: 340 + ratio * 520,
+      duration: 0.04,
+      waveform: "triangle",
+      filterType: "bandpass",
+      filterFrequency: 1_700 + ratio * 2_600,
+      peakGain: 0.16,
+      attack: 0.002,
+      resonance: 1.15,
+    },
+  ]);
 }
 
 export function playCountdown(isUrgent: boolean): void {
@@ -177,16 +178,18 @@ export function playCountdown(isUrgent: boolean): void {
         { frequency: 510, startDelay: 0.14 },
       ];
 
-  scheduleCue(notes.map((note) => ({
-    ...note,
-    duration: 0.065,
-    waveform: "triangle",
-    filterType: "bandpass",
-    filterFrequency: isUrgent ? 2_800 : 1_900,
-    peakGain: isUrgent ? 0.17 : 0.12,
-    attack: 0.004,
-    resonance: 0.9,
-  })));
+  scheduleCue(
+    notes.map((note) => ({
+      ...note,
+      duration: 0.065,
+      waveform: "triangle",
+      filterType: "bandpass",
+      filterFrequency: isUrgent ? 2_800 : 1_900,
+      peakGain: isUrgent ? 0.17 : 0.12,
+      attack: 0.004,
+      resonance: 0.9,
+    })),
+  );
 }
 
 export function playWin(): void {
@@ -197,14 +200,16 @@ export function playWin(): void {
     { frequency: 1_046.5, startDelay: 0.39, duration: 0.32 },
   ];
 
-  scheduleCue(melody.map((note) => ({
-    ...note,
-    waveform: "triangle",
-    filterType: "lowpass",
-    filterFrequency: 3_600,
-    peakGain: 0.16,
-    attack: 0.012,
-  })));
+  scheduleCue(
+    melody.map((note) => ({
+      ...note,
+      waveform: "triangle",
+      filterType: "lowpass",
+      filterFrequency: 3_600,
+      peakGain: 0.16,
+      attack: 0.012,
+    })),
+  );
 }
 
 export function playPunishment(): void {

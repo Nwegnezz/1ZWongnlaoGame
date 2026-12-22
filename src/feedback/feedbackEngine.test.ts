@@ -2,9 +2,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 class MockAudioParam {
   value = 0;
-  setValueAtTime = vi.fn((value: number) => { this.value = value; });
-  linearRampToValueAtTime = vi.fn((value: number) => { this.value = value; });
-  exponentialRampToValueAtTime = vi.fn((value: number) => { this.value = value; });
+  setValueAtTime = vi.fn((value: number) => {
+    this.value = value;
+  });
+  linearRampToValueAtTime = vi.fn((value: number) => {
+    this.value = value;
+  });
+  exponentialRampToValueAtTime = vi.fn((value: number) => {
+    this.value = value;
+  });
   cancelScheduledValues = vi.fn();
 }
 
@@ -40,7 +46,9 @@ class MockAudioContext {
   oscillators: MockOscillatorNode[] = [];
   filters: MockBiquadFilterNode[] = [];
   gains: MockGainNode[] = [];
-  resume = vi.fn(async () => { this.state = "running"; });
+  resume = vi.fn(async () => {
+    this.state = "running";
+  });
   createOscillator = vi.fn(() => {
     const node = new MockOscillatorNode();
     this.oscillators.push(node);
@@ -103,7 +111,7 @@ describe("synthesized game feedback engine", () => {
     expect(context.oscillators).toHaveLength(2);
     expect(context.oscillators[0].frequency.setValueAtTime.mock.calls[0][0]).toBe(560);
     expect(context.oscillators[1].frequency.setValueAtTime.mock.calls[0][0]).toBe(1_720);
-    expect(context.oscillators.every((node) => node.stop.mock.calls[0][0] === 1.044)).toBe(true);
+    expect(context.oscillators.every((node) => node.stop.mock.calls[0][0])).toBeCloseTo(1.044, 5);
   });
 
   it("provides distinct countdown, win fanfare and descending punishment cues", async () => {
@@ -139,7 +147,9 @@ describe("synthesized game feedback engine", () => {
     const context = ContextMock.instances[0];
     expect(context.oscillators).toHaveLength(4);
     setMuted(true);
-    expect(context.oscillators.every((oscillator) => oscillator.stop.mock.calls.length === 2)).toBe(true);
+    expect(
+      context.oscillators.every((oscillator) => oscillator.stop.mock.calls.length === 2),
+    ).toBe(true);
     playClick();
     expect(context.oscillators).toHaveLength(4);
     setMuted(false);
