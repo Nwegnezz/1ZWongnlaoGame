@@ -73,12 +73,12 @@
 
 | Evidence | Result |
 |---|---|
-| TypeScript | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
-| Biome Lint | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
-| Biome Format | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
-| Unit Tests | **PASS — 19 files / 161 tests; Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
-| Production Build | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
-| PWA output verification | **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)** |
+| TypeScript | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
+| Biome Lint | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
+| Biome Format | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
+| Unit Tests | **PASS — 19 files / 161 tests; Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
+| Production Build | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
+| PWA output verification | **PASS — Run [#117](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** |
 | Design Hard Gate | **PASS — source-level audit; physical Owner UAT remains separate** |
 | iPhone Safari tap-to-roll | **PENDING — Owner UAT** |
 | iPhone Safari shake-to-roll | **PENDING — Owner UAT** |
