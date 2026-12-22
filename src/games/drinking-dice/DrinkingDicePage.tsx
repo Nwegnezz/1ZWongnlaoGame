@@ -13,7 +13,7 @@ type DrinkingDicePageProps = {
 
 const INITIAL_DICE: DiceRoll = [1, 4, 6];
 const DIE_SLOT_KEYS = ["die-slot-1", "die-slot-2", "die-slot-3"] as const;
-const ROLL_SETTLE_MS = 1650;
+const ROLL_SETTLE_MS = 5000;
 const REDUCED_MOTION_SETTLE_MS = 180;
 
 export function DrinkingDicePage({ onBack }: DrinkingDicePageProps) {
@@ -154,6 +154,7 @@ export function DrinkingDicePage({ onBack }: DrinkingDicePageProps) {
                 rollCount={rollCount}
                 isRolling={isRolling}
                 index={index}
+                rollDurationMs={ROLL_SETTLE_MS}
                 highlighted={!isRolling && result?.category === "triple"}
               />
             ))}
