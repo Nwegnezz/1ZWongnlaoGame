@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Design Audit
 
-**Status:** Owner-approved revision — 2026-12-22. Automated Quality Gate for the revision: **PENDING**. Source-level Design Hard Gate re-audit: **PENDING** until checks complete. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Croc Dentist sound is out of scope.
+**Status:** Owner-approved revision — 2026-12-22. Automated Quality Gate: **PASS — [Run #51013776823](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51013776823)** (19 test files / 161 tests). Source-level Design Hard Gate re-audit: **PASS**. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Croc Dentist sound is out of scope.
 
 ## 1. Scope reviewed
 
@@ -15,10 +15,10 @@
 | Area | Result | Audit requirement |
 |---|---|---|
 | 1Z identity / Anti-AI | **PASS — source review** | Original synthesized sound character; no stock audio, third-party sound pack, or generic game template. |
-| Tactile Dice Rattle | **PENDING — revised source review and audible UAT** | Dry rounded low-passed clacks with falling body resonance; no sharp high-pass grit, zap-like sizzle, or continuous buzz. Impacts progressively space out and taper across the five-second roll. |
+| Tactile Dice Rattle | **PASS — source review; audible quality PENDING Owner UAT** | Dry rounded low-passed clacks with falling body resonance; no sharp high-pass grit, zap-like sizzle, or continuous buzz. Impacts progressively space out and taper across the five-second roll. Physical sound character must still be accepted by the Owner. |
 | Result feedback | **PASS — source review and component tests; audible timing PENDING Owner UAT** | Settle occurs exactly when the existing result is committed; Triple Accent is distinct and triple-only. |
 | Interaction hierarchy | **PASS — source review** | Keep one tray action. No additional roll button, step, or sound settings UI. |
-| Motion and reduced motion | **PENDING — revised source review and automated tests** | Normal dice rotation, diminishing bounces, roll lock, and result commit align at 5,000 ms; four-hit reduced pattern fits the 180 ms path. |
+| Motion and reduced motion | **PASS — source review and automated tests** | Normal dice rotation, diminishing bounces, roll lock, and result commit align at 5,000 ms; four-hit reduced pattern fits the 180 ms path. Physical timing/feel still requires Owner UAT. |
 | Audio activation | **PASS — source review and component tests; physical iOS behavior PENDING Owner UAT** | Tray tap activates audio from its gesture. Shake-mode activation silently unlocks audio before permission; no sound on toggle. |
 | Mute / failure tolerance | **PASS — source review and automated tests** | Muting stops tone and noise voices immediately. Missing/interrupted Web Audio never blocks gameplay. |
 | Accessibility / responsive UI | **PASS — source review; existing UI unchanged** | No visual or keyboard behavior regression; existing controls remain unchanged. |
@@ -49,4 +49,4 @@
 | Triple Accent / non-triple behavior | **PENDING — Owner UAT** |
 | Mute, reduced motion, and failure tolerance | **PENDING — Owner UAT** |
 
-**Audit conclusion:** The previous audit is superseded for Rattle sound character and animation timing. The revised source-level Design Hard Gate and automated Quality Gate remain **PENDING** until rechecked. All physical audible acceptance and device UAT remain **PENDING — Owner UAT**. Phase 9 remains open and Croc Dentist sound work is not authorized.
+**Audit conclusion:** Revised source-level Design Hard Gate and automated Quality Gate are **PASS** ([Run #51013776823](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51013776823)). Audible sound quality, five-second animation feel, iPhone Safari / installed-PWA activation, physical shake behavior, and Desktop audible acceptance remain **PENDING — Owner UAT**. Phase 9 remains open and Croc Dentist sound work is not authorized.
