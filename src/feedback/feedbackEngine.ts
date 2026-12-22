@@ -217,11 +217,7 @@ function getDiceNoiseBuffer(context: AudioContext): AudioBuffer {
   return buffer;
 }
 
-function scheduleNoiseBurst(
-  context: AudioContext,
-  options: NoiseBurstOptions,
-  cue: string,
-): void {
+function scheduleNoiseBurst(context: AudioContext, options: NoiseBurstOptions, cue: string): void {
   if (isMuted) return;
 
   try {
@@ -583,9 +579,7 @@ export function playDrinkingDiceSettle(): void {
 
 /** A bespoke three-note rising accent, called only after a triple result is committed. */
 export function playDrinkingDiceTriple(): void {
-  scheduleCue(
-    "drinking-dice-triple",
-    [
+  scheduleCue("drinking-dice-triple", [
       {
         frequency: 520,
         endFrequency: 570,
@@ -622,8 +616,7 @@ export function playDrinkingDiceTriple(): void {
         attack: 0.002,
         resonance: 1.1,
       },
-    ],
-  );
+  ]);
 }
 
 export function playPunishment(): void {
