@@ -17,6 +17,13 @@
 
 ## 2. iPhone 17 Pro Max — Safari
 
+### Five-second roll and sound character
+- [ ] Normal tap roll lasts a full 5,000 ms; the result does not appear early.
+- [ ] All three dice tumble and make progressively smaller/slower bounces, finishing together at 5 seconds.
+- [ ] The rattle reads as dry dice clacking against each other and the tray, not electric buzzing, sizzling, static, or mosquito-zapper sound.
+- [ ] Impacts are distinct at the start, become more spaced out and quieter, then end before the final low tray thud.
+- [ ] Dice Settle and result reveal occur together at 5,000 ms.
+
 ### Tap-to-roll
 - [ ] Tap the dice tray; Dice Rattle begins from the same gesture.
 - [ ] Rattle sounds like several separate dice impacts, not a continuous tone or harsh static.
@@ -55,7 +62,7 @@
 - [ ] Sound off prevents new Rattle, Settle, and Triple cues.
 - [ ] Muting during Rattle immediately stops both noise-buffer and oscillator voices.
 - [ ] Unmuting does not replay a previous cue; the next roll works normally.
-- [ ] Reduced Motion uses the compact rattle and retains the existing 180 ms roll-settle timing.
+- [ ] Reduced Motion uses four compact clacks and retains the 180 ms roll-settle timing.
 - [ ] Triple Accent is distinct from the shared Spin Wheel `playWin()` sound.
 - [ ] Audio noise-buffer generation does not consume the dice game's random-number stream; the same RNG remains responsible for dice values.
 - [ ] Existing dice values, classification, rules, animation, roll lock and result copy are unchanged.
