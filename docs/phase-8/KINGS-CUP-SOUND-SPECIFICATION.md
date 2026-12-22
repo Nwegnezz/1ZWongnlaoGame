@@ -1,11 +1,9 @@
 # King's Cup — Game-Specific Sound Integration
 
-**Status:** Implementation and automated Quality Checks PASS; Owner UAT pending.
+**Status:** Revised Card Draw synthesis implemented; automated Quality Checks pending; Owner audible UAT required after the previous Card Flip sound was rejected for sounding squeaky rather than like a physical card.
 **Approved:** 2026-12-22
 **Implementation branch:** feature/phase-8-kings-cup-sounds
-**Base commit:** ffdb1c57c6760fef4ed3ec7cd57f4bd6af0dc89c
-**Implementation commit:** 3b3a001e2fa26dbe8e4cf693d3992b866a9b7869
-**Automated Quality Checks:** GitHub Actions run #50959227005 on commit 3b3a001e2fa26dbe8e4cf693d3992b866a9b7869: PASS (TypeScript, Biome Lint, Biome Format, 19 test files / 156 tests, Production Build, PWA verification).
+**Previous baseline commit:** 4e2da722a0234979cefd46a43d958983e3cfbec1
 
 ## 1. Scope boundary
 
@@ -17,19 +15,19 @@ Only King's Cup is in scope. Finger Picker, Drinking Dice, Croc Dentist, and Spi
 
 King's Cup should sound like a physical printed card being handled in a lively group game, not a casino or generic game-show interface.
 
-- **Card Flip:** a short, dry, layered paper flick and soft card-contact sound. Target duration is approximately 100–160 ms.
-- **Final King:** a distinct, restrained low card-stamp impact with a warm crown-like shimmer. Target duration is approximately 300–400 ms. This is not the shared Win or Punishment cue.
+- **Card Draw (playCardFlip API):** each newly revealed ordinary card produces a short, dry card-slide / paper-friction texture with a soft contact tick. The sound is made from a deterministic, locally generated noise buffer passed through a moving filter and gain envelope, not a pitched oscillator. Target duration is approximately 100–160 ms. It must read as a tactile card movement, not a squeak, beep, or musical note.
+- **Final King:** a distinct, restrained low card-stamp impact with a warm crown-like shimmer. Keep the existing dedicated cue unchanged for King 4; it remains the only cue for that reveal. This is not the shared Win or Punishment cue.
 
-Both cues are original runtime synthesis using the existing Web Audio oscillator → filter → gain architecture. No audio files, remote URLs, CDN, media element, or third-party audio library is introduced.
+The card noise is generated at runtime with Web Audio AudioBuffer / AudioBufferSourceNode → BiquadFilterNode → GainNode. A private fixed-seed generator is used so sound synthesis never consumes or changes the game's Math.random() shuffle stream. No audio files, remote URLs, CDN, media element, or third-party audio library is introduced.
 
 ## 3. Event mapping
 
 | Game event | Cue |
 | --- | --- |
-| Reveal an ordinary card | Card Flip |
-| Reveal King 1, 2, or 3 | Card Flip |
-| Reveal King 4 | Final King only (no overlapping Card Flip) |
-| Reveal card 52 when it is not the fourth King | Card Flip |
+| Reveal an ordinary card | Card Draw |
+| Reveal King 1, 2, or 3 | Card Draw |
+| Reveal King 4 | Final King only (no overlapping Card Draw) |
+| Reveal card 52 when it is not the fourth King | Card Draw |
 | Collect an already revealed card by tap or swipe | Silent |
 | Restore a saved session or enter the game | Silent |
 | Confirm a new shuffled deck | Silent |
@@ -42,8 +40,12 @@ The sound mapping reads the next card from the existing session before activatio
 
 - Expose playCardFlip() and playFinalKing() from the shared feedback context.
 - Call unlockAudio() directly from the player's tap, upward swipe, or keyboard activation that reveals a card.
+- Reuse one locally generated card-noise buffer per AudioContext; do not perform network or file I/O.
+- Use a private deterministic noise generator; do not call Math.random() while generating sound, because game shuffle also uses the shared random source.
+- Apply a short band-pass filtered noise swipe and a softer low-pass contact transient with shaped gain envelopes; no pitched oscillator is used in the Card Draw cue.
+- Keep the Final King oscillator cue unchanged.
 - Use the existing global Sound preference and immediate mute cleanup. Unmuting does not replay a prior cue.
-- Add the existing FeedbackControls to the King's Cup top bar; Sound and Haptics remain independent. No new King's Cup haptic pattern is introduced.
+- Keep the existing FeedbackControls in the King's Cup top bar; Sound and Haptics remain independent. No new King's Cup haptic pattern is introduced.
 - If Web Audio is unavailable, blocked, interrupted, or fails, the card interaction and game remain fully playable.
 - Respect prefers-reduced-motion without changing the approved sound-to-game-event mapping.
 - Preserve the 3D card flip / reduced-motion dissolve, 52-card deck, RNG, game state, rules, persistence, and restart confirmation.
@@ -59,15 +61,16 @@ The sound mapping reads the next card from the existing session before activatio
 
 Run in this exact order: TypeScript → Biome Lint → Biome Format → Unit Tests → Production Build → PWA artifact verification → Design Audit.
 
-**Automated result:** GitHub Actions run #50959227005 on commit 3b3a001e2fa26dbe8e4cf693d3992b866a9b7869: PASS (TypeScript, Biome Lint, Biome Format, 19 test files / 156 tests, Production Build, PWA verification).
-
 Acceptance checks include:
-- Ordinary card and King 1–3 reveal the Card Flip cue.
+- Every ordinary-card reveal plays one Card Draw cue.
+- King 1–3 reveal plays one Card Draw cue.
+- Card Draw is a dry paper/card slide, not a pitched squeal or beep, and lasts approximately 100–160 ms.
 - King 4 reveal uses Final King only.
 - Collecting a card never plays a cue, including the pointer-swipe path.
-- Mute stops active voices; muted reveal remains silent; unmuting does not replay.
+- Muting stops active noise and tone voices; muted reveal remains silent; unmuting does not replay.
+- The Card Draw noise generator does not consume Math.random() or change deck shuffle behavior.
 - Unsupported or interrupted audio never blocks gameplay.
 - Controls remain accessible and the game shell does not scroll or overflow.
 - Spin Wheel sounds and all other games remain unchanged.
 
-Owner UAT is required on iPhone 17 Pro Max Safari, installed PWA, and Desktop. Record exact browser/OS/build and actual audio behavior. UAT and final Owner Approval are separate from automated quality checks; no merge, deployment, or closure without explicit Owner Approval.
+Owner UAT is required on iPhone 17 Pro Max Safari, installed PWA, and Desktop. Record exact browser/OS/build and actual audio behavior. The previous audible UAT attempt confirmed sound output but failed the sound-identity requirement: the old cue sounded squeaky and did not resemble card handling. The revised Card Draw cue must be judged by listening on the real target devices; source review and CI cannot pass audible quality by themselves. UAT and final Owner Approval are separate from automated quality checks; no merge, deployment, or closure without explicit Owner Approval.

@@ -1,23 +1,22 @@
 # King's Cup Sound Integration — Owner UAT Checklist
 
-**Status:** Automated Quality Checks PASS; Owner UAT pending.
+**Status:** Previous audible UAT: **FAIL — sound was audible but squeaky and unlike card handling**. Revised Card Draw implementation awaiting automated Quality Checks and new Owner UAT.
 **Target branch:** feature/phase-8-kings-cup-sounds
 **Primary device:** iPhone 17 Pro Max.
-**Implementation commit:** 3b3a001e2fa26dbe8e4cf693d3992b866a9b7869
-**Automated Quality Checks:** PASS — GitHub Actions run #50959227005 on commit 3b3a001e2fa26dbe8e4cf693d3992b866a9b7869 (TypeScript, Biome Lint, Biome Format, 19 test files / 156 tests, Production Build, PWA verification).
+**Previous baseline commit:** 4e2da722a0234979cefd46a43d958983e3cfbec1
 
-Automated test evidence: GitHub Actions run #50959227005 on commit 3b3a001e2fa26dbe8e4cf693d3992b866a9b7869: PASS (TypeScript, Biome Lint, Biome Format, 19 test files / 156 tests, Production Build, PWA verification).
+The prior test verified that audio output was possible, but the card sound did not meet the intended sound identity. Do not record the former audible result as a pass. Test the revised commit after its Quality Checks complete.
 
-Record the Owner UAT build commit, OS version, browser version, and exact build URL before physical-device testing.
-
-## Audio activation and cues
+## Audio activation and Card Draw
 
 - [ ] Entering King's Cup or restoring a saved session is silent.
 - [ ] First user-initiated reveal unlocks audio on iPhone Safari.
-- [ ] Ordinary card reveal plays one short Card Flip cue.
-- [ ] King 1, 2, and 3 use Card Flip.
-- [ ] King 4 plays the distinct Final King cue only; no overlapping Card Flip or generic Win/Punishment cue.
-- [ ] The 52nd card, if it is not King 4, uses Card Flip.
+- [ ] Each ordinary card reveal plays exactly one Card Draw cue.
+- [ ] King 1, 2, and 3 reveal uses Card Draw.
+- [ ] Card Draw sounds like a short, dry card slide / paper friction with a soft contact; it must not sound like a squeak, beep, or pitched note.
+- [ ] Card Draw has a quick tactile attack and short decay, approximately 100–160 ms.
+- [ ] King 4 plays the existing distinct Final King cue only; no overlapping Card Draw or generic Win/Punishment cue.
+- [ ] The 52nd card, if it is not King 4, uses Card Draw.
 - [ ] Tap, upward swipe, mouse click, and keyboard activation have consistent cue mapping.
 - [ ] Collecting a revealed card is silent.
 - [ ] Rapid input does not create duplicate cues or block card state changes.
@@ -26,7 +25,7 @@ Record the Owner UAT build commit, OS version, browser version, and exact build 
 
 - [ ] Sound toggle is visible and labelled accessibly on King's Cup.
 - [ ] Sound preference persists when navigating Home ↔ game and after reload.
-- [ ] Muting during a cue stops active sound immediately.
+- [ ] Muting during a cue stops active sound immediately, including Card Draw noise sources.
 - [ ] Muted card reveals remain silent.
 - [ ] Unmuting does not replay the previous cue; the next reveal plays normally.
 - [ ] Haptics remain independently controlled and unchanged.
@@ -47,8 +46,8 @@ Record the Owner UAT build commit, OS version, browser version, and exact build 
 
 | Surface | Browser / OS version | Result | Notes |
 | --- | --- | --- | --- |
-| iPhone 17 Pro Max Safari | Pending | Pending | |
-| iPhone 17 Pro Max Installed PWA | Pending | Pending | |
+| iPhone 17 Pro Max Safari | Pending | Pending | Re-evaluate Card Draw sound identity |
+| iPhone 17 Pro Max Installed PWA | Pending | Pending | Re-evaluate Card Draw sound identity |
 | Desktop 1366×768 | Pending | Pending | |
 | Desktop 1920×1080 | Pending | Pending | |
 

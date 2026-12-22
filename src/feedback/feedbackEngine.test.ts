@@ -27,6 +27,23 @@ class MockOscillatorNode extends MockAudioNode {
   onended: ((event: Event) => void) | null = null;
 }
 
+class MockAudioBufferSourceNode extends MockAudioNode {
+  buffer: AudioBuffer | null = null;
+  start = vi.fn();
+  stop = vi.fn();
+  onended: ((event: Event) => void) | null = null;
+}
+
+class MockAudioBuffer {
+  private readonly samples: Float32Array;
+
+  constructor(length: number) {
+    this.samples = new Float32Array(length);
+  }
+
+  getChannelData = vi.fn(() => this.samples);
+}
+
 class MockBiquadFilterNode extends MockAudioNode {
   type: BiquadFilterType = "lowpass";
   frequency = new MockAudioParam();
@@ -42,8 +59,11 @@ class MockAudioContext {
   static nextState: AudioContextState = "running";
   state: AudioContextState;
   currentTime = 1;
+  sampleRate = 48_000;
   destination = {};
   oscillators: MockOscillatorNode[] = [];
+  bufferSources: MockAudioBufferSourceNode[] = [];
+  buffers: MockAudioBuffer[] = [];
   filters: MockBiquadFilterNode[] = [];
   gains: MockGainNode[] = [];
   resume = vi.fn(async () => {
@@ -53,6 +73,16 @@ class MockAudioContext {
     const node = new MockOscillatorNode();
     this.oscillators.push(node);
     return node;
+  });
+  createBufferSource = vi.fn(() => {
+    const node = new MockAudioBufferSourceNode();
+    this.bufferSources.push(node);
+    return node;
+  });
+  createBuffer = vi.fn((_channels: number, length: number, _sampleRate: number) => {
+    const buffer = new MockAudioBuffer(length);
+    this.buffers.push(buffer);
+    return buffer as unknown as AudioBuffer;
   });
   createBiquadFilter = vi.fn(() => {
     const node = new MockBiquadFilterNode();
@@ -101,23 +131,46 @@ describe("synthesized game feedback engine", () => {
     expect(context.oscillators[0].stop).toHaveBeenCalledOnce();
   });
 
-  it("synthesizes a short card flip and a distinct final King sting", async () => {
+  it("uses filtered noise and a soft contact layer for each card draw, not pitched squeal", async () => {
+    const ContextMock = stubAudioContext();
+    const randomSpy = vi.spyOn(Math, "random");
+    const { playCardFlip } = await import("./feedbackEngine");
+    playCardFlip();
+
+    const context = ContextMock.instances[0];
+    expect(context.createBuffer).toHaveBeenCalledWith(1, 6_960, 48_000);
+    expect(context.bufferSources).toHaveLength(2);
+    expect(context.oscillators).toHaveLength(0);
+    expect(context.buffers).toHaveLength(1);
+    expect(context.bufferSources[0].buffer).toBe(context.bufferSources[1].buffer);
+    expect(context.bufferSources[0].connect).toHaveBeenCalledWith(context.filters[0]);
+    expect(context.filters[0].connect).toHaveBeenCalledWith(context.gains[0]);
+    expect(context.gains[0].connect).toHaveBeenCalledWith(context.destination);
+    expect(context.filters[0].type).toBe("bandpass");
+    expect(context.filters[0].frequency.setValueAtTime.mock.calls[0][0]).toBe(3_600);
+    expect(context.filters[0].frequency.exponentialRampToValueAtTime.mock.calls[0][0]).toBe(1_350);
+    expect(context.filters[1].type).toBe("lowpass");
+    expect(context.bufferSources[0].start).toHaveBeenCalledOnce();
+    expect(context.bufferSources[1].start).toHaveBeenCalledOnce();
+    expect(context.bufferSources[0].stop.mock.calls[0][0]).toBeCloseTo(1.136, 5);
+    expect(context.bufferSources[1].stop.mock.calls[0][0]).toBeCloseTo(1.06, 5);
+    expect(randomSpy).not.toHaveBeenCalled();
+    randomSpy.mockRestore();
+  });
+
+  it("keeps the Final King cue as its separate four-tone stamp", async () => {
     const ContextMock = stubAudioContext();
     const { playCardFlip, playFinalKing } = await import("./feedbackEngine");
     playCardFlip();
     playFinalKing();
 
     const context = ContextMock.instances[0];
-    expect(context.oscillators).toHaveLength(6);
-    expect(context.oscillators[0].type).toBe("sawtooth");
-    expect(context.oscillators[0].frequency.setValueAtTime.mock.calls[0][0]).toBe(1_480);
-    expect(context.oscillators[1].frequency.setValueAtTime.mock.calls[0][0]).toBe(420);
-    expect(context.oscillators[2].frequency.setValueAtTime.mock.calls[0][0]).toBe(128);
-    expect(context.oscillators[3].frequency.setValueAtTime.mock.calls[0][0]).toBe(392);
-    expect(context.oscillators[4].frequency.setValueAtTime.mock.calls[0][0]).toBe(988);
-    expect(context.oscillators[5].frequency.setValueAtTime.mock.calls[0][0]).toBe(1_480);
-    expect(context.oscillators[0].stop.mock.calls[0][0]).toBeCloseTo(1.059, 5);
-    expect(context.oscillators[5].stop.mock.calls[0][0]).toBeCloseTo(1.324, 5);
+    expect(context.bufferSources).toHaveLength(2);
+    expect(context.oscillators).toHaveLength(4);
+    expect(context.oscillators.map((oscillator) =>
+      oscillator.frequency.setValueAtTime.mock.calls[0][0],
+    )).toEqual([128, 392, 988, 1_480]);
+    expect(context.oscillators[3].stop.mock.calls[0][0]).toBeCloseTo(1.324, 5);
   });
 
   it("changes wheel tick pitch by speed and uses a 40 ms envelope", async () => {
@@ -176,6 +229,17 @@ describe("synthesized game feedback engine", () => {
     setMuted(false);
     playClick();
     expect(context.oscillators).toHaveLength(5);
+  });
+
+  it("stops the active card-draw noise sources immediately when muted", async () => {
+    const ContextMock = stubAudioContext();
+    const { playCardFlip, setMuted } = await import("./feedbackEngine");
+    playCardFlip();
+
+    const context = ContextMock.instances[0];
+    expect(context.bufferSources).toHaveLength(2);
+    setMuted(true);
+    expect(context.bufferSources.every((source) => source.stop.mock.calls.length === 2)).toBe(true);
   });
 
   it("fails silently when Web Audio is unavailable", async () => {

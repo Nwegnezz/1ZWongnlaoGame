@@ -11,14 +11,29 @@ type ToneOptions = {
   resonance?: number;
 };
 
+type NoiseBurstOptions = {
+  duration: number;
+  startDelay?: number;
+  filterType: BiquadFilterType;
+  startFrequency: number;
+  endFrequency: number;
+  peakGain: number;
+  attack: number;
+  resonance?: number;
+};
+
 type ActiveVoice = {
-  oscillator: OscillatorNode;
+  source: AudioScheduledSourceNode;
   filter: BiquadFilterNode;
   gain: GainNode;
 };
 
+const CARD_DRAW_NOISE_DURATION = 0.145;
+
 let audioContext: AudioContext | null = null;
 let resumePromise: Promise<boolean> | null = null;
+let cardDrawNoiseContext: AudioContext | null = null;
+let cardDrawNoiseBuffer: AudioBuffer | null = null;
 let isMuted = false;
 const activeVoices = new Set<ActiveVoice>();
 
@@ -36,6 +51,33 @@ function getAudioContext(): AudioContext | null {
   } catch {
     return null;
   }
+}
+
+/** Creates a reusable, deterministic noise texture without consuming the game's RNG. */
+function getCardDrawNoiseBuffer(context: AudioContext): AudioBuffer {
+  if (cardDrawNoiseContext === context && cardDrawNoiseBuffer) return cardDrawNoiseBuffer;
+
+  const frameCount = Math.max(1, Math.ceil(context.sampleRate * CARD_DRAW_NOISE_DURATION));
+  const buffer = context.createBuffer(1, frameCount, context.sampleRate);
+  const samples = buffer.getChannelData(0);
+
+  // A private fixed-seed xorshift generator keeps sound synthesis independent from Math.random().
+  let seed = 0x6d2b79f5;
+  let softenedNoise = 0;
+
+  for (let index = 0; index < samples.length; index += 1) {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+
+    const whiteNoise = ((seed >>> 0) / 0xffffffff) * 2 - 1;
+    softenedNoise += (whiteNoise - softenedNoise) * 0.18;
+    samples[index] = whiteNoise * 0.72 + softenedNoise * 0.28;
+  }
+
+  cardDrawNoiseContext = context;
+  cardDrawNoiseBuffer = buffer;
+  return buffer;
 }
 
 /** Call directly from a user gesture on mobile Safari/Chrome. */
@@ -76,6 +118,25 @@ function withReadyContext(schedule: (context: AudioContext) => void): void {
   });
 }
 
+function registerVoice(
+  source: AudioScheduledSourceNode,
+  filter: BiquadFilterNode,
+  gain: GainNode,
+): void {
+  const voice: ActiveVoice = { source, filter, gain };
+  activeVoices.add(voice);
+  source.onended = () => {
+    activeVoices.delete(voice);
+    try {
+      source.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    } catch {
+      // A completed voice is already silent.
+    }
+  };
+}
+
 function scheduleTone(context: AudioContext, options: ToneOptions): void {
   if (isMuted) return;
 
@@ -108,23 +169,49 @@ function scheduleTone(context: AudioContext, options: ToneOptions): void {
     filter.connect(gain);
     gain.connect(context.destination);
 
-    const voice: ActiveVoice = { oscillator, filter, gain };
-    activeVoices.add(voice);
-    oscillator.onended = () => {
-      activeVoices.delete(voice);
-      try {
-        oscillator.disconnect();
-        filter.disconnect();
-        gain.disconnect();
-      } catch {
-        // A completed voice is already silent.
-      }
-    };
-
+    registerVoice(oscillator, filter, gain);
     oscillator.start(startAt);
     oscillator.stop(endAt + 0.004);
   } catch {
     // Audio is enhancement-only; synthesis failures never affect gameplay.
+  }
+}
+
+function scheduleNoiseBurst(context: AudioContext, options: NoiseBurstOptions): void {
+  if (isMuted) return;
+
+  try {
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    const startAt = context.currentTime + (options.startDelay ?? 0);
+    const endAt = startAt + options.duration;
+    const peak = Math.max(0.0001, options.peakGain);
+
+    source.buffer = getCardDrawNoiseBuffer(context);
+
+    filter.type = options.filterType;
+    filter.frequency.setValueAtTime(options.startFrequency, startAt);
+    filter.frequency.exponentialRampToValueAtTime(options.endFrequency, endAt);
+    filter.Q.setValueAtTime(options.resonance ?? 0.7, startAt);
+
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(
+      peak,
+      startAt + Math.min(options.attack, options.duration * 0.3),
+    );
+    gain.gain.linearRampToValueAtTime(peak * 0.58, startAt + options.duration * 0.4);
+    gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(context.destination);
+
+    registerVoice(source, filter, gain);
+    source.start(startAt);
+    source.stop(endAt + 0.004);
+  } catch {
+    // Card audio is enhancement-only; synthesis failures never affect gameplay.
   }
 }
 
@@ -167,32 +254,30 @@ export function playWheelTick(speedRatio: number): void {
   ]);
 }
 
-/** Short paper-like flick followed by the soft contact of a card turning. */
+/** Dry card-slide texture: filtered noise followed by a soft, low card-contact tick. */
 export function playCardFlip(): void {
-  scheduleCue([
-    {
-      frequency: 1_480,
-      endFrequency: 720,
-      duration: 0.055,
-      waveform: "sawtooth",
+  withReadyContext((context) => {
+    scheduleNoiseBurst(context, {
+      duration: 0.132,
       filterType: "bandpass",
-      filterFrequency: 2_200,
-      peakGain: 0.075,
-      attack: 0.001,
-      resonance: 0.85,
-    },
-    {
-      frequency: 420,
-      endFrequency: 220,
-      duration: 0.095,
-      startDelay: 0.018,
-      waveform: "triangle",
+      startFrequency: 3_600,
+      endFrequency: 1_350,
+      peakGain: 0.24,
+      attack: 0.006,
+      resonance: 0.65,
+    });
+
+    scheduleNoiseBurst(context, {
+      duration: 0.044,
+      startDelay: 0.012,
       filterType: "lowpass",
-      filterFrequency: 1_300,
-      peakGain: 0.11,
+      startFrequency: 920,
+      endFrequency: 430,
+      peakGain: 0.085,
       attack: 0.002,
-    },
-  ]);
+      resonance: 0.55,
+    });
+  });
 }
 
 /** Final-card stamp with a warm crown-like shimmer; not the shared Win/Punishment cue. */
@@ -329,7 +414,7 @@ export function stopGameSounds(): void {
       voice.gain.gain.cancelScheduledValues(now);
       voice.gain.gain.setValueAtTime(Math.max(0.0001, voice.gain.gain.value), now);
       voice.gain.gain.linearRampToValueAtTime(0.0001, now + 0.008);
-      voice.oscillator.stop(now + 0.01);
+      voice.source.stop(now + 0.01);
     } catch {
       // The voice may already have completed naturally.
     }
