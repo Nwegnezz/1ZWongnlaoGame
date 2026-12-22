@@ -272,8 +272,17 @@ describe("synthesized game feedback engine", () => {
 
   it("fails silently when Web Audio is unavailable", async () => {
     vi.stubGlobal("AudioContext", undefined);
-    const { unlockAudio, playClick, playWheelTick, playCountdown, playWin, playPunishment } =
-      await import("./feedbackEngine");
+    const {
+      unlockAudio,
+      playClick,
+      playWheelTick,
+      playCountdown,
+      playWin,
+      playPunishment,
+      playDrinkingDiceRattle,
+      playDrinkingDiceSettle,
+      playDrinkingDiceTriple,
+    } = await import("./feedbackEngine");
 
     await expect(unlockAudio()).resolves.toBe(false);
     expect(() => {
@@ -282,6 +291,9 @@ describe("synthesized game feedback engine", () => {
       playCountdown(false);
       playWin();
       playPunishment();
+      playDrinkingDiceRattle();
+      playDrinkingDiceSettle();
+      playDrinkingDiceTriple();
     }).not.toThrow();
   });
 
