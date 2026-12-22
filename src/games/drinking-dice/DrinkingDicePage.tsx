@@ -59,14 +59,17 @@ export function DrinkingDicePage({ onBack }: DrinkingDicePageProps) {
         setIsRolling(false);
         setResult(nextResult);
         playDrinkingDiceSettle();
-        if (nextResult.category === "triple") {
-          playDrinkingDiceTriple();
-        }
         timerRef.current = null;
       },
       prefersReducedMotion ? REDUCED_MOTION_SETTLE_MS : ROLL_SETTLE_MS,
     );
   }, [playDrinkingDiceRattle, playDrinkingDiceSettle, playDrinkingDiceTriple, unlockAudio]);
+
+  useEffect(() => {
+    if (!isRolling && result?.category === "triple") {
+      playDrinkingDiceTriple();
+    }
+  }, [isRolling, playDrinkingDiceTriple, result]);
 
   useEffect(() => {
     return () => {
