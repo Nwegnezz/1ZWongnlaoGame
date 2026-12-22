@@ -17,8 +17,7 @@
 The full SIL Open Font License 1.1 text and both copyright notices are included at [public/licenses/OFL-1.1.txt](public/licenses/OFL-1.1.txt). The same license file is copied to the public build output.
 
 
-## Card slide — King's Cup
-- Recording: "Card slide" by BapttX (Freesound sound 843344).
-- Source: https://freesound.org/people/BapttX/sounds/843344/
-- License: CC0 1.0 Universal; the source recording is dedicated to the public domain.
-- App asset: `public/audio/kings-cup/card-slide.mp3`, a mono 24 kHz MP3 delivery encode derived from the Owner-supplied 48 kHz, 16-bit stereo WAV. The recording is used only for King's Cup card draws.
+## Owner-supplied prototype audio — King's Cup
+- Source asset: `1z-card-draw-prototype.wav`, supplied by the Owner for this project.
+- App asset: `public/audio/kings-cup/card-slide.mp3`, a mono 24 kHz / 16 kbit/s MP3 delivery encode derived from the supplied WAV.
+- Scope: King's Cup Card Draw only. This is not a third-party Freesound recording; no external source attribution is claimed for this asset in this notice.

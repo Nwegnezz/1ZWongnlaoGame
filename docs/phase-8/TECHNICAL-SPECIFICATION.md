@@ -1,6 +1,6 @@
 # Phase 8 — Game Feel & Sensory Feedback
 
-**Status:** Owner-approved revised scope. Build a complete shared synthesized Sound Engine, but integrate gameplay cues into Spin Wheel only for this pilot. Countdown and Punishment APIs are prepared for later game-specific integrations and must not be connected to other games in this phase.
+**Status:** Owner-approved revised scope. Build the complete shared synthesized Sound Engine and integrate synthesized gameplay cues into Spin Wheel only. King's Cup has one separately approved, owner-supplied local recording for Card Draw only; it is not part of the shared engine. Countdown and Punishment APIs remain unconnected to other games until separately approved.
 
 ## 1. Product direction
 
@@ -14,7 +14,8 @@ Pause adding new games and improve the five existing games with game-specific so
 - Build a shared Web Audio engine using one lazily-created AudioContext and synthesized OscillatorNode, BiquadFilterNode, and GainNode voices.
 - Provide five approved sound functions: playClick(), playWheelTick(speedRatio), playCountdown(isUrgent), playWin(), and playPunishment().
 - Provide init() / unlockAudio() for explicit user-gesture activation on mobile Safari/Chrome, plus an internal isMuted flag synchronized with the existing sound preference.
-- Integrate only Spin Wheel in this pilot: a click acknowledgement when a normal spin starts, segment ticks derived from observed wheel rotation, and a win fanfare after the selected winner is committed.
+- Integrate synthesized gameplay cues only into Spin Wheel in this pilot: a click acknowledgement when a normal spin starts, segment ticks derived from observed wheel rotation, and a win fanfare after the selected winner is committed.
+- King’s Cup exception: use the single Owner-supplied `1z-card-draw-prototype.wav` source, encoded as the local same-origin `public/audio/kings-cup/card-slide.mp3`. Play it only when a face-down card is activated to draw; do not add a shared-engine cue, a new control, or sound when collecting a revealed card.
 - Keep sound and haptics controls in the Spin Wheel top bar in both setup and play views.
 - Do not connect Countdown or Punishment to Finger Picker, Croc Dentist, Drinking Dice, or King's Cup until a later separately scoped integration.
 
@@ -22,7 +23,7 @@ Pause adding new games and improve the five existing games with game-specific so
 
 ### 3.1 Audio engine and browser activation
 
-- No audio files, media elements, remote audio services, CDNs, external audio URLs, or third-party audio libraries are permitted.
+- The shared synthesized engine and Spin Wheel must not use audio files, media elements, remote audio services, CDNs, external audio URLs, or third-party audio libraries. The sole, separately approved exception is the one same-origin King’s Cup Card Draw recording described in the pilot scope; it is not part of the shared engine.
 - Create AudioContext lazily; do not instantiate it on Home or during initial page load.
 - Call unlockAudio() directly from an explicit user action before scheduling the first cue. Resume the context when its state is not running, including an iOS Safari interrupted state where the browser permits recovery.
 - Use OscillatorNode → BiquadFilterNode → GainNode → AudioContext.destination for each voice. Shape frequency, filter, gain envelope, waveform, duration, and note timing to create original effects.
@@ -73,16 +74,17 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 
 ## 7. PWA and external dependencies
 
-- Delete the previous public/audio/spin-wheel OGG files and remove the asset provenance document.
-- Remove OGG from the Workbox precache glob and remove the previous file-presence/precache assertions from CI.
-- No audio bytes are bundled in dist. Web Audio synthesis works offline once the app shell itself is available.
-- CI must assert that no old Spin Wheel audio directory or OGG precache path is emitted.
+- Delete the previous `public/audio/spin-wheel` OGG files and remove their asset provenance document.
+- Remove OGG from the Workbox precache glob and remove the previous Spin Wheel file-presence assertions from CI.
+- Spin Wheel audio remains runtime-synthesized and contributes no audio asset bytes to `dist`.
+- The one Owner-supplied King's Cup Card Draw MP3 is included in `dist` and explicitly precached by Workbox for same-origin/offline playback. No remote audio request is permitted.
+- CI must assert that no old Spin Wheel audio directory or OGG precache path is emitted and that the approved King's Cup asset is present and precached.
 
 ## 8. Non-regression constraints
 
 - Do not change Spin Wheel random selection, selected winner, stored entries, entry validation, or the target-alignment formula; only the default full-turn count increases to 12.
 - Preserve the setup flow, wheel artwork, result presentation, and reduced-motion accessibility. The approved motion is 12 full turns over a 15,000 ms ease-out spin, followed by a 1,000 ms result-reveal hold; the defensive spin-end fallback is 15,250 ms.
-- Do not change gameplay logic, layout geometry, or artwork of the other four games.
+- Do not change gameplay logic, layout geometry, or artwork of the other games. The only King's Cup change in this phase is its separately approved Card Draw sound exception.
 - Do not connect Countdown or Punishment to other games in this pilot.
 - Do not play sound on Home or before an explicit user action.
 - Sound is never a source of truth for game state.
@@ -103,5 +105,7 @@ Run required checks in project order:
 5. Production Build and PWA output verification.
 6. Design Audit.
 7. Owner UAT on iPhone 17 Pro Max Safari / installed PWA and Desktop.
+
+King’s Cup exception acceptance: the approved local cue plays on face-down card activation only; face-up collection remains silent; mute stops playback immediately and unmute does not replay; the MP3 is available offline after PWA precache; unsupported or failed playback produces at most one diagnostic warning per failure type and never blocks the draw.
 
 E2E remains optional and non-gating. Physical-device sound quality, touch activation, interruption recovery, and animation-synchronized ticks must be verified by Owner UAT. Do not merge, tag, deploy, or close this work without separate Owner approval.

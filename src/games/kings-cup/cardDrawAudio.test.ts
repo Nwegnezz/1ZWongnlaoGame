@@ -1,25 +1,35 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const instances: Array<{
-  src: string;
-  currentTime: number;
-  preload: string;
-  load: ReturnType<typeof vi.fn>;
-  play: ReturnType<typeof vi.fn>;
-  pause: ReturnType<typeof vi.fn>;
-}> = [];
+const instances: MockAudio[] = [];
 
 class MockAudio {
   src: string;
   currentTime = 0;
   preload = "";
+  error: { message: string } | null = null;
+  errorListeners: Array<() => void> = [];
   load = vi.fn();
   play = vi.fn(() => Promise.resolve());
   pause = vi.fn();
+  addEventListener = vi.fn(
+    (type: string, listener: EventListenerOrEventListenerObject) => {
+      if (type !== "error") return;
+      this.errorListeners.push(() => {
+        const event = new Event("error");
+        if (typeof listener === "function") listener(event);
+        else listener.handleEvent(event);
+      });
+    },
+  );
 
   constructor(src: string) {
     this.src = src;
     instances.push(this);
+  }
+
+  emitError(): void {
+    this.error = { message: "asset unavailable" };
+    for (const listener of this.errorListeners) listener();
   }
 }
 
@@ -66,7 +76,8 @@ describe("King's Cup recorded card-draw cue", () => {
     expect(instances[0].currentTime).toBe(0);
   });
 
-  it("fails silently when the browser has no Audio constructor", async () => {
+  it("reports a missing Audio constructor once without interrupting gameplay", async () => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     vi.stubGlobal("Audio", undefined);
     const { playKingsCupCardDraw, prepareKingsCupCardDraw, stopKingsCupCardDraw } = await import(
       "./cardDrawAudio"
@@ -75,9 +86,22 @@ describe("King's Cup recorded card-draw cue", () => {
     expect(() => prepareKingsCupCardDraw()).not.toThrow();
     expect(() => playKingsCupCardDraw()).not.toThrow();
     expect(() => stopKingsCupCardDraw()).not.toThrow();
+    expect(warning).toHaveBeenCalledOnce();
   });
 
-  it("swallows a rejected browser playback promise", async () => {
+  it("reports an asynchronous asset-loading error once", async () => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { prepareKingsCupCardDraw } = await import("./cardDrawAudio");
+
+    prepareKingsCupCardDraw();
+    instances[0].emitError();
+    instances[0].emitError();
+
+    expect(warning).toHaveBeenCalledOnce();
+  });
+
+  it("reports a rejected browser playback promise without throwing", async () => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { playKingsCupCardDraw, prepareKingsCupCardDraw } = await import("./cardDrawAudio");
 
     prepareKingsCupCardDraw();
@@ -86,5 +110,5 @@ describe("King's Cup recorded card-draw cue", () => {
     expect(() => playKingsCupCardDraw()).not.toThrow();
     await Promise.resolve();
     expect(instances[0].play).toHaveBeenCalledOnce();
+    expect(warning).toHaveBeenCalledOnce();
   });
-});

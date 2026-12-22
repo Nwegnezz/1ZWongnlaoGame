@@ -8,6 +8,7 @@
 - Sound mute preference synchronization and immediate voice cleanup.
 - Spin Wheel actual-motion segment tick tracking.
 - Existing Sound and Haptics controls in setup and play top bars.
+- King’s Cup Card Draw: one owner-supplied same-origin recording, activated by the existing card gesture, with no new UI controls and no shared-engine/gameplay coupling.
 - Reduced-motion, unsupported-capability, and non-regression behavior.
 
 This audit covers the Spin Wheel integration only. It does not authorize sound rollout to the other four games.
@@ -23,7 +24,8 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Accessibility | **PASS — source review** | Existing semantic buttons, accessible names, pressed states, visible focus, and disabled unsupported haptics state remain. |
 | Motion and reduced motion | **PASS — source review; device UAT pending** | 12 full turns over a 15,000 ms ease-out transition (`cubic-bezier(.2, .7, .55, 1)`) decelerate throughout the full spin; measured transform drives segment ticks normalized to 500°/s; a separate 1,000 ms reveal hold communicates the result-pending state. Reduced-motion skips rotation/ticks but retains the same reveal hold. |
 | Failure tolerance | **PASS — source review; CI pending** | Missing/failed Web Audio is enhancement-only; sound errors do not affect winner selection, animation, or rendering. |
-| Offline/runtime dependencies | **PASS — source review; CI pending** | Spin Wheel has no audio file or remote audio service; Web Audio nodes are generated at runtime. The separate one-file King’s Cup exception is same-origin and explicitly PWA-precached (audited below). |
+| Offline/runtime dependencies | **PASS — source review; CI pending** | Spin Wheel has no audio file or remote audio service; Web Audio nodes are generated at runtime. The single King’s Cup exception is same-origin and explicitly PWA-precached. |
+| King’s Cup interaction feedback | **SOURCE REVIEW PASS; Owner UAT pending** | The recorded cue is attached only to the existing face-down card activation path, respects the shared Sound preference, stays silent when collecting a revealed card, and adds no button or layout changes. Playback failures remain non-blocking and are reported once per failure type. |
 
 ## 3. Non-regression review
 
@@ -32,6 +34,7 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 - Existing setup flow, entry validation, saved entries, wheel artwork, and result presentation remain intact.
 - The former fixed 14-timeout tick schedule has been removed in favor of computed-transform boundary tracking.
 - Sound does not play on Home or before the player starts a spin.
+- The only recorded King’s Cup sound is the separately approved Card Draw cue on face-down card activation; collecting a face-up card remains silent.
 - Countdown and Punishment are available in the shared API but are not connected to the other four games.
 - No other game's gameplay, artwork, CSS, or Owner-controlled task content is changed.
 - src/games/finger-picker/tasks.ts remains untouched.
@@ -42,6 +45,7 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 - 1Z Anti-AI Design Guidelines: original game-specific feedback rather than stock sound assets or generic decoration; action feedback must follow player input and reveal state.
 - 1Z Master Design Rules: feedback/system-status clarity, Fitts's Law, recognition over recall, accessibility, and mobile-first use.
 - Web Audio approach: short scheduled voices with envelopes and filters; browser activation is requested from the player's explicit action.
+- King’s Cup recorded-cue approach: immediate tactile feedback on the existing draw gesture, recognition over recall, no redundant control, and a single game-specific local asset rather than generic synthesized audio.
 
 ## 5. Evidence still required
 
@@ -60,5 +64,8 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Desktop audio, keyboard, and accessibility | **PENDING — Owner UAT** |
 | Reduced-motion preference | **PENDING — Owner UAT** |
 | AudioContext interruption recovery on iOS | **PENDING — Owner UAT** |
+| King’s Cup face-down card draw cue / face-up collection silence | **PENDING — Owner UAT** |
+| King’s Cup shared Sound mute/unmute and offline PWA playback | **PENDING — Owner UAT** |
+| King’s Cup unsupported / failed media diagnostic and gameplay resilience | **PENDING — Owner UAT** |
 
 **Audit conclusion:** Source review, automated quality checks, and the focused 12-turn Owner UAT verdict are PASS. Per-device evidence details were not separately recorded in this document. Owner Approval for this Spin Wheel timing adjustment was explicitly received on 2026-12-22. This authorizes merging and closing this adjustment only; it does not authorize closing Phase 8 as a whole.

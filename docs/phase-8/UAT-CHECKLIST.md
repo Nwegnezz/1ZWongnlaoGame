@@ -14,14 +14,21 @@
 
 ## 2. Audio source and activation
 
-- [ ] Confirm there are no OGG/MP3/WAV audio files in the application build.
-- [ ] Confirm no audio CDN, remote audio URL, HTMLAudioElement, or audio network request is used.
+- [ ] Confirm Spin Wheel and the shared synthesized engine use no bundled audio files, HTMLAudioElement, remote audio URL, CDN, or audio network service.
+- [ ] Confirm the sole media exception is the Owner-approved King's Cup Card Draw file at `public/audio/kings-cup/card-slide.mp3`, with no additional game audio assets.
+- [ ] Confirm the King’s Cup MP3 is included in the production output and Workbox precache, and that playback makes no remote request.
+- [ ] Confirm the asset is derived from the Owner-supplied `1z-card-draw-prototype.wav` rather than the previous Freesound recording.
 - [ ] First sound is unlocked only after an explicit player tap/action.
 - [ ] If the browser blocks or interrupts AudioContext, gameplay remains usable and a later user action can recover where the browser permits it.
 - [ ] No audio plays on Home or before the player initiates an action.
 - [ ] Sound preference persists after navigation and reload.
 - [ ] Muting stops active synthesized voices immediately.
 - [ ] Turning sound back on does not replay the previous cue.
+- [ ] King’s Cup: the cue plays on face-down card tap / upward swipe / keyboard activation only.
+- [ ] King’s Cup: collecting a revealed face-up card does not play the cue.
+- [ ] King’s Cup: muting stops active playback immediately; unmuting does not replay the previous draw cue.
+- [ ] King’s Cup: asset loading/playback failure does not block the draw and produces at most one warning per failure type.
+- [ ] King’s Cup: after the app shell and audio asset are precached, card draw remains available offline.
 - [ ] Haptics remain independently controllable.
 
 ## 3. Spin Wheel behavior

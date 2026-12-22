@@ -35,7 +35,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,woff2,webmanifest}"],
         additionalManifestEntries: [{
           url: "/audio/kings-cup/card-slide.mp3",
-          revision: "843344-cc0-card-slide-v1"
+          revision: "1z-card-draw-prototype-v1"
         }],
         navigateFallback: "/index.html",
         cleanupOutdatedCaches: true
