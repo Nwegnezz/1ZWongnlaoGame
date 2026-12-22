@@ -147,9 +147,9 @@ describe("synthesized game feedback engine", () => {
     const context = ContextMock.instances[0];
     expect(context.oscillators).toHaveLength(4);
     setMuted(true);
-    expect(
-      context.oscillators.every((oscillator) => oscillator.stop.mock.calls.length === 2),
-    ).toBe(true);
+    expect(context.oscillators.every((oscillator) => oscillator.stop.mock.calls.length === 2)).toBe(
+      true,
+    );
     playClick();
     expect(context.oscillators).toHaveLength(4);
     setMuted(false);
