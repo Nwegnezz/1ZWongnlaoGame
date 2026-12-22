@@ -11,16 +11,14 @@ class MockAudio {
   load = vi.fn();
   play = vi.fn(() => Promise.resolve());
   pause = vi.fn();
-  addEventListener = vi.fn(
-    (type: string, listener: EventListenerOrEventListenerObject) => {
-      if (type !== "error") return;
-      this.errorListeners.push(() => {
-        const event = new Event("error");
-        if (typeof listener === "function") listener(event);
-        else listener.handleEvent(event);
-      });
-    },
-  );
+  addEventListener = vi.fn((type: string, listener: EventListenerOrEventListenerObject) => {
+    if (type !== "error") return;
+    this.errorListeners.push(() => {
+      const event = new Event("error");
+      if (typeof listener === "function") listener(event);
+      else listener.handleEvent(event);
+    });
+  });
 
   constructor(src: string) {
     this.src = src;
