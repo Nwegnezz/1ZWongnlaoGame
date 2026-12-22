@@ -19,11 +19,15 @@ Pause adding new games and improve the five existing games with game-specific so
 
 ## 3. Sound behavior
 
-- Use the Web Audio API to synthesize original local cues for this initial pilot; no remote audio service, third-party audio library, or external asset request is introduced.
-- The first Spin Wheel start cue is initiated from the user's explicit spin activation. Call `AudioContext.resume()` synchronously during that gesture, await its completion, and confirm the context is `running` before scheduling any tones.
-- Emit short ticks during the spin with progressively longer intervals to convey deceleration. Ticks stop immediately when the rotor completes or the spin is cancelled/unmounted.
-- Emit the stop cue only when the selected result is committed. Reduced-motion mode skips the spin sequence and emits only the result cue.
-- If Web Audio is unavailable, resume is denied, or tone scheduling fails, game selection and animation continue unchanged. A suspended or interrupted context is retried on the next explicit player action.
+- Use pre-recorded CC0 sound-effect files bundled locally in the repository under `public/audio/spin-wheel/`; do not synthesize tones or use a remote audio service, CDN, external runtime URL, third-party audio library, or network request during gameplay.
+- Keep the Spin Wheel sound identity to three cues: a looped mechanical rolling sound while the wheel spins, short segment ticks, and a one-shot result jingle.
+- Preload the local audio files when the Spin Wheel screen mounts. Preloading must not play sound; Home must not preload or play game audio.
+- Call `HTMLAudioElement.play()` synchronously from the explicit spin action for the start cue so the browser can associate playback with the player's gesture. Do not await unrelated work before calling `play()`.
+- Continue using the existing progressive tick schedule. Each tick is a short one-shot sound; ticks stop immediately when the rotor completes, the spin is cancelled, Sound is disabled, or the screen unmounts.
+- Stop the rolling loop and any active ticks before playing the result jingle. Play the result cue only when the selected result is committed. Reduced-motion mode skips the rolling/tick sequence and plays only the result cue.
+- If HTML Audio is unavailable, an asset fails to load, or playback is rejected, return a failure result silently. Game selection, animation, and result rendering must continue unchanged.
+- The Sound control must stop currently playing Spin Wheel audio immediately when turned off. Turning Sound back on affects subsequent player-initiated spins only; it must not resume an earlier cue.
+- Keep all cue files local and add `.ogg` to the Workbox precache glob so an installed PWA can play the same sounds offline after the assets have been cached.
 
 ## 4. Haptics compatibility
 
@@ -65,11 +69,14 @@ E2E remains optional and non-gating. Physical-device behavior must be verified b
 
 ## 8. Pilot implementation notes
 
-- Sound is generated locally with the Web Audio API; no external audio files, audio library, remote service, or network fetch is required.
-- Spin Wheel start uses a layered mid/low mechanical sweep; segment ticks use a short, bright triangle tone; stop uses a descending mechanical tone with a softer upper accent. Cue gain is tuned to remain clearly audible on built-in phone and desktop speakers without making the wheel unnecessarily loud. These cues form the Spin Wheel identity and must not become the generic profile for the other games.
-- AudioContext is created lazily from the explicit spin action. If suspended or interrupted, `resume()` is invoked synchronously during that action and tones are scheduled only after the resume promise resolves and the context reports `running`.
-- Tick intervals progressively widen and the final tick is scheduled shortly before the existing 4,600 ms rotor transition completes. The result cue and final haptic are emitted when the rotor transition commits the selected winner; the existing 4,950 ms timer remains a defensive fallback.
-- The settings use the local storage key `1z.feedback.preferences.v1`. Audio and Haptics can be disabled independently.
-- The top-bar controls use semantic buttons inside a fieldset, visible keyboard focus, screen-reader names, and 44 × 44 CSS px hit targets. When Vibration API is unavailable, the haptics control is disabled, labelled as unsupported, and does not expose an enabled pressed state.
-- Audio-engine exceptions are caught and return a failure result. They must not interrupt wheel selection, timers, animation, or result rendering.
-- The source-level implementation and automated checks do not replace Owner UAT on the actual target devices.
+- The Spin Wheel pilot uses three local CC0 OGG assets: `rolling.ogg` for the mechanical spin loop, `tick.ogg` for segment ticks, and `result.ogg` for the result cue. Exact source URLs, license evidence, upstream file hashes, and the known provenance limitation are recorded in [SOUND-ASSET-PROVENANCE.md](./SOUND-ASSET-PROVENANCE.md).
+- The original OGG files are copied byte-for-byte into `public/audio/spin-wheel/`; there is no audio re-encoding, synth tone generation, remote audio service, runtime CDN request, or third-party audio dependency.
+- `HTMLAudioElement` instances are preloaded when the Spin Wheel page mounts. The Home screen never creates, preloads, or plays these assets.
+- The rolling asset loops only during an active spin. A four-element tick pool avoids resetting the same media element for every closely spaced segment tick. The result jingle is a one-shot cue and starts after the selected winner is committed.
+- The existing tick interval sequence, 4,600 ms rotor transition, and 4,950 ms defensive fallback remain unchanged. Audio is never a source of truth for the winner or animation state.
+- Sound disable stops the active rolling loop and tick pool immediately. Screen unmount also stops all active sounds and resets playback positions.
+- The `1z.feedback.preferences.v1` key and independent Sound/Haptics preferences remain unchanged. Sound and Haptics stay independently controllable from Home Settings and the Spin Wheel top bar.
+- Audio element creation, loading, and playback failures are caught and return a failure result. They must never interrupt selection, timers, animation, or result rendering.
+- Vite Workbox precaches `.ogg` assets. Verify all three sound files appear in the generated service-worker precache manifest and are playable after the PWA is offline.
+- These source-level checks do not replace Owner UAT of audible quality, volume, timing, and playback on the target devices.
+

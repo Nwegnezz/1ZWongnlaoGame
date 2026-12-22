@@ -3,183 +3,145 @@ export type GameSoundCue = {
   cue: "spin-start" | "spin-tick" | "spin-stop";
 };
 
-type ToneOptions = {
-  type: OscillatorType;
-  startFrequency: number;
-  endFrequency: number;
-  startAt: number;
-  duration: number;
-  volume: number;
+type AudioBank = {
+  spinStart: HTMLAudioElement;
+  spinTicks: HTMLAudioElement[];
+  spinStop: HTMLAudioElement;
 };
 
-type AudioContextWindow = Window &
-  typeof globalThis & {
-    webkitAudioContext?: typeof AudioContext;
-  };
+const TICK_AUDIO_POOL_SIZE = 4;
+const SPIN_START_VOLUME = 0.34;
+const SPIN_TICK_VOLUME = 0.38;
+const SPIN_STOP_VOLUME = 0.46;
 
-let sharedAudioContext: AudioContext | null = null;
-let pendingResume: Promise<boolean> | null = null;
+let audioBank: AudioBank | null = null;
+let activeSpinLoop: HTMLAudioElement | null = null;
+let nextTickIndex = 0;
 
-function getAudioContext(): AudioContext | null {
-  if (typeof window === "undefined") {
+function createAudioElement(
+  source: string,
+  volume: number,
+  loop: boolean,
+): HTMLAudioElement | null {
+  if (typeof window === "undefined" || typeof Audio === "undefined") {
     return null;
   }
-
-  if (sharedAudioContext?.state === "closed") {
-    sharedAudioContext = null;
-    pendingResume = null;
-  }
-
-  if (sharedAudioContext) {
-    return sharedAudioContext;
-  }
-
   try {
-    const audioWindow = window as AudioContextWindow;
-    const AudioContextConstructor = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
-    if (typeof AudioContextConstructor !== "function") {
-      return null;
-    }
-
-    try {
-      sharedAudioContext = new AudioContextConstructor({ latencyHint: "interactive" });
-    } catch {
-      sharedAudioContext = new AudioContextConstructor();
-    }
-
-    return sharedAudioContext;
+    const audio = new Audio(source);
+    audio.preload = "auto";
+    audio.volume = volume;
+    audio.loop = loop;
+    audio.load();
+    return audio;
   } catch {
     return null;
   }
 }
 
-function resumeAudioContext(context: AudioContext): Promise<boolean> {
-  if (context.state === "running") {
+function pauseAudio(audio: HTMLAudioElement): void {
+  try {
+    audio.pause();
+    audio.currentTime = 0;
+  } catch {
+    // A media element that has not loaded metadata may reject seeking.
+  }
+}
+
+function stopActiveSpinSounds(): void {
+  if (activeSpinLoop) {
+    pauseAudio(activeSpinLoop);
+    activeSpinLoop = null;
+  }
+  for (const tick of audioBank?.spinTicks ?? []) {
+    pauseAudio(tick);
+  }
+}
+
+function playAudio(audio: HTMLAudioElement): Promise<boolean> {
+  try {
+    audio.currentTime = 0;
+    const playback = audio.play();
+    if (playback && typeof playback.then === "function") {
+      return playback.then(() => true).catch(() => false);
+    }
     return Promise.resolve(true);
-  }
-
-  if (context.state === "closed") {
-    return Promise.resolve(false);
-  }
-
-  if (pendingResume) {
-    return pendingResume;
-  }
-
-  try {
-    // Call resume synchronously before the first await so browser user-activation
-    // policies can associate it with the player's explicit spin action.
-    const resumeResult = context.resume();
-    let attempt: Promise<boolean>;
-    attempt = Promise.resolve(resumeResult)
-      .then(() => context.state === "running")
-      .catch(() => false)
-      .finally(() => {
-        if (pendingResume === attempt) {
-          pendingResume = null;
-        }
-      });
-
-    pendingResume = attempt;
-    return attempt;
   } catch {
     return Promise.resolve(false);
   }
 }
 
-function playTone(context: AudioContext, options: ToneOptions): void {
-  const oscillator = context.createOscillator();
-  const gain = context.createGain();
-  const endAt = options.startAt + options.duration;
-  const attackAt = options.startAt + Math.min(0.014, options.duration / 4);
+/**
+ * Preloads local Spin Wheel sound files when the game screen mounts.
+ * This does not play audio and is never called by the Home screen.
+ */
+export function preloadGameSounds(game: "spin-wheel" = "spin-wheel"): boolean {
+  if (game !== "spin-wheel") {
+    return false;
+  }
+  if (audioBank) {
+    return true;
+  }
 
-  oscillator.type = options.type;
-  oscillator.frequency.setValueAtTime(options.startFrequency, options.startAt);
-  oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, options.endFrequency), endAt);
+  const spinStart = createAudioElement(
+    "/audio/spin-wheel/rolling.ogg",
+    SPIN_START_VOLUME,
+    true,
+  );
+  const spinTicks = Array.from({ length: TICK_AUDIO_POOL_SIZE }, () =>
+    createAudioElement("/audio/spin-wheel/tick.ogg", SPIN_TICK_VOLUME, false),
+  ).filter((audio): audio is HTMLAudioElement => audio !== null);
+  const spinStop = createAudioElement(
+    "/audio/spin-wheel/result.ogg",
+    SPIN_STOP_VOLUME,
+    false,
+  );
 
-  gain.gain.setValueAtTime(0.0001, options.startAt);
-  gain.gain.linearRampToValueAtTime(options.volume, attackAt);
-  gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
+  if (!spinStart || !spinStop || spinTicks.length !== TICK_AUDIO_POOL_SIZE) {
+    for (const audio of [spinStart, ...spinTicks, spinStop]) {
+      if (audio) {
+        pauseAudio(audio);
+      }
+    }
+    return false;
+  }
 
-  oscillator.connect(gain);
-  gain.connect(context.destination);
-  oscillator.start(options.startAt);
-  oscillator.stop(endAt + 0.015);
+  audioBank = { spinStart, spinTicks, spinStop };
+  return true;
 }
 
 export async function playGameSound(sound: GameSoundCue): Promise<boolean> {
   try {
-    const context = getAudioContext();
-    if (!context) {
+    if (!preloadGameSounds(sound.game) || !audioBank) {
       return false;
     }
-
-    // This invokes resume() synchronously during the initiating tap, then waits
-    // until the browser confirms that the audio output is running before scheduling.
-    const ready = context.state === "running" || (await resumeAudioContext(context));
-    if (!ready || context.state !== "running") {
-      return false;
+    if (sound.cue === "spin-start") {
+      stopActiveSpinSounds();
+      pauseAudio(audioBank.spinStop);
+      audioBank.spinStart.loop = true;
+      activeSpinLoop = audioBank.spinStart;
+      return await playAudio(audioBank.spinStart);
     }
-
-    const now = context.currentTime + 0.008;
-
-    if (sound.game === "spin-wheel" && sound.cue === "spin-start") {
-      playTone(context, {
-        type: "triangle",
-        startFrequency: 180,
-        endFrequency: 430,
-        startAt: now,
-        duration: 0.24,
-        volume: 0.15,
-      });
-      playTone(context, {
-        type: "sine",
-        startFrequency: 112,
-        endFrequency: 68,
-        startAt: now + 0.035,
-        duration: 0.34,
-        volume: 0.095,
-      });
-      return true;
+    if (sound.cue === "spin-tick") {
+      const tick = audioBank.spinTicks[nextTickIndex];
+      nextTickIndex = (nextTickIndex + 1) % audioBank.spinTicks.length;
+      return await playAudio(tick);
     }
-
-    if (sound.game === "spin-wheel" && sound.cue === "spin-tick") {
-      playTone(context, {
-        type: "triangle",
-        startFrequency: 1_480,
-        endFrequency: 880,
-        startAt: now,
-        duration: 0.075,
-        volume: 0.13,
-      });
-      return true;
-    }
-
-    if (sound.game === "spin-wheel" && sound.cue === "spin-stop") {
-      playTone(context, {
-        type: "sawtooth",
-        startFrequency: 360,
-        endFrequency: 112,
-        startAt: now,
-        duration: 0.26,
-        volume: 0.16,
-      });
-      playTone(context, {
-        type: "sine",
-        startFrequency: 720,
-        endFrequency: 510,
-        startAt: now + 0.025,
-        duration: 0.29,
-        volume: 0.075,
-      });
-      return true;
-    }
-
-    return false;
+    stopActiveSpinSounds();
+    return await playAudio(audioBank.spinStop);
   } catch {
     // Audio is an enhancement only; failures must never block gameplay.
     return false;
   }
+}
+
+/** Stops every active Spin Wheel sound, including a looping spin cue. */
+export function stopGameSounds(): void {
+  if (!audioBank) {
+    return;
+  }
+  stopActiveSpinSounds();
+  pauseAudio(audioBank.spinStop);
+  nextTickIndex = 0;
 }
 
 export function isGameHapticsSupported(): boolean {
@@ -190,7 +152,6 @@ export function triggerGameHaptic(pattern: VibratePattern): boolean {
   if (!isGameHapticsSupported()) {
     return false;
   }
-
   try {
     return navigator.vibrate(pattern);
   } catch {

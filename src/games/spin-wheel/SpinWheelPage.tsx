@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { FeedbackControls } from "../../components/FeedbackControls";
 import { useGameFeedback } from "../../feedback/FeedbackProvider";
+import { preloadGameSounds, stopGameSounds } from "../../feedback/feedbackEngine";
 import {
   getWheelEntryGraphemeCount,
   getWheelTargetRotation,
@@ -135,6 +136,11 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   ), [winnerIndex, entries.length]);
   const winner = winnerIndex === null ? null : entryValues[winnerIndex] ?? null;
   const winnerTextSize = winner ? Math.max(12, 17 - Math.max(0, getWheelEntryGraphemeCount(winner) - 12) * 0.15) : undefined;
+
+  useEffect(() => {
+    preloadGameSounds();
+    return stopGameSounds;
+  }, []);
 
   useEffect(() => {
     if (!validation.valid) return;

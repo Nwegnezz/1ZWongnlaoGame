@@ -1,158 +1,120 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-function createMockAudioNodes() {
-  const frequency = {
-    setValueAtTime: vi.fn(),
-    exponentialRampToValueAtTime: vi.fn(),
-  };
-  const gainParam = {
-    setValueAtTime: vi.fn(),
-    linearRampToValueAtTime: vi.fn(),
-    exponentialRampToValueAtTime: vi.fn(),
-  };
-  const oscillator = {
-    type: "sine" as OscillatorType,
-    frequency,
-    connect: vi.fn(),
-    start: vi.fn(),
-    stop: vi.fn(),
-  };
-  const gain = {
-    gain: gainParam,
-    connect: vi.fn(),
-  };
-  return { frequency, gainParam, oscillator, gain };
+class MockAudioElement {
+  static instances: MockAudioElement[] = [];
+  src: string;
+  preload = "";
+  volume = 1;
+  loop = false;
+  currentTime = 0;
+  play = vi.fn().mockResolvedValue(undefined);
+  pause = vi.fn();
+  load = vi.fn();
+
+  constructor(source: string) {
+    this.src = source;
+    MockAudioElement.instances.push(this);
+  }
+}
+
+function stubAudio(): typeof MockAudioElement {
+  MockAudioElement.instances = [];
+  vi.stubGlobal("Audio", MockAudioElement);
+  return MockAudioElement;
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.resetModules();
-  Reflect.deleteProperty(window, "AudioContext");
-  Reflect.deleteProperty(window, "webkitAudioContext");
   Reflect.deleteProperty(navigator, "vibrate");
 });
 
 describe("game feedback engine", () => {
-  it("plays the Spin Wheel start cue with its layered sound profile", async () => {
-    const nodes = createMockAudioNodes();
-    const createOscillator = vi.fn(() => nodes.oscillator as unknown as OscillatorNode);
-    const createGain = vi.fn(() => nodes.gain as unknown as GainNode);
+  it("preloads local Spin Wheel sound assets without playing them", async () => {
+    const AudioMock = stubAudio();
+    const { preloadGameSounds } = await import("./feedbackEngine");
 
-    class MockAudioContext {
-      state: AudioContextState = "running";
-      currentTime = 2;
-      destination = {} as AudioDestinationNode;
-      createOscillator = createOscillator;
-      createGain = createGain;
-      resume = vi.fn().mockResolvedValue(undefined);
-    }
-
-    Object.defineProperty(window, "AudioContext", {
-      configurable: true,
-      value: MockAudioContext,
-    });
-
-    const { playGameSound } = await import("./feedbackEngine");
-    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(true);
-    expect(createOscillator).toHaveBeenCalledTimes(2);
-    expect(createGain).toHaveBeenCalledTimes(2);
-    expect(nodes.oscillator.start).toHaveBeenCalled();
-    expect(nodes.oscillator.stop).toHaveBeenCalled();
+    expect(preloadGameSounds()).toBe(true);
+    expect(AudioMock.instances).toHaveLength(6);
+    expect(
+      AudioMock.instances.every((audio) => audio.load.mock.calls.length === 1),
+    ).toBe(true);
+    expect(
+      AudioMock.instances.every((audio) => audio.play.mock.calls.length === 0),
+    ).toBe(true);
+    expect(AudioMock.instances[0].src).toBe("/audio/spin-wheel/rolling.ogg");
+    expect(AudioMock.instances[1].src).toBe("/audio/spin-wheel/tick.ogg");
+    expect(AudioMock.instances[5].src).toBe("/audio/spin-wheel/result.ogg");
   });
 
-  it("waits for a suspended AudioContext to resume before scheduling sound", async () => {
-    const nodes = createMockAudioNodes();
-    const createOscillator = vi.fn(() => nodes.oscillator as unknown as OscillatorNode);
-    const createGain = vi.fn(() => nodes.gain as unknown as GainNode);
-    let completeResume: () => void = () => undefined;
-
-    class MockAudioContext {
-      state: AudioContextState = "suspended";
-      currentTime = 0;
-      destination = {} as AudioDestinationNode;
-      createOscillator = createOscillator;
-      createGain = createGain;
-      resume = vi.fn(
-        () =>
-          new Promise<void>((resolve) => {
-            completeResume = () => {
-              this.state = "running";
-              resolve();
-            };
-          }),
-      );
-    }
-
-    Object.defineProperty(window, "AudioContext", {
-      configurable: true,
-      value: MockAudioContext,
-    });
-
+  it("plays and loops the rolling cue after an explicit spin action", async () => {
+    const AudioMock = stubAudio();
     const { playGameSound } = await import("./feedbackEngine");
-    const pendingSound = playGameSound({ game: "spin-wheel", cue: "spin-start" });
 
-    expect(createOscillator).not.toHaveBeenCalled();
-    completeResume();
-
-    await expect(pendingSound).resolves.toBe(true);
-    expect(createOscillator).toHaveBeenCalledTimes(2);
-    expect(createGain).toHaveBeenCalledTimes(2);
+    await expect(
+      playGameSound({ game: "spin-wheel", cue: "spin-start" }),
+    ).resolves.toBe(true);
+    expect(AudioMock.instances[0].loop).toBe(true);
+    expect(AudioMock.instances[0].play).toHaveBeenCalledOnce();
   });
 
-  it("does not schedule sound when the browser rejects AudioContext resume", async () => {
-    const nodes = createMockAudioNodes();
-    const createOscillator = vi.fn(() => nodes.oscillator as unknown as OscillatorNode);
-
-    class MockAudioContext {
-      state: AudioContextState = "suspended";
-      currentTime = 0;
-      destination = {} as AudioDestinationNode;
-      createOscillator = createOscillator;
-      createGain = vi.fn(() => nodes.gain as unknown as GainNode);
-      resume = vi.fn().mockRejectedValue(new Error("Audio output is unavailable"));
-    }
-
-    Object.defineProperty(window, "AudioContext", {
-      configurable: true,
-      value: MockAudioContext,
-    });
-
+  it("uses a reusable pool for progressive segment ticks", async () => {
+    const AudioMock = stubAudio();
     const { playGameSound } = await import("./feedbackEngine");
-    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(false);
-    expect(createOscillator).not.toHaveBeenCalled();
+
+    await playGameSound({ game: "spin-wheel", cue: "spin-tick" });
+    await playGameSound({ game: "spin-wheel", cue: "spin-tick" });
+    expect(
+      AudioMock.instances
+        .slice(1, 5)
+        .filter((audio) => audio.play.mock.calls.length === 1),
+    ).toHaveLength(2);
   });
 
-  it("returns false when Web Audio is unavailable", async () => {
-    Object.defineProperty(window, "AudioContext", {
-      configurable: true,
-      value: undefined,
-    });
-
+  it("stops the rolling cue and ticks before playing the result jingle", async () => {
+    const AudioMock = stubAudio();
     const { playGameSound } = await import("./feedbackEngine");
-    await expect(playGameSound({ game: "spin-wheel", cue: "spin-tick" })).resolves.toBe(false);
+
+    await playGameSound({ game: "spin-wheel", cue: "spin-start" });
+    await playGameSound({ game: "spin-wheel", cue: "spin-tick" });
+    await playGameSound({ game: "spin-wheel", cue: "spin-stop" });
+
+    expect(AudioMock.instances[0].pause).toHaveBeenCalled();
+    expect(AudioMock.instances[1].pause).toHaveBeenCalled();
+    expect(AudioMock.instances[5].play).toHaveBeenCalledOnce();
   });
 
-  it("fails silently when the audio device rejects node creation", async () => {
-    class FailingAudioContext {
-      state: AudioContextState = "running";
-      currentTime = 0;
-      destination = {} as AudioDestinationNode;
-      createOscillator(): OscillatorNode {
-        throw new Error("Audio output is unavailable");
-      }
-      createGain(): GainNode {
-        throw new Error("Audio output is unavailable");
-      }
-    }
+  it("stops every active sound when unmounted or Sound is disabled", async () => {
+    const AudioMock = stubAudio();
+    const { playGameSound, stopGameSounds } = await import("./feedbackEngine");
 
-    Object.defineProperty(window, "AudioContext", {
-      configurable: true,
-      value: FailingAudioContext,
-    });
+    await playGameSound({ game: "spin-wheel", cue: "spin-start" });
+    stopGameSounds();
 
+    expect(
+      AudioMock.instances.every((audio) => audio.pause.mock.calls.length >= 1),
+    ).toBe(true);
+    expect(AudioMock.instances[0].currentTime).toBe(0);
+  });
+
+  it("fails silently when the browser rejects media playback", async () => {
+    const AudioMock = stubAudio();
+    const { playGameSound, preloadGameSounds } = await import("./feedbackEngine");
+
+    preloadGameSounds();
+    AudioMock.instances[0].play.mockRejectedValue(new Error("Playback not allowed"));
+    await expect(
+      playGameSound({ game: "spin-wheel", cue: "spin-start" }),
+    ).resolves.toBe(false);
+  });
+
+  it("returns false when HTML Audio is unavailable", async () => {
+    vi.stubGlobal("Audio", undefined);
     const { playGameSound } = await import("./feedbackEngine");
-    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(false);
-    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(false);
+
+    await expect(
+      playGameSound({ game: "spin-wheel", cue: "spin-start" }),
+    ).resolves.toBe(false);
   });
 
   it("uses device vibration only when the browser exposes the API", async () => {
@@ -162,7 +124,8 @@ describe("game feedback engine", () => {
       value: vibrate,
     });
 
-    const { isGameHapticsSupported, triggerGameHaptic } = await import("./feedbackEngine");
+    const { isGameHapticsSupported, triggerGameHaptic } =
+      await import("./feedbackEngine");
     expect(isGameHapticsSupported()).toBe(true);
     expect(triggerGameHaptic([10, 20, 10])).toBe(true);
     expect(vibrate).toHaveBeenCalledWith([10, 20, 10]);

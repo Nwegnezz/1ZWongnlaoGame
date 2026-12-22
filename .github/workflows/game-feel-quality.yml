@@ -5,6 +5,7 @@ on:
     branches:
       - feature/game-feel-shared-engine-spin-wheel
       - feature/home-settings-entry
+      - feature/phase-8-cc0-sound-effects
   pull_request:
     branches:
       - main

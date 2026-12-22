@@ -11,6 +11,7 @@ import {
 import {
   isGameHapticsSupported,
   playGameSound,
+  stopGameSounds,
   triggerGameHaptic,
   type GameSoundCue,
 } from "./feedbackEngine";
@@ -50,6 +51,9 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   }, [preferences]);
 
   const toggleSound = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) {
+      stopGameSounds();
+    }
     setPreferences((current) => ({ ...current, soundEnabled: !current.soundEnabled }));
   }, []);
 

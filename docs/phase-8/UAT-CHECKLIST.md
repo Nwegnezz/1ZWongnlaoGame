@@ -1,10 +1,10 @@
 # Phase 8 — Owner UAT Checklist: Spin Wheel Pilot
 
-**Status:** Automated Quality Gate: **PASS** on the implementation commit. Physical Owner UAT and final Owner Approval: **PENDING**.
+**Status:** Automated Quality Gate: **PENDING on the CC0 Sound Effects branch**. Physical Owner UAT and final Owner Approval: **PENDING**.
 
 ## 1. Test build
 
-- Branch: `feature/game-feel-shared-engine-spin-wheel`
+- Branch: `feature/phase-8-cc0-sound-effects`
 - Test on the latest commit proposed for Owner UAT.
 - Primary device: iPhone 17 Pro Max.
 - Required surfaces: iPhone Safari, installed PWA, and Desktop browser.
@@ -18,10 +18,10 @@ Record exact OS/browser version and test commit before reporting a verdict.
 - [ ] Sound and haptics controls are visible in both setup and play top bars.
 - [ ] Both controls have comfortable 44 × 44 CSS px hit areas and visible keyboard focus.
 - [ ] Before testing each environment, confirm Sound is enabled, device media volume is audible, and the desktop tab/site is not muted.
-- [ ] Starting a spin plays a clearly audible Spin Wheel start cue only after the explicit player action.
-- [ ] Short segment ticks are clearly audible and become progressively more separated as the wheel slows.
-- [ ] The final tick occurs shortly before the wheel stops; the stop/result cue is clearly audible and follows the actual selected result.
-- [ ] If the browser suspends audio, the next explicit spin action resumes audio before playing its cue.
+- [ ] Starting a spin plays the looped mechanical rolling cue only after the explicit player action.
+- [ ] Short segment ticks are clearly audible and become progressively more separated as the wheel slows; they do not overlap into a continuous buzz.
+- [ ] The final tick occurs shortly before the wheel stops; the rolling loop stops cleanly and the one-shot result jingle follows the actual selected result.
+- [ ] If media playback is interrupted or rejected, the next explicit spin action can play the cue again without blocking the spin.
 - [ ] The displayed winner is exactly the result selected by the existing random-selection logic.
 - [ ] Repeated spins, editing options, result text, and local option persistence continue to work.
 - [ ] No feedback sound plays on Home or without a player action.
@@ -32,8 +32,10 @@ Record exact OS/browser version and test commit before reporting a verdict.
 - [ ] Sound is audible from the built-in speaker on iPhone Safari, installed PWA, and Desktop at a normal listening volume.
 - [ ] Sound preference persists after changing between setup/play and after reload on the same device.
 - [ ] With sound disabled, the wheel still animates, selects, and announces the winner.
-- [ ] If Web Audio is unavailable or denied, the game remains fully playable and displays no blocking error.
-- [ ] No remote audio file or external network dependency is required.
+- [ ] If HTML Audio is unavailable, an asset cannot load, or media playback is rejected, the game remains fully playable and displays no blocking error.
+- [ ] The rolling, tick, and result OGG files are bundled locally and appear in the generated Workbox precache list.
+- [ ] With the installed PWA offline after a successful cache install, all three cues still play without an external network request.
+- [ ] Turning Sound off during a spin stops the rolling loop and any active ticks immediately; turning it back on does not resume the old spin audio.
 
 ## 4. Haptics compatibility
 
