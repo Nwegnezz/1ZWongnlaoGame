@@ -1,6 +1,6 @@
 # Phase 8 — Design Audit: Synthesized Feedback Engine, Spin Wheel & Finger Picker
 
-**Status:** Spin Wheel 12-turn / 15,000 ms / 1,000 ms reveal adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension and silent Home-launch activation: source-level Design Hard Gate **PASS**; automated Quality Gate **PASS — GitHub Actions run #62 on commit `9947a100bffb95b3369586b0553c530811384e7a` (19 test files / 155 tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA verification passed)**; physical Owner UAT **PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN — Owner-reported 2026-12-22; revisit and retest required**. Phase 8 remains open.
+**Status:** Phase 8 closure: **OWNER APPROVED — 2026-12-22**, with unresolved items carried forward explicitly. Spin Wheel 12-turn adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension and silent Home-launch activation: source-level Design Hard Gate **PASS**; automated Quality Gate **PASS — GitHub Actions run #63 on final pre-close commit `fea20b6daff75bff5c5385a8e7e499c4ab1c9bdb` (19 test files / 155 tests)**; audible Owner UAT **PASS — owner-reported 2026-12-22 on iPhone 17 Pro Max Safari, installed PWA, and Desktop**. King’s Cup Card Draw sound remains **FAILED / DEFERRED / OPEN** and is not marked passed. Other shared Sound Engine / Spin Wheel / haptics checks without separate evidence remain pending.
 
 ## 1. Scope reviewed
 
@@ -25,8 +25,8 @@ This audit covers the existing Spin Wheel integration and the current Finger Pic
 | Accessibility | **PASS — source review** | Existing semantic buttons, accessible names, pressed states, visible focus, and disabled unsupported haptics state remain. |
 | Motion and reduced motion | **PASS — source review; device UAT pending** | 12 full turns over a 15,000 ms ease-out transition (`cubic-bezier(.2, .7, .55, 1)`) decelerate throughout the full spin; measured transform drives segment ticks normalized to 500°/s; a separate 1,000 ms reveal hold communicates the result-pending state. Reduced-motion skips rotation/ticks but retains the same reveal hold. |
 | Failure tolerance | **PASS — source review and automated CI** | Missing/failed Web Audio is enhancement-only; sound errors do not affect winner selection, animation, or rendering. |
-| Offline/runtime dependencies | **PASS — source review; CI pending** | No sound files, CDN, audio request, media element, or third-party audio package. Web Audio nodes are generated at runtime. |
-| Finger Picker game-specific identity | **PASS — source review; audible UAT pending** | Dedicated rising tension start, escalating count cues, and a distinct selection lock; it does not reuse Spin Wheel’s click/tick/fanfare identity. |
+| Offline/runtime dependencies | **PASS — source review and automated CI** | No sound files, CDN, audio request, media element, or third-party audio package. Web Audio nodes are generated at runtime. |
+| Finger Picker game-specific identity | **PASS — source review and audible Owner UAT (iPhone Safari, installed PWA, Desktop; 2026-12-22)** | Dedicated rising tension start, escalating count cues, and a distinct selection lock; it does not reuse Spin Wheel’s click/tick/fanfare identity. |
 | Finger Picker event integrity | **PASS — source review; CI pending** | Cues are keyed to countdown integer/deadline and committed winner state, not contact pointer events. Invalid selection does not play the winner cue. |
 
 ## 3. Non-regression review
@@ -72,9 +72,9 @@ This audit covers the existing Spin Wheel integration and the current Finger Pic
 | Finger Picker TypeScript, Lint, Format, Unit Tests, Build and PWA | **PASS — GitHub Actions run #62 on `9947a100`; 19 test files / 155 tests** |
 | Finger Picker countdown-start and 3–2–1 cue ordering | **PASS — source review and automated tests; run #62** |
 | Finger Picker valid winner lock / no-lock on insufficient pool | **PASS — source review and automated tests; run #62** |
-| Finger Picker silent Home-launch AudioContext activation and no audible Home cue | **PASS — source review, targeted unit tests and run #62; physical-device regression UAT pending** |
-| Finger Picker iPhone Safari / installed PWA audible cues | **PENDING — Owner UAT** |
-| Finger Picker Desktop audible cues and keyboard marker flow | **PENDING — Owner UAT** |
+| Finger Picker silent Home-launch AudioContext activation and no audible Home cue | **PASS — source review, targeted unit tests and run #63; audible Owner UAT PASS on iPhone Safari, installed PWA, and Desktop (2026-12-22)** |
+| Finger Picker iPhone Safari / installed PWA audible cues | **PASS — Owner-reported 2026-12-22** |
+| Finger Picker Desktop audible cues | **PASS — audible Owner UAT reported 2026-12-22**; keyboard marker flow not separately reported |
 | Finger Picker no sound on touch, movement, or lift | **PASS — source review and integration tests; run #62** |
 
-**Audit conclusion:** Spin Wheel’s focused timing adjustment retains its separately approved PASS. Finger Picker’s source-level Design Hard Gate and automated Quality Gate are PASS; physical-device Owner UAT remains pending. King’s Cup Card Draw sound remains FAILED / DEFERRED / OPEN and must be revisited. No part of this work closes Phase 8 or authorizes work on another game.
+**Audit conclusion:** Owner-approved Phase 8 closure received 2026-12-22. Spin Wheel’s focused timing adjustment retains its separately approved PASS. Finger Picker’s source-level Design Hard Gate, automated Quality Gate, and audible Owner UAT across iPhone 17 Pro Max Safari, installed PWA, and Desktop are PASS. **Carry-forward:** King’s Cup Card Draw sound remains FAILED / DEFERRED / OPEN and requires separate remediation and retest; unreported shared Sound Engine / Spin Wheel / haptics checklist rows remain pending and are not represented as passing. Phase 8 closure does not authorize another game's sound integration.
