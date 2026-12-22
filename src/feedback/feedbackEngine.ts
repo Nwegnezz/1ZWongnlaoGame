@@ -208,8 +208,14 @@ function getDiceNoiseBuffer(context: AudioContext): AudioBuffer {
   const buffer = context.createBuffer(1, sampleCount, sampleRate);
   const samples = buffer.getChannelData(0);
 
+  // A private deterministic noise sequence keeps audio generation independent of
+  // Math.random(), which remains exclusively responsible for the game's dice roll.
+  let noiseState = 0x6d2b79f5;
   for (let index = 0; index < samples.length; index += 1) {
-    samples[index] = Math.random() * 2 - 1;
+    noiseState ^= noiseState << 13;
+    noiseState ^= noiseState >>> 17;
+    noiseState ^= noiseState << 5;
+    samples[index] = ((noiseState >>> 0) / 0xffffffff) * 2 - 1;
   }
 
   noiseBufferContext = context;
