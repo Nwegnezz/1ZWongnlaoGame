@@ -167,6 +167,85 @@ export function playWheelTick(speedRatio: number): void {
   ]);
 }
 
+/** Short paper-like flick followed by the soft contact of a card turning. */
+export function playCardFlip(): void {
+  scheduleCue([
+    {
+      frequency: 1_480,
+      endFrequency: 720,
+      duration: 0.055,
+      waveform: "sawtooth",
+      filterType: "bandpass",
+      filterFrequency: 2_200,
+      peakGain: 0.075,
+      attack: 0.001,
+      resonance: 0.85,
+    },
+    {
+      frequency: 420,
+      endFrequency: 220,
+      duration: 0.095,
+      startDelay: 0.018,
+      waveform: "triangle",
+      filterType: "lowpass",
+      filterFrequency: 1_300,
+      peakGain: 0.11,
+      attack: 0.002,
+    },
+  ]);
+}
+
+/** Final-card stamp with a warm crown-like shimmer; not the shared Win/Punishment cue. */
+export function playFinalKing(): void {
+  scheduleCue([
+    {
+      frequency: 128,
+      endFrequency: 62,
+      duration: 0.22,
+      waveform: "sine",
+      filterType: "lowpass",
+      filterFrequency: 430,
+      peakGain: 0.19,
+      attack: 0.008,
+    },
+    {
+      frequency: 392,
+      endFrequency: 294,
+      duration: 0.2,
+      startDelay: 0.025,
+      waveform: "triangle",
+      filterType: "lowpass",
+      filterFrequency: 1_100,
+      peakGain: 0.13,
+      attack: 0.006,
+    },
+    {
+      frequency: 988,
+      endFrequency: 784,
+      duration: 0.25,
+      startDelay: 0.065,
+      waveform: "triangle",
+      filterType: "bandpass",
+      filterFrequency: 2_400,
+      peakGain: 0.09,
+      attack: 0.008,
+      resonance: 0.9,
+    },
+    {
+      frequency: 1_480,
+      endFrequency: 1_180,
+      duration: 0.18,
+      startDelay: 0.1,
+      waveform: "triangle",
+      filterType: "bandpass",
+      filterFrequency: 3_000,
+      peakGain: 0.05,
+      attack: 0.006,
+      resonance: 0.8,
+    },
+  ]);
+}
+
 export function playCountdown(isUrgent: boolean): void {
   const notes = isUrgent
     ? [

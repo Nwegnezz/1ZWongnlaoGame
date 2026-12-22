@@ -129,6 +129,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       toggleHaptics,
       unlockAudio,
       playClick,
+      playCardFlip,
+      playFinalKing,
       playWheelTick,
       playCountdown,
       playWin,

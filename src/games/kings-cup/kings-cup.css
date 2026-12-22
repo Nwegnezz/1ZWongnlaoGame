@@ -2,6 +2,20 @@
   --game-accent: var(--mustard);
 }
 
+.kings-cup-topbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.kings-cup-topbar .game-topbar-brand {
+  min-width: 0;
+  font-size: clamp(8px, 2.6vw, 11px);
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .kings-cup-progress {
   width: min(1040px, 100%);
   margin: 18px auto 0;
@@ -437,6 +451,22 @@
 @keyframes kings-cup-finish-in {
   from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 360px) {
+  .kings-cup-topbar {
+    gap: 5px;
+  }
+
+  .kings-cup-topbar .back-button {
+    gap: 6px;
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+
+  .kings-cup-topbar .feedback-controls {
+    gap: 4px;
+  }
 }
 
 @media (max-width: 700px) {

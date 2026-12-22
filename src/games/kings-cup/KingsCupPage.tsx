@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { FeedbackControls } from "../../components/FeedbackControls";
 import { Icon } from "../../components/Icon";
 import { getCardRule } from "../../data/kingsCupRules";
+import { useGameFeedback } from "../../feedback/FeedbackProvider";
 import { useKingsCupGame } from "./useKingsCupGame";
 import { PlayingCard } from "./PlayingCard";
+import { getKingsCupRevealCue } from "./soundCues";
 import "./kings-cup.css";
 
 const KING_MARKERS = ["king-1", "king-2", "king-3", "king-4"] as const;
@@ -14,6 +17,7 @@ type KingsCupPageProps = {
 
 export function KingsCupPage({ onBack }: KingsCupPageProps) {
   const { session, currentCard, activateCard, startNewGame, drawnCount, remainingCount } = useKingsCupGame();
+  const { unlockAudio, playCardFlip, playFinalKing } = useGameFeedback();
   const [showRestartConfirm, setShowRestartConfirm] = useState(false);
 
   const isFaceUp = session.stage !== "ready" && currentCard !== null;
@@ -26,6 +30,16 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
     session.activeRules.buddyCardId ? "Buddy" : null,
     session.activeRules.houseRuleCardId ? "กฎวงจาก Q" : null,
   ].filter((label): label is string => Boolean(label));
+
+  const handleCardActivate = () => {
+    const cue = getKingsCupRevealCue(session);
+    if (cue) {
+      void unlockAudio();
+      if (cue === "final-king") playFinalKing();
+      else playCardFlip();
+    }
+    activateCard();
+  };
 
   const confirmRestart = () => {
     startNewGame();
@@ -40,6 +54,7 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
           <span>หน้าแรก</span>
         </button>
         <span className="game-topbar-brand">1Z / KING'S CUP</span>
+        <FeedbackControls />
       </header>
 
       <section className="kings-cup-progress" aria-label="ความคืบหน้าสำรับ">
@@ -67,7 +82,7 @@ export function KingsCupPage({ onBack }: KingsCupPageProps) {
 
       <section className="kings-cup-main" aria-label="พื้นที่เล่น King's Cup">
         <div className="kings-cup-card-column">
-          <PlayingCard card={currentCard} isFaceUp={isFaceUp} isFinished={isFinished} onActivate={activateCard} />
+          <PlayingCard card={currentCard} isFaceUp={isFaceUp} isFinished={isFinished} onActivate={handleCardActivate} />
           <p className="kings-cup-card-hint" aria-live="polite">
             {isFinished
               ? "สำรับนี้จบแล้ว"

@@ -1,0 +1,64 @@
+name: 1Z King's Cup Sound Quality Checks
+
+on:
+  push:
+    branches:
+      - feature/phase-8-kings-cup-sounds
+  pull_request:
+    branches:
+      - feature/phase-8-cc0-sound-effects
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kings-cup-sound-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: King's Cup Sound Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Biome lint
+        run: npx biome lint . --max-diagnostics=100
+
+      - name: Biome format
+        run: >-
+          npx biome format
+          src/feedback/feedbackEngine.ts
+          src/feedback/FeedbackProvider.tsx
+          src/feedback/feedbackEngine.test.ts
+          src/games/kings-cup/KingsCupPage.tsx
+          src/games/kings-cup/kings-cup.css
+          src/games/kings-cup/soundCues.ts
+          src/games/kings-cup/soundCues.test.ts
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify PWA output
+        run: |
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -s dist/apple-touch-icon.png
+          find dist/assets -type f -name '*.woff2' -print -quit | grep -q .

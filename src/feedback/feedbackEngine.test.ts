@@ -101,6 +101,25 @@ describe("synthesized game feedback engine", () => {
     expect(context.oscillators[0].stop).toHaveBeenCalledOnce();
   });
 
+  it("synthesizes a short card flip and a distinct final King sting", async () => {
+    const ContextMock = stubAudioContext();
+    const { playCardFlip, playFinalKing } = await import("./feedbackEngine");
+    playCardFlip();
+    playFinalKing();
+
+    const context = ContextMock.instances[0];
+    expect(context.oscillators).toHaveLength(6);
+    expect(context.oscillators[0].type).toBe("sawtooth");
+    expect(context.oscillators[0].frequency.setValueAtTime.mock.calls[0][0]).toBe(1_480);
+    expect(context.oscillators[1].frequency.setValueAtTime.mock.calls[0][0]).toBe(420);
+    expect(context.oscillators[2].frequency.setValueAtTime.mock.calls[0][0]).toBe(128);
+    expect(context.oscillators[3].frequency.setValueAtTime.mock.calls[0][0]).toBe(392);
+    expect(context.oscillators[4].frequency.setValueAtTime.mock.calls[0][0]).toBe(988);
+    expect(context.oscillators[5].frequency.setValueAtTime.mock.calls[0][0]).toBe(1_480);
+    expect(context.oscillators[0].stop.mock.calls[0][0]).toBeCloseTo(1.059, 5);
+    expect(context.oscillators[5].stop.mock.calls[0][0]).toBeCloseTo(1.284, 5);
+  });
+
   it("changes wheel tick pitch by speed and uses a 40 ms envelope", async () => {
     const ContextMock = stubAudioContext();
     const { playWheelTick } = await import("./feedbackEngine");
@@ -161,12 +180,14 @@ describe("synthesized game feedback engine", () => {
 
   it("fails silently when Web Audio is unavailable", async () => {
     vi.stubGlobal("AudioContext", undefined);
-    const { unlockAudio, playClick, playWheelTick, playCountdown, playWin, playPunishment } =
+    const { unlockAudio, playClick, playCardFlip, playFinalKing, playWheelTick, playCountdown, playWin, playPunishment } =
       await import("./feedbackEngine");
 
     await expect(unlockAudio()).resolves.toBe(false);
     expect(() => {
       playClick();
+      playCardFlip();
+      playFinalKing();
       playWheelTick(0.5);
       playCountdown(false);
       playWin();
