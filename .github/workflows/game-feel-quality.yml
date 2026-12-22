@@ -6,6 +6,7 @@ on:
       - feature/game-feel-shared-engine-spin-wheel
       - feature/home-settings-entry
       - feature/phase-8-cc0-sound-effects
+      - feature/phase-8-finger-picker-sound
       - fix/phase-8-spin-wheel-15s-decay
   pull_request:
     branches:
@@ -49,6 +50,8 @@ jobs:
         run: >
           npx biome format
           src/feedback
+          src/games/finger-picker/FingerPickerPage.tsx
+          src/games/finger-picker/FingerPickerPage.test.tsx
           src/games/spin-wheel/model.ts
           src/games/spin-wheel/model.test.ts
           src/components/FeedbackControls.tsx
