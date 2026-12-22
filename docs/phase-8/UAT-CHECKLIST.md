@@ -1,17 +1,18 @@
 # Phase 8 — Owner UAT Checklist: Synthesized Sound Engine, Spin Wheel & Finger Picker
 
-**Status:** Spin Wheel 12-turn adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension and silent Home-launch activation automated Quality Gate: **PASS — GitHub Actions run #62 on commit `9947a100bffb95b3369586b0553c530811384e7a` (19 test files / 155 tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA verification passed)**; Finger Picker physical Owner UAT: **PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN — Owner-reported 2026-12-22; must return for remediation and retest**. Phase 8 remains open.
+**Status:** Phase 8 closure: **OWNER APPROVED — 2026-12-22**. Spin Wheel 12-turn adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension and silent Home-launch activation: automated Quality Gate **PASS — GitHub Actions run #63 on final pre-close commit `fea20b6daff75bff5c5385a8e7e499c4ab1c9bdb` (19 test files / 155 tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA verification passed)**; audible Owner UAT **PASS — owner-reported 2026-12-22 on iPhone 17 Pro Max Safari, installed PWA, and Desktop**. King’s Cup Card Draw sound remains **FAILED / DEFERRED / OPEN** as an explicit carry-forward item; it is not passed or closed. Shared Sound Engine / Spin Wheel / haptics checklist rows without a separately reported verdict remain pending. Phase 8 closure is Owner-approved with these documented carry-forwards.
 
 ## 1. Test build
 
 - Branch: feature/phase-8-finger-picker-sound
-- Automated Quality Gate: **PASS — GitHub Actions run #62 on commit `9947a100bffb95b3369586b0553c530811384e7a` (19 test files / 155 tests; TypeScript, Lint, Format, Build and PWA verification passed)**.
+- Automated Quality Gate: **PASS — GitHub Actions run #63 on final pre-close commit `fea20b6daff75bff5c5385a8e7e499c4ab1c9bdb` (19 test files / 155 tests; TypeScript, Lint, Format, Build and PWA verification passed)**.
 - Test the latest commit proposed for Owner UAT.
 - Primary device: iPhone 17 Pro Max.
 - Required surfaces: iPhone Safari, installed PWA, and Desktop browser.
 - Record exact OS/browser version and test commit before reporting a verdict.
 - Owner-reported focused UAT verdict for the 12-turn spin adjustment: **PASS (2026-12-22)**. Per-device OS/browser versions and individual matrix notes were not separately recorded in this status update.
 - Optional Android Chromium test may be used for comparison.
+- Finger Picker audible Owner UAT summary: **PASS — owner-reported 2026-12-22** on iPhone 17 Pro Max Safari, iPhone 17 Pro Max installed PWA, and Desktop. This is the Finger Picker audible-cue result; it does not convert the other shared Sound Engine / Spin Wheel / haptics checklist rows to PASS.
 
 ## 2. Audio source and activation
 
@@ -85,16 +86,16 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 
 ## 7. Device-specific matrix
 
-| Environment | Synthesized audio / controls | Haptics | Result |
-| --- | --- | --- | --- |
-| iPhone 17 Pro Max Safari | **PENDING** | Unsupported state expected if API absent | **PENDING** |
-| iPhone 17 Pro Max Installed PWA | **PENDING** | Unsupported state expected if API absent | **PENDING** |
-| Desktop browser | **PENDING** | Best effort only if exposed | **PENDING** |
-| Supported Android Chromium (optional) | **PENDING** | Best effort | **PENDING** |
+| Environment | Finger Picker audible UAT | Remaining shared Sound Engine / Spin Wheel / haptics matrix |
+| --- | --- | --- |
+| iPhone 17 Pro Max Safari | **PASS — Owner-reported 2026-12-22** | **Not individually confirmed; remains pending** |
+| iPhone 17 Pro Max Installed PWA | **PASS — Owner-reported 2026-12-22** | **Not individually confirmed; remains pending** |
+| Desktop browser | **PASS — Owner-reported 2026-12-22** | **Not individually confirmed; remains pending** |
+| Supported Android Chromium (optional) | **Not tested / optional** | **Not tested / optional** |
 
 ## 8. Owner verdict
 
-**Spin Wheel focused UAT verdict: PASS — owner-reported on 2026-12-22 for the 12-turn / 15-second deceleration / 1-second reveal adjustment.** Finger Picker Owner UAT: **PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN**; return and retest required. Do not infer per-device Finger Picker results before the Owner records them.
+**Spin Wheel focused UAT verdict: PASS — owner-reported on 2026-12-22 for the 12-turn / 15-second deceleration / 1-second reveal adjustment.** Finger Picker audible Owner UAT: **PASS — owner-reported on 2026-12-22 across iPhone 17 Pro Max Safari, installed PWA, and Desktop**. The reported Finger Picker result covers its audible Selection Tension sequence after the silent Home activation; it does not certify unreported shared-engine / Spin Wheel / haptics checks. King’s Cup Card Draw sound remains **FAILED / DEFERRED / OPEN** and is accepted as a carry-forward item for separate remediation and retest.
 
 - [ ] Owner UAT passed on iPhone 17 Pro Max Safari.
 - [ ] Owner UAT passed on iPhone 17 Pro Max installed PWA.
@@ -102,11 +103,12 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 - [ ] The 12 full turns, 15-second deceleration, increasingly spaced/lower-pitched ticks, one-second reveal hold, and delayed result fanfare are satisfactory.
 - [ ] Any defects found have been fixed and retested.
 - [x] Owner approves closure of this Spin Wheel timing adjustment — received 2026-12-22. This does not close Phase 8 as a whole.
-- [ ] Owner UAT passed for Finger Picker Selection Tension on iPhone 17 Pro Max Safari.
-- [ ] Owner UAT passed for Finger Picker Selection Tension on iPhone 17 Pro Max installed PWA.
-- [ ] Owner UAT passed for Finger Picker Selection Tension on Desktop.
-- [ ] Owner separately approves proceeding to the next game's sound integration.
+- [x] Owner UAT passed for Finger Picker Selection Tension on iPhone 17 Pro Max Safari.
+- [x] Owner UAT passed for Finger Picker Selection Tension on iPhone 17 Pro Max installed PWA.
+- [x] Owner UAT passed for Finger Picker Selection Tension on Desktop.
+- [x] Owner approves Phase 8 closure with the documented carry-forward items — received 2026-12-22.
+- [ ] Owner separately approves proceeding to the next game's sound integration. Phase 8 closure approval does not grant this authorization.
 
 King’s Cup Card Draw sound is not part of this test build; its failed UAT remains open for later remediation.
 
-**Do not merge, tag, deploy, or close this work based only on automated tests.** A separate explicit owner authorization is required.
+**Closure decision:** Owner explicitly approved Phase 8 closure on 2026-12-22 with the carry-forward items documented above. Pending checklist rows remain pending, and King’s Cup Card Draw sound remains FAILED / DEFERRED / OPEN. This approval does not authorize merge, tag, deployment, or a new game's sound integration.
