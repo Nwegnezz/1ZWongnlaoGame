@@ -69,4 +69,10 @@ jobs:
           test -s dist/manifest.webmanifest
           test -s dist/sw.js
           test -s dist/apple-touch-icon.png
+          test -s dist/audio/spin-wheel/rolling.ogg
+          test -s dist/audio/spin-wheel/tick.ogg
+          test -s dist/audio/spin-wheel/result.ogg
+          grep -q 'audio/spin-wheel/rolling.ogg' dist/sw.js
+          grep -q 'audio/spin-wheel/tick.ogg' dist/sw.js
+          grep -q 'audio/spin-wheel/result.ogg' dist/sw.js
           find dist/assets -type f -name '*.woff2' -print -quit | grep -q .
