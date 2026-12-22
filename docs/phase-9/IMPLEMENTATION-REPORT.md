@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Implementation Report
 
-**Status:** Source implementation is committed on `feature/phase-9-drinking-dice-sound`. Final automated Quality Gate for the current branch: **PENDING**. Design Hard Gate: **PENDING final verification**. Physical Owner UAT: **PENDING**. Phase 9 remains open.
+**Status:** Source implementation is committed on `feature/phase-9-drinking-dice-sound`. Automated Quality Gate: **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814) on tested HEAD `8ac4c05719e9538be957f74a278d03fdb515a30f` (19 test files / 161 tests)**. Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Phase 9 remains open.
 
 ## 1. Implementation summary
 
@@ -26,15 +26,16 @@ No changes were made to dice generation/classification/rules, roll timing, CSS 3
 
 ## 4. Validation history
 
-- Initial workflow run [#51006833734](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51006833734) passed TypeScript and Biome Lint but stopped at Biome Format. The formatting findings were corrected in subsequent commits; that first run does not qualify the final branch.
-- A new complete Quality Gate must pass on the current source before Owner UAT begins.
+- Initial workflow run [#51006833734](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51006833734) and follow-up runs #51007569550 / #51007828166 exposed formatting and lint findings; those findings were corrected in subsequent commits and are superseded by the complete successful run below.
+- Final automated Quality Gate: **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)**. TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build, and PWA output verification all succeeded.
+- Unit test result: **19 test files / 161 tests passed**. PWA build generated **17 precache entries**.
 - E2E is informational and non-gating under the project rules.
 
 ## 5. Remaining gates
 
-1. TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build, and PWA output verification.
-2. Final Design Hard Gate review.
-3. Owner UAT on iPhone 17 Pro Max Safari, iPhone 17 Pro Max installed PWA, and Desktop. The iPhone must test both tray tap and actual shake-to-roll.
-4. Separate Owner Approval for Phase 9 closure.
+1. Automated Quality Gate — **PASS** (Run #89).
+2. Source-level Design Hard Gate — **PASS**.
+3. Owner UAT on iPhone 17 Pro Max Safari, iPhone 17 Pro Max installed PWA, and Desktop remains **PENDING**. The iPhone must test both tray tap and actual shake-to-roll.
+4. Separate Owner Approval for Phase 9 closure remains required.
 
 Croc Dentist sound integration remains unauthorized until Drinking Dice completes these steps and the Owner separately approves proceeding.
