@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
+import { useGameFeedback } from "../../feedback/FeedbackProvider";
 import { DiceCube } from "./DiceCube";
 import { classifyRoll, rollThreeDice, type DiceRoll, type RollClassification } from "./model";
 import { getRuleForRoll } from "./rules";
@@ -16,6 +17,12 @@ const ROLL_SETTLE_MS = 1650;
 const REDUCED_MOTION_SETTLE_MS = 180;
 
 export function DrinkingDicePage({ onBack }: DrinkingDicePageProps) {
+  const {
+    unlockAudio,
+    playDrinkingDiceRattle,
+    playDrinkingDiceSettle,
+    playDrinkingDiceTriple,
+  } = useGameFeedback();
   const [dice, setDice] = useState<DiceRoll>(INITIAL_DICE);
   const [rollCount, setRollCount] = useState(0);
   const [isRolling, setIsRolling] = useState(false);
@@ -32,6 +39,11 @@ export function DrinkingDicePage({ onBack }: DrinkingDicePageProps) {
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Request browser audio activation from the same explicit action that starts the roll.
+    // Audio failure is enhancement-only and never blocks the existing game state transition.
+    void unlockAudio();
+    playDrinkingDiceRattle(prefersReducedMotion);
 
     const nextDice = rollThreeDice();
     const nextResult = classifyRoll(nextDice);
@@ -50,11 +62,15 @@ export function DrinkingDicePage({ onBack }: DrinkingDicePageProps) {
         isRollingRef.current = false;
         setIsRolling(false);
         setResult(nextResult);
+        playDrinkingDiceSettle();
+        if (nextResult.category === "triple") {
+          playDrinkingDiceTriple();
+        }
         timerRef.current = null;
       },
       prefersReducedMotion ? REDUCED_MOTION_SETTLE_MS : ROLL_SETTLE_MS,
     );
-  }, []);
+  }, [playDrinkingDiceRattle, playDrinkingDiceSettle, playDrinkingDiceTriple, unlockAudio]);
 
   useEffect(() => {
     return () => {
@@ -76,6 +92,9 @@ export function DrinkingDicePage({ onBack }: DrinkingDicePageProps) {
       disableShake();
       return;
     }
+    // Unlock silently from the explicit mode-toggle gesture so later motion events
+    // can trigger sound without depending on a non-gesture DeviceMotion callback.
+    void unlockAudio();
     void enableShake();
   };
 
