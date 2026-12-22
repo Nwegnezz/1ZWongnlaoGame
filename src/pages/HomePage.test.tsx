@@ -31,9 +31,7 @@ describe("HomePage Finger Picker audio activation", () => {
 
     expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
 
-    fireEvent.click(
-      within(getGameSection()).getByRole("button", { name: "เปิดเกม Finger Picker" }),
-    );
+    fireEvent.click(within(getGameSection()).getByRole("button", { name: "เปิดเกม Finger Picker" }));
 
     expect(eventOrder).toEqual(["unlock", "navigate"]);
     expect(feedbackMocks.unlockAudio).toHaveBeenCalledOnce();
@@ -63,9 +61,7 @@ describe("HomePage Finger Picker audio activation", () => {
     const onOpenGame = vi.fn();
 
     render(<HomePage onOpenGame={onOpenGame} />);
-    fireEvent.click(
-      within(getGameSection()).getByRole("button", { name: "เปิดเกม Spin Wheel" }),
-    );
+    fireEvent.click(within(getGameSection()).getByRole("button", { name: "เปิดเกม Spin Wheel" }));
 
     expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
     expect(onOpenGame).toHaveBeenCalledWith("spin-wheel");
