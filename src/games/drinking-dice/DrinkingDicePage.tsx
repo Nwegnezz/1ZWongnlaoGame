@@ -17,12 +17,8 @@ const ROLL_SETTLE_MS = 1650;
 const REDUCED_MOTION_SETTLE_MS = 180;
 
 export function DrinkingDicePage({ onBack }: DrinkingDicePageProps) {
-  const {
-    unlockAudio,
-    playDrinkingDiceRattle,
-    playDrinkingDiceSettle,
-    playDrinkingDiceTriple,
-  } = useGameFeedback();
+  const { unlockAudio, playDrinkingDiceRattle, playDrinkingDiceSettle, playDrinkingDiceTriple } =
+    useGameFeedback();
   const [dice, setDice] = useState<DiceRoll>(INITIAL_DICE);
   const [rollCount, setRollCount] = useState(0);
   const [isRolling, setIsRolling] = useState(false);
