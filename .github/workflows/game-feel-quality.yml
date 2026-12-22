@@ -8,6 +8,7 @@ on:
       - feature/phase-8-cc0-sound-effects
       - feature/phase-8-finger-picker-sound
       - feature/phase-9-drinking-dice-sound
+      - feature/phase-10-croc-dentist-jaw-snap
       - fix/phase-8-spin-wheel-15s-decay
   pull_request:
     branches:
@@ -63,6 +64,9 @@ jobs:
           src/pages/HomePage.test.tsx
           src/games/drinking-dice/DrinkingDicePage.tsx
           src/games/drinking-dice/DrinkingDicePage.test.tsx
+          src/games/croc-dentist/CrocDentistPage.tsx
+          src/games/croc-dentist/CrocDentistPage.test.tsx
+          src/games/croc-dentist/croc-dentist.css
           src/components/FeedbackControls.test.tsx
           src/components/Icon.tsx
           src/components/FeedbackControls.css
@@ -80,6 +84,7 @@ jobs:
           test -s dist/sw.js
           test -s dist/apple-touch-icon.png
           test ! -d dist/audio/spin-wheel
+          test ! -d dist/audio/croc-dentist
           ! grep -q 'audio/spin-wheel/' dist/sw.js
           ! grep -R -E 'new Audio\(|HTMLAudioElement|\.ogg|\.mp3|\.wav' src/feedback
           find dist/assets -type f -name '*.woff2' -print -quit | grep -q .

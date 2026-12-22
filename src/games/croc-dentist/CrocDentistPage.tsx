@@ -1,5 +1,6 @@
 import { useCallback, useReducer, useRef } from "react";
 import { Icon } from "../../components/Icon";
+import { useGameFeedback } from "../../feedback/FeedbackProvider";
 import {
   createCrocDentistGameState,
   createCrocRound,
@@ -16,6 +17,7 @@ type CrocDentistPageProps = {
 };
 
 export function CrocDentistPage({ onBack }: CrocDentistPageProps) {
+  const { unlockAudio, playCrocDentistSafeTooth, playCrocDentistJawSnap } = useGameFeedback();
   const [game, dispatch] = useReducer(crocDentistReducer, undefined, createCrocDentistGameState);
   const { round, penalty } = game;
   const trapResolutionStartedRef = useRef(false);
@@ -27,7 +29,7 @@ export function CrocDentistPage({ onBack }: CrocDentistPageProps) {
 
   const handlePressTooth = useCallback(
     (toothIndex: number) => {
-      if (round.stage !== "playing") {
+      if (round.stage !== "playing" || round.pressedIndices.includes(toothIndex)) {
         return;
       }
 
@@ -36,8 +38,14 @@ export function CrocDentistPage({ onBack }: CrocDentistPageProps) {
         return;
       }
 
+      // Unlock from the same direct tooth gesture; Web Audio failure never blocks play.
+      void unlockAudio();
+
       if (isTrap) {
         trapResolutionStartedRef.current = true;
+        playCrocDentistJawSnap();
+      } else {
+        playCrocDentistSafeTooth();
       }
 
       dispatch({
@@ -46,7 +54,7 @@ export function CrocDentistPage({ onBack }: CrocDentistPageProps) {
         penalty: isTrap ? pickSnapPenalty() : null,
       });
     },
-    [round.stage, round.trapIndex],
+    [round.pressedIndices, round.stage, round.trapIndex, unlockAudio, playCrocDentistJawSnap, playCrocDentistSafeTooth],
   );
 
   const isSnapped = round.stage === "snapped";

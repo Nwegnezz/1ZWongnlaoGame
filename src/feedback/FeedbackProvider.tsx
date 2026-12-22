@@ -12,6 +12,8 @@ import {
   isGameHapticsSupported,
   playClick as synthesizeClick,
   playCountdown as synthesizeCountdown,
+  playCrocDentistJawSnap as synthesizeCrocDentistJawSnap,
+  playCrocDentistSafeTooth as synthesizeCrocDentistSafeTooth,
   playDrinkingDiceRattle as synthesizeDrinkingDiceRattle,
   playDrinkingDiceSettle as synthesizeDrinkingDiceSettle,
   playDrinkingDiceTriple as synthesizeDrinkingDiceTriple,
@@ -46,6 +48,8 @@ type GameFeedbackContextValue = FeedbackPreferences & {
   playDrinkingDiceRattle: (reducedMotion: boolean) => void;
   playDrinkingDiceSettle: () => void;
   playDrinkingDiceTriple: () => void;
+  playCrocDentistSafeTooth: () => void;
+  playCrocDentistJawSnap: () => void;
   playWin: () => void;
   playPunishment: () => void;
   triggerHaptic: (pattern: VibratePattern) => boolean;
@@ -67,6 +71,8 @@ const fallbackValue: GameFeedbackContextValue = {
   playDrinkingDiceRattle: () => undefined,
   playDrinkingDiceSettle: () => undefined,
   playDrinkingDiceTriple: () => undefined,
+  playCrocDentistSafeTooth: () => undefined,
+  playCrocDentistJawSnap: () => undefined,
   playWin: () => undefined,
   playPunishment: () => undefined,
   triggerHaptic: () => false,
@@ -160,6 +166,14 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     if (preferencesRef.current.soundEnabled) synthesizeDrinkingDiceTriple();
   }, []);
 
+  const playCrocDentistSafeTooth = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) synthesizeCrocDentistSafeTooth();
+  }, []);
+
+  const playCrocDentistJawSnap = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) synthesizeCrocDentistJawSnap();
+  }, []);
+
   const playWin = useCallback(() => {
     if (preferencesRef.current.soundEnabled) synthesizeWin();
   }, []);
@@ -189,6 +203,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       playDrinkingDiceRattle,
       playDrinkingDiceSettle,
       playDrinkingDiceTriple,
+      playCrocDentistSafeTooth,
+      playCrocDentistJawSnap,
       playWin,
       playPunishment,
       triggerHaptic,
@@ -207,6 +223,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       playDrinkingDiceRattle,
       playDrinkingDiceSettle,
       playDrinkingDiceTriple,
+      playCrocDentistSafeTooth,
+      playCrocDentistJawSnap,
       playWin,
       playPunishment,
       triggerHaptic,

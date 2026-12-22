@@ -1,0 +1,53 @@
+# Phase 10 — Croc Dentist: Jaw Snap Sound
+
+**Status:** Owner-approved scope — 2026-12-22. Implementation in progress. Croc Dentist is the only game in scope.
+**Branch:** `feature/phase-10-croc-dentist-jaw-snap`
+**Base:** Phase 9 closure `07e4fec963d18a899ba25f18e8b85fb8c91e061b`
+**Route:** `/games/croc-dentist`
+
+## 1. Approved sound direction
+
+**Safe Tooth:** one short, soft, rounded “ตึก” contact, like a small mechanical tooth button settling. Keep it distinctly quieter and lighter than Jaw Snap. Use a short low-passed transient and a small falling tonal body; no piercing click or extended ring.
+
+**Jaw Snap:** one original “ควับ–แคล็ก” signature: rounded low jaw impact, secondary tooth contact, and short descending body resonance. It should feel weighty and playful, not violent, grotesque, frightening, or excessively loud. Use layered low-passed procedural noise and synthesized tones. No stock audio, external assets, audio files, URLs, CDNs, or third-party libraries.
+
+## 2. Event mapping
+
+| Existing event | Sound behavior |
+|---|---|
+| First accepted safe-tooth press | `playCrocDentistSafeTooth()` once |
+| Accepted trap-tooth press | `playCrocDentistJawSnap()` once |
+| Repeated/disabled tooth press | No sound |
+| Press after snapped | No sound |
+| Change tooth-count preset | No sound |
+| Start/replay round | No sound |
+| Back navigation | No sound |
+
+Both cues use the existing shared AudioContext, gesture-based `unlockAudio()`, sound preference, active-voice cleanup and mute path. Audio failure must never block gameplay.
+
+Procedural noise is deterministic and must never consume `Math.random()` or affect trap/penalty selection. Existing jaw animation remains 380 ms; Reduced Motion behavior remains unchanged. No haptics, visual UI, layout, rules, or control changes are included.
+
+## 3. Preserve existing Croc Dentist gameplay
+
+- Tooth presets: `8 / 10 / 12 / 16`, default 10.
+- Exactly one uniformly selected trap tooth per round.
+- Safe teeth depress and disable; a trap snaps the jaw, disables remaining teeth and reveals the existing penalty.
+- Replay resets the same round flow and selects a new trap.
+- Do not change `model.ts`, `tasks.ts`, penalty content, labels, artwork, or game state semantics.
+
+## 4. Shared engine and non-regression
+
+Extend the shared engine with two dedicated Croc functions. Do not connect generic `playClick()`, `playPunishment()`, or `playWin()` to Croc. Preserve Spin Wheel, Finger Picker and Drinking Dice cue functions, parameters, timings and behavior. No changes to King's Cup or any other game or `tasks.ts` file.
+
+## 5. Design references
+
+- `docs/design/DESIGN-SYSTEM.md`: existing Ink / Ink Soft / Paper / Mustard / Brick / Olive palette and tactile crocodile object.
+- `docs/design/ANTI-AI-DESIGN-GUIDELINES.md`: bespoke purposeful feedback; avoid stock packs, generic effects and unnecessary UI.
+- `docs/design/MASTER-DESIGN-RULES.md`: Feedback and system status, cognitive load, one-hand interaction, consistency and reduced-motion support.
+- Phase 8 principle: **Shared Engine, Unique Game Identity**.
+
+## 6. Required delivery gates
+
+Run TypeScript → Biome Lint → Biome Format → Unit Tests → Production Build/PWA verification → Design Audit → Owner UAT on iPhone 17 Pro Max Safari, installed PWA and Desktop Chrome.
+
+E2E is informational and non-gating. Phase 10 remains open until mandatory gates and Owner UAT pass and the Owner separately approves closure. Merge, tag, deployment and next-game integration require separate approval.

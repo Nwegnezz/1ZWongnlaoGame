@@ -239,6 +239,51 @@ describe("synthesized game feedback engine", () => {
     ).toEqual([150, 520, 700, 980]);
   });
 
+  it("synthesizes a quiet safe-tooth click with one short transient and soft body", async () => {
+    const ContextMock = stubAudioContext();
+    const { playCrocDentistSafeTooth } = await import("./feedbackEngine");
+
+    playCrocDentistSafeTooth();
+
+    const context = ContextMock.instances[0];
+    expect(context.bufferSources).toHaveLength(1);
+    expect(context.oscillators).toHaveLength(1);
+    expect(context.buffers).toHaveLength(1);
+    expect(context.filters.every((filter) => filter.type === "lowpass")).toBe(true);
+    expect(context.bufferSources[0].start.mock.calls[0][0]).toBe(context.currentTime);
+    expect(context.oscillators[0].frequency.setValueAtTime.mock.calls[0][0]).toBe(520);
+    expect(context.oscillators[0].stop.mock.calls[0][0]).toBeCloseTo(1.052, 5);
+  });
+
+  it("synthesizes the signature jaw snap as a low jaw thump plus a secondary tooth clack", async () => {
+    const ContextMock = stubAudioContext();
+    const { playCrocDentistJawSnap } = await import("./feedbackEngine");
+
+    playCrocDentistJawSnap();
+
+    const context = ContextMock.instances[0];
+    expect(context.bufferSources).toHaveLength(2);
+    expect(context.oscillators).toHaveLength(2);
+    expect(context.buffers).toHaveLength(1);
+    expect(context.filters.every((filter) => filter.type === "lowpass")).toBe(true);
+    expect(context.bufferSources.map((source) => source.start.mock.calls[0][0] - context.currentTime)).toEqual([0, 0.055]);
+    expect(context.oscillators.map((oscillator) => oscillator.frequency.setValueAtTime.mock.calls[0][0])).toEqual([118, 720]);
+    expect(context.oscillators[1].start.mock.calls[0][0] - context.currentTime).toBeCloseTo(0.045, 5);
+    expect(context.oscillators[0].stop.mock.calls[0][0]).toBeCloseTo(1.204, 5);
+  });
+
+  it("reuses the same deterministic transient buffer for Drinking Dice and Croc Dentist", async () => {
+    const ContextMock = stubAudioContext();
+    const randomSpy = vi.spyOn(Math, "random");
+    const { playDrinkingDiceRattle, playCrocDentistJawSnap } = await import("./feedbackEngine");
+
+    playDrinkingDiceRattle();
+    playCrocDentistJawSnap();
+
+    expect(ContextMock.instances[0].buffers).toHaveLength(1);
+    expect(randomSpy).not.toHaveBeenCalled();
+  });
+
   it("unlocks a suspended AudioContext after a user interaction", async () => {
     const ContextMock = stubAudioContext();
     ContextMock.nextState = "suspended";
@@ -252,11 +297,18 @@ describe("synthesized game feedback engine", () => {
 
   it("stops oscillator and noise voices on mute", async () => {
     const ContextMock = stubAudioContext();
-    const { playWin, playDrinkingDiceRattle, playClick, setMuted } = await import(
-      "./feedbackEngine"
-    );
+    const {
+      playWin,
+      playDrinkingDiceRattle,
+      playCrocDentistJawSnap,
+      playCrocDentistSafeTooth,
+      playClick,
+      setMuted,
+    } = await import("./feedbackEngine");
     playWin();
     playDrinkingDiceRattle();
+    playCrocDentistJawSnap();
+    playCrocDentistSafeTooth();
 
     const context = ContextMock.instances[0];
     const scheduledOscillatorCount = context.oscillators.length;
@@ -286,6 +338,8 @@ describe("synthesized game feedback engine", () => {
       playDrinkingDiceRattle,
       playDrinkingDiceSettle,
       playDrinkingDiceTriple,
+      playCrocDentistSafeTooth,
+      playCrocDentistJawSnap,
     } = await import("./feedbackEngine");
 
     await expect(unlockAudio()).resolves.toBe(false);
@@ -298,6 +352,8 @@ describe("synthesized game feedback engine", () => {
       playDrinkingDiceRattle();
       playDrinkingDiceSettle();
       playDrinkingDiceTriple();
+      playCrocDentistSafeTooth();
+      playCrocDentistJawSnap();
     }).not.toThrow();
   });
 

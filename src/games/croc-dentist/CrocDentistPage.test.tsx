@@ -2,9 +2,20 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CrocDentistPage } from "./CrocDentistPage";
 
+const feedbackMocks = vi.hoisted(() => ({
+  unlockAudio: vi.fn(() => Promise.resolve(true)),
+  playCrocDentistSafeTooth: vi.fn(),
+  playCrocDentistJawSnap: vi.fn(),
+}));
+
+vi.mock("../../feedback/FeedbackProvider", () => ({
+  useGameFeedback: () => feedbackMocks,
+}));
+
 describe("CrocDentistPage", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.clearAllMocks();
   });
 
   it("renders default 10 teeth, marks safe tooth pressed, and snaps on trap tooth", () => {
@@ -20,6 +31,9 @@ describe("CrocDentistPage", () => {
     fireEvent.click(safeTooth);
     expect((safeTooth as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText("เหลือ 9 ซี่")).toBeTruthy();
+    expect(feedbackMocks.unlockAudio).toHaveBeenCalledOnce();
+    expect(feedbackMocks.playCrocDentistSafeTooth).toHaveBeenCalledOnce();
+    expect(feedbackMocks.playCrocDentistJawSnap).not.toHaveBeenCalled();
     expect(randomSpy).toHaveBeenCalledTimes(1);
 
     const trapTooth = screen.getByRole("button", { name: "ซี่ที่ 3" });
@@ -28,6 +42,9 @@ describe("CrocDentistPage", () => {
     expect(screen.getByText("ซี่ที่ 3 · กับดัก!")).toBeTruthy();
     expect(screen.getByText("โดนงับเต็มเขี้ยว!")).toBeTruthy();
     expect(randomSpy).toHaveBeenCalledTimes(2);
+    expect(feedbackMocks.unlockAudio).toHaveBeenCalledTimes(2);
+    expect(feedbackMocks.playCrocDentistSafeTooth).toHaveBeenCalledOnce();
+    expect(feedbackMocks.playCrocDentistJawSnap).toHaveBeenCalledOnce();
 
     // Further teeth are disabled and the selected penalty stays unchanged.
     expect((screen.getByRole("button", { name: "ซี่ที่ 2" }) as HTMLButtonElement).disabled).toBe(true);
@@ -37,6 +54,8 @@ describe("CrocDentistPage", () => {
     // Replay resets teeth and counter.
     fireEvent.click(screen.getByRole("button", { name: "เล่นรอบใหม่" }));
     expect(screen.getByText("เหลือ 10 ซี่")).toBeTruthy();
+    expect(feedbackMocks.playCrocDentistSafeTooth).toHaveBeenCalledOnce();
+    expect(feedbackMocks.playCrocDentistJawSnap).toHaveBeenCalledOnce();
   });
 
   it("switches tooth count directly using jaw-size buttons without asking for player count", () => {
@@ -44,6 +63,8 @@ describe("CrocDentistPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "16 ซี่" }));
     expect(screen.getByText("เหลือ 16 ซี่")).toBeTruthy();
+    expect(feedbackMocks.playCrocDentistSafeTooth).not.toHaveBeenCalled();
+    expect(feedbackMocks.playCrocDentistJawSnap).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "ซี่ที่ 16" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "8 ซี่" }));
