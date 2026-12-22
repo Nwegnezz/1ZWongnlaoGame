@@ -51,12 +51,7 @@ describe("King's Cup card-draw feedback", () => {
     render(
       <FeedbackProvider>
         <FeedbackControls />
-        <PlayingCard
-          card={CARD}
-          isFaceUp={false}
-          isFinished={false}
-          onActivate={vi.fn()}
-        />
+        <PlayingCard card={CARD} isFaceUp={false} isFinished={false} onActivate={vi.fn()} />
       </FeedbackProvider>,
     );
 

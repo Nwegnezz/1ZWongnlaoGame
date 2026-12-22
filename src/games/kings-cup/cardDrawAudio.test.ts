@@ -68,8 +68,9 @@ describe("King's Cup recorded card-draw cue", () => {
 
   it("fails silently when the browser has no Audio constructor", async () => {
     vi.stubGlobal("Audio", undefined);
-    const { playKingsCupCardDraw, prepareKingsCupCardDraw, stopKingsCupCardDraw } =
-      await import("./cardDrawAudio");
+    const { playKingsCupCardDraw, prepareKingsCupCardDraw, stopKingsCupCardDraw } = await import(
+      "./cardDrawAudio"
+    );
 
     expect(() => prepareKingsCupCardDraw()).not.toThrow();
     expect(() => playKingsCupCardDraw()).not.toThrow();
