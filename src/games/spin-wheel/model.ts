@@ -1,6 +1,7 @@
 export const MAX_WHEEL_ENTRY_GRAPHEMES = 40;
 
 export const SPIN_DURATION_MS = 15_000;
+export const SPIN_EXTRA_TURNS = 12;
 export const SPIN_FALLBACK_GRACE_MS = 250;
 export const RESULT_REVEAL_DELAY_MS = 1_000;
 export const WHEEL_TICK_FULL_SPEED_DEGREES_PER_SECOND = 500;
@@ -165,7 +166,7 @@ export function getWheelTargetRotation(
   currentRotation: number,
   winnerIndex: number,
   entryCount: number,
-  extraTurns = 5,
+  extraTurns = SPIN_EXTRA_TURNS,
 ): number {
   if (!Number.isFinite(currentRotation)) {
     throw new RangeError("Current wheel rotation must be finite.");

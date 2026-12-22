@@ -32,7 +32,7 @@
 - [ ] Tick pitch is brighter/higher at high angular speed and lower/darker as the wheel decelerates.
 - [ ] Fast rotation produces rapid ticks without a stuck or continuous tone.
 - [ ] Slowdown produces progressively more separated ticks and the final crossed segment is audible before the wheel settles.
-- [ ] Wheel rotates for 15,000 ms and visibly decelerates continuously from fast to a full stop.
+- [ ] Wheel completes 12 full turns over 15,000 ms and visibly decelerates continuously from fast to a full stop.
 - [ ] Tick tracking follows the computed rotor transform for the full 15,000 ms transition; tick cadence spreads out and pitch lowers as the wheel slows.
 - [ ] The selected winner exactly matches the existing random-selection result.
 - [ ] The wheel stops, keeps the result hidden for 1,000 ms, and communicates “กำลังเฉลย” during this hold.
@@ -78,7 +78,7 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 - [ ] Owner UAT passed on iPhone 17 Pro Max Safari.
 - [ ] Owner UAT passed on iPhone 17 Pro Max installed PWA.
 - [ ] Owner UAT passed on Desktop.
-- [ ] The 15-second deceleration, increasingly spaced/lower-pitched ticks, one-second reveal hold, and delayed result fanfare are satisfactory.
+- [ ] The 12 full turns, 15-second deceleration, increasingly spaced/lower-pitched ticks, one-second reveal hold, and delayed result fanfare are satisfactory.
 - [ ] Any defects found have been fixed and retested.
 - [ ] Owner approves this pilot for closure.
 

@@ -44,7 +44,7 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 
 ## 4. Spin Wheel event integration
 
-- Preserve the existing selected winner, getWheelTargetRotation(), and result presentation. The rotor now uses a 15,000 ms ease-out transition (`cubic-bezier(.2, .7, .55, 1)`): it starts fast, then progressively decelerates throughout the full spin.
+- Preserve the existing selected winner, random-selection function, and result presentation. The rotor completes 12 full turns before final segment alignment, using a 15,000 ms ease-out transition (`cubic-bezier(.2, .7, .55, 1)`): it starts fast, then progressively decelerates throughout the full spin.
 - Keep the selected result hidden for 1,000 ms after the rotor transition ends, then commit and reveal the winner. During this anticipation hold, show “กำลังเฉลย” in the center and keep both spin and edit actions disabled. Total normal interaction time is approximately 16 seconds.
 - Use a defensive spin-end fallback at 15,250 ms; it starts the same 1,000 ms reveal hold rather than revealing the winner immediately.
 - Remove the old fixed 14-entry timeout tick schedule. It is not a source of truth for physical animation and can drift from actual segment crossings.
@@ -81,7 +81,7 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 ## 8. Non-regression constraints
 
 - Do not change Spin Wheel random selection, selected winner, stored entries, entry validation, or target-rotation math.
-- Preserve the setup flow, wheel artwork, result presentation, and reduced-motion accessibility. The approved motion timing is a 15,000 ms ease-out spin, followed by a 1,000 ms result-reveal hold; the defensive spin-end fallback is 15,250 ms.
+- Preserve the setup flow, wheel artwork, result presentation, and reduced-motion accessibility. The approved motion is 12 full turns over a 15,000 ms ease-out spin, followed by a 1,000 ms result-reveal hold; the defensive spin-end fallback is 15,250 ms.
 - Do not change gameplay logic, layout geometry, or artwork of the other four games.
 - Do not connect Countdown or Punishment to other games in this pilot.
 - Do not play sound on Home or before an explicit user action.
@@ -90,7 +90,7 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 
 ## 9. Quality and acceptance
 
-- The normal wheel animation lasts 15,000 ms and progressively decelerates to a full stop using the approved ease-out curve.
+- The normal wheel animation completes 12 full turns within 15,000 ms and progressively decelerates to a full stop using the approved ease-out curve.
 - Segment ticks follow measured rotor movement and become more widely spaced and lower in pitch as the wheel slows; the speed ratio is normalized against a 500 degrees/second reference.
 - The selected result remains hidden for 1,000 ms after the wheel stops; the center communicates the reveal hold and cannot be activated during it.
 - Reduced-motion skips wheel rotation and ticks but retains the same 1,000 ms reveal hold.
