@@ -63,7 +63,7 @@ export function DrinkingDicePage({ onBack }: DrinkingDicePageProps) {
       },
       prefersReducedMotion ? REDUCED_MOTION_SETTLE_MS : ROLL_SETTLE_MS,
     );
-  }, [playDrinkingDiceRattle, playDrinkingDiceSettle, playDrinkingDiceTriple, unlockAudio]);
+  }, [playDrinkingDiceRattle, playDrinkingDiceSettle, unlockAudio]);
 
   useEffect(() => {
     if (!isRolling && result?.category === "triple") {
