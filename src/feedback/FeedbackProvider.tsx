@@ -10,10 +10,14 @@ import {
 } from "react";
 import {
   isGameHapticsSupported,
-  playGameSound,
-  stopGameSounds,
+  playClick as synthesizeClick,
+  playCountdown as synthesizeCountdown,
+  playPunishment as synthesizePunishment,
+  playWheelTick as synthesizeWheelTick,
+  playWin as synthesizeWin,
+  setMuted,
   triggerGameHaptic,
-  type GameSoundCue,
+  unlockAudio as unlockSynthAudio,
 } from "./feedbackEngine";
 import {
   readFeedbackPreferences,
@@ -25,7 +29,12 @@ type GameFeedbackContextValue = FeedbackPreferences & {
   hapticsSupported: boolean;
   toggleSound: () => void;
   toggleHaptics: () => void;
-  playSound: (sound: GameSoundCue) => void;
+  unlockAudio: () => Promise<boolean>;
+  playClick: () => void;
+  playWheelTick: (speedRatio: number) => void;
+  playCountdown: (isUrgent: boolean) => void;
+  playWin: () => void;
+  playPunishment: () => void;
   triggerHaptic: (pattern: VibratePattern) => boolean;
 };
 
@@ -35,7 +44,12 @@ const fallbackValue: GameFeedbackContextValue = {
   hapticsSupported: false,
   toggleSound: () => undefined,
   toggleHaptics: () => undefined,
-  playSound: () => undefined,
+  unlockAudio: () => Promise.resolve(false),
+  playClick: () => undefined,
+  playWheelTick: () => undefined,
+  playCountdown: () => undefined,
+  playWin: () => undefined,
+  playPunishment: () => undefined,
   triggerHaptic: () => false,
 };
 
@@ -50,32 +64,47 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     writeFeedbackPreferences(preferences);
   }, [preferences]);
 
+  useEffect(() => {
+    setMuted(!preferences.soundEnabled);
+  }, [preferences.soundEnabled]);
+
   const toggleSound = useCallback(() => {
-    if (preferencesRef.current.soundEnabled) {
-      stopGameSounds();
-    }
-    setPreferences((current) => ({ ...current, soundEnabled: !current.soundEnabled }));
+    const nextSoundEnabled = !preferencesRef.current.soundEnabled;
+    setMuted(!nextSoundEnabled);
+    setPreferences((current) => ({ ...current, soundEnabled: nextSoundEnabled }));
   }, []);
 
   const toggleHaptics = useCallback(() => {
-    if (!isGameHapticsSupported()) {
-      return;
-    }
+    if (!isGameHapticsSupported()) return;
     setPreferences((current) => ({ ...current, hapticsEnabled: !current.hapticsEnabled }));
   }, []);
 
-  const playSound = useCallback((sound: GameSoundCue) => {
-    if (preferencesRef.current.soundEnabled) {
-      // playGameSound reaches HTMLAudioElement.play() synchronously in this call stack,
-      // preserving the user activation from the wheel's explicit tap.
-      void playGameSound(sound);
-    }
+  const unlockAudio = useCallback(() => (
+    preferencesRef.current.soundEnabled ? unlockSynthAudio() : Promise.resolve(false)
+  ), []);
+
+  const playClick = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) synthesizeClick();
+  }, []);
+
+  const playWheelTick = useCallback((speedRatio: number) => {
+    if (preferencesRef.current.soundEnabled) synthesizeWheelTick(speedRatio);
+  }, []);
+
+  const playCountdown = useCallback((isUrgent: boolean) => {
+    if (preferencesRef.current.soundEnabled) synthesizeCountdown(isUrgent);
+  }, []);
+
+  const playWin = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) synthesizeWin();
+  }, []);
+
+  const playPunishment = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) synthesizePunishment();
   }, []);
 
   const triggerHaptic = useCallback((pattern: VibratePattern) => {
-    if (!preferencesRef.current.hapticsEnabled) {
-      return false;
-    }
+    if (!preferencesRef.current.hapticsEnabled) return false;
     return triggerGameHaptic(pattern);
   }, []);
 
@@ -85,10 +114,26 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       hapticsSupported: isGameHapticsSupported(),
       toggleSound,
       toggleHaptics,
-      playSound,
+      unlockAudio,
+      playClick,
+      playWheelTick,
+      playCountdown,
+      playWin,
+      playPunishment,
       triggerHaptic,
     }),
-    [preferences, toggleSound, toggleHaptics, playSound, triggerHaptic],
+    [
+      preferences,
+      toggleSound,
+      toggleHaptics,
+      unlockAudio,
+      playClick,
+      playWheelTick,
+      playCountdown,
+      playWin,
+      playPunishment,
+      triggerHaptic,
+    ],
   );
 
   return <GameFeedbackContext.Provider value={value}>{children}</GameFeedbackContext.Provider>;

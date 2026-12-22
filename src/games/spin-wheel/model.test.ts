@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countWheelSegmentBoundariesCrossed,
   getWheelEntryGraphemeCount,
   getWheelTargetRotation,
   normalizeWheelEntry,
@@ -84,5 +85,25 @@ describe("Spin Wheel selection", () => {
   it("allows the same option to be selected repeatedly", () => {
     expect(selectWheelWinnerIndex(3, () => 0.5)).toBe(1);
     expect(selectWheelWinnerIndex(3, () => 0.5)).toBe(1);
+  });
+});
+
+
+describe("Spin Wheel audio boundary tracking", () => {
+  it("counts boundaries crossed by the observed clockwise rotation", () => {
+    expect(countWheelSegmentBoundariesCrossed(10, 100, 4)).toBe(1);
+    expect(countWheelSegmentBoundariesCrossed(10, 280, 4)).toBe(3);
+    expect(countWheelSegmentBoundariesCrossed(359, 361, 4)).toBe(1);
+  });
+
+  it("does not invent ticks while stationary, moving backwards or with invalid geometry", () => {
+    expect(countWheelSegmentBoundariesCrossed(90, 90, 4)).toBe(0);
+    expect(countWheelSegmentBoundariesCrossed(180, 90, 4)).toBe(0);
+    expect(countWheelSegmentBoundariesCrossed(0, 360, 1)).toBe(0);
+  });
+
+  it("handles dense wheels and multiple crossings in one sampled frame", () => {
+    expect(countWheelSegmentBoundariesCrossed(0, 12, 120)).toBe(4);
+    expect(countWheelSegmentBoundariesCrossed(720, 750, 12)).toBe(1);
   });
 });

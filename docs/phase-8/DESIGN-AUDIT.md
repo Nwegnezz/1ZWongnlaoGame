@@ -1,58 +1,62 @@
-# Phase 8 — Design Audit: Shared Feedback Engine & Spin Wheel Pilot
+# Phase 8 — Design Audit: Synthesized Feedback Engine & Spin Wheel Pilot
 
-**Status:** Source-level Design Hard Gate: **PASS**. Automated Quality Gate: **PASS — GitHub Actions run #22**. Physical-device audio quality and Owner UAT: **PENDING**.
+**Status:** Source-level design review updated for the Owner-approved synthesized-audio direction. Automated Quality Gate: **PENDING this revision**. Physical-device audio quality and Owner UAT: **PENDING**.
 
 ## 1. Scope reviewed
 
-- Shared feedback preferences and provider.
-- Shared local HTML Audio / best-effort Haptics engine.
-- Spin Wheel sound identity and cue timing.
-- Sound and haptics controls in both Spin Wheel setup and play top bars.
-- Reduced-motion, unsupported-capability, keyboard-focus, and non-regression behavior.
+- Shared synthesized Web Audio feedback engine and five cue APIs.
+- Sound mute preference synchronization and immediate voice cleanup.
+- Spin Wheel actual-motion segment tick tracking.
+- Existing Sound and Haptics controls in setup and play top bars.
+- Reduced-motion, unsupported-capability, and non-regression behavior.
 
-This audit covers the pilot only. It does not approve sound/effect rollout to the other four games.
+This audit covers the Spin Wheel integration only. It does not authorize sound rollout to the other four games.
 
 ## 2. Design Hard Gate
 
 | Principle | Result | Evidence |
 | --- | --- | --- |
-| 1Z visual identity | **PASS — source review** | Controls use existing Paper/Ink/Mustard language and bespoke shared inline SVG icons. No new accent token, neon treatment, glass, blur, or stock artwork was added. |
-| Game-specific identity | **PASS — source review; audible quality pending Owner UAT** | The Spin Wheel uses a looped mechanical rolling sample, short segment ticks, and a one-shot result jingle. Actual sample fit, perceived loudness, and balance remain subject to Owner UAT. No other game receives this profile in the pilot. |
-| Feedback and system status | **PASS — source review** | Players can see and independently toggle sound and supported haptics. Unsupported haptics are explicitly labelled rather than appearing active. |
-| Touch target and control hierarchy | **PASS — source review** | Both icon controls use 44 × 44 CSS px hit areas and remain secondary to the existing wheel center action. |
-| Accessibility | **PASS — source review** | Semantic fieldset/legend and buttons, accessible names, pressed state where supported, visible keyboard focus, and disabled unsupported haptics state. |
-| Motion and reduced motion | **PASS — source review** | Existing 4,600 ms wheel transition and selected result remain the source of truth. Reduced-motion mode skips the spin/tick sequence and reveals the same selected result with result feedback only. |
-| Failure tolerance | **PASS — source review and automated tests** | HTML Audio creation/load/play failures are caught; media playback is enhancement-only and must not be required for selection or rendering. Unit tests verify rejected playback and missing Audio support. |
-| Offline/runtime dependencies | **PASS — PWA verification** | CI confirms all three OGG files exist in dist and their paths are present in dist/sw.js precache manifest. No remote runtime request, audio CDN, or third-party audio package is introduced. |
+| 1Z visual and audio identity | **SOURCE REVIEW PASS; audible UAT pending** | Five bespoke synthesized cues use original oscillator/filter/envelope combinations; no stock or third-party audio files are bundled. |
+| Game-specific identity | **SOURCE REVIEW PASS; audible UAT pending** | Spin Wheel uses a short tap, motion-synchronized pin ticks, and a rising result fanfare. Countdown/Punishment APIs exist but are not applied to other games in this pilot. |
+| Feedback and system status | **PASS — source review** | Existing Sound/Haptics controls remain independently available and synchronized with persisted preferences. |
+| Touch target and control hierarchy | **PASS — existing geometry preserved** | Existing 44 × 44 CSS px feedback controls and central wheel action remain unchanged. |
+| Accessibility | **PASS — source review** | Existing semantic buttons, accessible names, pressed states, visible focus, and disabled unsupported haptics state remain. |
+| Motion and reduced motion | **PENDING verification** | Tick tracking samples the actual computed rotor matrix; reduced-motion continues to skip spin/tick sequence and plays only the result cue. |
+| Failure tolerance | **PASS — source review; CI pending** | Missing/failed Web Audio is enhancement-only; sound errors do not affect winner selection, animation, or rendering. |
+| Offline/runtime dependencies | **PASS — source review; CI pending** | No sound files, CDN, audio request, media element, or third-party audio package. Web Audio nodes are generated at runtime. |
 
 ## 3. Non-regression review
 
 - Random winner selection and target-rotation calculations remain unchanged.
-- Existing 4,600 ms rotor transition remains unchanged.
+- Existing 4,600 ms rotor transition and 4,950 ms completion fallback remain unchanged.
 - Existing setup flow, entry validation, saved entries, wheel artwork, and result presentation remain intact.
-- No sound plays on Home or before a player activates the wheel.
+- The former fixed 14-timeout tick schedule has been removed in favor of computed-transform boundary tracking.
+- Sound does not play on Home or before the player starts a spin.
+- Countdown and Punishment are available in the shared API but are not connected to the other four games.
 - No other game's gameplay, artwork, CSS, or Owner-controlled task content is changed.
-- `src/games/finger-picker/tasks.ts` remains untouched.
+- src/games/finger-picker/tasks.ts remains untouched.
 
 ## 4. Design references and principles applied
 
-- 1Z Design System: high-contrast Ink/Paper/Mustard palette, consistent shared SVG icon language, 44 × 44 CSS px touch-target guidance, and purposeful interruptible motion.
-- 1Z Anti-AI Design Guidelines: avoid generic decorative motion and reusable off-the-shelf game styling; feedback must follow the user's action and communicate game state.
-- 1Z Master Design Rules: feedback/system-status clarity, Fitts's Law for touch targets, Recognition over Recall, accessibility, and mobile-first controls.
+- 1Z Design System: Ink/Paper/Mustard identity, shared SVG controls, 44 × 44 CSS px touch-target guidance, and purposeful interruptible motion.
+- 1Z Anti-AI Design Guidelines: original game-specific feedback rather than stock sound assets or generic decoration; action feedback must follow player input and reveal state.
+- 1Z Master Design Rules: feedback/system-status clarity, Fitts's Law, recognition over recall, accessibility, and mobile-first use.
+- Web Audio approach: short scheduled voices with envelopes and filters; browser activation is requested from the player's explicit action.
 
 ## 5. Evidence still required
 
 | Validation | Status |
 | --- | --- |
-| TypeScript, Biome Lint, Biome Format | **PASS — GitHub Actions run #22** |
-| Unit Tests | **PASS — 18 files / 145 tests; GitHub Actions run #22** |
-| Production Build and PWA output | **PASS — GitHub Actions run #22; 3 OGG files verified in dist and sw.js** |
-| iPhone 17 Pro Max Safari audio behavior | **PENDING — Owner UAT** |
-| iPhone 17 Pro Max installed PWA behavior | **PENDING — Owner UAT** |
-| Desktop layout, audio, keyboard and accessibility | **PENDING — Owner UAT** |
-| Reduced-motion OS/browser preference | **PENDING — Owner UAT** |
-| Actual haptics on a supported device/browser, if available | **PENDING — optional capability check** |
+| TypeScript, Biome Lint, Biome Format | **PENDING — revised commit** |
+| Unit Tests | **PENDING — revised commit** |
+| Production Build and PWA output | **PENDING — revised commit** |
+| No OGG files or old media references in build | **PENDING — revised CI assertion** |
+| iPhone 17 Pro Max Safari synthesized audio | **PENDING — Owner UAT** |
+| iPhone 17 Pro Max installed PWA synthesized audio | **PENDING — Owner UAT** |
+| Actual segment tick timing in fast and decelerating motion | **PENDING — Owner UAT** |
+| Sound off/on, no replay, and independent haptics | **PENDING — Owner UAT** |
+| Desktop audio, keyboard, and accessibility | **PENDING — Owner UAT** |
+| Reduced-motion preference | **PENDING — Owner UAT** |
+| AudioContext interruption recovery on iOS | **PENDING — Owner UAT** |
 
-**Automated evidence:** [GitHub Actions run #22](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/50942932022) on commit `c9d9ee6`. TypeScript, Biome Lint, Biome Format, Unit Tests (18 files / 145 tests), Production Build, and explicit local OGG + service-worker precache assertions passed.
-
-**Audit conclusion:** The source-level Design Hard Gate and automated Quality Gate pass. Do not mark the pilot delivered or close Phase 8 until physical-device Owner UAT and explicit Owner Approval are recorded.
+**Audit conclusion:** The source direction follows approved 1Z visual and interaction principles. Do not mark the pilot delivered or close Phase 8 until revised automated checks, physical-device Owner UAT, and explicit Owner Approval are recorded.

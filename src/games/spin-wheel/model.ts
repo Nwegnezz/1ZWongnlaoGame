@@ -182,3 +182,26 @@ export function getWheelTargetRotation(
 
   return currentRotation + extraTurns * 360 + alignment;
 }
+
+
+/** Counts wheel segment boundaries crossed during an observed clockwise rotation. */
+export function countWheelSegmentBoundariesCrossed(
+  previousRotation: number,
+  nextRotation: number,
+  entryCount: number,
+): number {
+  if (
+    !Number.isFinite(previousRotation) ||
+    !Number.isFinite(nextRotation) ||
+    nextRotation <= previousRotation ||
+    !Number.isInteger(entryCount) ||
+    entryCount < 2
+  ) {
+    return 0;
+  }
+
+  const segmentAngle = 360 / entryCount;
+  const previousBoundary = Math.floor((previousRotation + 1e-8) / segmentAngle);
+  const nextBoundary = Math.floor((nextRotation + 1e-8) / segmentAngle);
+  return Math.max(0, nextBoundary - previousBoundary);
+}

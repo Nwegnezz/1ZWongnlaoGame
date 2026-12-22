@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { FeedbackControls } from "../../components/FeedbackControls";
 import { useGameFeedback } from "../../feedback/FeedbackProvider";
-import { preloadGameSounds, stopGameSounds } from "../../feedback/feedbackEngine";
+import { stopGameSounds } from "../../feedback/feedbackEngine";
 import {
   getWheelEntryGraphemeCount,
+  countWheelSegmentBoundariesCrossed,
   getWheelTargetRotation,
   normalizeWheelEntry,
   parseWheelBulkEntries,
@@ -13,6 +14,27 @@ import {
 } from "./model";
 import { loadWheelEntries, saveWheelEntries } from "./storage";
 import "./spin-wheel.css";
+
+function normalizeWheelDegrees(degrees: number): number {
+  return ((degrees % 360) + 360) % 360;
+}
+
+function readRotorRotation(element: HTMLElement): number | null {
+  const transform = window.getComputedStyle(element).transform;
+  if (!transform || transform === "none") return null;
+  const match = /^matrix(3d)?\(([^)]+)\)$/u.exec(transform);
+  if (!match) return null;
+
+  const values = match[2].split(",").map(Number);
+  if (values.length !== 6 && values.length !== 16) return null;
+  return normalizeWheelDegrees(Math.atan2(values[1], values[0]) * 180 / Math.PI);
+}
+
+function getClockwiseAngleDelta(previous: number, current: number): number {
+  let delta = normalizeWheelDegrees(current - previous);
+  if (delta > 180) delta -= 360;
+  return delta;
+}
 
 const SEGMENT_COLORS = ["#F2EBDD", "#E4B64F", "#B95740", "#777A53", "#E7DDC8"] as const;
 
@@ -82,8 +104,9 @@ function createWinnerPath(winnerIndex: number, entryCount: number): string {
 
 export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const initialStorage = useMemo(() => loadWheelEntries(), []);
-  const { playSound, triggerHaptic } = useGameFeedback();
-  const spinTickTimersRef = useRef<number[]>([]);
+  const { unlockAudio, playClick, playWheelTick, playWin, triggerHaptic } = useGameFeedback();
+  const rotorRef = useRef<HTMLDivElement | null>(null);
+  const spinStartRotationRef = useRef(0);
   const nextEntryIdRef = useRef(0);
   const [entries, setEntries] = useState<WheelEntryDraft[]>(() => (
     initialStorage.entries.map((value) => ({ id: nextEntryIdRef.current++, value }))
@@ -137,9 +160,11 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const winner = winnerIndex === null ? null : entryValues[winnerIndex] ?? null;
   const winnerTextSize = winner ? Math.max(12, 17 - Math.max(0, getWheelEntryGraphemeCount(winner) - 12) * 0.15) : undefined;
 
-  useEffect(() => {
-    preloadGameSounds();
-    return stopGameSounds;
+  useEffect(() => () => {
+    stopGameSounds();
+    if (spinTimeoutRef.current !== null) {
+      window.clearTimeout(spinTimeoutRef.current);
+    }
   }, []);
 
   useEffect(() => {
@@ -148,22 +173,62 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     setStorageAvailable((current) => current === saved ? current : saved);
   }, [entryValues, validation.valid]);
 
-  const clearSpinTickTimers = useCallback(() => {
-    for (const timer of spinTickTimersRef.current) {
-      window.clearTimeout(timer);
-    }
-    spinTickTimersRef.current = [];
-  }, []);
+  useEffect(() => {
+    if (!isSpinning) return;
 
-  useEffect(
-    () => () => {
-      if (spinTimeoutRef.current !== null) {
-        window.clearTimeout(spinTimeoutRef.current);
+    let frameId = 0;
+    let previousWrappedRotation = normalizeWheelDegrees(spinStartRotationRef.current);
+    let observedRotation = spinStartRotationRef.current;
+    let previousFrameTime: number | null = null;
+    let lastHapticTime = Number.NEGATIVE_INFINITY;
+
+    const trackRotor = (timestamp: number) => {
+      if (pendingWinnerRef.current === null) return;
+
+      const rotor = rotorRef.current;
+      if (rotor) {
+        const currentWrappedRotation = readRotorRotation(rotor);
+        if (currentWrappedRotation !== null) {
+          const delta = getClockwiseAngleDelta(previousWrappedRotation, currentWrappedRotation);
+          const elapsed = previousFrameTime === null ? 16.67 : Math.max(1, timestamp - previousFrameTime);
+
+          if (delta > 0.01) {
+            const nextObservedRotation = observedRotation + delta;
+            const segmentAngle = 360 / entries.length;
+            const crossedBoundaries = countWheelSegmentBoundariesCrossed(
+              observedRotation,
+              nextObservedRotation,
+              entries.length,
+            );
+            const speedRatio = Math.min(1, Math.max(0, (delta / elapsed) / 1.2));
+
+            for (let index = 0; index < crossedBoundaries; index += 1) {
+              playWheelTick(speedRatio);
+            }
+
+            if (
+              crossedBoundaries > 0 &&
+              speedRatio < 0.7 &&
+              Math.floor(nextObservedRotation / segmentAngle) % 4 === 0 &&
+              timestamp - lastHapticTime >= 420
+            ) {
+              triggerHaptic([5]);
+              lastHapticTime = timestamp;
+            }
+
+            observedRotation = nextObservedRotation;
+            previousWrappedRotation = currentWrappedRotation;
+          }
+        }
       }
-      clearSpinTickTimers();
-    },
-    [clearSpinTickTimers],
-  );
+
+      previousFrameTime = timestamp;
+      frameId = window.requestAnimationFrame(trackRotor);
+    };
+
+    frameId = window.requestAnimationFrame(trackRotor);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [isSpinning, entries.length, playWheelTick, triggerHaptic]);
 
   const addEntry = () => setEntries((current) => [
     ...current,
@@ -263,7 +328,8 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     }
     setWinnerIndex(selected);
     setIsSpinning(false);
-    playSound({ game: "spin-wheel", cue: "spin-stop" });
+    stopGameSounds();
+    playWin();
     triggerHaptic([18, 22, 30]);
     spinRoundRef.current += 1;
     setAnnouncement(`ผลการหมุนครั้งที่ ${spinRoundRef.current}: ${entryValues[selected]}`);
@@ -272,12 +338,14 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const startSpin = () => {
     if (isSpinning || entries.length < 2 || pendingWinnerRef.current !== null) return;
 
+    void unlockAudio();
     const selected = selectWheelWinnerIndex(entryValues.length);
     const targetRotation = getWheelTargetRotation(rotation, selected, entryValues.length);
     pendingWinnerRef.current = selected;
     setWinnerIndex(null);
     setAnnouncement("");
     setIsSpinning(true);
+    spinStartRotationRef.current = rotation;
     setRotation(targetRotation);
 
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -285,29 +353,16 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
       pendingWinnerRef.current = null;
       setWinnerIndex(selected);
       setIsSpinning(false);
-      playSound({ game: "spin-wheel", cue: "spin-stop" });
+      stopGameSounds();
+    playWin();
       triggerHaptic([12]);
       spinRoundRef.current += 1;
       setAnnouncement(`ผลการหมุนครั้งที่ ${spinRoundRef.current}: ${entryValues[selected]}`);
       return;
     }
 
-    playSound({ game: "spin-wheel", cue: "spin-start" });
+    playClick();
     triggerHaptic([10]);
-
-    const tickIntervals = [110, 125, 140, 155, 175, 200, 230, 265, 305, 355, 415, 480, 550, 900];
-    let elapsed = 0;
-    tickIntervals.forEach((interval, index) => {
-      elapsed += interval;
-      const timer = window.setTimeout(() => {
-        if (pendingWinnerRef.current === null) return;
-        playSound({ game: "spin-wheel", cue: "spin-tick" });
-        if (index === 3 || index === 7 || index === 11) {
-          triggerHaptic([5]);
-        }
-      }, elapsed);
-      spinTickTimersRef.current.push(timer);
-    });
 
     spinTimeoutRef.current = window.setTimeout(finishSpin, 4950);
   };
@@ -589,6 +644,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
 
           <div className="spin-wheel-frame">
             <div
+              ref={rotorRef}
               className={`spin-wheel-rotor${isSpinning ? " is-spinning" : ""}`}
               style={{ transform: `rotate(${rotation}deg)` }}
               onTransitionEnd={(event) => {
