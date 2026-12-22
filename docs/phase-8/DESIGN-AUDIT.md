@@ -27,7 +27,7 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 
 ## 3. Non-regression review
 
-- Random winner selection and target-rotation calculations remain unchanged.
+- Random winner selection and the target-alignment formula remain unchanged; only the default full-turn count increases from 5 to 12.
 - The rotor now completes 12 full turns over 15,000 ms with a progressive ease-out curve; a 15,250 ms defensive fallback starts the 1,000 ms reveal hold. The winner is committed only after the hold.
 - Existing setup flow, entry validation, saved entries, wheel artwork, and result presentation remain intact.
 - The former fixed 14-timeout tick schedule has been removed in favor of computed-transform boundary tracking.

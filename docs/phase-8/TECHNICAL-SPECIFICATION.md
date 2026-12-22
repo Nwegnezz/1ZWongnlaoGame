@@ -80,7 +80,7 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 
 ## 8. Non-regression constraints
 
-- Do not change Spin Wheel random selection, selected winner, stored entries, entry validation, or target-rotation math.
+- Do not change Spin Wheel random selection, selected winner, stored entries, entry validation, or the target-alignment formula; only the default full-turn count increases to 12.
 - Preserve the setup flow, wheel artwork, result presentation, and reduced-motion accessibility. The approved motion is 12 full turns over a 15,000 ms ease-out spin, followed by a 1,000 ms result-reveal hold; the defensive spin-end fallback is 15,250 ms.
 - Do not change gameplay logic, layout geometry, or artwork of the other four games.
 - Do not connect Countdown or Punishment to other games in this pilot.
