@@ -110,6 +110,7 @@ function stubAudioContext(): typeof MockAudioContext {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.resetModules();
   Reflect.deleteProperty(navigator, "vibrate");
 });
@@ -207,6 +208,17 @@ describe("synthesized game feedback engine", () => {
     expect(context.bufferSources.length - fullMotionSourceCount).toBeLessThan(
       fullMotionSourceCount,
     );
+  });
+
+  it("does not consume Math.random while generating the cached noise buffer", async () => {
+    const ContextMock = stubAudioContext();
+    const randomSpy = vi.spyOn(Math, "random");
+    const { playDrinkingDiceRattle } = await import("./feedbackEngine");
+
+    playDrinkingDiceRattle();
+
+    expect(ContextMock.instances[0].buffers).toHaveLength(1);
+    expect(randomSpy).not.toHaveBeenCalled();
   });
 
   it("plays a settle impact and a distinct three-note triple accent", async () => {
