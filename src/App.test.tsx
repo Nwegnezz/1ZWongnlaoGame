@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { games } from "./data/games";
+import { RESULT_REVEAL_DELAY_MS } from "./games/spin-wheel/model";
 import { readFileSync } from "node:fs";
 
 const homeStyles = readFileSync("src/styles.css", "utf8");
@@ -816,29 +817,51 @@ describe("Phase 1 app shell, King's Cup, Spin Wheel and Finger Picker", () => {
     expect((screen.getByLabelText("02") as HTMLInputElement).value).toBe("ใหม่สอง");
   });
 
-  it("stops on the selected result, blocks double spins, and keeps the winner on the wheel", () => {
-    render(<App />);
-    fireEvent.click(getGameLaunchButton("Spin Wheel"));
-    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
-    fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
-    fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
-    fireEvent.change(screen.getByLabelText("02"), { target: { value: "สอง" } });
-    fireEvent.click(screen.getByRole("button", { name: "ไปที่วงล้อ" }));
+  it("waits one second after the wheel stops before revealing the selected result", () => {
+    vi.useFakeTimers();
 
-    const spinButton = screen.getByRole("button", { name: "แตะตรงกลางเพื่อหมุนวงล้อ" });
-    fireEvent.click(spinButton);
-    expect((spinButton as HTMLButtonElement).disabled).toBe(true);
+    try {
+      render(<App />);
+      fireEvent.click(getGameLaunchButton("Spin Wheel"));
+      fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+      fireEvent.click(screen.getByRole("button", { name: "เพิ่มตัวเลือก" }));
+      fireEvent.change(screen.getByLabelText("01"), { target: { value: "หนึ่ง" } });
+      fireEvent.change(screen.getByLabelText("02"), { target: { value: "สอง" } });
+      fireEvent.click(screen.getByRole("button", { name: "ไปที่วงล้อ" }));
 
-    const rotor = document.querySelector(".spin-wheel-rotor");
-    expect(rotor).toBeTruthy();
-    fireEvent.transitionEnd(rotor as Element, { propertyName: "transform" });
+      const spinButton = screen.getByRole("button", { name: "แตะตรงกลางเพื่อหมุนวงล้อ" });
+      fireEvent.click(spinButton);
+      expect((spinButton as HTMLButtonElement).disabled).toBe(true);
 
-    const resultButton = screen.getByRole("button", { name: /ผลลัพธ์ .*แตะเพื่อหมุนอีกครั้ง/ });
-    expect((resultButton as HTMLButtonElement).disabled).toBe(false);
-    expect(resultButton.textContent).toMatch(/หนึ่ง|สอง/);
-    expect((screen.getByRole("button", { name: "แก้ตัวเลือก" }) as HTMLButtonElement).disabled).toBe(
-      false,
-    );
+      const rotor = document.querySelector(".spin-wheel-rotor");
+      expect(rotor).toBeTruthy();
+      fireEvent.transitionEnd(rotor as Element, { propertyName: "transform" });
+
+      const pendingButton = screen.getByRole("button", { name: "วงล้อหยุดแล้ว กำลังรอเฉลย" });
+      expect((pendingButton as HTMLButtonElement).disabled).toBe(true);
+      expect(pendingButton.textContent).toContain("กำลังเฉลย");
+      expect((screen.getByRole("button", { name: "แก้ตัวเลือก" }) as HTMLButtonElement).disabled).toBe(
+        true,
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(RESULT_REVEAL_DELAY_MS - 1);
+      });
+      expect(screen.getByRole("button", { name: "วงล้อหยุดแล้ว กำลังรอเฉลย" })).toBeTruthy();
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+
+      const resultButton = screen.getByRole("button", { name: /ผลลัพธ์ .*แตะเพื่อหมุนอีกครั้ง/ });
+      expect((resultButton as HTMLButtonElement).disabled).toBe(false);
+      expect(resultButton.textContent).toMatch(/หนึ่ง|สอง/);
+      expect((screen.getByRole("button", { name: "แก้ตัวเลือก" }) as HTMLButtonElement).disabled).toBe(
+        false,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("returns to setup to edit entries without losing the current list", () => {

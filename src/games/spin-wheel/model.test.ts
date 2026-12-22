@@ -5,9 +5,27 @@ import {
   getWheelTargetRotation,
   normalizeWheelEntry,
   parseWheelBulkEntries,
+  RESULT_REVEAL_DELAY_MS,
   selectWheelWinnerIndex,
+  SPIN_DURATION_MS,
+  SPIN_EXTRA_TURNS,
+  SPIN_FALLBACK_GRACE_MS,
   validateWheelEntries,
+  WHEEL_TICK_FULL_SPEED_DEGREES_PER_SECOND,
 } from "./model";
+
+describe("Spin Wheel timing and feedback tuning", () => {
+  it("uses a 15-second decelerating spin and a 1-second result reveal hold", () => {
+    expect(SPIN_DURATION_MS).toBe(15_000);
+    expect(SPIN_EXTRA_TURNS).toBe(12);
+    expect(RESULT_REVEAL_DELAY_MS).toBe(1_000);
+    expect(SPIN_FALLBACK_GRACE_MS).toBe(250);
+  });
+
+  it("normalizes measured wheel speed against the expected 500 degrees per second", () => {
+    expect(WHEEL_TICK_FULL_SPEED_DEGREES_PER_SECOND).toBe(500);
+  });
+});
 
 describe("Spin Wheel entry validation", () => {
   it("counts Thai grapheme clusters, including combining marks and preposed vowels", () => {
@@ -80,6 +98,15 @@ describe("Spin Wheel selection", () => {
         expect(Math.min(center, 360 - center)).toBeLessThan(1e-8);
       }
     }
+  });
+
+  it("uses twelve complete turns before final pointer alignment by default", () => {
+    const currentRotation = 725;
+    const targetRotation = getWheelTargetRotation(currentRotation, 1, 8);
+    const travelledDegrees = targetRotation - currentRotation;
+
+    expect(travelledDegrees).toBeGreaterThanOrEqual(SPIN_EXTRA_TURNS * 360);
+    expect(travelledDegrees).toBeLessThan((SPIN_EXTRA_TURNS + 1) * 360);
   });
 
   it("allows the same option to be selected repeatedly", () => {

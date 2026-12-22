@@ -1,6 +1,6 @@
 # Phase 8 — Design Audit: Synthesized Feedback Engine & Spin Wheel Pilot
 
-**Status:** Source-level Design Hard Gate: **PASS**. Automated Quality Gate: **PASS — GitHub Actions run #29 on implementation commit `5f8088de1aed9a56656249ee578404bd251aa86c`**. Physical-device audio quality and Owner UAT: **PENDING**.
+**Status:** Source-level Design Hard Gate: **PASS for the revised 12-turn / 15,000 ms spin / 1,000 ms reveal interaction**. Automated Quality Checks: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT for the 12-turn adjustment: **PASS — owner-reported 2026-12-22**. Owner Approval to close this Spin Wheel timing adjustment: **RECEIVED — 2026-12-22**. Phase 8 as a whole remains open.
 
 ## 1. Scope reviewed
 
@@ -21,14 +21,14 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Feedback and system status | **PASS — source review** | Existing Sound/Haptics controls remain independently available and synchronized with persisted preferences. |
 | Touch target and control hierarchy | **PASS — existing geometry preserved** | Existing 44 × 44 CSS px feedback controls and central wheel action remain unchanged. |
 | Accessibility | **PASS — source review** | Existing semantic buttons, accessible names, pressed states, visible focus, and disabled unsupported haptics state remain. |
-| Motion and reduced motion | **PENDING verification** | Tick tracking samples the actual computed rotor matrix; reduced-motion continues to skip spin/tick sequence and plays only the result cue. |
+| Motion and reduced motion | **PASS — source review; device UAT pending** | 12 full turns over a 15,000 ms ease-out transition (`cubic-bezier(.2, .7, .55, 1)`) decelerate throughout the full spin; measured transform drives segment ticks normalized to 500°/s; a separate 1,000 ms reveal hold communicates the result-pending state. Reduced-motion skips rotation/ticks but retains the same reveal hold. |
 | Failure tolerance | **PASS — source review; CI pending** | Missing/failed Web Audio is enhancement-only; sound errors do not affect winner selection, animation, or rendering. |
 | Offline/runtime dependencies | **PASS — source review; CI pending** | No sound files, CDN, audio request, media element, or third-party audio package. Web Audio nodes are generated at runtime. |
 
 ## 3. Non-regression review
 
-- Random winner selection and target-rotation calculations remain unchanged.
-- Existing 4,600 ms rotor transition and 4,950 ms completion fallback remain unchanged.
+- Random winner selection and the target-alignment formula remain unchanged; only the default full-turn count increases from 5 to 12.
+- The rotor now completes 12 full turns over 15,000 ms with a progressive ease-out curve; a 15,250 ms defensive fallback starts the 1,000 ms reveal hold. The winner is committed only after the hold.
 - Existing setup flow, entry validation, saved entries, wheel artwork, and result presentation remain intact.
 - The former fixed 14-timeout tick schedule has been removed in favor of computed-transform boundary tracking.
 - Sound does not play on Home or before the player starts a spin.
@@ -47,10 +47,12 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 
 | Validation | Status |
 | --- | --- |
-| TypeScript, Biome Lint, Biome Format | **PASS — GitHub Actions run #29** |
-| Unit Tests | **PASS — 18 files / 147 tests; run #29** |
-| Production Build and PWA output | **PASS — production bundle; 17 precache entries; run #29** |
-| No OGG files or old media references in build | **PASS — CI confirms no `dist/audio/spin-wheel` or OGG precache path; run #29** |
+| Baseline TypeScript, Biome Lint, Biome Format | **PASS — GitHub Actions run #34 on base commit** |
+| Baseline Unit Tests | **PASS — 18 files / 147 tests; run #34** |
+| Baseline Production Build and PWA output | **PASS — 17 precache entries; run #34** |
+| Baseline no-audio-file / no old OGG precache checks | **PASS — run #34** |
+| Revised 12-turn timing-adjustment TypeScript, Lint, Format, Unit Tests, Build and PWA | **PASS — run #50954269772** |
+| 12 full turns with 15-second deceleration, one-second reveal hold and delayed win cue | **PASS — Owner-reported 2026-12-22; per-device details not recorded** |
 | iPhone 17 Pro Max Safari synthesized audio | **PENDING — Owner UAT** |
 | iPhone 17 Pro Max installed PWA synthesized audio | **PENDING — Owner UAT** |
 | Actual segment tick timing in fast and decelerating motion | **PENDING — Owner UAT** |
@@ -59,4 +61,4 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Reduced-motion preference | **PENDING — Owner UAT** |
 | AudioContext interruption recovery on iOS | **PENDING — Owner UAT** |
 
-**Audit conclusion:** The source direction follows approved 1Z visual and interaction principles. Do not mark the pilot delivered or close Phase 8 until revised automated checks, physical-device Owner UAT, and explicit Owner Approval are recorded.
+**Audit conclusion:** Source review, automated quality checks, and the focused 12-turn Owner UAT verdict are PASS. Per-device evidence details were not separately recorded in this document. Owner Approval for this Spin Wheel timing adjustment was explicitly received on 2026-12-22. This authorizes merging and closing this adjustment only; it does not authorize closing Phase 8 as a whole.

@@ -1,14 +1,15 @@
 # Phase 8 — Owner UAT Checklist: Synthesized Sound Engine & Spin Wheel Pilot
 
-**Status:** Automated Quality Gate: **PASS — GitHub Actions run #29 on implementation commit `5f8088de1aed9a56656249ee578404bd251aa86c`** (TypeScript, Biome Lint, Biome Format, Unit Tests 18 files / 147 tests, Production Build, and PWA output verification with 17 precache entries and no audio files). Physical Owner UAT and final Owner Approval: **PENDING**.
+**Status:** Baseline sound-engine Quality Gate: **PASS — GitHub Actions run #34 on base commit `5c346af755b3013079f0659f65a9694c43cd3b82` (18 test files / 147 tests, production build, 17 PWA precache entries). Automated checks for the 12-turn timing adjustment: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT: **PASS — owner-reported 2026-12-22**. Owner Approval to close this Spin Wheel timing adjustment: **RECEIVED — 2026-12-22**. Phase 8 as a whole remains open.
 
 ## 1. Test build
 
-- Branch: feature/phase-8-cc0-sound-effects
+- Branch: fix/phase-8-spin-wheel-15s-decay
 - Test the latest commit proposed for Owner UAT.
 - Primary device: iPhone 17 Pro Max.
 - Required surfaces: iPhone Safari, installed PWA, and Desktop browser.
 - Record exact OS/browser version and test commit before reporting a verdict.
+- Owner-reported focused UAT verdict for the 12-turn spin adjustment: **PASS (2026-12-22)**. Per-device OS/browser versions and individual matrix notes were not separately recorded in this status update.
 - Optional Android Chromium test may be used for comparison.
 
 ## 2. Audio source and activation
@@ -32,10 +33,13 @@
 - [ ] Tick pitch is brighter/higher at high angular speed and lower/darker as the wheel decelerates.
 - [ ] Fast rotation produces rapid ticks without a stuck or continuous tone.
 - [ ] Slowdown produces progressively more separated ticks and the final crossed segment is audible before the wheel settles.
-- [ ] Tick tracking follows computed rotor transform while preserving the 4,600 ms CSS transition.
+- [ ] Wheel completes 12 full turns over 15,000 ms and visibly decelerates continuously from fast to a full stop.
+- [ ] Tick tracking follows the computed rotor transform for the full 15,000 ms transition; tick cadence spreads out and pitch lowers as the wheel slows.
 - [ ] The selected winner exactly matches the existing random-selection result.
-- [ ] The result fanfare starts after the selected result is committed.
-- [ ] Reduced-motion skips the spin/ticks and plays only the result cue for the same selected winner.
+- [ ] The wheel stops, keeps the result hidden for 1,000 ms, and communicates “กำลังเฉลย” during this hold.
+- [ ] Spin and edit controls remain disabled throughout the 1,000 ms reveal hold.
+- [ ] The result fanfare starts only after the selected result is committed and revealed.
+- [ ] Reduced-motion skips wheel rotation/ticks but keeps the 1,000 ms reveal hold and then plays the result cue for the same selected winner.
 - [ ] Repeated spins, edited options, result text, and local option persistence continue to work.
 - [ ] Turning Sound off during a spin immediately silences active ticks while animation and selection continue.
 
@@ -72,11 +76,13 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 
 ## 7. Owner verdict
 
+**Overall focused UAT verdict: PASS — owner-reported on 2026-12-22 for the 12-turn / 15-second deceleration / 1-second reveal adjustment.** Detailed per-device evidence remains unrecorded here; do not infer OS/browser versions from this overall verdict.
+
 - [ ] Owner UAT passed on iPhone 17 Pro Max Safari.
 - [ ] Owner UAT passed on iPhone 17 Pro Max installed PWA.
 - [ ] Owner UAT passed on Desktop.
-- [ ] Actual-motion segment ticks and pitch progression are satisfactory.
+- [ ] The 12 full turns, 15-second deceleration, increasingly spaced/lower-pitched ticks, one-second reveal hold, and delayed result fanfare are satisfactory.
 - [ ] Any defects found have been fixed and retested.
-- [ ] Owner approves this pilot for closure.
+- [x] Owner approves closure of this Spin Wheel timing adjustment — received 2026-12-22. This does not close Phase 8 as a whole.
 
 **Do not merge, tag, deploy, or close this work based only on automated tests.** A separate explicit owner authorization is required.

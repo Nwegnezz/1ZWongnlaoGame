@@ -6,6 +6,7 @@ on:
       - feature/game-feel-shared-engine-spin-wheel
       - feature/home-settings-entry
       - feature/phase-8-cc0-sound-effects
+      - fix/phase-8-spin-wheel-15s-decay
   pull_request:
     branches:
       - main

@@ -44,14 +44,16 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 
 ## 4. Spin Wheel event integration
 
-- Preserve the existing selected winner, getWheelTargetRotation(), CSS rotor transition duration (4,600 ms), result presentation, and defensive 4,950 ms completion fallback.
+- Preserve the existing selected winner, random-selection function, and result presentation. The rotor completes 12 full turns before final segment alignment, using a 15,000 ms ease-out transition (`cubic-bezier(.2, .7, .55, 1)`): it starts fast, then progressively decelerates throughout the full spin.
+- Keep the selected result hidden for 1,000 ms after the rotor transition ends, then commit and reveal the winner. During this anticipation hold, show “กำลังเฉลย” in the center and keep both spin and edit actions disabled. Total normal interaction time is approximately 16 seconds.
+- Use a defensive spin-end fallback at 15,250 ms; it starts the same 1,000 ms reveal hold rather than revealing the winner immediately.
 - Remove the old fixed 14-entry timeout tick schedule. It is not a source of truth for physical animation and can drift from actual segment crossings.
 - Observe the rotor's computed CSS transform on requestAnimationFrame while spinning. Convert matrix rotation to a wrapped angle, unwrap frame deltas into a clockwise cumulative angle, and compare it with segment boundaries at 360 / entryCount degrees.
 - Call playWheelTick(speedRatio) when an observed boundary is crossed. Derive speedRatio from measured angular degrees per second, normalized to 0–1; do not derive it from the old timer list.
 - If a sampled frame observes multiple crossed boundaries, account for every crossed segment. If the browser throttles animation frames while backgrounded, UAT must verify behavior on return; do not claim frame sampling can recover crossings that the browser never exposed.
 - Keep haptics independent and best-effort. Retain the start pulse and provide restrained selected deceleration pulses from observed motion.
 - Stop active tick voices before playWin(). The winner remains selected by the existing random-selection function, never by audio or animation.
-- With prefers-reduced-motion, skip wheel tick tracking and present the same selected winner with the short win cue only.
+- With prefers-reduced-motion, skip wheel rotation and tick tracking, preserve the same 1,000 ms anticipation hold, then present the same selected winner with the short win cue only.
 - Stop scheduled audio and animation-frame work on mute, completion, cancellation, or unmount.
 
 ## 5. Haptics compatibility
@@ -78,8 +80,8 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 
 ## 8. Non-regression constraints
 
-- Do not change Spin Wheel random selection, selected winner, stored entries, entry validation, or target-rotation math.
-- Preserve the existing 4,600 ms rotor transition, setup flow, wheel artwork, result presentation, and reduced-motion behavior.
+- Do not change Spin Wheel random selection, selected winner, stored entries, entry validation, or the target-alignment formula; only the default full-turn count increases to 12.
+- Preserve the setup flow, wheel artwork, result presentation, and reduced-motion accessibility. The approved motion is 12 full turns over a 15,000 ms ease-out spin, followed by a 1,000 ms result-reveal hold; the defensive spin-end fallback is 15,250 ms.
 - Do not change gameplay logic, layout geometry, or artwork of the other four games.
 - Do not connect Countdown or Punishment to other games in this pilot.
 - Do not play sound on Home or before an explicit user action.
@@ -87,6 +89,11 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 - Preserve existing haptics behavior, focus visibility, keyboard operation, and PWA offline operation.
 
 ## 9. Quality and acceptance
+
+- The normal wheel animation completes 12 full turns within 15,000 ms and progressively decelerates to a full stop using the approved ease-out curve.
+- Segment ticks follow measured rotor movement and become more widely spaced and lower in pitch as the wheel slows; the speed ratio is normalized against a 500 degrees/second reference.
+- The selected result remains hidden for 1,000 ms after the wheel stops; the center communicates the reveal hold and cannot be activated during it.
+- Reduced-motion skips wheel rotation and ticks but retains the same 1,000 ms reveal hold.
 
 Run required checks in project order:
 1. TypeScript.
