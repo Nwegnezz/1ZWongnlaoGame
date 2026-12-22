@@ -64,6 +64,16 @@ describe("DrinkingDicePage", () => {
 
     expect(mocks.feedback.unlockAudio).toHaveBeenCalledOnce();
     expect(mocks.feedback.playDrinkingDiceRattle).toHaveBeenCalledWith(false);
+    const diceScenes = tray.querySelectorAll(".die-scene");
+    expect((diceScenes[0] as HTMLElement).style.getPropertyValue("--die-bounce-duration")).toBe(
+      "5000ms",
+    );
+    expect((diceScenes[1] as HTMLElement).style.getPropertyValue("--die-bounce-duration")).toBe(
+      "4920ms",
+    );
+    expect((diceScenes[2] as HTMLElement).style.getPropertyValue("--die-bounce-duration")).toBe(
+      "4840ms",
+    );
     expect(mocks.feedback.unlockAudio.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.feedback.playDrinkingDiceRattle.mock.invocationCallOrder[0],
     );
@@ -76,7 +86,14 @@ describe("DrinkingDicePage", () => {
     expect(mocks.feedback.playDrinkingDiceRattle).toHaveBeenCalledOnce();
 
     act(() => {
-      vi.advanceTimersByTime(1700);
+      vi.advanceTimersByTime(4999);
+    });
+    expect(screen.getByText("รอลุ้นลูกสุดท้าย…")).toBeTruthy();
+    expect(mocks.feedback.playDrinkingDiceSettle).not.toHaveBeenCalled();
+    expect((tray as HTMLButtonElement).disabled).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(1);
     });
 
     expect(screen.getByText("ตองเอี่ยว 1-1-1")).toBeTruthy();
@@ -97,7 +114,7 @@ describe("DrinkingDicePage", () => {
     fireEvent.click(screen.getByRole("button", { name: "แตะเพื่อทอยลูกเต๋า 3 ลูก" }));
 
     act(() => {
-      vi.advanceTimersByTime(1700);
+      vi.advanceTimersByTime(5000);
     });
 
     expect(mocks.feedback.playDrinkingDiceSettle).toHaveBeenCalledOnce();
