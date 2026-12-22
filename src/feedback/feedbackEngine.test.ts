@@ -167,9 +167,9 @@ describe("synthesized game feedback engine", () => {
     const context = ContextMock.instances[0];
     expect(context.bufferSources).toHaveLength(2);
     expect(context.oscillators).toHaveLength(4);
-    expect(context.oscillators.map((oscillator) =>
-      oscillator.frequency.setValueAtTime.mock.calls[0][0],
-    )).toEqual([128, 392, 988, 1_480]);
+    expect(
+      context.oscillators.map((oscillator) => oscillator.frequency.setValueAtTime.mock.calls[0][0]),
+    ).toEqual([128, 392, 988, 1_480]);
     expect(context.oscillators[3].stop.mock.calls[0][0]).toBeCloseTo(1.324, 5);
   });
 
