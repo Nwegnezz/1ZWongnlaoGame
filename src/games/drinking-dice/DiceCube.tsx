@@ -6,6 +6,7 @@ type DiceCubeProps = {
   rollCount: number;
   isRolling: boolean;
   index: number;
+  rollDurationMs: number;
   highlighted?: boolean;
 };
 
@@ -78,12 +79,14 @@ export function DiceCube({
   rollCount,
   isRolling,
   index,
+  rollDurationMs,
   highlighted = false,
 }: DiceCubeProps) {
   const target = FACE_ROTATIONS[value];
   const spinTurnsX = rollCount * (index === 1 ? 3 : 2) * 360;
   const spinTurnsY = rollCount * (index === 2 ? 3 : 2) * 360;
-  const durationMs = 950 + index * 280;
+  const staggerMs = index * 80;
+  const durationMs = Math.max(0, rollDurationMs - staggerMs);
 
   const cubeStyle = {
     transform: `rotateX(${target.x + spinTurnsX}deg) rotateY(${target.y + spinTurnsY}deg)`,
@@ -92,7 +95,7 @@ export function DiceCube({
 
   const wrapperStyle = {
     "--die-bounce-duration": `${durationMs}ms`,
-    "--die-delay": `${index * 45}ms`,
+    "--die-delay": `${staggerMs}ms`,
   } as CSSProperties;
 
   return (
