@@ -1,6 +1,6 @@
-# Phase 8 — Design Audit: Synthesized Feedback Engine & Spin Wheel Pilot
+# Phase 8 — Design Audit: Synthesized Feedback Engine, Spin Wheel & King’s Cup Card Draw Exception
 
-**Status:** Source-level Design Hard Gate: **PASS for the revised 12-turn / 15,000 ms spin / 1,000 ms reveal interaction**. Automated Quality Checks: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT for the 12-turn adjustment: **PASS — owner-reported 2026-12-22**. Owner Approval to close this Spin Wheel timing adjustment: **RECEIVED — 2026-12-22**. Phase 8 as a whole remains open.
+**Status:** Spin Wheel source-level Design Hard Gate: **PASS for the revised 12-turn / 15,000 ms spin / 1,000 ms reveal interaction**. Automated Quality Checks for the Spin Wheel timing adjustment: **PASS — run #50954269772**. Focused Owner UAT and Owner Approval to close that timing adjustment: **RECEIVED — 2026-12-22**. King’s Cup Card Draw prototype source-level Design Hard Gate: **PASS**. King’s Cup automated Quality Checks: **PASS — GitHub Actions run #47 (`50981494899`) on commit `76d1410f618beb215d75565d68acfff612aff592`**. King’s Cup Owner UAT: **PENDING**. Phase 8 as a whole remains open.
 
 ## 1. Scope reviewed
 
@@ -56,6 +56,9 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Baseline Production Build and PWA output | **PASS — 17 precache entries; run #34** |
 | Baseline no-audio-file / no old OGG precache checks | **PASS — run #34** |
 | Revised 12-turn timing-adjustment TypeScript, Lint, Format, Unit Tests, Build and PWA | **PASS — run #50954269772** |
+| King’s Cup prototype TypeScript, Biome Lint and Biome Format | **PASS — run #47 on commit `76d1410f`** |
+| King’s Cup prototype Unit Tests | **PASS — 20 test files / 158 tests; run #47** |
+| King’s Cup prototype Production Build and Workbox output | **PASS — run #47; 18 precache entries (559.23 KiB), including the approved local King’s Cup MP3** |
 | 12 full turns with 15-second deceleration, one-second reveal hold and delayed win cue | **PASS — Owner-reported 2026-12-22; per-device details not recorded** |
 | iPhone 17 Pro Max Safari synthesized audio | **PENDING — Owner UAT** |
 | iPhone 17 Pro Max installed PWA synthesized audio | **PENDING — Owner UAT** |
@@ -68,4 +71,4 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | King’s Cup shared Sound mute/unmute and offline PWA playback | **PENDING — Owner UAT** |
 | King’s Cup unsupported / failed media diagnostic and gameplay resilience | **PENDING — Owner UAT** |
 
-**Audit conclusion:** Source review, automated quality checks, and the focused 12-turn Owner UAT verdict are PASS. Per-device evidence details were not separately recorded in this document. Owner Approval for this Spin Wheel timing adjustment was explicitly received on 2026-12-22. This authorizes merging and closing this adjustment only; it does not authorize closing Phase 8 as a whole.
+**Audit conclusion:** Source review and automated quality checks are PASS for the King’s Cup Card Draw exception, but physical-device Owner UAT remains pending. The Spin Wheel 12-turn timing adjustment retains its separately documented Owner UAT PASS and Owner Approval from 2026-12-22. Neither result closes Phase 8 as a whole.

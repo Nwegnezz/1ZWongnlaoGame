@@ -1,6 +1,6 @@
-# Phase 8 — Owner UAT Checklist: Synthesized Sound Engine & Spin Wheel Pilot
+# Phase 8 — Owner UAT Checklist: Synthesized Sound Engine, Spin Wheel & King’s Cup Card Draw Exception
 
-**Status:** Baseline sound-engine Quality Gate: **PASS — GitHub Actions run #34 on base commit `5c346af755b3013079f0659f65a9694c43cd3b82` (18 test files / 147 tests, production build, 17 PWA precache entries). Automated checks for the 12-turn timing adjustment: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT: **PASS — owner-reported 2026-12-22**. Owner Approval to close this Spin Wheel timing adjustment: **RECEIVED — 2026-12-22**. Phase 8 as a whole remains open.
+**Status:** Baseline sound-engine Quality Gate: **PASS — run #34**. Spin Wheel 12-turn timing adjustment: Automated Checks **PASS — run #50954269772**; focused Owner UAT and Owner Approval **RECEIVED — 2026-12-22**. King’s Cup Card Draw prototype: Automated Quality Gate **PASS — GitHub Actions run #47 (`50981494899`) on commit `76d1410f618beb215d75565d68acfff612aff592` (20 test files / 158 tests, production build, 18 PWA precache entries / 559.23 KiB)**. King’s Cup Owner UAT: **PENDING**. Phase 8 as a whole remains open.
 
 ## 1. Test build
 
@@ -74,16 +74,18 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 
 ## 6. Device-specific matrix
 
-| Environment | Synthesized audio / controls | Haptics | Result |
-| --- | --- | --- | --- |
-| iPhone 17 Pro Max Safari | **PENDING** | Unsupported state expected if API absent | **PENDING** |
-| iPhone 17 Pro Max Installed PWA | **PENDING** | Unsupported state expected if API absent | **PENDING** |
-| Desktop browser | **PENDING** | Best effort only if exposed | **PENDING** |
-| Supported Android Chromium (optional) | **PENDING** | Best effort | **PENDING** |
+| Environment | Synthesized audio / controls | King’s Cup Card Draw cue | Haptics | Result |
+| --- | --- | --- | --- | --- |
+| iPhone 17 Pro Max Safari | **PENDING** | **PENDING** | Unsupported state expected if API absent | **PENDING** |
+| iPhone 17 Pro Max Installed PWA | **PENDING** | **PENDING** | Unsupported state expected if API absent | **PENDING** |
+| Desktop browser | **PENDING** | **PENDING** | Best effort only if exposed | **PENDING** |
+| Supported Android Chromium (optional) | **PENDING** | **PENDING** | Best effort | **PENDING** |
 
 ## 7. Owner verdict
 
-**Overall focused UAT verdict: PASS — owner-reported on 2026-12-22 for the 12-turn / 15-second deceleration / 1-second reveal adjustment.** Detailed per-device evidence remains unrecorded here; do not infer OS/browser versions from this overall verdict.
+**Spin Wheel 12-turn timing adjustment: PASS — owner-reported on 2026-12-22.** Detailed per-device evidence remains unrecorded here; do not infer OS/browser versions from this overall verdict.
+
+**King’s Cup Card Draw prototype: PENDING — automated checks passed, but the new recording still requires Owner UAT on iPhone 17 Pro Max Safari, installed PWA, and Desktop. Do not infer a King’s Cup UAT pass from the previous Spin Wheel verdict.**
 
 - [ ] Owner UAT passed on iPhone 17 Pro Max Safari.
 - [ ] Owner UAT passed on iPhone 17 Pro Max installed PWA.
