@@ -74,6 +74,13 @@ describe("DrinkingDicePage", () => {
     expect((diceScenes[2] as HTMLElement).style.getPropertyValue("--die-bounce-duration")).toBe(
       "4840ms",
     );
+    const diceCubes = tray.querySelectorAll(".die-cube");
+    expect((diceCubes[0] as HTMLElement).style.transitionDuration).toBe("5000ms");
+    expect((diceCubes[1] as HTMLElement).style.transitionDuration).toBe("4920ms");
+    expect((diceCubes[2] as HTMLElement).style.transitionDuration).toBe("4840ms");
+    expect((diceCubes[0] as HTMLElement).style.transitionDelay).toBe("0ms");
+    expect((diceCubes[1] as HTMLElement).style.transitionDelay).toBe("80ms");
+    expect((diceCubes[2] as HTMLElement).style.transitionDelay).toBe("160ms");
     expect(mocks.feedback.unlockAudio.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.feedback.playDrinkingDiceRattle.mock.invocationCallOrder[0],
     );
