@@ -82,19 +82,11 @@ export function preloadGameSounds(game: "spin-wheel" = "spin-wheel"): boolean {
     return true;
   }
 
-  const spinStart = createAudioElement(
-    "/audio/spin-wheel/rolling.ogg",
-    SPIN_START_VOLUME,
-    true,
-  );
+  const spinStart = createAudioElement("/audio/spin-wheel/rolling.ogg", SPIN_START_VOLUME, true);
   const spinTicks = Array.from({ length: TICK_AUDIO_POOL_SIZE }, () =>
     createAudioElement("/audio/spin-wheel/tick.ogg", SPIN_TICK_VOLUME, false),
   ).filter((audio): audio is HTMLAudioElement => audio !== null);
-  const spinStop = createAudioElement(
-    "/audio/spin-wheel/result.ogg",
-    SPIN_STOP_VOLUME,
-    false,
-  );
+  const spinStop = createAudioElement("/audio/spin-wheel/result.ogg", SPIN_STOP_VOLUME, false);
 
   if (!spinStart || !spinStop || spinTicks.length !== TICK_AUDIO_POOL_SIZE) {
     for (const audio of [spinStart, ...spinTicks, spinStop]) {

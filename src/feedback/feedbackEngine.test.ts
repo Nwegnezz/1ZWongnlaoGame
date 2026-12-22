@@ -36,12 +36,8 @@ describe("game feedback engine", () => {
 
     expect(preloadGameSounds()).toBe(true);
     expect(AudioMock.instances).toHaveLength(6);
-    expect(
-      AudioMock.instances.every((audio) => audio.load.mock.calls.length === 1),
-    ).toBe(true);
-    expect(
-      AudioMock.instances.every((audio) => audio.play.mock.calls.length === 0),
-    ).toBe(true);
+    expect(AudioMock.instances.every((audio) => audio.load.mock.calls.length === 1)).toBe(true);
+    expect(AudioMock.instances.every((audio) => audio.play.mock.calls.length === 0)).toBe(true);
     expect(AudioMock.instances[0].src).toBe("/audio/spin-wheel/rolling.ogg");
     expect(AudioMock.instances[1].src).toBe("/audio/spin-wheel/tick.ogg");
     expect(AudioMock.instances[5].src).toBe("/audio/spin-wheel/result.ogg");
@@ -51,9 +47,7 @@ describe("game feedback engine", () => {
     const AudioMock = stubAudio();
     const { playGameSound } = await import("./feedbackEngine");
 
-    await expect(
-      playGameSound({ game: "spin-wheel", cue: "spin-start" }),
-    ).resolves.toBe(true);
+    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(true);
     expect(AudioMock.instances[0].loop).toBe(true);
     expect(AudioMock.instances[0].play).toHaveBeenCalledOnce();
   });
@@ -64,11 +58,7 @@ describe("game feedback engine", () => {
 
     await playGameSound({ game: "spin-wheel", cue: "spin-tick" });
     await playGameSound({ game: "spin-wheel", cue: "spin-tick" });
-    expect(
-      AudioMock.instances
-        .slice(1, 5)
-        .filter((audio) => audio.play.mock.calls.length === 1),
-    ).toHaveLength(2);
+    expect(AudioMock.instances.slice(1, 5).filter((audio) => audio.play.mock.calls.length === 1)).toHaveLength(2);
   });
 
   it("stops the rolling cue and ticks before playing the result jingle", async () => {
@@ -91,9 +81,7 @@ describe("game feedback engine", () => {
     await playGameSound({ game: "spin-wheel", cue: "spin-start" });
     stopGameSounds();
 
-    expect(
-      AudioMock.instances.every((audio) => audio.pause.mock.calls.length >= 1),
-    ).toBe(true);
+    expect(AudioMock.instances.every((audio) => audio.pause.mock.calls.length >= 1)).toBe(true);
     expect(AudioMock.instances[0].currentTime).toBe(0);
   });
 
@@ -103,9 +91,7 @@ describe("game feedback engine", () => {
 
     preloadGameSounds();
     AudioMock.instances[0].play.mockRejectedValue(new Error("Playback not allowed"));
-    await expect(
-      playGameSound({ game: "spin-wheel", cue: "spin-start" }),
-    ).resolves.toBe(false);
+    await expect(playGameSound({ game: "spin-wheel", cue: "spin-start" })).resolves.toBe(false);
   });
 
   it("returns false when HTML Audio is unavailable", async () => {
@@ -124,8 +110,7 @@ describe("game feedback engine", () => {
       value: vibrate,
     });
 
-    const { isGameHapticsSupported, triggerGameHaptic } =
-      await import("./feedbackEngine");
+    const { isGameHapticsSupported, triggerGameHaptic } = await import("./feedbackEngine");
     expect(isGameHapticsSupported()).toBe(true);
     expect(triggerGameHaptic([10, 20, 10])).toBe(true);
     expect(vibrate).toHaveBeenCalledWith([10, 20, 10]);
