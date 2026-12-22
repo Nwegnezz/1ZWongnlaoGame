@@ -262,7 +262,7 @@
   overflow: hidden;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  transition: transform 4600ms cubic-bezier(.12, .78, .13, 1);
+  transition: transform var(--spin-wheel-duration, 15000ms) cubic-bezier(.2, .7, .55, 1);
   will-change: transform;
 }
 

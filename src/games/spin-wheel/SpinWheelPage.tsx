@@ -1,16 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { FeedbackControls } from "../../components/FeedbackControls";
 import { useGameFeedback } from "../../feedback/FeedbackProvider";
 import { stopGameSounds } from "../../feedback/feedbackEngine";
 import {
-  getWheelEntryGraphemeCount,
   countWheelSegmentBoundariesCrossed,
+  getWheelEntryGraphemeCount,
   getWheelTargetRotation,
   normalizeWheelEntry,
   parseWheelBulkEntries,
+  RESULT_REVEAL_DELAY_MS,
   selectWheelWinnerIndex,
+  SPIN_DURATION_MS,
+  SPIN_FALLBACK_GRACE_MS,
   validateWheelEntries,
+  WHEEL_TICK_FULL_SPEED_DEGREES_PER_SECOND,
 } from "./model";
 import { loadWheelEntries, saveWheelEntries } from "./storage";
 import "./spin-wheel.css";
@@ -116,9 +120,12 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   const [rotation, setRotation] = useState(0);
   const [winnerIndex, setWinnerIndex] = useState<number | null>(null);
   const [isSpinning, setIsSpinning] = useState(false);
+  const [isResultPending, setIsResultPending] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const pendingWinnerRef = useRef<number | null>(null);
-  const spinTimeoutRef = useRef<number | null>(null);
+  const reducedMotionPendingRef = useRef(false);
+  const spinFallbackTimeoutRef = useRef<number | null>(null);
+  const resultRevealTimeoutRef = useRef<number | null>(null);
   const spinRoundRef = useRef(0);
   const [bulkText, setBulkText] = useState("");
   const [bulkMode, setBulkMode] = useState<BulkImportMode>("append");
@@ -158,12 +165,16 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
     winnerIndex === null ? "" : createWinnerPath(winnerIndex, entries.length)
   ), [winnerIndex, entries.length]);
   const winner = winnerIndex === null ? null : entryValues[winnerIndex] ?? null;
+  const isWheelBusy = isSpinning || isResultPending;
   const winnerTextSize = winner ? Math.max(12, 17 - Math.max(0, getWheelEntryGraphemeCount(winner) - 12) * 0.15) : undefined;
 
   useEffect(() => () => {
     stopGameSounds();
-    if (spinTimeoutRef.current !== null) {
-      window.clearTimeout(spinTimeoutRef.current);
+    if (spinFallbackTimeoutRef.current !== null) {
+      window.clearTimeout(spinFallbackTimeoutRef.current);
+    }
+    if (resultRevealTimeoutRef.current !== null) {
+      window.clearTimeout(resultRevealTimeoutRef.current);
     }
   }, []);
 
@@ -200,7 +211,11 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
               nextObservedRotation,
               entries.length,
             );
-            const speedRatio = Math.min(1, Math.max(0, (delta / elapsed) / 1.2));
+            const speedDegreesPerSecond = (delta / elapsed) * 1_000;
+            const speedRatio = Math.min(
+              1,
+              Math.max(0, speedDegreesPerSecond / WHEEL_TICK_FULL_SPEED_DEGREES_PER_SECOND),
+            );
 
             for (let index = 0; index < crossedBoundaries; index += 1) {
               playWheelTick(speedRatio);
@@ -309,61 +324,78 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
   };
 
   const returnToSetup = () => {
-    if (isSpinning) return;
+    if (isWheelBusy) return;
     setWinnerIndex(null);
     setAnnouncement("");
     setRotation(0);
     setView("setup");
   };
 
-  const finishSpin = () => {
+  const revealWinner = () => {
     const selected = pendingWinnerRef.current;
     if (selected === null) return;
 
     pendingWinnerRef.current = null;
-    if (spinTimeoutRef.current !== null) {
-      window.clearTimeout(spinTimeoutRef.current);
-      spinTimeoutRef.current = null;
+    if (spinFallbackTimeoutRef.current !== null) {
+      window.clearTimeout(spinFallbackTimeoutRef.current);
+      spinFallbackTimeoutRef.current = null;
     }
-    setWinnerIndex(selected);
+    if (resultRevealTimeoutRef.current !== null) {
+      window.clearTimeout(resultRevealTimeoutRef.current);
+      resultRevealTimeoutRef.current = null;
+    }
     setIsSpinning(false);
+    setIsResultPending(false);
+    setWinnerIndex(selected);
     stopGameSounds();
     playWin();
-    triggerHaptic([18, 22, 30]);
+    triggerHaptic(reducedMotionPendingRef.current ? [12] : [18, 22, 30]);
+    reducedMotionPendingRef.current = false;
     spinRoundRef.current += 1;
     setAnnouncement(`ผลการหมุนครั้งที่ ${spinRoundRef.current}: ${entryValues[selected]}`);
   };
 
+  const scheduleWinnerReveal = () => {
+    if (pendingWinnerRef.current === null || resultRevealTimeoutRef.current !== null) return;
+
+    if (spinFallbackTimeoutRef.current !== null) {
+      window.clearTimeout(spinFallbackTimeoutRef.current);
+      spinFallbackTimeoutRef.current = null;
+    }
+    setIsSpinning(false);
+    setIsResultPending(true);
+    resultRevealTimeoutRef.current = window.setTimeout(revealWinner, RESULT_REVEAL_DELAY_MS);
+  };
+
   const startSpin = () => {
-    if (isSpinning || entries.length < 2 || pendingWinnerRef.current !== null) return;
+    if (isWheelBusy || entries.length < 2 || pendingWinnerRef.current !== null) return;
 
     void unlockAudio();
     const selected = selectWheelWinnerIndex(entryValues.length);
     const targetRotation = getWheelTargetRotation(rotation, selected, entryValues.length);
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     pendingWinnerRef.current = selected;
+    reducedMotionPendingRef.current = reducedMotion;
     setWinnerIndex(null);
     setAnnouncement("");
-    setIsSpinning(true);
     spinStartRotationRef.current = rotation;
     setRotation(targetRotation);
 
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     if (reducedMotion) {
-      pendingWinnerRef.current = null;
-      setWinnerIndex(selected);
       setIsSpinning(false);
-      stopGameSounds();
-      playWin();
-      triggerHaptic([12]);
-      spinRoundRef.current += 1;
-      setAnnouncement(`ผลการหมุนครั้งที่ ${spinRoundRef.current}: ${entryValues[selected]}`);
+      setIsResultPending(true);
+      resultRevealTimeoutRef.current = window.setTimeout(revealWinner, RESULT_REVEAL_DELAY_MS);
       return;
     }
 
+    setIsSpinning(true);
+    setIsResultPending(false);
     playClick();
     triggerHaptic([10]);
-
-    spinTimeoutRef.current = window.setTimeout(finishSpin, 4950);
+    spinFallbackTimeoutRef.current = window.setTimeout(
+      scheduleWinnerReveal,
+      SPIN_DURATION_MS + SPIN_FALLBACK_GRACE_MS,
+    );
   };
 
   if (view === "setup") {
@@ -645,9 +677,14 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
             <div
               ref={rotorRef}
               className={`spin-wheel-rotor${isSpinning ? " is-spinning" : ""}`}
-              style={{ transform: `rotate(${rotation}deg)` }}
+              style={{
+                transform: `rotate(${rotation}deg)`,
+                "--spin-wheel-duration": `${SPIN_DURATION_MS}ms`,
+              } as CSSProperties}
               onTransitionEnd={(event) => {
-                if (event.currentTarget === event.target) finishSpin();
+                if (event.currentTarget === event.target && event.propertyName === "transform") {
+                  scheduleWinnerReveal();
+                }
               }}
             >
               <div className="spin-wheel-disc" style={{ background: wheelGradient }} />
@@ -663,20 +700,22 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
               type="button"
               className={`spin-wheel-center-button${isSpinning ? " is-spinning" : ""}${winner ? " has-winner" : ""}`}
               onClick={startSpin}
-              disabled={isSpinning}
+              disabled={isWheelBusy}
               aria-label={
                 isSpinning
                   ? "วงล้อกำลังหมุน"
-                  : winner
-                    ? `ผลลัพธ์ ${winner} แตะเพื่อหมุนอีกครั้ง`
-                    : "แตะตรงกลางเพื่อหมุนวงล้อ"
+                  : isResultPending
+                    ? "วงล้อหยุดแล้ว กำลังรอเฉลย"
+                    : winner
+                      ? `ผลลัพธ์ ${winner} แตะเพื่อหมุนอีกครั้ง`
+                      : "แตะตรงกลางเพื่อหมุนวงล้อ"
               }
             >
               <span className="spin-wheel-center-result" style={winner ? { fontSize: winnerTextSize } : undefined}>
-                {isSpinning ? "กำลังหมุน" : winner ?? "1Z"}
+                {isSpinning ? "กำลังหมุน" : isResultPending ? "กำลังเฉลย" : winner ?? "1Z"}
               </span>
               <span className="spin-wheel-center-action">
-                {isSpinning ? "รอสักครู่" : winner ? "แตะเพื่อหมุนอีกครั้ง" : "แตะเพื่อหมุน"}
+                {isSpinning ? "รอสักครู่" : isResultPending ? "อีกนิดเดียว" : winner ? "แตะเพื่อหมุนอีกครั้ง" : "แตะเพื่อหมุน"}
               </span>
             </button>
           </div>
@@ -696,7 +735,7 @@ export function SpinWheelPage({ onBack }: { onBack: () => void }) {
           type="button"
           className="spin-wheel-edit-button"
           onClick={returnToSetup}
-          disabled={isSpinning}
+          disabled={isWheelBusy}
         >
           <Icon name="arrow-left" size={16} />
           <span>แก้ตัวเลือก</span>

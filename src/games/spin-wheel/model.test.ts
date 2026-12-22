@@ -5,9 +5,25 @@ import {
   getWheelTargetRotation,
   normalizeWheelEntry,
   parseWheelBulkEntries,
+  RESULT_REVEAL_DELAY_MS,
   selectWheelWinnerIndex,
+  SPIN_DURATION_MS,
+  SPIN_FALLBACK_GRACE_MS,
   validateWheelEntries,
+  WHEEL_TICK_FULL_SPEED_DEGREES_PER_SECOND,
 } from "./model";
+
+describe("Spin Wheel timing and feedback tuning", () => {
+  it("uses a 15-second decelerating spin and a 1-second result reveal hold", () => {
+    expect(SPIN_DURATION_MS).toBe(15_000);
+    expect(RESULT_REVEAL_DELAY_MS).toBe(1_000);
+    expect(SPIN_FALLBACK_GRACE_MS).toBe(250);
+  });
+
+  it("normalizes measured wheel speed against the expected 500 degrees per second", () => {
+    expect(WHEEL_TICK_FULL_SPEED_DEGREES_PER_SECOND).toBe(500);
+  });
+});
 
 describe("Spin Wheel entry validation", () => {
   it("counts Thai grapheme clusters, including combining marks and preposed vowels", () => {

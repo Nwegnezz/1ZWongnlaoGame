@@ -1,5 +1,10 @@
 export const MAX_WHEEL_ENTRY_GRAPHEMES = 40;
 
+export const SPIN_DURATION_MS = 15_000;
+export const SPIN_FALLBACK_GRACE_MS = 250;
+export const RESULT_REVEAL_DELAY_MS = 1_000;
+export const WHEEL_TICK_FULL_SPEED_DEGREES_PER_SECOND = 500;
+
 export type WheelEntryValidation = {
   valid: boolean;
   errors: Array<string | null>;
