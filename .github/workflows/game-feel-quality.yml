@@ -7,6 +7,7 @@ on:
       - feature/home-settings-entry
       - feature/phase-8-cc0-sound-effects
       - feature/phase-8-finger-picker-sound
+      - feature/phase-9-drinking-dice-sound
       - fix/phase-8-spin-wheel-15s-decay
   pull_request:
     branches:
@@ -60,6 +61,8 @@ jobs:
           src/pages/HomePage.tsx
           src/App.test.tsx
           src/pages/HomePage.test.tsx
+          src/games/drinking-dice/DrinkingDicePage.tsx
+          src/games/drinking-dice/DrinkingDicePage.test.tsx
           src/components/FeedbackControls.test.tsx
           src/components/Icon.tsx
           src/components/FeedbackControls.css
