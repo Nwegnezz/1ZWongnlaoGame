@@ -266,9 +266,11 @@ describe("synthesized game feedback engine", () => {
     expect(context.oscillators).toHaveLength(2);
     expect(context.buffers).toHaveLength(1);
     expect(context.filters.every((filter) => filter.type === "lowpass")).toBe(true);
-    expect(
-      context.bufferSources.map((source) => source.start.mock.calls[0][0] - context.currentTime),
-    ).toEqual([0, 0.055]);
+    const noiseStartOffsets = context.bufferSources.map(
+      (source) => source.start.mock.calls[0][0] - context.currentTime,
+    );
+    expect(noiseStartOffsets[0]).toBe(0);
+    expect(noiseStartOffsets[1]).toBeCloseTo(0.055, 5);
     expect(
       context.oscillators.map((oscillator) => oscillator.frequency.setValueAtTime.mock.calls[0][0]),
     ).toEqual([118, 720]);
