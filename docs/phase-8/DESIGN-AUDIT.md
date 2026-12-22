@@ -1,6 +1,6 @@
 # Phase 8 — Design Audit: Synthesized Feedback Engine & Spin Wheel Pilot
 
-**Status:** Source-level design review updated for the Owner-approved synthesized-audio direction. Automated Quality Gate: **PENDING this revision**. Physical-device audio quality and Owner UAT: **PENDING**.
+**Status:** Source-level Design Hard Gate: **PASS**. Automated Quality Gate: **PASS — GitHub Actions run #29 on implementation commit `5f8088de1aed9a56656249ee578404bd251aa86c`**. Physical-device audio quality and Owner UAT: **PENDING**.
 
 ## 1. Scope reviewed
 
@@ -47,10 +47,10 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 
 | Validation | Status |
 | --- | --- |
-| TypeScript, Biome Lint, Biome Format | **PENDING — revised commit** |
-| Unit Tests | **PENDING — revised commit** |
-| Production Build and PWA output | **PENDING — revised commit** |
-| No OGG files or old media references in build | **PENDING — revised CI assertion** |
+| TypeScript, Biome Lint, Biome Format | **PASS — GitHub Actions run #29** |
+| Unit Tests | **PASS — 18 files / 147 tests; run #29** |
+| Production Build and PWA output | **PASS — production bundle; 17 precache entries; run #29** |
+| No OGG files or old media references in build | **PASS — CI confirms no `dist/audio/spin-wheel` or OGG precache path; run #29** |
 | iPhone 17 Pro Max Safari synthesized audio | **PENDING — Owner UAT** |
 | iPhone 17 Pro Max installed PWA synthesized audio | **PENDING — Owner UAT** |
 | Actual segment tick timing in fast and decelerating motion | **PENDING — Owner UAT** |
