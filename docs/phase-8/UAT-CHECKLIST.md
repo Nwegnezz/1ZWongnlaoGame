@@ -1,10 +1,11 @@
 # Phase 8 — Owner UAT Checklist: Synthesized Sound Engine, Spin Wheel & Finger Picker
 
-**Status:** Spin Wheel 12-turn adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension: **automated checks and Owner UAT PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN — Owner-reported 2026-12-22; must return for remediation and retest**. Phase 8 remains open.
+**Status:** Spin Wheel 12-turn adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension automated Quality Gate: **PASS — run #52 on `7c7018c` (18 test files / 152 tests, Production Build and PWA verification passed)**; Finger Picker physical Owner UAT: **PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN — Owner-reported 2026-12-22; must return for remediation and retest**. Phase 8 remains open.
 
 ## 1. Test build
 
 - Branch: feature/phase-8-finger-picker-sound
+- Automated Quality Gate: **PASS — GitHub Actions run #52 on commit `7c7018cac64b0fc7c6ce1c167b20295741b8b737`**.
 - Test the latest commit proposed for Owner UAT.
 - Primary device: iPhone 17 Pro Max.
 - Required surfaces: iPhone Safari, installed PWA, and Desktop browser.

@@ -1,6 +1,6 @@
 # Phase 8 — Design Audit: Synthesized Feedback Engine, Spin Wheel & Finger Picker
 
-**Status:** Spin Wheel 12-turn / 15,000 ms / 1,000 ms reveal adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension: **source-level review PASS; automated checks and Owner UAT PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN — Owner-reported 2026-12-22; revisit and retest required**. Phase 8 remains open.
+**Status:** Spin Wheel 12-turn / 15,000 ms / 1,000 ms reveal adjustment: automated checks **PASS**, focused Owner UAT **PASS**, and Owner Approval **RECEIVED — 2026-12-22**. Finger Picker Selection Tension: source-level Design Hard Gate **PASS**; automated Quality Gate **PASS — run #52 (`7c7018c`, 18 files / 152 tests, Production Build and PWA verification)**; physical Owner UAT **PENDING**. King’s Cup Card Draw sound: **FAILED / DEFERRED / OPEN — Owner-reported 2026-12-22; revisit and retest required**. Phase 8 remains open.
 
 ## 1. Scope reviewed
 
@@ -68,11 +68,11 @@ This audit covers the existing Spin Wheel integration and the current Finger Pic
 | Desktop audio, keyboard, and accessibility | **PENDING — Owner UAT** |
 | Reduced-motion preference | **PENDING — Owner UAT** |
 | AudioContext interruption recovery on iOS | **PENDING — Owner UAT** |
-| Finger Picker TypeScript, Lint, Format, Unit Tests, and Build | **PENDING — current feature branch CI** |
-| Finger Picker countdown-start and 3–2–1 cue ordering | **PASS — source review; automated tests pending** |
-| Finger Picker valid winner lock / no-lock on insufficient pool | **PASS — source review; automated tests pending** |
+| Finger Picker TypeScript, Lint, Format, Unit Tests, and Build | **PASS — GitHub Actions run #52 on `7c7018c`; 18 files / 152 tests, Production Build and PWA verification** |
+| Finger Picker countdown-start and 3–2–1 cue ordering | **PASS — source review and automated tests; run #52** |
+| Finger Picker valid winner lock / no-lock on insufficient pool | **PASS — source review and automated tests; run #52** |
 | Finger Picker iPhone Safari / installed PWA audible cues | **PENDING — Owner UAT** |
 | Finger Picker Desktop audible cues and keyboard marker flow | **PENDING — Owner UAT** |
-| Finger Picker no sound on touch, movement, lift, or marker editing | **PASS — source review; automated tests pending** |
+| Finger Picker no sound on touch, movement, or lift | **PASS — source review and integration tests; run #52** |
 
-**Audit conclusion:** Spin Wheel’s focused timing adjustment retains its separately approved PASS. Finger Picker’s design-source review is PASS, with automated checks and physical-device Owner UAT still pending. King’s Cup Card Draw sound remains FAILED / DEFERRED / OPEN and must be revisited. No part of this work closes Phase 8 or authorizes work on another game.
+**Audit conclusion:** Spin Wheel’s focused timing adjustment retains its separately approved PASS. Finger Picker’s source-level Design Hard Gate and automated Quality Gate are PASS; physical-device Owner UAT remains pending. King’s Cup Card Draw sound remains FAILED / DEFERRED / OPEN and must be revisited. No part of this work closes Phase 8 or authorizes work on another game.

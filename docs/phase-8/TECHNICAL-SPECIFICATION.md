@@ -1,6 +1,6 @@
 # Phase 8 — Game Feel & Sensory Feedback
 
-**Status:** Owner-approved shared synthesized Sound Engine with game-by-game integrations. Spin Wheel remains the completed pilot integration; Finger Picker — Selection Tension is the only newly authorized game in the current work. Do not begin Drinking Dice or Croc Dentist until the Owner explicitly approves proceeding or declares the current game passed. King’s Cup Card Draw sound Owner UAT: **FAILED / DEFERRED / OPEN (2026-12-22)**; it must be revisited, fixed, and retested later. This branch intentionally excludes the failed King’s Cup recording experiment.
+**Status:** Owner-approved shared synthesized Sound Engine with game-by-game integrations. Spin Wheel remains the completed pilot integration. Finger Picker — Selection Tension automated Quality Gate: **PASS — GitHub Actions run #52 on commit `7c7018cac64b0fc7c6ce1c167b20295741b8b737` (18 test files / 152 tests; Production Build and PWA verification passed)**; physical Owner UAT is **PENDING**. Finger Picker is the only newly authorized game in the current work. Do not begin Drinking Dice or Croc Dentist until the Owner explicitly approves proceeding or declares the current game passed. King’s Cup Card Draw sound Owner UAT: **FAILED / DEFERRED / OPEN (2026-12-22)**; it must be revisited, fixed, and retested later. This branch intentionally excludes the failed King’s Cup recording experiment.
 
 ## 1. Product direction
 
@@ -12,7 +12,8 @@ Pause adding new games and improve the five existing games with game-specific so
 
 - Replace all CC0 / third-party Spin Wheel audio files with original runtime synthesis.
 - Build a shared Web Audio engine using one lazily-created AudioContext and synthesized OscillatorNode, BiquadFilterNode, and GainNode voices.
-- Provide five approved sound functions: playClick(), playWheelTick(speedRatio), playCountdown(isUrgent), playWin(), and playPunishment().
+- Provide five baseline shared sound functions: playClick(), playWheelTick(speedRatio), playCountdown(isUrgent), playWin(), and playPunishment().
+- Add three dedicated Finger Picker sound functions for Selection Tension; these do not replace or alter the baseline APIs.
 - Provide init() / unlockAudio() for explicit user-gesture activation on mobile Safari/Chrome, plus an internal isMuted flag synchronized with the existing sound preference.
 - Integrate Spin Wheel with a click acknowledgement when a normal spin starts, segment ticks derived from observed wheel rotation, and a win fanfare after the selected winner is committed.
 - Current game-specific integration: Finger Picker — Selection Tension. Play a separate countdown-start cue, the 3–2–1 cues, and one selection-lock cue only after the existing state machine commits a valid winner. Do not play sound for each contact, movement, or lift.
@@ -44,7 +45,7 @@ Pause adding new games and improve the five existing games with game-specific so
 | playFingerPickerCountdownTick(count) | Escalating 3–2–1 | One short cue per displayed integer; pitch and brightness rise as the count approaches 1. |
 | playFingerPickerSelectionLock() | Winner lock | A short, distinct two-layer lock cue, emitted only after a valid winner is committed. |
 
-These five functions form the shared engine API. Spin Wheel uses Click, Wheel Tick, and Win. Finger Picker uses only its three dedicated Selection Tension functions above; it does not reuse the generic Spin Wheel Countdown or Win cues.
+The five baseline functions form the shared engine API. Spin Wheel uses Click, Wheel Tick, and Win. Finger Picker uses only its three dedicated Selection Tension functions above; it does not reuse the generic Spin Wheel Countdown or Win cues.
 
 ## 4. Spin Wheel event integration
 
