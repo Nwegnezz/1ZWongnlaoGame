@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Implementation Report
 
-**Status:** Owner-approved sound and motion revision — 2026-12-22. Normal Drinking Dice roll is **5,000 ms** with synchronized dice rotation/bounce; Reduced Motion remains **180 ms**. Quality recheck and revised Design Audit are **PENDING**. Physical Owner UAT remains **PENDING**. Phase 9 remains open.
+**Status:** Owner-approved sound and motion revision — 2026-12-22. Normal Drinking Dice roll is **5,000 ms** with synchronized dice rotation/bounce; Reduced Motion remains **180 ms**. Automated Quality Gate: **PASS — [Run #51013776823](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51013776823)** (19 test files / 161 tests). Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound-quality acceptance remain **PENDING**. Phase 9 remains open.
 
 ## 1. Implementation summary
 
@@ -35,8 +35,8 @@ Only Drinking Dice sound synthesis, the approved 5,000 ms normal roll timing/ani
 
 ## 5. Remaining gates
 
-1. Automated Quality Gate for this revision — **PENDING recheck**. Run #89 validates the prior 1,650 ms implementation only.
-2. Revised source-level Design Hard Gate — **PENDING re-audit**. The prior audit predates the approved five-second motion and sound revision.
+1. Automated Quality Gate for this revision — **PASS** ([Run #51013776823](${run}); 19 test files / 161 tests).
+2. Revised source-level Design Hard Gate — **PASS**. Physical audible acceptance remains separate Owner UAT.
 3. Owner UAT on iPhone 17 Pro Max Safari, iPhone 17 Pro Max installed PWA, and Desktop remains **PENDING**. The iPhone must test both tray tap and actual shake-to-roll.
 4. Separate Owner Approval for Phase 9 closure remains required.
 
