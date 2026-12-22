@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Implementation Report
 
-**Status:** Owner-approved sound and motion revision — 2026-12-22. Normal Drinking Dice roll is **5,000 ms** with synchronized dice rotation/bounce; Reduced Motion remains **180 ms**. Automated Quality Gate: **PASS — [Run #51013776823](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51013776823)** (19 test files / 161 tests). Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound-quality acceptance remain **PENDING**. Phase 9 remains open.
+**Status:** Owner-approved sound and motion revision — 2026-12-22. Normal Drinking Dice roll is **5,000 ms** with synchronized dice rotation/bounce; Reduced Motion remains **180 ms**. Automated Quality Gate: **PASS — [Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** on source revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d` (19 test files / 161 tests). Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound-quality acceptance remain **PENDING**. Phase 9 remains open.
 
 ## 1. Implementation summary
 
@@ -29,14 +29,15 @@ Only Drinking Dice sound synthesis, the approved 5,000 ms normal roll timing/ani
 ## 4. Validation history
 
 - Initial workflow run [#51006833734](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51006833734) and follow-up runs #51007569550 / #51007828166 exposed formatting and lint findings; those findings were corrected in subsequent commits and are superseded by the complete successful run below.
-- Final automated Quality Gate: **PASS — Run [#89](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51008087814)**. TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build, and PWA output verification all succeeded.
+- Previous pilot run #89 validated the initial 1,650 ms implementation and is superseded for this revision.
+- Final automated Quality Gate for the five-second revision: **PASS — [Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** on source revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d`. TypeScript, Biome Lint, Biome Format, Unit Tests, Production Build, and PWA output verification all succeeded.
 - Unit test result: **19 test files / 161 tests passed**. PWA build generated **17 precache entries**.
 - E2E is informational and non-gating under the project rules.
 
 ## 5. Remaining gates
 
-1. Automated Quality Gate for this revision — **PASS** ([Run #51013776823](${run}); 19 test files / 161 tests).
-2. Revised source-level Design Hard Gate — **PASS**. Physical audible acceptance remains separate Owner UAT.
+1. Automated Quality Gate for this revision — **PASS** ([Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585); source revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d`; 19 test files / 161 tests).
+2. Revised source-level Design Hard Gate — **PASS**. Rotation, bounce, result timing and reduced-motion paths have source-level and automated coverage; physical feel and audible acceptance remain separate Owner UAT.
 3. Owner UAT on iPhone 17 Pro Max Safari, iPhone 17 Pro Max installed PWA, and Desktop remains **PENDING**. The iPhone must test both tray tap and actual shake-to-roll.
 4. Separate Owner Approval for Phase 9 closure remains required.
 

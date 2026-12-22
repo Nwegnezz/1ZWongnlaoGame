@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Design Audit
 
-**Status:** Owner-approved revision — 2026-12-22. Automated Quality Gate: **PASS — [Run #51013776823](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51013776823)** (19 test files / 161 tests). Source-level Design Hard Gate re-audit: **PASS**. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Croc Dentist sound is out of scope.
+**Status:** Owner-approved revision — 2026-12-22. Automated Quality Gate: **PASS — [Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)** (19 test files / 161 tests). Source-level Design Hard Gate re-audit: **PASS**. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Croc Dentist sound is out of scope.
 
 ## 1. Scope reviewed
 
@@ -49,4 +49,4 @@
 | Triple Accent / non-triple behavior | **PENDING — Owner UAT** |
 | Mute, reduced motion, and failure tolerance | **PENDING — Owner UAT** |
 
-**Audit conclusion:** Revised source-level Design Hard Gate and automated Quality Gate are **PASS** ([Run #51013776823](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51013776823)). Audible sound quality, five-second animation feel, iPhone Safari / installed-PWA activation, physical shake behavior, and Desktop audible acceptance remain **PENDING — Owner UAT**. Phase 9 remains open and Croc Dentist sound work is not authorized.
+**Audit conclusion:** Revised source-level Design Hard Gate and automated Quality Gate are **PASS** ([Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)). Audible sound quality, five-second animation feel, iPhone Safari / installed-PWA activation, physical shake behavior, and Desktop audible acceptance remain **PENDING — Owner UAT**. Phase 9 remains open and Croc Dentist sound work is not authorized.

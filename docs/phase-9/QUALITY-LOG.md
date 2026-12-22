@@ -1,8 +1,8 @@
 # Phase 9 — Quality Check Log
 
 **Previous tested source HEAD:** `8ac4c05719e9538be957f74a278d03fdb515a30f` (1,650 ms implementation).
-**Five-second source revision tested:** `27eaca41e911d1ea4e488b94398d989a44d43b1e`.
-**Current full Quality Gate:** **PASS — [Run #51013776823](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51013776823)**.
+**Five-second source revision tested:** `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d`.
+**Current full Quality Gate:** **PASS — [Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)**.
 
 ## Previous runs and corrections
 
@@ -28,6 +28,6 @@ Do not mark the current Quality Gate PASS until a complete run on the current br
 ## Owner-approved five-second revision — 2026-12-22
 
 - The earlier Run #89 remains valid only for the previous 1,650 ms implementation.
-- Revised Rattle pattern, 5,000 ms animation/result timing, and updated tests were tested on source revision `27eaca41e911d1ea4e488b94398d989a44d43b1e`.
-- TypeScript, Biome Lint, Biome Format, Unit Tests (**19 files / 161 tests**), Production Build, and PWA verification (**17 precache entries**): **PASS — [Run #51013776823](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51013776823)**.
+- Revised Rattle pattern, 5,000 ms animation/result timing, and updated tests were tested on source revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d`.
+- TypeScript, Biome Lint, Biome Format, Unit Tests (**19 files / 161 tests**), Production Build, and PWA verification (**17 precache entries**): **PASS — [Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585)**.
 - Physical Owner UAT remains **PENDING** and is not inferred from CI.

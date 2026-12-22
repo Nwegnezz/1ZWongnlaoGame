@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Owner UAT Checklist
 
-**Status:** Owner-approved 5,000 ms revision — 2026-12-22. Automated Quality Gate: **PASS — [Run #51013776823](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51013776823) on code revision `27eaca41e911d1ea4e488b94398d989a44d43b1e` (19 test files / 161 tests)**. Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound acceptance: **PENDING**. Phase 9 remains open.
+**Status:** Owner-approved 5,000 ms revision — 2026-12-22. Automated Quality Gate: **PASS — [Run #51014734585](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51014734585) on code revision `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d` (19 test files / 161 tests)**. Source-level Design Hard Gate: **PASS**. Physical Owner UAT and audible sound acceptance: **PENDING**. Phase 9 remains open.
 
 **Implementation branch:** `feature/phase-9-drinking-dice-sound`
 **Base commit:** `7ba8a29918fb9cc31eda04c413309ce854997237`
@@ -9,7 +9,7 @@
 
 ## 1. Preflight
 
-- [ ] Pull and test the revised Phase 9 implementation commit `27eaca41e911d1ea4e488b94398d989a44d43b1e`.
+- [ ] Pull and test the revised Phase 9 implementation commit `3c6d08eb41e1d8629aea0d1fd09af974e3aa837d`.
 - [ ] Confirm the game opens at `/games/drinking-dice`.
 - [ ] Confirm sound preference is enabled before audio checks.
 - [ ] Record commit, iOS version, Safari/PWA mode, desktop browser/version, and diagnostics.
