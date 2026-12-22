@@ -10,6 +10,10 @@ vi.mock("../feedback/FeedbackProvider", () => ({
   useGameFeedback: () => feedbackMocks,
 }));
 
+function getGameSection() {
+  return document.querySelector(".games-section") as HTMLElement;
+}
+
 describe("HomePage Finger Picker audio activation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -27,7 +31,9 @@ describe("HomePage Finger Picker audio activation", () => {
 
     expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Finger Picker" }));
+    fireEvent.click(
+      within(getGameSection()).getByRole("button", { name: "เปิดเกม Finger Picker" }),
+    );
 
     expect(eventOrder).toEqual(["unlock", "navigate"]);
     expect(feedbackMocks.unlockAudio).toHaveBeenCalledOnce();
@@ -57,7 +63,9 @@ describe("HomePage Finger Picker audio activation", () => {
     const onOpenGame = vi.fn();
 
     render(<HomePage onOpenGame={onOpenGame} />);
-    fireEvent.click(screen.getByRole("button", { name: "เปิดเกม Spin Wheel" }));
+    fireEvent.click(
+      within(getGameSection()).getByRole("button", { name: "เปิดเกม Spin Wheel" }),
+    );
 
     expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
     expect(onOpenGame).toHaveBeenCalledWith("spin-wheel");
