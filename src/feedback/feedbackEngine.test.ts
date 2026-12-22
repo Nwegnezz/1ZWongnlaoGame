@@ -197,12 +197,16 @@ describe("synthesized game feedback engine", () => {
 
     expect(fullMotionSourceCount).toBeGreaterThan(8);
     expect(context.buffers).toHaveLength(1);
-    expect(context.bufferSources.every((source) => source.start.mock.calls.length === 1)).toBe(true);
+    expect(context.bufferSources.every((source) => source.start.mock.calls.length === 1)).toBe(
+      true,
+    );
     expect(context.bufferSources.every((source) => source.stop.mock.calls.length === 1)).toBe(true);
 
     playDrinkingDiceRattle(true);
     expect(context.buffers).toHaveLength(1);
-    expect(context.bufferSources.length - fullMotionSourceCount).toBeLessThan(fullMotionSourceCount);
+    expect(context.bufferSources.length - fullMotionSourceCount).toBeLessThan(
+      fullMotionSourceCount,
+    );
   });
 
   it("plays a settle impact and a distinct three-note triple accent", async () => {
@@ -233,12 +237,9 @@ describe("synthesized game feedback engine", () => {
 
   it("stops oscillator and noise voices on mute", async () => {
     const ContextMock = stubAudioContext();
-    const {
-      playWin,
-      playDrinkingDiceRattle,
-      playClick,
-      setMuted,
-    } = await import("./feedbackEngine");
+    const { playWin, playDrinkingDiceRattle, playClick, setMuted } = await import(
+      "./feedbackEngine"
+    );
     playWin();
     playDrinkingDiceRattle();
 
