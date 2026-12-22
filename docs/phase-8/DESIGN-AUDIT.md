@@ -1,6 +1,6 @@
 # Phase 8 — Design Audit: Synthesized Feedback Engine & Spin Wheel Pilot
 
-**Status:** Source-level Design Hard Gate: **PASS for the revised 12-turn / 15,000 ms spin / 1,000 ms reveal interaction**. Automated Quality Checks: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT for the 12-turn adjustment: **PASS — owner-reported 2026-12-22**. Separate Owner Approval for closure: **PENDING**.
+**Status:** Source-level Design Hard Gate: **PASS for the revised 12-turn / 15,000 ms spin / 1,000 ms reveal interaction**. Automated Quality Checks: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT for the 12-turn adjustment: **PASS — owner-reported 2026-12-22**. Owner Approval to close this Spin Wheel timing adjustment: **RECEIVED — 2026-12-22**. Phase 8 as a whole remains open.
 
 ## 1. Scope reviewed
 
@@ -61,4 +61,4 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Reduced-motion preference | **PENDING — Owner UAT** |
 | AudioContext interruption recovery on iOS | **PENDING — Owner UAT** |
 
-**Audit conclusion:** Source review, automated quality checks, and the focused 12-turn Owner UAT verdict are PASS. Per-device evidence details were not separately recorded in this document. Do not merge, deploy, or close this adjustment without separate explicit Owner Approval.
+**Audit conclusion:** Source review, automated quality checks, and the focused 12-turn Owner UAT verdict are PASS. Per-device evidence details were not separately recorded in this document. Owner Approval for this Spin Wheel timing adjustment was explicitly received on 2026-12-22. This authorizes merging and closing this adjustment only; it does not authorize closing Phase 8 as a whole.

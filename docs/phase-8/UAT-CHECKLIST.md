@@ -1,6 +1,6 @@
 # Phase 8 — Owner UAT Checklist: Synthesized Sound Engine & Spin Wheel Pilot
 
-**Status:** Baseline sound-engine Quality Gate: **PASS — GitHub Actions run #34 on base commit `5c346af755b3013079f0659f65a9694c43cd3b82` (18 test files / 147 tests, production build, 17 PWA precache entries). Automated checks for the 12-turn timing adjustment: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT for the revised wheel feel: **PASS — owner-reported 2026-12-22**. Separate Owner Approval for closure: **PENDING**.
+**Status:** Baseline sound-engine Quality Gate: **PASS — GitHub Actions run #34 on base commit `5c346af755b3013079f0659f65a9694c43cd3b82` (18 test files / 147 tests, production build, 17 PWA precache entries). Automated checks for the 12-turn timing adjustment: **PASS — GitHub Actions run #50954269772 on commit `c5093d626a14b96151fe08f0c56a21bdf33f5748`**. Focused Owner UAT: **PASS — owner-reported 2026-12-22**. Owner Approval to close this Spin Wheel timing adjustment: **RECEIVED — 2026-12-22**. Phase 8 as a whole remains open.
 
 ## 1. Test build
 
@@ -83,6 +83,6 @@ These functions are implemented in the shared engine. Only the three Spin Wheel 
 - [ ] Owner UAT passed on Desktop.
 - [ ] The 12 full turns, 15-second deceleration, increasingly spaced/lower-pitched ticks, one-second reveal hold, and delayed result fanfare are satisfactory.
 - [ ] Any defects found have been fixed and retested.
-- [ ] Owner approves this pilot for closure.
+- [x] Owner approves closure of this Spin Wheel timing adjustment — received 2026-12-22. This does not close Phase 8 as a whole.
 
 **Do not merge, tag, deploy, or close this work based only on automated tests.** A separate explicit owner authorization is required.
