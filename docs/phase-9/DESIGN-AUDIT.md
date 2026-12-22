@@ -1,6 +1,6 @@
 # Phase 9 — Drinking Dice Sound Design Audit
 
-**Status:** Owner-approved Dice Rattle direction — 2026-12-22. Source-level Design Hard Gate: **PASS**. Automated Quality Gate: **PASS — GitHub Actions run #89 on tested branch HEAD `8ac4c05719e9538be957f74a278d03fdb515a30f` (19 test files / 161 tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA verification passed)**. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Croc Dentist sound is out of scope.
+**Status:** Owner-approved revision — 2026-12-22. Automated Quality Gate for the revision: **PENDING**. Source-level Design Hard Gate re-audit: **PENDING** until checks complete. Physical Owner UAT and audible sound-quality acceptance: **PENDING**. Croc Dentist sound is out of scope.
 
 ## 1. Scope reviewed
 
@@ -8,17 +8,17 @@
 - Drinking Dice Dice Rattle, Dice Settle, and Triple Accent.
 - Audio activation on direct tray roll gesture and silent unlock on explicit shake-mode gesture.
 - Existing result-commit event remains the source of truth for Settle and Triple.
-- Existing CSS 3D dice, tray control, result card, and shake permission UI remain visually unchanged.
+- Existing CSS 3D dice object and one-tray interaction are retained; the rotation and progressive bounce now span 5,000 ms and finish together. Reduced Motion remains 180 ms.
 
 ## 2. Design Hard Gate
 
 | Area | Result | Audit requirement |
 |---|---|---|
 | 1Z identity / Anti-AI | **PASS — source review** | Original synthesized sound character; no stock audio, third-party sound pack, or generic game template. |
-| Tactile Dice Rattle | **PASS — source review; audible quality PENDING Owner UAT** | Irregular impacts with a clear taper; three-dice collisions should read as a physical tray event rather than a continuous buzz. |
+| Tactile Dice Rattle | **PENDING — revised source review and audible UAT** | Dry rounded low-passed clacks with falling body resonance; no sharp high-pass grit, zap-like sizzle, or continuous buzz. Impacts progressively space out and taper across the five-second roll. |
 | Result feedback | **PASS — source review and component tests; audible timing PENDING Owner UAT** | Settle occurs exactly when the existing result is committed; Triple Accent is distinct and triple-only. |
 | Interaction hierarchy | **PASS — source review** | Keep one tray action. No additional roll button, step, or sound settings UI. |
-| Motion and reduced motion | **PASS — source review and automated tests** | Normal sound cadence fits the existing 1,650 ms roll; compact pattern fits the 180 ms reduced-motion settle path. |
+| Motion and reduced motion | **PENDING — revised source review and automated tests** | Normal dice rotation, diminishing bounces, roll lock, and result commit align at 5,000 ms; four-hit reduced pattern fits the 180 ms path. |
 | Audio activation | **PASS — source review and component tests; physical iOS behavior PENDING Owner UAT** | Tray tap activates audio from its gesture. Shake-mode activation silently unlocks audio before permission; no sound on toggle. |
 | Mute / failure tolerance | **PASS — source review and automated tests** | Muting stops tone and noise voices immediately. Missing/interrupted Web Audio never blocks gameplay. |
 | Accessibility / responsive UI | **PASS — source review; existing UI unchanged** | No visual or keyboard behavior regression; existing controls remain unchanged. |
@@ -30,7 +30,7 @@
 - **1Z Design System:** established Ink / Ink Soft / Paper / Mustard / Brick / Olive system, existing dice tray as a tactile object, and short purposeful interaction feedback.
 - **1Z Anti-AI Design Guidelines:** distinct bespoke sound identity instead of stock effects, avoid unnecessary UI or decorative feedback.
 - **1Z Master Design Rules:** Feedback and system status, Cognitive Load, Fitts's Law, recognition over recall, mobile-first one-hand use, and reduced-motion support.
-- **Sound identity:** irregular noise impacts are assigned to rolling, one dull tray impact to settling, and a separate rising three-note signature to a committed triple. The sound sequence follows the existing action and result rather than changing game mechanics.
+- **Sound identity:** low-passed physical-sounding clacks with a falling body resonance are assigned to rolling, one rounded low tray thud to settling, and a separate rising three-note signature to a committed triple. The sound sequence follows the existing action and result rather than changing game mechanics.
 
 ## 4. Required evidence
 
@@ -49,4 +49,4 @@
 | Triple Accent / non-triple behavior | **PENDING — Owner UAT** |
 | Mute, reduced motion, and failure tolerance | **PENDING — Owner UAT** |
 
-**Audit conclusion:** Source-level Design Hard Gate and automated Quality Gate are **PASS**. Audible sound quality, iPhone Safari / installed-PWA activation, physical shake behavior, and Desktop audible acceptance remain **PENDING — Owner UAT**. Phase 9 remains open and Croc Dentist sound work is not authorized.
+**Audit conclusion:** The previous audit is superseded for Rattle sound character and animation timing. The revised source-level Design Hard Gate and automated Quality Gate remain **PENDING** until rechecked. All physical audible acceptance and device UAT remain **PENDING — Owner UAT**. Phase 9 remains open and Croc Dentist sound work is not authorized.
