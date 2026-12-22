@@ -59,6 +59,9 @@ jobs:
           src/components/FeedbackControls.test.tsx
           src/components/Icon.tsx
           src/components/FeedbackControls.css
+          src/games/kings-cup/cardDrawAudio.ts
+          src/games/kings-cup/cardDrawAudio.test.ts
+          src/games/kings-cup/PlayingCard.test.tsx
           src/App.tsx
 
       - name: Unit tests
@@ -73,6 +76,8 @@ jobs:
           test -s dist/sw.js
           test -s dist/apple-touch-icon.png
           test ! -d dist/audio/spin-wheel
+          test -s dist/audio/kings-cup/card-slide.mp3
+          grep -q 'audio/kings-cup/card-slide.mp3' dist/sw.js
           ! grep -q 'audio/spin-wheel/' dist/sw.js
           ! grep -R -E 'new Audio\(|HTMLAudioElement|\.ogg|\.mp3|\.wav' src/feedback
           find dist/assets -type f -name '*.woff2' -print -quit | grep -q .

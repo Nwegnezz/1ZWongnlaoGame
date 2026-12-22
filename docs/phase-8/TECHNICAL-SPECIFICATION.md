@@ -68,7 +68,7 @@ These five functions form the shared engine API. This pilot only wires Click, Wh
 - Keep soundEnabled and hapticsEnabled under the existing 1z.feedback.preferences.v1 localStorage key.
 - Keep Sound and Haptics independently controllable through the existing settings surfaces.
 - Default both preferences to enabled.
-- Muting affects synthesized sound only; it must not disable haptics. Turning sound back on does not resume a previous voice.
+- Muting affects synthesized cues and the approved King’s Cup recording; it does not disable haptics. Turning sound back on does not resume or replay a previous cue.
 - If local storage is unavailable or malformed, use safe defaults and preserve the current game session.
 
 ## 7. PWA and external dependencies

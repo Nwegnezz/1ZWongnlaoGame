@@ -23,7 +23,7 @@ This audit covers the Spin Wheel integration only. It does not authorize sound r
 | Accessibility | **PASS — source review** | Existing semantic buttons, accessible names, pressed states, visible focus, and disabled unsupported haptics state remain. |
 | Motion and reduced motion | **PASS — source review; device UAT pending** | 12 full turns over a 15,000 ms ease-out transition (`cubic-bezier(.2, .7, .55, 1)`) decelerate throughout the full spin; measured transform drives segment ticks normalized to 500°/s; a separate 1,000 ms reveal hold communicates the result-pending state. Reduced-motion skips rotation/ticks but retains the same reveal hold. |
 | Failure tolerance | **PASS — source review; CI pending** | Missing/failed Web Audio is enhancement-only; sound errors do not affect winner selection, animation, or rendering. |
-| Offline/runtime dependencies | **PASS — source review; CI pending** | No sound files, CDN, audio request, media element, or third-party audio package. Web Audio nodes are generated at runtime. |
+| Offline/runtime dependencies | **PASS — source review; CI pending** | Spin Wheel has no audio file or remote audio service; Web Audio nodes are generated at runtime. The separate one-file King’s Cup exception is same-origin and explicitly PWA-precached (audited below). |
 
 ## 3. Non-regression review
 

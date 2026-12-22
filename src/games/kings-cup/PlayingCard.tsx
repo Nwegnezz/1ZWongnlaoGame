@@ -1,8 +1,10 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "../../components/Icon";
 import type { PlayingCard as PlayingCardData } from "./deck";
 import { CardSuitIcon } from "./CardSuitIcon";
+import { useGameFeedback } from "../../feedback/FeedbackProvider";
+import { playKingsCupCardDraw, prepareKingsCupCardDraw, stopKingsCupCardDraw } from "./cardDrawAudio";
 
 type PlayingCardProps = {
   card: PlayingCardData | null;
@@ -14,6 +16,18 @@ type PlayingCardProps = {
 export function PlayingCard({ card, isFaceUp, isFinished, onActivate }: PlayingCardProps) {
   const pointerStart = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const swipeTriggered = useRef(false);
+  const { soundEnabled } = useGameFeedback();
+
+  useEffect(() => {
+    if (soundEnabled) prepareKingsCupCardDraw();
+    else stopKingsCupCardDraw();
+    return () => stopKingsCupCardDraw();
+  }, [soundEnabled]);
+
+  const activate = () => {
+    if (!isFaceUp && soundEnabled) playKingsCupCardDraw();
+    onActivate();
+  };
 
   const accessibleLabel = isFinished
     ? "ไพ่ใบสุดท้าย เกมจบแล้ว"
@@ -46,7 +60,7 @@ export function PlayingCard({ card, isFaceUp, isFinished, onActivate }: PlayingC
     if (deltaY <= -36 && Math.abs(deltaX) < Math.abs(deltaY)) {
       event.preventDefault();
       swipeTriggered.current = true;
-      onActivate();
+      activate();
     }
   };
 
@@ -55,7 +69,7 @@ export function PlayingCard({ card, isFaceUp, isFinished, onActivate }: PlayingC
       swipeTriggered.current = false;
       return;
     }
-    if (!isFinished) onActivate();
+    if (!isFinished) activate();
   };
 
   const rank = card?.rank ?? null;

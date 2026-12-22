@@ -4,7 +4,7 @@
 
 ## 1. Test build
 
-- Branch: fix/phase-8-spin-wheel-15s-decay
+- Branch: feature/phase-8-cc0-sound-effects
 - Test the latest commit proposed for Owner UAT.
 - Primary device: iPhone 17 Pro Max.
 - Required surfaces: iPhone Safari, installed PWA, and Desktop browser.
