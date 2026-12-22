@@ -12,6 +12,10 @@ import {
   isGameHapticsSupported,
   playClick as synthesizeClick,
   playCountdown as synthesizeCountdown,
+  playFingerPickerCountdownStart as synthesizeFingerPickerCountdownStart,
+  playFingerPickerCountdownTick as synthesizeFingerPickerCountdownTick,
+  playFingerPickerSelectionLock as synthesizeFingerPickerSelectionLock,
+  type FingerPickerCountdownNumber,
   playPunishment as synthesizePunishment,
   playWheelTick as synthesizeWheelTick,
   playWin as synthesizeWin,
@@ -33,6 +37,9 @@ type GameFeedbackContextValue = FeedbackPreferences & {
   playClick: () => void;
   playWheelTick: (speedRatio: number) => void;
   playCountdown: (isUrgent: boolean) => void;
+  playFingerPickerCountdownStart: () => void;
+  playFingerPickerCountdownTick: (count: FingerPickerCountdownNumber) => void;
+  playFingerPickerSelectionLock: () => void;
   playWin: () => void;
   playPunishment: () => void;
   triggerHaptic: (pattern: VibratePattern) => boolean;
@@ -48,6 +55,9 @@ const fallbackValue: GameFeedbackContextValue = {
   playClick: () => undefined,
   playWheelTick: () => undefined,
   playCountdown: () => undefined,
+  playFingerPickerCountdownStart: () => undefined,
+  playFingerPickerCountdownTick: () => undefined,
+  playFingerPickerSelectionLock: () => undefined,
   playWin: () => undefined,
   playPunishment: () => undefined,
   triggerHaptic: () => false,
@@ -96,6 +106,18 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     if (preferencesRef.current.soundEnabled) synthesizeCountdown(isUrgent);
   }, []);
 
+  const playFingerPickerCountdownStart = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) synthesizeFingerPickerCountdownStart();
+  }, []);
+
+  const playFingerPickerCountdownTick = useCallback((count: FingerPickerCountdownNumber) => {
+    if (preferencesRef.current.soundEnabled) synthesizeFingerPickerCountdownTick(count);
+  }, []);
+
+  const playFingerPickerSelectionLock = useCallback(() => {
+    if (preferencesRef.current.soundEnabled) synthesizeFingerPickerSelectionLock();
+  }, []);
+
   const playWin = useCallback(() => {
     if (preferencesRef.current.soundEnabled) synthesizeWin();
   }, []);
@@ -119,6 +141,9 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       playClick,
       playWheelTick,
       playCountdown,
+      playFingerPickerCountdownStart,
+      playFingerPickerCountdownTick,
+      playFingerPickerSelectionLock,
       playWin,
       playPunishment,
       triggerHaptic,
@@ -131,6 +156,9 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       playClick,
       playWheelTick,
       playCountdown,
+      playFingerPickerCountdownStart,
+      playFingerPickerCountdownTick,
+      playFingerPickerSelectionLock,
       playWin,
       playPunishment,
       triggerHaptic,
