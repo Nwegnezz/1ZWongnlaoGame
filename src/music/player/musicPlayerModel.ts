@@ -34,6 +34,41 @@ export function getPlaybackOrder(state: MusicPlayerState): string[] {
   return state.shuffleEnabled ? state.shuffledOrder : state.queueTrackIds;
 }
 
+export function insertTrackAfterCurrent(
+  order: string[],
+  currentTrackId: string | null,
+  trackId: string,
+): string[] {
+  if (trackId === currentTrackId) return [...order];
+  const next = order.filter((id) => id !== trackId);
+  const currentIndex = currentTrackId ? next.indexOf(currentTrackId) : -1;
+  next.splice(currentIndex >= 0 ? currentIndex + 1 : 0, 0, trackId);
+  return next;
+}
+
+export function moveTrackWithinPlaybackOrder(
+  order: string[],
+  trackId: string,
+  direction: "up" | "down",
+  currentTrackId: string | null,
+): string[] {
+  const next = [...order];
+  const index = next.indexOf(trackId);
+  const currentIndex = currentTrackId ? next.indexOf(currentTrackId) : -1;
+  const target = index + (direction === "up" ? -1 : 1);
+  if (
+    index < 0 ||
+    target < 0 ||
+    target >= next.length ||
+    index <= currentIndex ||
+    target <= currentIndex
+  ) {
+    return next;
+  }
+  [next[index], next[target]] = [next[target]!, next[index]!];
+  return next;
+}
+
 export function getNextTrackId(state: MusicPlayerState): string | null {
   if (!state.currentTrackId) return getPlaybackOrder(state)[0] ?? null;
   if (state.repeatMode === "one") return state.currentTrackId;
@@ -63,17 +98,15 @@ export function sanitizeMusicPlayerState(
   const shuffledOrder = uniqueTrackIds(state.shuffledOrder).filter(
     (id) => availableTrackIds.has(id) && queueTrackIds.includes(id),
   );
+  const normalizedShuffle = [
+    ...shuffledOrder,
+    ...queueTrackIds.filter((id) => !shuffledOrder.includes(id)),
+  ];
+  const activeOrder = state.shuffleEnabled ? normalizedShuffle : queueTrackIds;
   const currentTrackId =
     state.currentTrackId && queueTrackIds.includes(state.currentTrackId)
       ? state.currentTrackId
-      : (queueTrackIds[0] ?? null);
-  const normalizedShuffle = state.shuffleEnabled
-    ? [
-        ...(currentTrackId ? [currentTrackId] : []),
-        ...shuffledOrder.filter((id) => id !== currentTrackId),
-        ...queueTrackIds.filter((id) => id !== currentTrackId && !shuffledOrder.includes(id)),
-      ]
-    : shuffledOrder;
+      : (activeOrder[0] ?? null);
   return {
     ...state,
     currentTrackId,
