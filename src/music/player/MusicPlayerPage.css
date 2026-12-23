@@ -9,10 +9,6 @@
   background: var(--ink);
   overflow-x: clip;
 }
-.music-player-page.has-ambient {
-  background:
-    radial-gradient(ellipse at 50% 34%, rgb(228 182 79 / 8%), transparent 48%), var(--ink);
-}
 .music-player-shell {
   width: min(1040px, 100%);
   margin: 0 auto;
