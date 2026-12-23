@@ -81,6 +81,7 @@ function navigateHome(): void {
 export function MusicLibraryPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
+  const isMountedRef = useRef(false);
   const [tracks, setTracks] = useState<MusicTrackRecord[]>([]);
   const [playlists, setPlaylists] = useState<MusicPlaylistRecord[]>([]);
   const [storage, setStorage] = useState<MusicStorageEstimate | null>(null);
@@ -102,6 +103,7 @@ export function MusicLibraryPage() {
       listMusicPlaylists(),
       getMusicStorageEstimate(),
     ]);
+    if (!isMountedRef.current) return;
     setTracks(nextTracks);
     setPlaylists(nextPlaylists);
     setStorage(nextStorage);
@@ -116,9 +118,15 @@ export function MusicLibraryPage() {
   }, []);
 
   useEffect(() => {
+    isMountedRef.current = true;
     void refresh().catch((cause: unknown) => {
-      setError(cause instanceof Error ? cause.message : "เปิดคลังเพลงไม่สำเร็จ");
+      if (isMountedRef.current) {
+        setError(cause instanceof Error ? cause.message : "เปิดคลังเพลงไม่สำเร็จ");
+      }
     });
+    return () => {
+      isMountedRef.current = false;
+    };
   }, [refresh]);
 
   useEffect(() => {
