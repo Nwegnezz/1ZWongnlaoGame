@@ -3,11 +3,13 @@ import type {
   MusicStorageEstimate,
   MusicTrackRecord,
 } from "./musicLibraryTypes";
+import type { MusicPlayerState } from "../player/musicPlayerTypes";
 
 export const MUSIC_LIBRARY_DB_NAME = "1z.music.library.v1";
-const MUSIC_LIBRARY_DB_VERSION = 1;
+const MUSIC_LIBRARY_DB_VERSION = 2;
 const TRACKS_STORE = "tracks";
 const PLAYLISTS_STORE = "playlists";
+const PLAYER_STATE_STORE = "playerState";
 
 function createId(): string {
   const bytes = new Uint8Array(16);
@@ -38,6 +40,10 @@ export function openMusicLibraryDatabase(): Promise<IDBDatabase> {
         playlists.createIndex("name", "name", { unique: false });
         playlists.createIndex("kind", "kind", { unique: false });
         playlists.createIndex("folderPath", "folderPath", { unique: false });
+      }
+      // Version 2 is additive: never recreate, rename or clear the existing Library stores.
+      if (!database.objectStoreNames.contains(PLAYER_STATE_STORE)) {
+        database.createObjectStore(PLAYER_STATE_STORE, { keyPath: "id" });
       }
     };
     request.onsuccess = () => {
@@ -73,6 +79,32 @@ function transactionDone(transaction: IDBTransaction): Promise<void> {
     transaction.onerror = () => reject(transaction.error ?? new Error("บันทึกฐานข้อมูลไม่สำเร็จ"));
     transaction.onabort = () => reject(transaction.error ?? new Error("ยกเลิกการบันทึกฐานข้อมูล"));
   });
+}
+
+export async function getMusicTrack(trackId: string): Promise<MusicTrackRecord | undefined> {
+  const database = await openMusicLibraryDatabase();
+  const transaction = database.transaction(TRACKS_STORE, "readonly");
+  return requestResult(
+    transaction.objectStore(TRACKS_STORE).get(trackId) as IDBRequest<MusicTrackRecord | undefined>,
+  );
+}
+
+export async function getMusicPlayerState(): Promise<MusicPlayerState | undefined> {
+  const database = await openMusicLibraryDatabase();
+  const transaction = database.transaction(PLAYER_STATE_STORE, "readonly");
+  return requestResult(
+    transaction.objectStore(PLAYER_STATE_STORE).get("current") as IDBRequest<
+      MusicPlayerState | undefined
+    >,
+  );
+}
+
+export async function saveMusicPlayerState(state: MusicPlayerState): Promise<void> {
+  const database = await openMusicLibraryDatabase();
+  const transaction = database.transaction(PLAYER_STATE_STORE, "readwrite");
+  const done = transactionDone(transaction);
+  transaction.objectStore(PLAYER_STATE_STORE).put({ ...state, id: "current" });
+  await done;
 }
 
 export async function listMusicTracks(): Promise<MusicTrackRecord[]> {
@@ -258,13 +290,17 @@ export async function setTrackFavorite(trackId: string, isFavorite: boolean): Pr
 
 export async function deleteMusicTrack(trackId: string): Promise<void> {
   const database = await openMusicLibraryDatabase();
-  const transaction = database.transaction([TRACKS_STORE, PLAYLISTS_STORE], "readwrite");
+  const transaction = database.transaction(
+    [TRACKS_STORE, PLAYLISTS_STORE, PLAYER_STATE_STORE],
+    "readwrite",
+  );
   const done = transactionDone(transaction);
   transaction.objectStore(TRACKS_STORE).delete(trackId);
+
   const playlistsStore = transaction.objectStore(PLAYLISTS_STORE);
-  const request = playlistsStore.getAll() as IDBRequest<MusicPlaylistRecord[]>;
-  request.onsuccess = () => {
-    for (const playlist of request.result) {
+  const playlistsRequest = playlistsStore.getAll() as IDBRequest<MusicPlaylistRecord[]>;
+  playlistsRequest.onsuccess = () => {
+    for (const playlist of playlistsRequest.result) {
       if (playlist.trackIds.includes(trackId)) {
         playlistsStore.put({
           ...playlist,
@@ -274,6 +310,24 @@ export async function deleteMusicTrack(trackId: string): Promise<void> {
       }
     }
   };
+
+  const playerStateStore = transaction.objectStore(PLAYER_STATE_STORE);
+  const playerStateRequest = playerStateStore.get("current") as IDBRequest<
+    MusicPlayerState | undefined
+  >;
+  playerStateRequest.onsuccess = () => {
+    const playerState = playerStateRequest.result;
+    if (!playerState) return;
+    playerStateStore.put({
+      ...playerState,
+      currentTrackId: playerState.currentTrackId === trackId ? null : playerState.currentTrackId,
+      positionSeconds: playerState.currentTrackId === trackId ? 0 : playerState.positionSeconds,
+      queueTrackIds: playerState.queueTrackIds.filter((id) => id !== trackId),
+      shuffledOrder: playerState.shuffledOrder.filter((id) => id !== trackId),
+      currentPlaylistId: playerState.currentPlaylistId,
+    });
+  };
+
   await done;
 }
 
