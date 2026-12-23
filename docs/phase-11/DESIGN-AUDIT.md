@@ -1,6 +1,6 @@
 # Phase 11.1 — Music Audio Spike Design Audit
 
-**Status:** Source-level audit performed for the temporary Technical Spike UI. Physical viewport and device audit remains pending.
+**Status:** Source-level audit performed for the temporary Technical Spike UI. Owner reported all eight functional audio UAT steps passed on 2026-12-23; no separate visual/layout verdict was supplied.
 
 ## Design references
 
@@ -21,6 +21,7 @@
 | Record animation respects prefers-reduced-motion | PASS — source review |
 | Visualizer stops when spike page unmounts | PASS — source review |
 | No Home card or permanent product navigation added | PASS — source review |
-| Physical iPhone 17 Pro Max layout / audible behavior | PENDING — Owner UAT |
+| Physical audio behavior in the eight-step Owner UAT | PASS — owner-reported, 2026-12-23 |
+| Physical visual/layout review of the temporary Spike page | Not separately recorded |
 
 This is an engineering test harness, not an approved production Music Player design. It must be removed or replaced during full implementation after the Spike decision.

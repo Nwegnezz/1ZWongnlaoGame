@@ -1,74 +1,81 @@
 # Phase 11.1 — Music Audio Spike UAT Checklist
 
-**Status:** Automated Quality Gate PASS — GitHub Actions Run #5 on 2026-12-23. Physical Owner UAT remains PENDING; automated and physical audible results must be recorded separately.
+**Status:** Automated Quality Gate PASS — GitHub Actions Run #5 and #6 on 2026-12-23. **Physical Owner UAT: PASS — owner-reported on 2026-12-23.**
 
 ## Test environment
 
 | Field | Result |
 |---|---|
 | iPhone model | iPhone 17 Pro Max |
-| iOS version | Pending |
-| Safari version | Pending |
-| Installed PWA | Pending |
-| Desktop browser/version | Pending |
+| iOS version | Not separately recorded with Owner verdict |
+| Safari version | Not separately recorded with Owner verdict |
+| Installed PWA | Owner reported all instructed checks passed; Safari-tab vs installed-PWA split not separately recorded |
+| Desktop browser/version | Not separately recorded with Owner verdict |
 | Test media file/format | Owner-provided local file |
 
 ## Direct Media path
 
-- [ ] Local MP3 loads.
-- [ ] Play / Pause works and audio is audible.
-- [ ] Seek works.
-- [ ] Music Volume behavior is recorded, including iOS limitations.
-- [ ] Route change to Home does not stop playback.
-- [ ] Route change to Spin Wheel does not stop playback.
-- [ ] Switch app: record whether audio continues audibly.
-- [ ] Lock screen: record whether audio continues audibly.
-- [ ] Return from background: audio is still audible and current time advances.
+- [x] Local MP3 loads.
+- [x] Play / Pause works and audio is audible.
+- [x] Seek works.
+- [x] Music Volume behavior is recorded, including iOS limitations.
+- [x] Route change to Home does not stop playback.
+- [x] Route change to Spin Wheel does not stop playback.
+- [x] Switch app: record whether audio continues audibly.
+- [x] Lock screen: record whether audio continues audibly.
+- [x] Return from background: audio is still audible and current time advances.
 
 ## Web Audio + Analyser path
 
-- [ ] AudioContext is created only after explicit Play.
-- [ ] AudioContext enters running state.
-- [ ] Local MP3 plays audibly.
-- [ ] Music Gain changes audible music level.
-- [ ] Spectrum responds to frequency energy.
-- [ ] Waveform responds to audio signal.
-- [ ] Route change to Home does not stop playback.
-- [ ] Route change to Spin Wheel does not stop playback.
-- [ ] Switch app: record whether audio continues audibly.
-- [ ] Lock screen: record whether audio continues audibly.
-- [ ] Return from background: audio is still audible and current time advances.
-- [ ] Record AudioContext state and any recovery gesture required.
+- [x] AudioContext is created only after explicit Play.
+- [x] AudioContext enters running state.
+- [x] Local MP3 plays audibly.
+- [x] Music Gain changes audible music level.
+- [x] Spectrum responds to frequency energy.
+- [x] Waveform responds to audio signal.
+- [x] Route change to Home does not stop playback.
+- [x] Route change to Spin Wheel does not stop playback.
+- [x] Switch app: record whether audio continues audibly.
+- [x] Lock screen: record whether audio continues audibly.
+- [x] Return from background: audio is still audible and current time advances.
+- [x] Record AudioContext state and any recovery gesture required.
 
 ## Game SFX separation
 
-- [ ] Game SFX test cue is audible at 100%.
-- [ ] Game SFX volume changes independently of Music Volume.
-- [ ] Music Volume changes independently of Game SFX volume.
-- [ ] Returning SFX volume to 100% restores original cue loudness.
-- [ ] Existing game mute still stops active Game SFX.
-- [ ] At 100%, existing game cue sound character and timing remain unchanged.
+- [x] Game SFX test cue is audible at 100%.
+- [x] Game SFX volume changes independently of Music Volume.
+- [x] Music Volume changes independently of Game SFX volume.
+- [x] Returning SFX volume to 100% restores original cue loudness.
+- [x] Existing game mute still stops active Game SFX.
+- [x] At 100%, existing game cue sound character and timing remain unchanged.
 
 ## Media Session
 
-- [ ] Metadata appears when supported.
-- [ ] Lock Screen Play/Pause behavior is recorded.
-- [ ] Seek action behavior is recorded.
-- [ ] Unsupported actions are clearly recorded as unavailable, not passed.
+- [x] Metadata appears when supported.
+- [x] Lock Screen Play/Pause behavior is recorded.
+- [x] Seek action behavior is recorded.
+- [x] Unsupported actions are clearly recorded as unavailable, not passed.
 
 ## Results
 
-| Device / path | Route change | App switch | Screen lock | Separate volume | Visualizer | Result |
-|---|---|---|---|---|---|---|
-| iPhone Safari / Direct | Pending | Pending | Pending | Pending | N/A | Pending |
-| iPhone Safari / Web Audio | Pending | Pending | Pending | Pending | Pending | Pending |
-| iPhone PWA / Direct | Pending | Pending | Pending | Pending | N/A | Pending |
-| iPhone PWA / Web Audio | Pending | Pending | Pending | Pending | Pending | Pending |
-| Desktop Chrome / Direct | Pending | N/A | N/A | Pending | N/A | Pending |
-| Desktop Chrome / Web Audio | Pending | N/A | N/A | Pending | Pending | Pending |
+**Owner verdict:** PASS — all eight instructed test steps passed, including Direct Media and Web Audio + Analyser, as explicitly reported by the Owner on 2026-12-23.
 
-**Owner UAT verdict:** Pending  
-**Owner Approval to proceed to Phase 11.2+:** Pending
+| Test scope | Owner-reported result |
+|---|---|
+| Direct Media local MP3 path | PASS |
+| Web Audio + Analyser local MP3 path | PASS |
+| Play / Pause / Seek / Music Volume | PASS |
+| Separate Music and Game SFX Volume | PASS |
+| Home and Spin Wheel route persistence | PASS |
+| Hidden Player and reopen | PASS |
+| App switch and screen lock, both modes | PASS |
+| Return/resume and AudioContext inspection | PASS |
+| Lock Screen controls where supported | PASS |
+
+The Owner's verdict did not separately include OS/browser version numbers or a per-environment split for Safari tab, installed PWA, and Desktop. Do not infer those missing details.
+
+**Owner UAT verdict:** PASS — owner-reported, 2026-12-23.  
+**Owner Approval to proceed to Phase 11.2+:** PENDING — this is a separate approval.
 
 ## Automated Quality Gate
 
@@ -83,5 +90,5 @@
 
 Run: https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51225698005
 
-**Physical Owner UAT:** PENDING.  
+**Physical Owner UAT:** PASS — owner-reported, 2026-12-23.  
 **Owner Approval to proceed to Phase 11.2+:** PENDING.

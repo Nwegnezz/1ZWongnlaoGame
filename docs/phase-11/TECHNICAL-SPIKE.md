@@ -103,4 +103,28 @@ For each physical test record OS/browser version, playback mode, action sequence
 
 The workflow applied Biome formatting to the changed source files, re-ran the formatter check, then ran Unit Tests, Production Build, and PWA verification. It committed the exact formatted working tree as `b9856c3d5ae65a800900e02a3e6e7983fadc0431` with message `style(phase-11.1): apply verified Biome formatting`.
 
-**Physical Owner UAT remains PENDING.** CI does not prove audible playback or background/lock-screen behavior on iPhone hardware. The Spike is not closed and does not authorize Phase 11.2 / full Music Player implementation.
+**Physical Owner UAT: PASS — owner-reported on 2026-12-23.** The Owner reported all eight instructed test steps passed, including Direct Media and Web Audio + Analyser playback, audible volume/seek checks, separate Game SFX volume, route persistence, Hidden Player continuity, app switching, screen lock, return/resume, and supported Lock Screen controls. The exact iOS/Safari versions and per-installation result split were not separately recorded in the Owner's report. This UAT pass does not by itself authorize Phase 11.2 or full Music Player implementation.
+
+
+## 10. Physical Owner UAT Result — 2026-12-23
+
+**Owner-reported verdict: PASS.**
+
+The Owner explicitly reported that all eight instructed test steps passed. Both Direct Media and Web Audio + Analyser were tested with the same MP3 file. The reported pass covers:
+- audible Play/Pause, Seek, and Music Volume checks;
+- independent Music and Game SFX volume adjustment;
+- continued playback and advancing position across Home and Spin Wheel routes;
+- Hidden Player continuity and reopening;
+- app switching and screen locking in both playback modes;
+- audible playback and time progression after returning to 1Z, plus AudioContext inspection;
+- Lock Screen controls where supported.
+
+This is recorded as an Owner-reported UAT result, not as an independently captured telemetry session. Exact OS/browser versions and separate Safari-tab versus installed-PWA result rows were not supplied with the verdict.
+
+### Technical decision after Spike
+
+For Local Audio and eligible Direct Media sources, use **Web Audio + Gain + Analyser as the primary candidate path** for the product Music Engine in the tested target environment. It demonstrated the needed combination of audible background playback, separate Music/Game SFX gain control, and foreground Analyser signal in the Owner's tests.
+
+Keep Direct Media as a compatibility/fallback path where Web Audio is unavailable or fails on a browser/device. The fallback may not provide the same per-track volume or Visualizer capabilities.
+
+This decision is scoped to the tested device/browser environment and is not a universal guarantee for every iOS or browser version. Full implementation still requires its own Owner-approved specification, quality gates, Design Audit, and UAT.
