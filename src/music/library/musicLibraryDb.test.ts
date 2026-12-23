@@ -25,7 +25,7 @@ function makeTrack(id: string, overrides: Partial<MusicTrackRecord> = {}): Music
     size: 3,
     lastModified: 1,
     importedAt: Date.now(),
-    blob: new NodeBlob(["mp3"], { type: "audio/mpeg" }),
+    blob: new NodeBlob(["mp3"], { type: "audio/mpeg" }) as unknown as Blob,
     title: id,
     artist: null,
     album: null,
