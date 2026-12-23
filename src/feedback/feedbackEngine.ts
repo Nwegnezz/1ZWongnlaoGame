@@ -57,6 +57,7 @@ function importantActivityCount(): number {
  * The returned release function is idempotent and does not schedule or alter audio.
  */
 export function beginImportantGameSfxActivityGroup(): () => void {
+  if (isMuted) return () => undefined;
   const wasActive = importantActivityCount() > 0;
   importantActivityGroupCount += 1;
   if (!wasActive) emitImportantActivity(true);
