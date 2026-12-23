@@ -257,9 +257,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         await fallback.play();
         if (fallback.paused) throw new Error("Direct Media did not start");
 
+        activeAudioRef.current = fallback;
         primary.pause();
         primary.muted = false;
-        activeAudioRef.current = fallback;
         setPlaybackPath("direct");
         setCurrentTime(fallback.currentTime || position);
         setIsPlaying(true);
@@ -777,7 +777,17 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (event.currentTarget === activeAudioRef.current) setIsPlaying(true);
     };
     const onPause = (event: Event) => {
-      if (event.currentTarget === activeAudioRef.current) setIsPlaying(false);
+      if (event.currentTarget !== activeAudioRef.current) return;
+      setIsPlaying(false);
+      if (
+        event.currentTarget === primary &&
+        document.visibilityState === "hidden" &&
+        playbackIntentRef.current &&
+        !autoPausedRef.current &&
+        activityCountRef.current === 0
+      ) {
+        void switchToDirectMedia("background", true);
+      }
     };
     const onTime = (event: Event) => {
       if (event.currentTarget !== activeAudioRef.current) return;
@@ -818,7 +828,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         audio.removeEventListener("error", onError);
       }
     };
-  }, []);
+  }, [switchToDirectMedia]);
 
   useEffect(
     () =>
@@ -922,7 +932,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         graph &&
         primary &&
         activeAudioRef.current === primary &&
-        graph.!isAudioContextRunning(context) &&
+        !isAudioContextRunning(graph.context) &&
         playbackIntentRef.current &&
         !autoPausedRef.current &&
         activityCountRef.current === 0
