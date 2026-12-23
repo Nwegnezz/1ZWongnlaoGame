@@ -52,7 +52,10 @@ function getVinylElementSnapshot(label: string, element: HTMLElement | null) {
       height: Math.round(rect.height * 10) / 10,
     },
     computed: Object.fromEntries(
-      properties.map((property) => [property, style.getPropertyValue(property).trim() || "(empty)"]),
+      properties.map((property) => [
+        property,
+        style.getPropertyValue(property).trim() || "(empty)",
+      ]),
     ),
   };
 }
@@ -84,9 +87,7 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
     const parentChain: ReturnType<typeof getVinylElementSnapshot>[] = [];
     let ancestor: HTMLElement | null = artwork;
     while (ancestor && parentChain.length < 6) {
-      parentChain.push(
-        getVinylElementSnapshot(`ancestor-${parentChain.length}`, ancestor),
-      );
+      parentChain.push(getVinylElementSnapshot(`ancestor-${parentChain.length}`, ancestor));
       ancestor = ancestor.parentElement;
     }
 
@@ -134,7 +135,12 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
 
   return (
     <>
-      <div ref={recordRef} className="music-player-record" role="img" aria-label="แผ่นเสียงพร้อมปกอัลบั้ม">
+      <div
+        ref={recordRef}
+        className="music-player-record"
+        role="img"
+        aria-label="แผ่นเสียงพร้อมปกอัลบั้ม"
+      >
         <div ref={vinylRef} className="music-player-vinyl">
           <div ref={rotorRef} className="music-player-vinyl-rotor" data-playing={playing}>
             {url ? (
@@ -154,11 +160,7 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
           </div>
         </div>
       </div>
-      {diagnostics ? (
-        <pre className="music-player-vinyl-diagnostics">
-          {diagnostics}
-        </pre>
-      ) : null}
+      {diagnostics ? <pre className="music-player-vinyl-diagnostics">{diagnostics}</pre> : null}
     </>
   );
 }
