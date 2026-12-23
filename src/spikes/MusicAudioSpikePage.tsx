@@ -149,13 +149,22 @@ export function MusicAudioSpikePage() {
     <main className="music-spike-page">
       <div className="music-spike-shell">
         <header className="music-spike-header">
-          <button
-            className="music-spike-back"
-            type="button"
-            onClick={() => navigateSpikeRoute("/")}
-          >
-            <Icon name="arrow-left" size={18} /> หน้าแรก
-          </button>
+          <div className="music-spike-header-actions">
+            <button
+              className="music-spike-back"
+              type="button"
+              onClick={() => navigateSpikeRoute("/")}
+            >
+              <Icon name="arrow-left" size={18} /> หน้าแรก
+            </button>
+            <button
+              className="music-spike-back"
+              type="button"
+              onClick={() => navigateSpikeRoute("/music/library")}
+            >
+              <Icon name="music" size={18} /> เปิด Music Library
+            </button>
+          </div>
           <p className="music-spike-eyebrow">1Z / PHASE 11.1 · TECHNICAL SPIKE</p>
           <h1>Music Audio Spike</h1>
           <p>ทดสอบการเล่นไฟล์เสียง, Background Playback, Volume Bus และ Audio Analyser</p>

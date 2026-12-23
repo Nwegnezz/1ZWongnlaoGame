@@ -128,3 +128,8 @@ For Local Audio and eligible Direct Media sources, use **Web Audio + Gain + Anal
 Keep Direct Media as a compatibility/fallback path where Web Audio is unavailable or fails on a browser/device. The fallback may not provide the same per-track volume or Visualizer capabilities.
 
 This decision is scoped to the tested device/browser environment and is not a universal guarantee for every iOS or browser version. Full implementation still requires its own Owner-approved specification, quality gates, Design Audit, and UAT.
+
+
+## 11. Phase 11.2 Approval — 2026-12-23
+
+The Owner explicitly approved proceeding to **Phase 11.2 — Music Library & Storage** on 2026-12-23. This approval covers the local Library/IndexedDB/import/metadata/playlist/favorites scope in `MUSIC-LIBRARY-TECHNICAL-SPECIFICATION.md` only. It does not approve Phase 11.3 playback engine, full Vinyl Player, external provider integrations, merge, deployment, or Phase 11 closure.

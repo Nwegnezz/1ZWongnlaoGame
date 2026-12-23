@@ -12,6 +12,7 @@ import { CrocDentistPage } from "./games/croc-dentist/CrocDentistPage";
 import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
 import { MusicAudioSpikePage } from "./spikes/MusicAudioSpikePage";
+import { MusicLibraryPage } from "./music/library/MusicLibraryPage";
 import { MusicAudioSpikeProvider } from "./spikes/MusicAudioSpikeProvider";
 import { gamePath, parseRoute, type AppRoute } from "./route";
 
@@ -52,12 +53,14 @@ export default function App() {
 
   return (
     <FeedbackProvider>
-      <MusicAudioSpikeProvider isSpikePage={route.page === "music-spike"}>
+      <MusicAudioSpikeProvider isSpikePage={route.page === "music-spike" || route.page === "music-library"}>
         <div className="app-root">
           <RuntimeDiagnostics />
           <LandscapeNotice />
           {route.page === "music-spike" ? (
             <MusicAudioSpikePage />
+          ) : route.page === "music-library" ? (
+            <MusicLibraryPage />
           ) : activeGame?.id === "kings-cup" ? (
             <KingsCupPage onBack={onBackToHome} />
           ) : activeGame?.id === "spin-wheel" ? (

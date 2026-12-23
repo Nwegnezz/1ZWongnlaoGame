@@ -14,6 +14,11 @@
 .music-spike-header {
   padding: 4px 2px 14px;
 }
+.music-spike-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .music-spike-back {
   display: inline-flex;
   min-height: 44px;

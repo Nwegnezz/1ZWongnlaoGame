@@ -15,7 +15,13 @@ export type IconName =
   | "volume"
   | "volume-off"
   | "vibrate"
-  | "settings";
+  | "settings"
+  | "music"
+  | "folder"
+  | "list"
+  | "heart"
+  | "trash"
+  | "video";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   name: IconName;
@@ -26,6 +32,24 @@ export function Icon({ name, size = 24, className, ...props }: IconProps) {
   let artwork: ReactNode;
 
   switch (name) {
+    case "music":
+      artwork = <path d="M9 18V5l11-2v13M9 18a3 2.5 0 1 1-3-2.5A3 2.5 0 0 1 9 18Zm11-2a3 2.5 0 1 1-3-2.5A3 2.5 0 0 1 20 16Z" />;
+      break;
+    case "folder":
+      artwork = <path d="M3 6.5h7l2 2h9v10H3v-12Z" />;
+      break;
+    case "list":
+      artwork = <><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></>;
+      break;
+    case "heart":
+      artwork = <path d="M20.8 8.7c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z" />;
+      break;
+    case "trash":
+      artwork = <><path d="M4 7h16M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9 7V4h6v3" /></>;
+      break;
+    case "video":
+      artwork = <><rect x="3" y="5" width="13" height="14" rx="2" /><path d="m16 10 5-3v10l-5-3" /></>;
+      break;
     case "settings":
       artwork = (
         <>

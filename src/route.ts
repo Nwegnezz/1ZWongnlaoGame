@@ -1,11 +1,14 @@
 import type { GameId } from "./data/games";
 
 export type AppRoute =
-  { page: "home" } | { page: "music-spike" } | { page: "game"; gameId: GameId };
+  { page: "home" } | { page: "music-spike" } | { page: "music-library" } | { page: "game"; gameId: GameId };
 
 export function parseRoute(pathname: string): AppRoute {
   if (pathname === "/__spikes/music-audio" || pathname === "/__spikes/music-audio/") {
     return { page: "music-spike" };
+  }
+  if (pathname === "/music/library" || pathname === "/music/library/") {
+    return { page: "music-library" };
   }
   const match = pathname.match(
     /^\/games\/(kings-cup|spin-wheel|finger-picker|drinking-dice|croc-dentist)\/?$/,
