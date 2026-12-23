@@ -5,14 +5,20 @@ import {
   addTracksToPlaylist,
   createMusicPlaylist,
   deleteMusicTrack,
+  getMusicPlayerState,
+  getMusicTrack,
   listMusicPlaylists,
   listMusicTracks,
   moveTrackInPlaylist,
+  openMusicLibraryDatabase,
   removeTrackFromPlaylist,
+  saveMusicPlayerState,
   saveMusicTrack,
   setTrackFavorite,
+  MUSIC_LIBRARY_DB_NAME,
 } from "./musicLibraryDb";
-import type { MusicTrackRecord } from "./musicLibraryTypes";
+import type { MusicTrackRecord, MusicPlaylistRecord } from "./musicLibraryTypes";
+import { DEFAULT_MUSIC_PLAYER_STATE } from "../player/musicPlayerTypes";
 
 function makeTrack(id: string, overrides: Partial<MusicTrackRecord> = {}): MusicTrackRecord {
   return {
@@ -38,6 +44,41 @@ function makeTrack(id: string, overrides: Partial<MusicTrackRecord> = {}): Music
 }
 
 describe("Music Library IndexedDB", () => {
+  it("upgrades the Phase 11.2 v1 database additively and preserves tracks and playlists", async () => {
+    const track = makeTrack("db-v1-migration");
+    const playlist: MusicPlaylistRecord = {
+      id: "legacy-playlist",
+      name: "Legacy Playlist",
+      kind: "manual",
+      folderPath: null,
+      trackIds: [track.id],
+      createdAt: 1,
+      updatedAt: 2,
+    };
+    await seedVersionOneLibrary(track, playlist);
+
+    const migratedTrack = await getMusicTrack(track.id);
+    const migratedPlaylists = await listMusicPlaylists();
+    const database = await openMusicLibraryDatabase();
+
+    expect(database.version).toBe(2);
+    expect(database.objectStoreNames.contains("tracks")).toBe(true);
+    expect(database.objectStoreNames.contains("playlists")).toBe(true);
+    expect(database.objectStoreNames.contains("playerState")).toBe(true);
+    expect(migratedTrack?.blob.size).toBe(track.blob.size);
+    expect(migratedTrack?.title).toBe(track.title);
+    expect(migratedPlaylists).toEqual([playlist]);
+
+    const playerState = {
+      ...DEFAULT_MUSIC_PLAYER_STATE,
+      currentTrackId: track.id,
+      queueTrackIds: [track.id],
+      shuffledOrder: [track.id],
+      positionSeconds: 12,
+    };
+    await saveMusicPlayerState(playerState);
+    expect(await getMusicPlayerState()).toMatchObject(playerState);
+  });
   it("stores the original Blob and read-only metadata in IndexedDB", async () => {
     const track = makeTrack("db-store-roundtrip");
     await saveMusicTrack(track);
@@ -71,8 +112,21 @@ describe("Music Library IndexedDB", () => {
 
     await setTrackFavorite(track.id, true);
     expect((await listMusicTracks()).find((item) => item.id === track.id)?.isFavorite).toBe(true);
+    await saveMusicPlayerState({
+      ...DEFAULT_MUSIC_PLAYER_STATE,
+      currentTrackId: track.id,
+      queueTrackIds: [track.id],
+      shuffledOrder: [track.id],
+      positionSeconds: 28,
+    });
 
     await deleteMusicTrack(track.id);
+    expect(await getMusicPlayerState()).toMatchObject({
+      currentTrackId: null,
+      positionSeconds: 0,
+      queueTrackIds: [],
+      shuffledOrder: [],
+    });
     expect((await listMusicTracks()).some((item) => item.id === track.id)).toBe(false);
     const saved = (await listMusicPlaylists()).find((item) => item.id === playlist.id);
     expect(saved?.trackIds).not.toContain(track.id);
@@ -91,3 +145,33 @@ describe("Music Library IndexedDB", () => {
     );
   });
 });
+async function seedVersionOneLibrary(track: MusicTrackRecord, playlist: MusicPlaylistRecord) {
+  const database = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(MUSIC_LIBRARY_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      const tracks = db.createObjectStore("tracks", { keyPath: "id" });
+      tracks.createIndex("importedAt", "importedAt", { unique: false });
+      tracks.createIndex("fingerprint", "fingerprint", { unique: false });
+      tracks.createIndex("isFavorite", "isFavorite", { unique: false });
+      const playlists = db.createObjectStore("playlists", { keyPath: "id" });
+      playlists.createIndex("name", "name", { unique: false });
+      playlists.createIndex("kind", "kind", { unique: false });
+      playlists.createIndex("folderPath", "folderPath", { unique: false });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  const transaction = database.transaction(["tracks", "playlists"], "readwrite");
+  const completed = new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+  transaction.objectStore("tracks").put(track);
+  transaction.objectStore("playlists").put(playlist);
+  await completed;
+  database.close();
+}
+
