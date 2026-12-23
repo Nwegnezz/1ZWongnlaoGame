@@ -157,13 +157,7 @@ export function MusicPlayerPage() {
   };
 
   return (
-    <main
-      className={
-        state.visualizer.ambient && player.isPlaying && !reducedMotion
-          ? "music-player-page has-ambient"
-          : "music-player-page"
-      }
-    >
+    <main className="music-player-page">
       <div className="music-player-shell">
         <header className="music-player-topbar">
           <button
