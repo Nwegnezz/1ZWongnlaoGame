@@ -136,3 +136,18 @@ Do not clear browser/PWA site data or IndexedDB as a troubleshooting step; the l
 - [ ] Existing Blob-backed tracks and artwork remain readable without automatic migration or rewrite.
 - [ ] Player can load and play a track read from an ArrayBuffer-backed Library record.
 - [ ] Favorite and Playlist actions continue to work for both new ArrayBuffer-backed and legacy Blob-backed records.
+
+### Corrective Automated Quality Gate — 2026-12-23
+
+**PASS — GitHub Actions Run #130:**
+
+| Check | Result |
+|---|---|
+| TypeScript | PASS |
+| Biome Lint | PASS |
+| Biome Format | PASS |
+| Unit Tests | PASS — 27 test files / 207 tests |
+| Production Build | PASS |
+| PWA artifact verification | PASS |
+
+This automated result does not replace the physical retest below. Owner UAT for the WebKit file/folder import defect remains **PENDING** on iPhone Safari, iPhone Installed PWA and Desktop Chrome.
