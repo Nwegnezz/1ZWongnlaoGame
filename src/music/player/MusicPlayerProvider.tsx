@@ -915,10 +915,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       const current = stateRef.current;
       const queueOrder = current.shuffleEnabled ? current.shuffledOrder : current.queueTrackIds;
       void Promise.all([refreshQueue(queueOrder), getMusicPlayerState()]).then(([, persisted]) => {
-        if (
-          persisted &&
-          persisted.currentPlaylistId !== stateRef.current.currentPlaylistId
-        ) {
+        if (persisted && persisted.currentPlaylistId !== stateRef.current.currentPlaylistId) {
           const updated = {
             ...stateRef.current,
             currentPlaylistId: persisted.currentPlaylistId,
