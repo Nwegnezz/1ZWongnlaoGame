@@ -303,6 +303,7 @@
 }
 .music-library-selection label {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
 }
@@ -310,6 +311,11 @@
 .music-library-track > input {
   accent-color: var(--mustard);
 }
+.music-library-selection input {
+  width: 20px;
+  height: 20px;
+}
+
 .music-library-bulk-actions {
   display: flex;
   flex-wrap: wrap;
@@ -424,7 +430,7 @@
 }
 .music-library-track {
   display: grid;
-  grid-template-columns: 18px 48px minmax(0, 1fr) auto auto;
+  grid-template-columns: 44px 48px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 11px;
   border-bottom: 1px solid rgb(242 235 221 / 10%);
@@ -434,8 +440,8 @@
   grid-template-columns: 48px minmax(0, 1fr) auto auto;
 }
 .music-library-track > input {
-  width: 16px;
-  height: 16px;
+  width: 44px;
+  height: 44px;
 }
 .music-library-artwork {
   display: grid;
@@ -591,7 +597,7 @@
     width: 100%;
   }
   .music-library-track {
-    grid-template-columns: 18px 42px minmax(0, 1fr) auto;
+    grid-template-columns: 44px 42px minmax(0, 1fr) auto;
     gap: 8px;
   }
   .music-library-track.is-in-playlist {
@@ -622,7 +628,7 @@
     flex-basis: 100%;
   }
   .music-library-track {
-    grid-template-columns: 16px 38px minmax(0, 1fr) auto;
+    grid-template-columns: 44px 38px minmax(0, 1fr) auto;
     gap: 6px;
   }
   .music-library-track.is-in-playlist {
