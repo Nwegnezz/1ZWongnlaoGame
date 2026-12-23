@@ -54,12 +54,28 @@ export function getDisplayAlbum(
   return value;
 }
 
-export function formatTrackTitle(title: string): string {
-  return title.trim().replace(/(\s+(?:W\/|feat\.?|ft\.?))\s+/giu, "$1\u00a0");
+export function formatTrackTitle(title: string, artist?: string | null): string {
+  let displayTitle = title.trim();
+  const displayArtist = artist?.trim();
+
+  if (displayArtist) {
+    const titleArtist = displayTitle.slice(0, displayArtist.length);
+    const remainder = displayTitle.slice(displayArtist.length);
+    const separator = remainder.match(/^\s*[-–—:|·]\s*/u);
+
+    if (
+      normalizeMetadataText(titleArtist) === normalizeMetadataText(displayArtist) &&
+      separator
+    ) {
+      displayTitle = remainder.slice(separator[0].length);
+    }
+  }
+
+  return displayTitle.replace(/(\s+(?:W\/|feat\.?|ft\.?))\s*/giu, "$1\u00a0");
 }
 
 export function getTrackByline({ title, artist, album }: TrackDisplayMetadataInput): string {
   const displayArtist = artist?.trim() || "ไม่ทราบศิลปิน";
   const displayAlbum = getDisplayAlbum(album, title, artist);
-  return displayAlbum ? `${displayArtist} · ${displayAlbum}` : displayArtist;
+  return displayAlbum ? displayArtist + " · " + displayAlbum : displayArtist;
 }

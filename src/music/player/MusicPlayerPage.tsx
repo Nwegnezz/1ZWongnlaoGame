@@ -25,16 +25,16 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
   }, [track?.artwork]);
   return (
     <div className="music-player-record" role="img" aria-label="แผ่นเสียงพร้อมปกอัลบั้ม">
-      <div className="music-player-vinyl" data-playing={playing}>
-        {url ? (
-          <div className="music-player-vinyl-artwork-clip">
+      <div className="music-player-vinyl">
+        <div className="music-player-vinyl-rotor" data-playing={playing}>
+          {url ? (
             <img className="music-player-vinyl-artwork" src={url} alt="" />
-          </div>
-        ) : (
-          <div className="music-player-vinyl-fallback">1Z</div>
-        )}
-        <div className="music-player-vinyl-grooves" aria-hidden="true" />
-        <div className="music-player-vinyl-spindle" aria-hidden="true" />
+          ) : (
+            <div className="music-player-vinyl-fallback">1Z</div>
+          )}
+          <div className="music-player-vinyl-grooves" aria-hidden="true" />
+          <div className="music-player-vinyl-spindle" aria-hidden="true" />
+        </div>
       </div>
     </div>
   );
@@ -263,7 +263,7 @@ export function MusicPlayerPage() {
                 <p className="music-player-kicker">
                   {state.currentPlaylistId ? "PLAYLIST SESSION" : "LOCAL MUSIC"}
                 </p>
-                <h1>{formatTrackTitle(currentTrack.title)}</h1>
+                <h1>{formatTrackTitle(currentTrack.title, currentTrack.artist)}</h1>
                 <p className="music-player-artist">{getTrackByline(currentTrack)}</p>
                 <div className="music-player-seek">
                   <input

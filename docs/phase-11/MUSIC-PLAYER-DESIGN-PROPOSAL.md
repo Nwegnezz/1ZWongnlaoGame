@@ -12,10 +12,15 @@ The Player must feel like a physical listening object in the 1Z world: warm, tac
 
 ## 2. Visual direction
 
-### Central object: Vinyl + Album Art
+### Central object: Full Circular Vinyl + Album Art
 
 - The Vinyl record is the primary hero object, not a decorative card or generic circular progress indicator.
-- Embedded Album Art is displayed as the center label. When artwork is missing, use a designed 1Z label treatment with the existing icon family; do not fetch stock imagery.
+- Embedded Album Art fills the full circular face of the Vinyl and is cropped with object-fit: cover; it is not reduced to a small center label.
+- A static outer circular mask clips the artwork while the inner record layer rotates. This keeps the visible boundary circular during motion, including Safari compositing.
+- Record grooves remain a restrained overlay above the artwork. The center spindle is a tiny physical hole marker (approximately 3.5% of the disc diameter), not a large label that hides the subject.
+- When artwork is missing, use a designed full-disc 1Z treatment with the existing icon family; do not fetch stock imagery.
+
+**Owner direction override — 2026-12-23:** The Owner explicitly selected Full Circular Artwork (option 2) after UAT. This decision supersedes the earlier “center label” sentence and governs implementation and subsequent audits.
 - The platter uses restrained grooves, printed markings and purposeful depth through flat tonal contrast, not glossy glass effects.
 - Rotation is synchronized to the Playing state. It rotates while audio plays and stops with a short controlled transition on Pause.
 - Album title/artist use Chonburi for expressive display where legible; supporting metadata and controls use Anuphan.

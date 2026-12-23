@@ -119,12 +119,29 @@ Source-level review of this revision:
 | Area | Source result | Implementation rationale |
 |---|---|---|
 | Mobile vertical rhythm | PASS — source review | The Mobile Player now allocates a dedicated Vinyl/Visualizer zone and a separate Controls zone, with a responsive vertical gap rather than the previous 2px grid gap. Compact-height and landscape rules remain explicit. |
-| Circular artwork | PASS — source review | Artwork is placed inside a dedicated circular clipping wrapper with overflow hidden, circular clip-path, and centered object-fit: cover. The existing Vinyl boundary, grooves and spindle remain separate visual layers. |
+| Circular artwork | REOPENED after Owner UAT | Earlier source review assumed the nested artwork clip was sufficient. Owner observed a 16:9 rectangular image during playback and a center spindle obscuring the subject. The corrective implementation separates a static outer circular clip from the rotating inner rotor and reduces the center spindle to a small hole marker. Physical verification is still required. |
 | Visualizer separation | PASS — source review | Circular Spectrum is constrained to the outer Vinyl rim and no longer draws through the central cover. Waveform renders on its own row below the record. Both continue to use the real Web Audio Analyser; neither is a decorative fake signal. |
-| Track metadata | PASS — source review | A presentation-only formatter suppresses an Album value when it repeats the Title, Artist, or the Artist + Title pattern. It does not update MusicTrackRecord, import metadata, Blob data or IndexedDB. Collaboration markers (W/, feat., ft.) retain a non-breaking space before the following name. |
+| Track metadata | Corrective source review required | The Owner observed a filename-derived Title that still repeated the Artist prefix and was ellipsized. The formatter now strips the Artist only when the exact leading text is followed by an explicit separator, keeps collaboration markers together (including ft. with no source space), and leaves the Library record and IndexedDB unchanged. Full title wrapping is uncapped in the Player heading. Physical fit remains pending. |
 | Hide action | PASS — source review | The top-right control now visibly reads “ซ่อน Player”; its accessible name and title clarify that the Player UI returns to Home while audio continues. Reduced Motion disables its transition/press transform. |
 | Existing behavior boundaries | PASS — scope review | Queue, playback engine, background recovery, local Library records, Game SFX isolation and Hidden Player semantics are unchanged. |
 
 **Design principles applied:** Fitts's Law (clear, forgiving Hide and transport targets); Hick's Law (track identity and primary transport remain dominant); Recognition over Recall (visible Hide wording and familiar Now Playing control order); Cognitive Load (separate Artwork, Metadata and Controls); Object over Ornament (Visualizer confined to the record perimeter); Reduced Motion and viewport discipline.
 
 **Design Hard Gate verdict:** Source-level review PASS for the changes above. This does not claim physical screenshot validation. Artwork compositing, Parental Advisory legibility, Thai wrapping, vertical balance, touch reach and no-scroll behavior remain OPEN for Owner UAT on iPhone Safari, Installed PWA and Desktop Chrome.
+
+
+## 9. Owner UAT feedback and corrective revision — 2026-12-23
+
+The Owner reported the following visual observations after testing the prior revision:
+
+| Area | Owner observation | Disposition |
+|---|---|---|
+| Visualizer placement | Circular Spectrum stays on the outer record rim; Waveform is below the disc. | Owner-reported PASS for the observed session; repeat on target environments after the corrective build. |
+| Hide action clarity | “ซ่อน Player” text and icon are clear. | UI appearance PASS; click behavior and continued audible playback remain pending. |
+| Vertical balance | Gap between disc and controls is balanced; some unused space remains below the status line. | Owner-reported PASS with a non-blocking spacing observation. |
+| Circular artwork | Artwork still appeared as a rectangular 16:9 image; center spindle covered the character's face/mouth. | FAIL; reopen Design Hard Gate and Owner UAT until retested. |
+| Track title | Filename-derived title repeated the Artist and was truncated with an ellipsis. | FAIL; presentation-only Artist-prefix removal and untruncated wrapping are required. |
+
+**Latest Owner art direction:** Full Circular Artwork (option 2). Artwork covers the full circular Vinyl face; the static outer clip remains stationary while the inner record rotor turns. The center spindle is reduced to a small hole marker so it does not dominate or obscure the artwork.
+
+The source-level review for this corrective revision must not be treated as physical PASS. Re-run screenshot/device review on iPhone Safari, Installed PWA and Desktop Chrome after the new build. No Library metadata or IndexedDB record may be rewritten to achieve the presentation result.

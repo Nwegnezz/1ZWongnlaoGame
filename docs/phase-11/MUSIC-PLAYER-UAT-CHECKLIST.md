@@ -260,12 +260,26 @@ Background audio remains best-effort browser behavior. Do not mark this feature 
 These checks are **Pending** until physically exercised. Record results separately for iPhone 17 Pro Max Safari, Installed PWA and Desktop Chrome:
 
 - [ ] **Vertical balance:** confirm the gap between the Vinyl/Visualizer zone and track/controls zone feels balanced; no crowded lower controls or large accidental dead zone.
-- [ ] **Circular artwork:** confirm no square image corners escape the circular Vinyl mask while playing, paused and during rotation; inspect screenshots for clipping/compositing artifacts.
-- [ ] **Parental Advisory / artwork clarity:** confirm the embedded label and important cover details are not hidden by Spectrum, Waveform, particles or ambient effects.
+- [ ] **Full Circular artwork:** confirm the embedded image fills the full Vinyl face as a circle, not a rectangular 16:9 panel or small center label. The circular clipping boundary must remain stationary while the inner record rotates; no square corners may appear while playing, paused or rotating.
+- [ ] **Center spindle / artwork clarity:** confirm the center hole is only a small marker (approximately 3.5% of the disc diameter) and does not hide a face, mouth or other important subject detail. Confirm the Parental Advisory and important cover details are not hidden by Spectrum, Waveform, particles or ambient effects.
 - [ ] **Visualizer placement:** confirm Circular Spectrum stays outside the visible artwork on the outer record rim and Waveform remains in its own row below the record.
 - [ ] **Metadata de-duplication:** use a track whose Artist and Album tags repeat the same artist/title string (including the reported GUZT case); confirm the byline does not repeat the artist/title while distinct album names remain visible.
-- [ ] **Long-title wrapping:** confirm W/ remains attached to the following collaborator name at narrow mobile widths and no title clips the primary controls.
+- [ ] **Artist-prefix de-duplication:** test the filename-derived title “Fieldddd - MUIC ft.YUNGTARR (Prod. By TPondabeat) [Official Audio]” with Artist “Fieldddd”; confirm the displayed title begins “MUIC” and the Artist appears only once in the byline. Library metadata must remain unchanged.
+- [ ] **Long-title wrapping:** confirm W/, feat. and ft. remain attached to the following collaborator name (including source titles with no space after ft.); the full title wraps without an ellipsis or clipping and primary controls remain visible.
 - [ ] **Hide action clarity:** confirm the top-right control visibly says “ซ่อน Player”; activate it and verify the Player UI disappears, Home opens and playback remains audible.
 - [ ] **Responsive composition:** verify iPhone portrait, iPhone landscape, Desktop Chrome 1366×768 and 1920×1080; record viewport screenshots and confirm no unintended page-level scroll or clipped controls.
 
 Do not mark any physical result PASS from source inspection or CI alone. Capture the actual screen and verify audible playback on the target device.
+
+
+## 20. Owner-reported partial observations — 2026-12-23
+
+The Owner reported the following results from the latest visual review. The test environment was not identified, so these are recorded as session observations only and do not mark any of the three environment columns in Section 16 as PASS:
+
+- **PASS (reported):** Visualizer placement — Circular Spectrum stays on the outer rim; Waveform is separated below the Vinyl.
+- **PASS (UI appearance only):** Hide action clearly displays “ซ่อน Player” with its icon. Clicking it and confirming continued audible playback remain pending.
+- **PASS with observation (reported):** Vertical spacing between the Vinyl and controls is balanced; unused space remains below “กำลังเล่น · Web Audio”.
+- **FAIL:** Circular artwork still appeared as a rectangular 16:9 image; center spindle obscured the character's face/mouth.
+- **FAIL:** Filename-derived title still included the duplicated Artist prefix and was truncated with an ellipsis.
+
+The two failed areas are reopened for corrective implementation and a fresh physical UAT. Do not infer a device-specific or cross-environment pass from these observations.
