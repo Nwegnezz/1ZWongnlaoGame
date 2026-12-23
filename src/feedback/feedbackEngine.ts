@@ -58,7 +58,9 @@ function emitImportantActivity(active: boolean): void {
 }
 
 /** Subscribe to classified gameplay cue voice lifetimes without changing cue synthesis. */
-export function subscribeToImportantGameSfxActivity(listener: (active: boolean) => void): () => void {
+export function subscribeToImportantGameSfxActivity(
+  listener: (active: boolean) => void,
+): () => void {
   importantActivityListeners.add(listener);
   return () => importantActivityListeners.delete(listener);
 }
@@ -464,29 +466,33 @@ export type FingerPickerCountdownNumber = 3 | 2 | 1;
 
 /** A low, rising two-pulse cue that marks the start of Finger Picker's countdown. */
 export function playFingerPickerCountdownStart(): void {
-  scheduleCue("finger-picker-countdown-start", [
-    {
-      frequency: 294,
-      endFrequency: 350,
-      duration: 0.13,
-      waveform: "triangle",
-      filterType: "lowpass",
-      filterFrequency: 1_250,
-      peakGain: 0.13,
-      attack: 0.012,
-    },
-    {
-      frequency: 392,
-      endFrequency: 470,
-      duration: 0.11,
-      startDelay: 0.085,
-      waveform: "triangle",
-      filterType: "lowpass",
-      filterFrequency: 1_650,
-      peakGain: 0.12,
-      attack: 0.009,
-    },
-  ], true);
+  scheduleCue(
+    "finger-picker-countdown-start",
+    [
+      {
+        frequency: 294,
+        endFrequency: 350,
+        duration: 0.13,
+        waveform: "triangle",
+        filterType: "lowpass",
+        filterFrequency: 1_250,
+        peakGain: 0.13,
+        attack: 0.012,
+      },
+      {
+        frequency: 392,
+        endFrequency: 470,
+        duration: 0.11,
+        startDelay: 0.085,
+        waveform: "triangle",
+        filterType: "lowpass",
+        filterFrequency: 1_650,
+        peakGain: 0.12,
+        attack: 0.009,
+      },
+    ],
+    true,
+  );
 }
 
 /** Rising, increasingly bright count cues; the first number follows the start pulse. */
@@ -501,49 +507,57 @@ export function playFingerPickerCountdownTick(count: FingerPickerCountdownNumber
   >;
   const tone = tones[count];
 
-  scheduleCue("finger-picker-countdown-tick", [
-    {
-      frequency: tone.frequency,
-      endFrequency: tone.frequency * 0.88,
-      duration: 0.068,
-      startDelay: count === 3 ? 0.22 : 0,
-      waveform: "triangle",
-      filterType: "bandpass",
-      filterFrequency: tone.filterFrequency,
-      peakGain: tone.peakGain,
-      attack: 0.003,
-      resonance: 1.1,
-    },
-  ], true);
+  scheduleCue(
+    "finger-picker-countdown-tick",
+    [
+      {
+        frequency: tone.frequency,
+        endFrequency: tone.frequency * 0.88,
+        duration: 0.068,
+        startDelay: count === 3 ? 0.22 : 0,
+        waveform: "triangle",
+        filterType: "bandpass",
+        filterFrequency: tone.filterFrequency,
+        peakGain: tone.peakGain,
+        attack: 0.003,
+        resonance: 1.1,
+      },
+    ],
+    true,
+  );
 }
 
 /** A short, two-layer lock sound played only after a winner has been committed. */
 export function playFingerPickerSelectionLock(): void {
-  scheduleCue("finger-picker-selection-lock", [
-    {
-      frequency: 165,
-      endFrequency: 118,
-      duration: 0.12,
-      waveform: "sine",
-      filterType: "lowpass",
-      filterFrequency: 620,
-      peakGain: 0.19,
-      attack: 0.002,
-      resonance: 0.9,
-    },
-    {
-      frequency: 980,
-      endFrequency: 690,
-      duration: 0.048,
-      startDelay: 0.018,
-      waveform: "triangle",
-      filterType: "bandpass",
-      filterFrequency: 2_800,
-      peakGain: 0.13,
-      attack: 0.001,
-      resonance: 1.05,
-    },
-  ], true);
+  scheduleCue(
+    "finger-picker-selection-lock",
+    [
+      {
+        frequency: 165,
+        endFrequency: 118,
+        duration: 0.12,
+        waveform: "sine",
+        filterType: "lowpass",
+        filterFrequency: 620,
+        peakGain: 0.19,
+        attack: 0.002,
+        resonance: 0.9,
+      },
+      {
+        frequency: 980,
+        endFrequency: 690,
+        duration: 0.048,
+        startDelay: 0.018,
+        waveform: "triangle",
+        filterType: "bandpass",
+        filterFrequency: 2_800,
+        peakGain: 0.13,
+        attack: 0.001,
+        resonance: 1.05,
+      },
+    ],
+    true,
+  );
 }
 
 const DICE_RATTLE_NORMAL: DiceImpact[] = [
@@ -820,7 +834,7 @@ export function playDrinkingDiceSettle(): void {
       context,
       {
         duration: 0.09,
-          activity: true,
+        activity: true,
         filterType: "lowpass",
         filterFrequency: 760,
         peakGain: 0.105,
@@ -835,7 +849,7 @@ export function playDrinkingDiceSettle(): void {
         frequency: 150,
         endFrequency: 78,
         duration: 0.16,
-          activity: true,
+        activity: true,
         waveform: "sine",
         filterType: "lowpass",
         filterFrequency: 430,
@@ -850,44 +864,48 @@ export function playDrinkingDiceSettle(): void {
 
 /** A bespoke three-note rising accent, called only after a triple result is committed. */
 export function playDrinkingDiceTriple(): void {
-  scheduleCue("drinking-dice-triple", [
-    {
-      frequency: 520,
-      endFrequency: 570,
-      duration: 0.075,
-      startDelay: 0.12,
-      waveform: "triangle",
-      filterType: "bandpass",
-      filterFrequency: 1_900,
-      peakGain: 0.13,
-      attack: 0.002,
-      resonance: 1.05,
-    },
-    {
-      frequency: 700,
-      endFrequency: 790,
-      duration: 0.09,
-      startDelay: 0.215,
-      waveform: "triangle",
-      filterType: "bandpass",
-      filterFrequency: 2_450,
-      peakGain: 0.15,
-      attack: 0.002,
-      resonance: 1.05,
-    },
-    {
-      frequency: 980,
-      endFrequency: 1_180,
-      duration: 0.19,
-      startDelay: 0.32,
-      waveform: "triangle",
-      filterType: "bandpass",
-      filterFrequency: 3_100,
-      peakGain: 0.19,
-      attack: 0.002,
-      resonance: 1.1,
-    },
-  ], true);
+  scheduleCue(
+    "drinking-dice-triple",
+    [
+      {
+        frequency: 520,
+        endFrequency: 570,
+        duration: 0.075,
+        startDelay: 0.12,
+        waveform: "triangle",
+        filterType: "bandpass",
+        filterFrequency: 1_900,
+        peakGain: 0.13,
+        attack: 0.002,
+        resonance: 1.05,
+      },
+      {
+        frequency: 700,
+        endFrequency: 790,
+        duration: 0.09,
+        startDelay: 0.215,
+        waveform: "triangle",
+        filterType: "bandpass",
+        filterFrequency: 2_450,
+        peakGain: 0.15,
+        attack: 0.002,
+        resonance: 1.05,
+      },
+      {
+        frequency: 980,
+        endFrequency: 1_180,
+        duration: 0.19,
+        startDelay: 0.32,
+        waveform: "triangle",
+        filterType: "bandpass",
+        filterFrequency: 3_100,
+        peakGain: 0.19,
+        attack: 0.002,
+        resonance: 1.1,
+      },
+    ],
+    true,
+  );
 }
 
 /**
@@ -936,7 +954,7 @@ export function playCrocDentistJawSnap(): void {
       context,
       {
         duration: 0.105,
-          activity: true,
+        activity: true,
         filterType: "lowpass",
         filterFrequency: 1_150,
         peakGain: 0.17,
@@ -950,7 +968,7 @@ export function playCrocDentistJawSnap(): void {
       {
         startDelay: 0.055,
         duration: 0.065,
-          activity: true,
+        activity: true,
         filterType: "lowpass",
         filterFrequency: 1_850,
         peakGain: 0.13,
@@ -965,7 +983,7 @@ export function playCrocDentistJawSnap(): void {
         frequency: 118,
         endFrequency: 52,
         duration: 0.2,
-          activity: true,
+        activity: true,
         waveform: "sine",
         filterType: "lowpass",
         filterFrequency: 360,
@@ -981,7 +999,7 @@ export function playCrocDentistJawSnap(): void {
         frequency: 720,
         endFrequency: 330,
         duration: 0.07,
-          activity: true,
+        activity: true,
         startDelay: 0.045,
         waveform: "triangle",
         filterType: "lowpass",
