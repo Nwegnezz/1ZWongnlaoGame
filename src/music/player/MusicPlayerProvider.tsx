@@ -311,7 +311,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       ...current,
       shuffleEnabled: enabled,
       shuffledOrder: enabled
-        ? createShuffledOrder(current.queueTrackIds, current.currentTrackId)
+        ? createShuffledUpcomingOrder(current.queueTrackIds, current.currentTrackId)
         : current.queueTrackIds,
     });
   }, [commitQueue]);
