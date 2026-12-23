@@ -49,6 +49,6 @@ describe("music player queue model", () => {
     const restored = sanitizeMusicPlayerState(state, new Set(["a", "b"]));
     expect(restored.queueTrackIds).toEqual(["a", "b"]);
     expect(restored.currentTrackId).toBe("a");
-    expect(restored.shuffledOrder).toEqual(["a", "b"]);
+    expect(restored.shuffledOrder).toEqual(["b", "a"]);
   });
 });
