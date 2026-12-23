@@ -11,7 +11,7 @@ type PlayerContext = {
   state: MusicPlayerState; currentTrack: MusicTrackRecord | null; queueTracks: MusicTrackRecord[];
   isPlaying: boolean; currentTime: number; duration: number; error: string;
   playbackPath: PlaybackPath | null; analyser: AnalyserNode | null;
-  startQueue: (ids: string[], currentId: string, playlistId?: string | null) => Promise<void>;
+  startQueue: (ids: string[], currentId: string, playlistId?: string | null, sourceTracks?: MusicTrackRecord[]) => Promise<void>;
   play: () => Promise<void>; pause: () => void; next: () => Promise<void>; previous: () => Promise<void>;
   seek: (seconds: number) => void; toggleShuffle: () => void; cycleRepeat: () => void;
   addToQueue: (id: string) => void; playNext: (id: string) => void; playQueueTrack: (id: string) => Promise<void>;
@@ -93,9 +93,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setAnalyser(graphRef.current?.analyser ?? null);
   }, []);
 
-  const prepareTrack = useCallback(async (id: string, position = 0) => {
-    const track = await getMusicTrack(id);
-    if (!track || track.mediaKind !== "audio") throw new Error("ไม่พบไฟล์ Audio ในคลังเพลง");
+  const prepareTrackRecord = useCallback((track: MusicTrackRecord, position = 0) => {
+    if (track.mediaKind !== "audio") throw new Error("ไม่พบไฟล์ Audio ในคลังเพลง");
     const url = URL.createObjectURL(track.blob);
     const previous = objectUrlRef.current;
     webAudioRef.current?.pause();
@@ -104,9 +103,18 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (!audio) continue;
       audio.src = url;
       audio.load();
-      if (position > 0) audio.addEventListener("loadedmetadata", () => {
-        try { audio.currentTime = Math.min(position, Number.isFinite(audio.duration) ? audio.duration : position); } catch { /* wait for seekable data */ }
-      }, { once: true });
+      if (position > 0) {
+        audio.addEventListener("loadedmetadata", () => {
+          try {
+            audio.currentTime = Math.min(
+              position,
+              Number.isFinite(audio.duration) ? audio.duration : position,
+            );
+          } catch {
+            // Wait until the browser exposes a seekable range.
+          }
+        }, { once: true });
+      }
     }
     objectUrlRef.current = url;
     if (previous) URL.revokeObjectURL(previous);
@@ -116,6 +124,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setDuration(track.durationSeconds ?? 0);
     setError("");
   }, []);
+
+  const prepareTrack = useCallback(async (id: string, position = 0) => {
+    const track = await getMusicTrack(id);
+    if (!track) throw new Error("ไม่พบเพลงในคลังเพลง");
+    prepareTrackRecord(track, position);
+    return track;
+  }, [prepareTrackRecord]);
 
   const ensureGraph = useCallback((): Graph | null => {
     if (graphRef.current) return graphRef.current;
@@ -151,7 +166,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     const id = saved.currentTrackId ?? saved.queueTrackIds[0];
     if (!id) { setError("เลือกเพลงจาก Music Library ก่อนเริ่มเล่น"); return; }
     try {
-      if (!objectUrlRef.current || currentTrackRef.current?.id !== id) await prepareTrack(id, saved.positionSeconds);
+      if (!objectUrlRef.current || currentTrackRef.current?.id !== id) {
+        const cachedTrack = currentTrackRef.current?.id === id ? currentTrackRef.current : null;
+        if (cachedTrack) prepareTrackRecord(cachedTrack, saved.positionSeconds);
+        else await prepareTrack(id, saved.positionSeconds);
+      }
       const primary = webAudioRef.current;
       if (!primary) throw new Error("ไม่พบตัวเล่นเสียง");
       const graph = ensureGraph();
@@ -186,7 +205,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       setIsPlaying(false);
       setError(cause instanceof Error ? cause.message : "เริ่มเล่นเพลงไม่สำเร็จ");
     }
-  }, [ensureGraph, prepareTrack]);
+  }, [ensureGraph, prepareTrack, prepareTrackRecord]);
 
   const pause = useCallback(() => {
     manualPauseRef.current = true;
@@ -198,13 +217,22 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     commit({ ...stateRef.current, positionSeconds: position });
   }, [commit, currentTime]);
 
-  const selectAndPlay = useCallback(async (id: string, position = 0) => {
+  const selectAndPlay = useCallback(async (
+    id: string,
+    position = 0,
+    knownTrack?: MusicTrackRecord,
+  ) => {
     manualPauseRef.current = false;
     autoPausedRef.current = false;
     commit({ ...stateRef.current, currentTrackId: id, positionSeconds: position });
-    try { await prepareTrack(id, position); await play(); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "เปิดเพลงไม่สำเร็จ"); }
-  }, [commit, play, prepareTrack]);
+    try {
+      if (knownTrack) prepareTrackRecord(knownTrack, position);
+      else await prepareTrack(id, position);
+      await play();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "เปิดเพลงไม่สำเร็จ");
+    }
+  }, [commit, play, prepareTrack, prepareTrackRecord]);
 
   const next = useCallback(async () => {
     const id = getNextTrackId(stateRef.current);
@@ -212,33 +240,59 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       activeAudioRef.current?.pause();
       setIsPlaying(false);
       commit({ ...stateRef.current, positionSeconds: duration });
-    } else await selectAndPlay(id, 0);
-  }, [commit, duration, selectAndPlay]);
+    } else {
+      const track = queueTracks.find((item) => item.id === id);
+      await selectAndPlay(id, 0, track);
+    }
+  }, [commit, duration, queueTracks, selectAndPlay]);
   const playQueueTrack = useCallback(async (id: string) => {
     if (!stateRef.current.queueTrackIds.includes(id)) return;
-    await selectAndPlay(id, 0);
-  }, [selectAndPlay]);
+    const track = queueTracks.find((item) => item.id === id);
+    await selectAndPlay(id, 0, track);
+  }, [queueTracks, selectAndPlay]);
 
   const previous = useCallback(async () => {
     const elapsed = activeAudioRef.current?.currentTime ?? currentTime;
     const id = getPreviousTrackId(stateRef.current, elapsed);
-    if (id) await selectAndPlay(id, 0);
-  }, [currentTime, selectAndPlay]);
+    if (id) {
+      const track = queueTracks.find((item) => item.id === id);
+      await selectAndPlay(id, 0, track);
+    }
+  }, [currentTime, queueTracks, selectAndPlay]);
   nextRef.current = next;
 
-  const startQueue = useCallback(async (ids: string[], trackId: string, playlistId: string | null = null) => {
-    const all = await listMusicTracks();
-    const audioIds = new Set(all.filter((track) => track.mediaKind === "audio").map((track) => track.id));
-    const queueTrackIds = uniqueTrackIds(ids).filter((id) => audioIds.has(id));
-    if (!queueTrackIds.length) { setError("ยังไม่มีไฟล์ Audio ที่เล่นได้ในรายการนี้"); return; }
+  const startQueue = useCallback(async (
+    ids: string[],
+    trackId: string,
+    playlistId: string | null = null,
+    sourceTracks?: MusicTrackRecord[],
+  ) => {
+    // Library passes records it already loaded, so Audio.play() can run within the
+    // original tap gesture instead of waiting for another IndexedDB read.
+    const availableTracks = sourceTracks ?? await listMusicTracks();
+    const trackMap = new Map(
+      availableTracks.filter((track) => track.mediaKind === "audio").map((track) => [track.id, track]),
+    );
+    const queueTrackIds = uniqueTrackIds(ids).filter((id) => trackMap.has(id));
+    if (!queueTrackIds.length) {
+      setError("ยังไม่มีไฟล์ Audio ที่เล่นได้ในรายการนี้");
+      return;
+    }
     const selected = queueTrackIds.includes(trackId) ? trackId : queueTrackIds[0];
+    const selectedTrack = trackMap.get(selected);
+    if (!selectedTrack) return;
     const current = stateRef.current;
     commitQueue({
-      ...current, currentTrackId: selected, positionSeconds: 0, queueTrackIds,
-      shuffledOrder: current.shuffleEnabled ? createShuffledUpcomingOrder(queueTrackIds, selected) : queueTrackIds,
+      ...current,
+      currentTrackId: selected,
+      positionSeconds: 0,
+      queueTrackIds,
+      shuffledOrder: current.shuffleEnabled
+        ? createShuffledUpcomingOrder(queueTrackIds, selected)
+        : queueTrackIds,
       currentPlaylistId: playlistId,
     });
-    await selectAndPlay(selected, 0);
+    await selectAndPlay(selected, 0, selectedTrack);
   }, [commitQueue, selectAndPlay]);
 
   const seek = useCallback((seconds: number) => {
