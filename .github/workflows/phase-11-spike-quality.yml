@@ -47,8 +47,8 @@ jobs:
 
       - name: Biome Format
         run: |
-          npx biome format --write src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedbackEngine.test.ts src/spikes
-          npx biome format src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedbackEngine.test.ts src/spikes
+          npx biome format --write src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedback/feedbackEngine.test.ts src/spikes
+          npx biome format src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedback/feedbackEngine.test.ts src/spikes
 
       - name: Unit Tests
         run: npm run test
