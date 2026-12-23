@@ -55,6 +55,9 @@ function PlayerControls() {
       <button type="button" onClick={() => void player.playQueueTrack("track-c")}>
         Play C
       </button>
+      <button type="button" onClick={() => void player.playQueueTrack("track-d")}>
+        Play D
+      </button>
       <button type="button" onClick={player.clearQueue}>
         Clear queue
       </button>
@@ -148,4 +151,63 @@ describe("Music Player queue and media lifecycle integration", () => {
     expect(createObjectURL).toHaveBeenCalledTimes(2);
     expect(revokeObjectURL).toHaveBeenCalledTimes(2);
   });
+
+  it("revokes the previous Blob URL on track switch and the active URL on provider unmount", async () => {
+    let urlSequence = 0;
+    const createObjectURL = vi.fn(() => `blob:1z-music-${++urlSequence}`);
+    const revokeObjectURL = vi.fn();
+
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      writable: true,
+      value: createObjectURL,
+    });
+    Object.defineProperty(URL, "revokeObjectURL", {
+      configurable: true,
+      writable: true,
+      value: revokeObjectURL,
+    });
+
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      this.dispatchEvent(new Event("play"));
+      return Promise.resolve();
+    });
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      this.dispatchEvent(new Event("pause"));
+    });
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => undefined);
+
+    for (const id of QUEUE_IDS) await saveMusicTrack(makeTrack(id));
+
+    const { unmount } = render(
+      <MusicPlayerProvider>
+        <PlayerControls />
+      </MusicPlayerProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Start queue" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("current").textContent).toBe("track-b");
+      expect(screen.getByTestId("queue").textContent).toContain("track-d");
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(play).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Play D" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("current").textContent).toBe("track-d");
+      expect(createObjectURL).toHaveBeenCalledTimes(2);
+      expect(play).toHaveBeenCalledTimes(2);
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:1z-music-1");
+    });
+
+    unmount();
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:1z-music-2");
+    expect(revokeObjectURL).toHaveBeenCalledTimes(2);
+  });
+
 });
