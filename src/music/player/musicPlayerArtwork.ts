@@ -98,10 +98,7 @@ export async function createArtworkDisplayAsset(artwork: Blob): Promise<ArtworkD
     sourceWidth = image.naturalWidth;
     sourceHeight = image.naturalHeight;
 
-    const scale = Math.min(
-      1,
-      MAX_ANALYSIS_DIMENSION / Math.max(sourceWidth, sourceHeight),
-    );
+    const scale = Math.min(1, MAX_ANALYSIS_DIMENSION / Math.max(sourceWidth, sourceHeight));
     const analysisWidth = Math.max(1, Math.round(sourceWidth * scale));
     const analysisHeight = Math.max(1, Math.round(sourceHeight * scale));
     const analysisCanvas = document.createElement("canvas");
