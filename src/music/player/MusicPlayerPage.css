@@ -66,10 +66,10 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    #24221d 0 46%,
-    #191814 47% 48%,
-    #302c24 49% 50%,
-    #191814 51% 100%
+    var(--ink-soft) 0 46%,
+    var(--ink) 47% 48%,
+    var(--ink-soft) 49% 50%,
+    var(--ink) 51% 100%
   );
   box-shadow: 0 24px 55px rgb(0 0 0 / 38%);
 }
@@ -81,9 +81,9 @@
   border-radius: 50%;
   background: repeating-radial-gradient(
     circle at center,
-    #28251e 0 1px,
-    #151411 2px 4px,
-    #24211b 5px 6px
+    var(--ink-soft) 0 1px,
+    var(--ink) 2px 4px,
+    var(--ink-soft) 5px 6px
   );
   border: 1px solid rgb(242 235 221 / 14%);
 }
@@ -267,7 +267,7 @@
   border-radius: 50%;
   border: 1px solid var(--mustard);
   color: var(--mustard);
-  background: repeating-radial-gradient(circle, #24221d 0 2px, #191814 3px 6px);
+  background: repeating-radial-gradient(circle, var(--ink-soft) 0 2px, var(--ink) 3px 6px);
   font-family: var(--font-display);
   font-size: 30px;
 }
@@ -342,6 +342,7 @@
 }
 .music-player-queue-track {
   display: grid;
+  min-height: 44px;
   gap: 3px;
   min-width: 0;
   border: 0;
@@ -365,7 +366,7 @@
   font-size: 10px;
 }
 .music-player-queue li > button:not(.music-player-queue-track) {
-  min-height: 40px;
+  min-height: 44px;
   border: 1px solid var(--line-dark);
   border-radius: 5px;
   padding: 0 7px;
@@ -410,7 +411,7 @@
 }
 .music-player-settings fieldset label {
   display: flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
   color: var(--paper);
