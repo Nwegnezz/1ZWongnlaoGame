@@ -5,6 +5,7 @@ import {
   addTracksToPlaylist,
   createMusicPlaylist,
   deleteMusicTrack,
+  deleteMusicPlaylist,
   getMusicPlayerState,
   getMusicTrack,
   listMusicPlaylists,
@@ -130,6 +131,29 @@ describe("Music Library IndexedDB", () => {
     expect((await listMusicTracks()).some((item) => item.id === track.id)).toBe(false);
     const saved = (await listMusicPlaylists()).find((item) => item.id === playlist.id);
     expect(saved?.trackIds).not.toContain(track.id);
+  });
+
+  it("clears a deleted Playlist reference while preserving its tracks and Queue", async () => {
+    const track = makeTrack("db-delete-playlist-track");
+    await saveMusicTrack(track);
+    const playlist = await createMusicPlaylist("Playlist ที่ลบ", [track.id]);
+    await saveMusicPlayerState({
+      ...DEFAULT_MUSIC_PLAYER_STATE,
+      currentTrackId: track.id,
+      queueTrackIds: [track.id],
+      shuffledOrder: [track.id],
+      currentPlaylistId: playlist.id,
+    });
+
+    await deleteMusicPlaylist(playlist.id);
+
+    expect(await getMusicPlayerState()).toMatchObject({
+      currentTrackId: track.id,
+      queueTrackIds: [track.id],
+      currentPlaylistId: null,
+    });
+    expect((await listMusicTracks()).some((item) => item.id === track.id)).toBe(true);
+    expect((await listMusicPlaylists()).some((item) => item.id === playlist.id)).toBe(false);
   });
 
   it("removes a song from a playlist without deleting the library track", async () => {
