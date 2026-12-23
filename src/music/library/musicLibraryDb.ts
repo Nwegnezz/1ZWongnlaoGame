@@ -174,9 +174,7 @@ function isBlob(value: ArrayBuffer | Blob): value is Blob {
 
 function restoreMusicTrack(track: StoredMusicTrackRecord): MusicTrackRecord {
   const { blob: storedBlob, artwork: storedArtwork, artworkMimeType, ...metadata } = track;
-  const blob = isBlob(storedBlob)
-    ? storedBlob
-    : new Blob([storedBlob], { type: track.mimeType });
+  const blob = isBlob(storedBlob) ? storedBlob : new Blob([storedBlob], { type: track.mimeType });
   const artwork = storedArtwork
     ? isBlob(storedArtwork)
       ? storedArtwork
@@ -261,9 +259,7 @@ export async function listMusicTracks(): Promise<MusicTrackRecord[]> {
     done,
   );
   await done;
-  return tracks
-    .map(restoreMusicTrack)
-    .sort((a, b) => a.title.localeCompare(b.title, "th"));
+  return tracks.map(restoreMusicTrack).sort((a, b) => a.title.localeCompare(b.title, "th"));
 }
 
 export async function listMusicPlaylists(): Promise<MusicPlaylistRecord[]> {
