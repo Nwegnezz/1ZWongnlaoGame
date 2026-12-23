@@ -904,8 +904,13 @@
 @media (prefers-reduced-motion: reduce) {
   .music-player-vinyl[data-playing="true"],
   .music-player-particles i,
-  .music-player-icon-button {
+  .music-player-icon-button,
+  .music-player-hide-button {
     animation: none;
     transition: none;
+  }
+
+  .music-player-hide-button:active {
+    transform: none;
   }
 }
