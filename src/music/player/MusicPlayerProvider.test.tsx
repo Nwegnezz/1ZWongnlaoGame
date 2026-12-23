@@ -296,7 +296,7 @@ describe("Music Player queue and media lifecycle integration", () => {
       expect(screen.getByTestId("current").textContent).toBe("track-b");
       expect(screen.getByTestId("path").textContent).toBe("web-audio");
     });
-    expect(activeContext).not.toBeNull();
+    expect(createdContexts).toHaveLength(1);
 
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
