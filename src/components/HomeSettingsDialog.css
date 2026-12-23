@@ -278,3 +278,22 @@
     transition: none;
   }
 }
+
+
+.home-settings-open-player {
+  min-width: 96px;
+  min-height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
+  padding: 0 12px;
+  color: var(--paper);
+  background: var(--ink);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.home-settings-open-player:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: 3px;
+}
