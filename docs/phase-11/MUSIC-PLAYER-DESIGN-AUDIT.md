@@ -80,17 +80,16 @@ These items are listed in MUSIC-PLAYER-UAT-CHECKLIST.md and must be recorded sep
 
 ## 5. Automated Quality Verification
 
-**GitHub Actions Run #110: PASS** — https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51267567580
+**GitHub Actions Run #112: PASS** on exact branch HEAD `836e9bd581a6c4a518a10a2e8ce30d27e14fe186`.  
+Run: https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51268209544
 
-The run checked the Player source after the verified Biome formatting step and passed:
 - TypeScript: PASS.
 - Biome Lint: PASS.
 - Biome Format: PASS.
-- Unit Tests: PASS — 26 test files / 194 tests, including the added background AudioContext interruption / Direct Media handover integration test.
+- Unit Tests: PASS — 26 test files / 194 tests, including the background AudioContext interruption / Direct Media handover integration test.
 - Production Build: PASS.
-- PWA artifact verification: PASS — manifest, service worker, Apple touch icon and bundled fonts; 41 precache entries (951.33 KiB).
-
-The workflow committed the verified formatting-only output as `e213c904222daded64031e6006eceef669d251c4` after testing the working tree based on `b6c2d3923dc475adcb79ecbe5fe70d2cc7024c7c`. The formatting commit changes only `MusicPlayerPage.tsx` and `MusicPlayerProvider.tsx`; the checked source tree matches the latest branch source. The subsequent documentation synchronization will trigger a further quality run.
+- PWA artifact verification: PASS — manifest, service worker, Apple touch icon and bundled fonts; 41 precache entries (951.38 KiB).
+- Verified Biome formatter changes: none on this run.
 
 Physical visual review and audible Owner UAT remain open.
 
