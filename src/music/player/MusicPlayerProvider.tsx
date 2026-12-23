@@ -913,7 +913,20 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     };
     const onLibraryChanged = () => {
       const current = stateRef.current;
-      void refreshQueue(current.shuffleEnabled ? current.shuffledOrder : current.queueTrackIds);
+      const queueOrder = current.shuffleEnabled ? current.shuffledOrder : current.queueTrackIds;
+      void Promise.all([refreshQueue(queueOrder), getMusicPlayerState()]).then(([, persisted]) => {
+        if (
+          persisted &&
+          persisted.currentPlaylistId !== stateRef.current.currentPlaylistId
+        ) {
+          const updated = {
+            ...stateRef.current,
+            currentPlaylistId: persisted.currentPlaylistId,
+          };
+          stateRef.current = updated;
+          setState(updated);
+        }
+      });
     };
     window.addEventListener("1z:music-library-track-deleted", onDeleted);
     window.addEventListener("1z:music-library-changed", onLibraryChanged);
