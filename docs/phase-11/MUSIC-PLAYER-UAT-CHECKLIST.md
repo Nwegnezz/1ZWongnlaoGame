@@ -1,0 +1,231 @@
+# Phase 11.3 — Production Local Music Player Owner UAT Checklist
+
+**Status:** Draft checklist for Owner review. No implementation or Physical Owner UAT has been performed.  
+**Branch:** `feature/background-music-player`  
+**Target environments:** iPhone 17 Pro Max Safari, iPhone 17 Pro Max Installed PWA, Desktop Chrome.
+
+## 1. Test environment record
+
+| Field | Safari tab | Installed PWA | Desktop Chrome |
+|---|---|---|---|
+| Device model | Pending | Pending | Pending |
+| OS version | Pending | Pending | Pending |
+| Browser/version | Pending | Pending | Pending |
+| PWA build/commit | Pending | Pending | Pending |
+| Network state | Pending | Pending | Pending |
+| Test audio files/formats | Pending | Pending | Pending |
+| Result | Pending | Pending | Pending |
+
+Record exact steps, expected result, actual audible outcome and screenshots/video where useful. Do not mark a test PASS based only on a UI label, `audio.paused`, AudioContext state or a successful Promise.
+
+## 2. Library compatibility and source integrity
+
+- [ ] Existing Music Library opens with all Phase 11.2 records intact.
+- [ ] IndexedDB v1 → v2 upgrade preserves every existing Track, Playlist, Favorite and artwork record.
+- [ ] No track needs to be re-imported after migration.
+- [ ] Read-only metadata remains unchanged.
+- [ ] Playing a track does not change the original device source file.
+- [ ] Removing a track from the Library cleans Queue and Player references.
+- [ ] Missing/deleted records do not create broken Player UI or console/runtime errors.
+
+## 3. Basic Playback
+
+- [ ] Select an imported Local Audio file and press Play.
+- [ ] Confirm audio is actually audible.
+- [ ] Pause stops audible output.
+- [ ] Play resumes from the paused position.
+- [ ] Seek forward and backward updates audible playback and progress.
+- [ ] Duration, elapsed time and track metadata are correct.
+- [ ] Previous restarts the current track when elapsed time is greater than 3 seconds.
+- [ ] Previous selects the prior Queue item when elapsed time is 3 seconds or less.
+- [ ] Next selects the next Queue item.
+- [ ] Track end advances to the next item where applicable.
+- [ ] End-of-Queue behavior with Repeat Off is correct.
+- [ ] Unsupported/corrupt media shows a useful error and does not break the Library or routes.
+- [ ] Only one audio path is audible; no doubled playback after fallback or track changes.
+
+## 4. Queue
+
+- [ ] Start playback from All Tracks; Queue contains the expected source order.
+- [ ] Start playback from Favorites; Queue contains only current Favorites in the expected order.
+- [ ] Start playback from a Playlist; Queue uses the Playlist order.
+- [ ] Add to Queue appends the selected track.
+- [ ] Play Next inserts the selected track directly after the current track.
+- [ ] Reorder upcoming Queue items.
+- [ ] Remove an upcoming Queue item.
+- [ ] Remove the current Queue item safely.
+- [ ] Clear Queue stops/clears state according to the specification.
+- [ ] Queue survives route changes.
+- [ ] Queue order survives normal close/reopen.
+- [ ] Deleting a Library track removes it from Queue and persisted state.
+
+## 5. Shuffle and Repeat
+
+- [ ] Shuffle on generates a valid order with no duplicated or missing IDs.
+- [ ] Current track remains unchanged when Shuffle is toggled.
+- [ ] No immediate repeat occurs when at least two eligible tracks exist.
+- [ ] Manual Queue order remains intact when Shuffle is turned off.
+- [ ] Shuffle state/order restores after app reopen.
+- [ ] Repeat Off stops at the end of Queue.
+- [ ] Repeat All wraps to the start of Queue.
+- [ ] Repeat One replays the same track.
+- [ ] Single-track Queue behavior is correct for all Repeat modes.
+
+## 6. Playlists and Favorites
+
+- [ ] Favorite/unfavorite from Player updates Music Library Favorites immediately.
+- [ ] Player opened from a Playlist starts with that Playlist as source.
+- [ ] Queue changes do not silently rewrite the source Playlist.
+- [ ] Playlist changes are reflected after reopening Player.
+- [ ] Removing/deleting tracks cannot leave broken Queue or Playlist references.
+
+## 7. Full Player and Hidden Player
+
+- [ ] Full Player opens at `/music/player`.
+- [ ] Vinyl/Artwork, metadata, Seek and transport render correctly.
+- [ ] Hide removes every Player UI element.
+- [ ] Hide removes Mini Player (none is shown anywhere).
+- [ ] Hide stops Visualizer, particle and ambient rendering work.
+- [ ] Audio remains audible and current time advances after Hide.
+- [ ] Home contains no permanent Music Player game card.
+- [ ] Reopen Player from Home Settings while playback continues.
+- [ ] Reopen Player from Music Library while playback continues.
+- [ ] Returning to Full Player does not restart or duplicate audio.
+
+## 8. Visualizer and Reduced Motion
+
+- [ ] Circular Spectrum responds to the actual current music signal.
+- [ ] Waveform responds to the actual current music signal.
+- [ ] Particle Effects toggle and intensity change are reflected.
+- [ ] Ambient Lighting toggle and intensity change are reflected.
+- [ ] Visualizer Settings persist after app reopen.
+- [ ] Vinyl rotates only during playback and stops on Pause.
+- [ ] Hide or route away stops rendering but does not stop Music.
+- [ ] Background/hidden document stops animation-frame work.
+- [ ] Reduced Motion stops Vinyl rotation, particles, animated ambient light and moving waveform/spectrum.
+- [ ] Controls remain usable with Reduced Motion.
+- [ ] No visual effect obscures Album Art, metadata, Seek or transport.
+
+## 9. Music and Game SFX Volume
+
+- [ ] Music Volume changes Music only.
+- [ ] Game SFX Volume changes Game SFX only.
+- [ ] Music/SFX volumes remain independent across routes and app reopen.
+- [ ] Existing SFX mute switch remains independent of SFX Volume.
+- [ ] SFX at default 100% retains the existing cue character and timing.
+- [ ] SFX failure never blocks Music playback or game interaction.
+
+## 10. Mix / Duck / Pause
+
+### Mix
+- [ ] Music and Game SFX play simultaneously.
+- [ ] No automatic Music Volume reduction occurs.
+- [ ] No automatic Music Pause occurs.
+
+### Duck
+- [ ] Important Gameplay SFX causes temporary Music attenuation.
+- [ ] Music returns to the user's configured Music Volume after the cue group ends.
+- [ ] Overlapping important SFX groups do not cause premature volume restoration.
+- [ ] Routine UI click and Spin Wheel tick do not cause Duck.
+- [ ] Direct Media fallback clearly reports Duck unavailability when volume control is not honored.
+
+### Pause
+- [ ] Important Gameplay SFX pauses Music only if it was playing.
+- [ ] Music resumes after the entire important cue group ends.
+- [ ] Routine UI click and Spin Wheel tick do not pause Music.
+- [ ] Manual user Pause during an auto-pause cancels auto-resume.
+- [ ] User Play during an important sound follows the latest explicit user command.
+- [ ] Overlapping important SFX groups resume Music only after all groups end.
+- [ ] Paused Music does not resume after switching to another track or Queue state.
+
+### Per-game regression
+- [ ] Spin Wheel result cue integration works; UI click/ticks are excluded.
+- [ ] Finger Picker countdown and selection-lock integration works; contact movement is excluded.
+- [ ] Drinking Dice rattle/settle/result integration works.
+- [ ] Croc Dentist Jaw Snap integration works; Safe Tooth contact is excluded.
+- [ ] King's Cup Card Draw remains FAILED / DEFERRED / OPEN and is not silently marked fixed.
+
+## 11. Persistence and Reopen
+
+- [ ] After playing, close/reopen 1Z normally.
+- [ ] Player restores the last track without autoplay.
+- [ ] Playback starts Paused after reopen.
+- [ ] Position restores to the latest saved checkpoint.
+- [ ] Queue and order restore.
+- [ ] Shuffle/Repeat restore.
+- [ ] Music and Game SFX Volume restore.
+- [ ] Mix/Duck/Pause and Duck settings restore.
+- [ ] Visualizer effect toggles/intensity restore.
+- [ ] Removed tracks/Playlists are sanitized from stale state.
+- [ ] Storage upgrade blocked by another old tab shows a useful recovery message and does not delete data.
+
+## 12. Route and Background Playback
+
+- [ ] Play music, navigate to Home; playback continues and time advances.
+- [ ] Navigate to Music Library; playback continues.
+- [ ] Navigate to each game route; playback continues without route-related restart.
+- [ ] Navigate to Player; playback state is still current.
+- [ ] Hide Player; playback continues.
+- [ ] Switch to another app and verify audible playback where supported.
+- [ ] Lock screen and verify audible playback where supported.
+- [ ] Return to 1Z and verify current time, audible outcome and AudioContext state.
+- [ ] Recover from an interrupted AudioContext using the documented recovery path.
+- [ ] Test direct fallback if Web Audio is unavailable/fails.
+- [ ] Confirm force quit/explicit close is not represented as a guaranteed background use case.
+
+## 13. Media Session / Lock Screen
+
+- [ ] Track title/artist/album/artwork appear where supported.
+- [ ] Playback state updates correctly.
+- [ ] Lock Screen Play/Pause works where supported.
+- [ ] Previous/Next works where supported.
+- [ ] Seek works where supported.
+- [ ] Unsupported actions are reported as unavailable rather than falsely passed.
+- [ ] Media Session absence does not block local playback.
+
+## 14. Visual / Accessibility / Layout
+
+- [ ] iPhone 17 Pro Max portrait: safe areas, Thai typography, thumb reach, no clipped primary controls.
+- [ ] iPhone 17 Pro Max landscape: no overlapping/clipped Player controls.
+- [ ] Installed PWA: standalone launch and route behavior are correct.
+- [ ] Desktop Chrome 1366×768: all primary controls visible and composition balanced.
+- [ ] Desktop Chrome 1920×1080: layout remains intentional, not stretched dashboard UI.
+- [ ] Keyboard focus is visible and controls are operable.
+- [ ] All icon-only actions have accessible names.
+- [ ] Touch targets meet at least 44×44 CSS px.
+- [ ] Reduced Motion and high-contrast/readability behavior are correct.
+- [ ] No generic AI gradients, neon, glassmorphism or stock imagery.
+
+## 15. Offline and storage behavior
+
+- [ ] After a successful first app load, switch Offline.
+- [ ] Player shell and route load offline.
+- [ ] Imported Library Blob remains playable offline.
+- [ ] Queue and persisted Player state load offline.
+- [ ] No external media requests are required for local playback or bundled UI assets.
+- [ ] Browser storage/eviction limitations are communicated accurately.
+
+## 16. Results by environment
+
+| Test area | iPhone Safari | iPhone Installed PWA | Desktop Chrome |
+|---|---|---|---|
+| Basic Playback | Pending | Pending | Pending |
+| Queue / Shuffle / Repeat | Pending | Pending | Pending |
+| Playlist / Favorite | Pending | Pending | Pending |
+| Full / Hidden | Pending | Pending | Pending |
+| Visualizer / Reduced Motion | Pending | Pending | Pending |
+| Mix / Duck / Pause | Pending | Pending | Pending |
+| Reopen / Persistence | Pending | Pending | Pending |
+| Background / Lock Screen | Pending | Pending | Pending |
+| Media Session | Pending | Pending | Pending |
+| Offline | Pending | Pending | Pending |
+| Layout / Accessibility | Pending | Pending | Pending |
+| Overall Owner UAT | Pending | Pending | Pending |
+
+## 17. Phase 11.3 closure record
+
+- Automated Quality Gate: Pending.
+- Source-level Design Audit: Pending.
+- Physical Owner UAT: Pending.
+- Owner Approval to close Phase 11.3: Pending.
+- Merge / deployment authorization: separate and pending.
