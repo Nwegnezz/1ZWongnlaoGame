@@ -40,7 +40,20 @@
   padding: 6px 9px; color: var(--paper); font-size: 10px; font-weight: 800; letter-spacing: .08em;
 }
 .music-spike-badge.is-active { border-color: var(--mustard); color: var(--mustard); }
-.music-spike-mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.music-spike-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.music-spike-mode-switch legend {
+  margin-bottom: 8px;
+  color: rgb(242 235 221 / 66%);
+  font-size: 12px;
+}
 .music-spike-mode-switch button {
   min-height: 46px; border: 1px solid rgb(242 235 221 / 20%); border-radius: 6px;
   padding: 8px; color: var(--paper); background: transparent; cursor: pointer;

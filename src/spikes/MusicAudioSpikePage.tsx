@@ -121,10 +121,11 @@ export function MusicAudioSpikePage() {
           <div><p className="music-spike-kicker">01 / PLAYBACK PATH</p><h2>เลือกเส้นทางเสียง</h2></div>
           <span className={mode === "web-audio" ? "music-spike-badge is-active" : "music-spike-badge"}>{mode === "web-audio" ? "WEB AUDIO" : "DIRECT MEDIA"}</span>
         </div>
-        <div className="music-spike-mode-switch" role="group" aria-label="เส้นทางการเล่นเสียง">
+        <fieldset className="music-spike-mode-switch">
+          <legend>เส้นทางการเล่นเสียง</legend>
           <button type="button" className={mode === "direct" ? "is-selected" : ""} disabled={hasTrack} onClick={() => setMode("direct")}>Direct Media</button>
           <button type="button" className={mode === "web-audio" ? "is-selected" : ""} disabled={hasTrack} onClick={() => setMode("web-audio")}>Web Audio + Analyser</button>
-        </div>
+        </fieldset>
         <p className="music-spike-helper">Direct Media ต่อ HTML Audio เข้าระบบเสียงโดยตรง ส่วน Web Audio ต่อ Media Element → Music Gain → Analyser → Output</p>
       </section>
 
@@ -203,7 +204,7 @@ export function MusicAudioSpikePage() {
           <div><span>Media Session</span><strong>{"mediaSession" in navigator ? "Available" : "Unavailable"}</strong></div>
         </div>
         <p className="music-spike-helper">สถานะ Playing ไม่ใช่หลักฐานว่าได้ยินเสียงจริง ต้องฟังจากอุปกรณ์เมื่อสลับแอปและล็อกหน้าจอ</p>
-        <div className="music-spike-event-log" aria-live="polite">{events.length ? events.map((event, index) => <span key={index}>{event}</span>) : <span>ยังไม่มี Event</span>}</div>
+        <div className="music-spike-event-log" aria-live="polite">{events.length ? events.map((event) => <span key={event}>{event}</span>) : <span>ยังไม่มี Event</span>}</div>
       </section>
 
       <section className="music-spike-panel">

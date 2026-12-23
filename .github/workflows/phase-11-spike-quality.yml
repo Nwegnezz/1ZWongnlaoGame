@@ -46,7 +46,10 @@ jobs:
           exit ${PIPESTATUS[0]}
 
       - name: Biome Format
-        run: npx biome format src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedback/feedbackEngine.test.ts src/spikes
+        run: |
+          set +e
+          npx biome format src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedback/feedbackEngine.test.ts src/spikes 2>&1 | tee biome-format.log
+          exit ${PIPESTATUS[0]}
 
       - name: Unit Tests
         run: npm run test
@@ -66,6 +69,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: phase-11.1-lint-diagnostics-${{ github.run_id }}
-          path: biome-lint.log
+          path: |
+            biome-lint.log
+            biome-format.log
           if-no-files-found: ignore
           retention-days: 7

@@ -150,7 +150,7 @@ export function MusicAudioSpikeProvider({ children, isSpikePage }: { children: R
       audio.removeEventListener("pause", onPause); audio.removeEventListener("waiting", onWait);
       audio.removeEventListener("ended", onEnd); audio.removeEventListener("error", onError);
     };
-  }, [activeAudio, log, url]);
+  }, [activeAudio, log]);
 
   useEffect(() => {
     const changed = () => { setVisibility(document.visibilityState); log(`document.${document.visibilityState}`); };
@@ -196,8 +196,10 @@ export function MusicAudioSpikeProvider({ children, isSpikePage }: { children: R
   const restore = useCallback(() => { setHidden(false); navigateSpikeRoute("/__spikes/music-audio"); }, []);
   return <SpikeContext.Provider value={value}>
     {children}
-    <audio ref={directRef} src={url ?? undefined} preload="metadata" aria-hidden="true" />
-    <audio ref={routedRef} src={url ?? undefined} preload="metadata" aria-hidden="true" />
+    {/* biome-ignore lint/a11y/useMediaCaption: Temporary local-audio test harness; no speech transcript is provided for owner-selected test media. */}
+    <audio tabIndex={-1} ref={directRef} src={url ?? undefined} preload="metadata" />
+    {/* biome-ignore lint/a11y/useMediaCaption: Temporary local-audio test harness; no speech transcript is provided for owner-selected test media. */}
+    <audio tabIndex={-1} ref={routedRef} src={url ?? undefined} preload="metadata" />
     {!isSpikePage && url && <button className="music-spike-return" type="button" onClick={restore}><span className="music-spike-return-dot" />เปิดหน้า Audio Spike</button>}
   </SpikeContext.Provider>;
 }
