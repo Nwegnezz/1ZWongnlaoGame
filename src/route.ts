@@ -1,8 +1,11 @@
 import type { GameId } from "./data/games";
 
-export type AppRoute = { page: "home" } | { page: "game"; gameId: GameId };
+export type AppRoute = { page: "home" } | { page: "music-spike" } | { page: "game"; gameId: GameId };
 
 export function parseRoute(pathname: string): AppRoute {
+  if (pathname === "/__spikes/music-audio" || pathname === "/__spikes/music-audio/") {
+    return { page: "music-spike" };
+  }
   const match = pathname.match(
     /^\/games\/(kings-cup|spin-wheel|finger-picker|drinking-dice|croc-dentist)\/?$/,
   );

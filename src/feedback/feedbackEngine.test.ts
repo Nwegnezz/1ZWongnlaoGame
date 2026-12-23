@@ -124,12 +124,33 @@ describe("synthesized game feedback engine", () => {
     const context = ContextMock.instances[0];
     expect(context.createOscillator).toHaveBeenCalledOnce();
     expect(context.createBiquadFilter).toHaveBeenCalledOnce();
-    expect(context.createGain).toHaveBeenCalledOnce();
+    expect(context.createGain).toHaveBeenCalledTimes(2);
     expect(context.oscillators[0].connect).toHaveBeenCalledWith(context.filters[0]);
     expect(context.filters[0].connect).toHaveBeenCalledWith(context.gains[0]);
-    expect(context.gains[0].connect).toHaveBeenCalledWith(context.destination);
+    expect(context.gains[0].connect).toHaveBeenCalledWith(context.gains[1]);
+    expect(context.gains[1].connect).toHaveBeenCalledWith(context.destination);
+    expect(context.gains[1].gain.value).toBe(1);
     expect(context.oscillators[0].start).toHaveBeenCalledOnce();
     expect(context.oscillators[0].stop).toHaveBeenCalledOnce();
+  });
+
+  it("routes Game SFX through an independently adjustable master gain without eager AudioContext creation", async () => {
+    const ContextMock = stubAudioContext();
+    const { setGameSfxVolume, getGameSfxVolume, playClick } = await import("./feedbackEngine");
+
+    setGameSfxVolume(0.35);
+    expect(ContextMock.instances).toHaveLength(0);
+    expect(getGameSfxVolume()).toBeCloseTo(0.35);
+
+    playClick();
+    const context = ContextMock.instances[0];
+    expect(context.gains).toHaveLength(2);
+    expect(context.gains[0].connect).toHaveBeenCalledWith(context.gains[1]);
+    expect(context.gains[1].connect).toHaveBeenCalledWith(context.destination);
+    expect(context.gains[1].gain.value).toBeCloseTo(0.35);
+
+    setGameSfxVolume(0.7);
+    expect(context.gains[1].gain.value).toBeCloseTo(0.7);
   });
 
   it("changes wheel tick pitch by speed and uses a 40 ms envelope", async () => {

@@ -38,6 +38,8 @@ type DiceImpact = {
 let audioContext: AudioContext | null = null;
 let resumePromise: Promise<boolean> | null = null;
 let isMuted = false;
+let gameSfxMasterGain: GainNode | null = null;
+let gameSfxVolume = 1;
 const activeVoices = new Set<ActiveVoice>();
 let transientNoiseBufferContext: AudioContext | null = null;
 let transientNoiseBuffer: AudioBuffer | null = null;
@@ -201,6 +203,28 @@ function trackActiveVoice(
   };
 }
 
+function getGameSfxMasterGain(context: AudioContext): GainNode {
+  if (gameSfxMasterGain) return gameSfxMasterGain;
+  const master = context.createGain();
+  master.gain.setValueAtTime(gameSfxVolume, context.currentTime);
+  master.connect(context.destination);
+  gameSfxMasterGain = master;
+  return master;
+}
+
+/** Adjusts only synthesized Game SFX output; does not create or resume AudioContext. */
+export function setGameSfxVolume(volume: number): void {
+  gameSfxVolume = Math.min(1, Math.max(0, Number.isFinite(volume) ? volume : 1));
+  if (!audioContext) return;
+  const master = getGameSfxMasterGain(audioContext);
+  master.gain.cancelScheduledValues(audioContext.currentTime);
+  master.gain.setValueAtTime(gameSfxVolume, audioContext.currentTime);
+}
+
+export function getGameSfxVolume(): number {
+  return gameSfxVolume;
+}
+
 function getTransientNoiseBuffer(context: AudioContext): AudioBuffer {
   if (transientNoiseBufferContext === context && transientNoiseBuffer) return transientNoiseBuffer;
 
@@ -248,7 +272,7 @@ function scheduleNoiseBurst(context: AudioContext, options: NoiseBurstOptions, c
 
     source.connect(filter);
     filter.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(getGameSfxMasterGain(context));
     trackActiveVoice(source, filter, gain);
 
     source.start(startAt, 0, options.duration);
@@ -297,7 +321,7 @@ function scheduleTone(context: AudioContext, options: ToneOptions, cue: string):
 
     oscillator.connect(filter);
     filter.connect(gain);
-    gain.connect(context.destination);
+    gain.connect(getGameSfxMasterGain(context));
 
     trackActiveVoice(oscillator, filter, gain);
 

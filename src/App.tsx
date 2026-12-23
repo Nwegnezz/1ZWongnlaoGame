@@ -11,6 +11,8 @@ import { DrinkingDicePage } from "./games/drinking-dice/DrinkingDicePage";
 import { CrocDentistPage } from "./games/croc-dentist/CrocDentistPage";
 import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
+import { MusicAudioSpikePage } from "./spikes/MusicAudioSpikePage";
+import { MusicAudioSpikeProvider } from "./spikes/MusicAudioSpikeProvider";
 import { gamePath, parseRoute, type AppRoute } from "./route";
 
 export default function App() {
@@ -50,10 +52,13 @@ export default function App() {
 
   return (
     <FeedbackProvider>
-      <div className="app-root">
+      <MusicAudioSpikeProvider isSpikePage={route.page === "music-spike"}>
+        <div className="app-root">
         <RuntimeDiagnostics />
         <LandscapeNotice />
-        {activeGame?.id === "kings-cup" ? (
+        {route.page === "music-spike" ? (
+          <MusicAudioSpikePage />
+        ) : activeGame?.id === "kings-cup" ? (
           <KingsCupPage onBack={onBackToHome} />
         ) : activeGame?.id === "spin-wheel" ? (
           <SpinWheelPage onBack={onBackToHome} />
@@ -78,7 +83,8 @@ export default function App() {
             onCancel={() => setShowExitConfirm(false)}
           />
         )}
-      </div>
+        </div>
+      </MusicAudioSpikeProvider>
     </FeedbackProvider>
   );
 }
