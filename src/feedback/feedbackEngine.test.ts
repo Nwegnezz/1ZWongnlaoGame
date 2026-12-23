@@ -131,6 +131,42 @@ describe("synthesized game feedback engine", () => {
     unsubscribe();
   });
 
+  it("keeps grouped gameplay activity active until every important voice ends", async () => {
+    const ContextMock = stubAudioContext();
+    const {
+      beginImportantGameSfxActivityGroup,
+      playWin,
+      subscribeToImportantGameSfxActivity,
+    } = await import("./feedbackEngine");
+    const events: boolean[] = [];
+    const unsubscribe = subscribeToImportantGameSfxActivity((active) => events.push(active));
+    const releaseGroup = beginImportantGameSfxActivityGroup();
+
+    playWin();
+    expect(ContextMock.instances[0].oscillators).toHaveLength(4);
+    releaseGroup();
+    expect(events).toEqual([true]);
+
+    for (const voice of ContextMock.instances[0].oscillators) {
+      voice.onended?.(new Event("ended"));
+    }
+    expect(events).toEqual([true, false]);
+    unsubscribe();
+  });
+
+  it("does not mark important activity when Game SFX are muted", async () => {
+    const { beginImportantGameSfxActivityGroup, setMuted, subscribeToImportantGameSfxActivity } =
+      await import("./feedbackEngine");
+    const events: boolean[] = [];
+    const unsubscribe = subscribeToImportantGameSfxActivity((active) => events.push(active));
+    setMuted(true);
+
+    beginImportantGameSfxActivityGroup()();
+
+    expect(events).toEqual([]);
+    unsubscribe();
+  });
+
   it("synthesizes UI clicks through oscillator, filter and gain nodes", async () => {
     const ContextMock = stubAudioContext();
     const { playClick } = await import("./feedbackEngine");
