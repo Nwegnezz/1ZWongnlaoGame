@@ -235,7 +235,7 @@ Record exact steps, expected result, actual audible outcome and screenshots/vide
 
 ## 17. Phase 11.3 closure record
 
-- Latest Automated Quality Gate: **PASS — GitHub Actions Run #112** on exact branch HEAD `836e9bd581a6c4a518a10a2e8ce30d27e14fe186`. 26 test files / 194 unit tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA artifact verification all passed; PWA precache 41 entries (951.38 KiB). No formatter changes were needed on this run. See https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51268209544.
+- Latest Automated Quality Gate: **PASS — GitHub Actions Run #121**. The workflow checked out source snapshot `eb193700fc9c1af0952ad6f007d82c49ae0ab6ec`, applied and verified Biome formatting, then passed TypeScript, Biome Lint, Biome Format, Unit Tests (27 files / 199 tests), Production Build and PWA artifact verification (41 precache entries, 954.16 KiB). The formatting-only result was committed as `5ee3b70258881c83ac984702e89858a54bdb38e3`; it changed four Player source/test files without functional changes. See https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51274312805.
 - Source-level Design Audit: **PASS** — see MUSIC-PLAYER-DESIGN-AUDIT.md.
 - Physical visual review: **OPEN** — iPhone Safari, Installed PWA and Desktop screenshots/viewport results are not yet recorded.
 - Physical Owner UAT: **PENDING** — complete this checklist separately for all three environments and record OS/browser versions and actual audible results.
