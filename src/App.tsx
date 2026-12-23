@@ -74,7 +74,13 @@ export default function App() {
           ) : activeGame ? (
             <GamePage game={activeGame} onBack={onBackToHome} />
           ) : (
-            <HomePage onOpenGame={openGame} onOpenMusicPlayer={() => { window.history.pushState({}, "", "/music/player"); setRoute(parseRoute("/music/player")); }} />
+            <HomePage
+              onOpenGame={openGame}
+              onOpenMusicPlayer={() => {
+                window.history.pushState({}, "", "/music/player");
+                setRoute(parseRoute("/music/player"));
+              }}
+            />
           )}
           {showExitConfirm && (
             <ConfirmDialog

@@ -301,7 +301,7 @@ export function MusicLibraryPage() {
     await startQueue(
       sourceTracks.map((item) => item.id),
       track.id,
-      tab === "playlists" ? activePlaylist?.id ?? null : null,
+      tab === "playlists" ? (activePlaylist?.id ?? null) : null,
       sourceTracks,
     );
     navigateMusic("/music/player");
@@ -316,7 +316,7 @@ export function MusicLibraryPage() {
     await startQueue(
       sourceTracks.map((item) => item.id),
       sourceTracks[0].id,
-      tab === "playlists" ? activePlaylist?.id ?? null : null,
+      tab === "playlists" ? (activePlaylist?.id ?? null) : null,
       sourceTracks,
     );
     navigateMusic("/music/player");
@@ -484,7 +484,9 @@ export function MusicLibraryPage() {
 
           {visibleTracks.some((track) => track.mediaKind === "audio") && (
             <div className="music-library-play-all-row">
-              <span>{visibleTracks.filter((track) => track.mediaKind === "audio").length} เพลงที่เล่นได้</span>
+              <span>
+                {visibleTracks.filter((track) => track.mediaKind === "audio").length} เพลงที่เล่นได้
+              </span>
               <button
                 type="button"
                 className="music-library-play-all"

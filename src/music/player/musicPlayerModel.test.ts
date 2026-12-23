@@ -54,11 +54,11 @@ describe("music player queue model", () => {
   });
 
   it("reorders only upcoming tracks while keeping the current track fixed", () => {
-    expect(moveTrackWithinPlaybackOrder(["a", "b", "c"], "c", "up", "a")).toEqual([
-      "a", "c", "b",
-    ]);
+    expect(moveTrackWithinPlaybackOrder(["a", "b", "c"], "c", "up", "a")).toEqual(["a", "c", "b"]);
     expect(moveTrackWithinPlaybackOrder(["a", "b", "c"], "a", "down", "a")).toEqual([
-      "a", "b", "c",
+      "a",
+      "b",
+      "c",
     ]);
   });
 

@@ -198,4 +198,3 @@ async function seedVersionOneLibrary(track: MusicTrackRecord, playlist: MusicPla
   await completed;
   database.close();
 }
-

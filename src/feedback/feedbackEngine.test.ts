@@ -133,11 +133,8 @@ describe("synthesized game feedback engine", () => {
 
   it("keeps grouped gameplay activity active until every important voice ends", async () => {
     const ContextMock = stubAudioContext();
-    const {
-      beginImportantGameSfxActivityGroup,
-      playWin,
-      subscribeToImportantGameSfxActivity,
-    } = await import("./feedbackEngine");
+    const { beginImportantGameSfxActivityGroup, playWin, subscribeToImportantGameSfxActivity } =
+      await import("./feedbackEngine");
     const events: boolean[] = [];
     const unsubscribe = subscribeToImportantGameSfxActivity((active) => events.push(active));
     const releaseGroup = beginImportantGameSfxActivityGroup();

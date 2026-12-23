@@ -277,9 +277,7 @@ export async function deleteMusicPlaylist(playlistId: string): Promise<void> {
   transaction.objectStore(PLAYLISTS_STORE).delete(playlistId);
 
   const playerStateStore = transaction.objectStore(PLAYER_STATE_STORE);
-  const stateRequest = playerStateStore.get("current") as IDBRequest<
-    MusicPlayerState | undefined
-  >;
+  const stateRequest = playerStateStore.get("current") as IDBRequest<MusicPlayerState | undefined>;
   stateRequest.onsuccess = () => {
     const state = stateRequest.result;
     if (state?.currentPlaylistId === playlistId) {

@@ -1,25 +1,79 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { getMusicPlayerState, getMusicTrack, listMusicTracks, saveMusicPlayerState, setTrackFavorite } from "../library/musicLibraryDb";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  getMusicPlayerState,
+  getMusicTrack,
+  listMusicTracks,
+  saveMusicPlayerState,
+  setTrackFavorite,
+} from "../library/musicLibraryDb";
 import type { MusicTrackRecord } from "../library/musicLibraryTypes";
-import { createShuffledUpcomingOrder, getNextTrackId, getPreviousTrackId, insertTrackAfterCurrent, moveTrackWithinPlaybackOrder, sanitizeMusicPlayerState, uniqueTrackIds } from "./musicPlayerModel";
+import {
+  createShuffledUpcomingOrder,
+  getNextTrackId,
+  getPreviousTrackId,
+  insertTrackAfterCurrent,
+  moveTrackWithinPlaybackOrder,
+  sanitizeMusicPlayerState,
+  uniqueTrackIds,
+} from "./musicPlayerModel";
 import { DEFAULT_MUSIC_PLAYER_STATE, type MusicPlayerState } from "./musicPlayerTypes";
-import { setGameSfxVolume, subscribeToImportantGameSfxActivity } from "../../feedback/feedbackEngine";
+import {
+  setGameSfxVolume,
+  subscribeToImportantGameSfxActivity,
+} from "../../feedback/feedbackEngine";
 
 type PlaybackPath = "web-audio" | "direct";
-type Graph = { context: AudioContext; musicGain: GainNode; analyser: AnalyserNode; duckGain: GainNode };
+type Graph = {
+  context: AudioContext;
+  musicGain: GainNode;
+  analyser: AnalyserNode;
+  duckGain: GainNode;
+};
 type PlayerContext = {
-  state: MusicPlayerState; currentTrack: MusicTrackRecord | null; queueTracks: MusicTrackRecord[];
-  isPlaying: boolean; currentTime: number; duration: number; error: string;
-  playbackPath: PlaybackPath | null; analyser: AnalyserNode | null;
-  startQueue: (ids: string[], currentId: string, playlistId?: string | null, sourceTracks?: MusicTrackRecord[]) => Promise<void>;
-  play: () => Promise<void>; pause: () => void; next: () => Promise<void>; previous: () => Promise<void>;
-  seek: (seconds: number) => void; toggleShuffle: () => void; cycleRepeat: () => void;
-  addToQueue: (id: string) => void; playNext: (id: string) => void; playQueueTrack: (id: string) => Promise<void>;
+  state: MusicPlayerState;
+  currentTrack: MusicTrackRecord | null;
+  queueTracks: MusicTrackRecord[];
+  isPlaying: boolean;
+  currentTime: number;
+  duration: number;
+  error: string;
+  playbackPath: PlaybackPath | null;
+  analyser: AnalyserNode | null;
+  startQueue: (
+    ids: string[],
+    currentId: string,
+    playlistId?: string | null,
+    sourceTracks?: MusicTrackRecord[],
+  ) => Promise<void>;
+  play: () => Promise<void>;
+  pause: () => void;
+  next: () => Promise<void>;
+  previous: () => Promise<void>;
+  seek: (seconds: number) => void;
+  toggleShuffle: () => void;
+  cycleRepeat: () => void;
+  addToQueue: (id: string) => void;
+  playNext: (id: string) => void;
+  playQueueTrack: (id: string) => Promise<void>;
   moveQueueTrack: (id: string, direction: "up" | "down") => void;
-  removeQueueTrack: (id: string) => void; clearQueue: () => void; toggleFavorite: () => Promise<void>;
-  setMusicVolume: (value: number) => void; setGameSfxVolumeValue: (value: number) => void;
-  setMixMode: (mode: MusicPlayerState["mixMode"]) => void; setDuckMultiplier: (value: number) => void;
-  setVisualizer: (patch: Partial<MusicPlayerState["visualizer"]>) => void; hidePlayer: () => void;
+  removeQueueTrack: (id: string) => void;
+  clearQueue: () => void;
+  toggleFavorite: () => Promise<void>;
+  setMusicVolume: (value: number) => void;
+  setGameSfxVolumeValue: (value: number) => void;
+  setMixMode: (mode: MusicPlayerState["mixMode"]) => void;
+  setDuckMultiplier: (value: number) => void;
+  setVisualizer: (patch: Partial<MusicPlayerState["visualizer"]>) => void;
+  hidePlayer: () => void;
 };
 const Context = createContext<PlayerContext | null>(null);
 const clamp = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 1));
@@ -81,19 +135,25 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const refreshQueue = useCallback(async (ids: string[]) => {
     const tracks = await listMusicTracks();
     const map = new Map(tracks.map((item) => [item.id, item]));
-    setQueueTracks(ids.map((id) => map.get(id)).filter((item): item is MusicTrackRecord => Boolean(item)));
+    setQueueTracks(
+      ids.map((id) => map.get(id)).filter((item): item is MusicTrackRecord => Boolean(item)),
+    );
   }, []);
 
-  const commitQueue = useCallback((next: MusicPlayerState) => {
-    const ids = uniqueTrackIds(next.queueTrackIds);
-    const shuffled = next.shuffleEnabled
-      ? uniqueTrackIds(next.shuffledOrder).filter((id) => ids.includes(id))
-      : next.shuffledOrder;
-    const normalized = { ...next, queueTrackIds: ids, shuffledOrder: shuffled };
-    commit(normalized);
-    void refreshQueue(normalized.shuffleEnabled ? normalized.shuffledOrder : normalized.queueTrackIds)
-      .catch(() => undefined);
-  }, [commit, refreshQueue]);
+  const commitQueue = useCallback(
+    (next: MusicPlayerState) => {
+      const ids = uniqueTrackIds(next.queueTrackIds);
+      const shuffled = next.shuffleEnabled
+        ? uniqueTrackIds(next.shuffledOrder).filter((id) => ids.includes(id))
+        : next.shuffledOrder;
+      const normalized = { ...next, queueTrackIds: ids, shuffledOrder: shuffled };
+      commit(normalized);
+      void refreshQueue(
+        normalized.shuffleEnabled ? normalized.shuffledOrder : normalized.queueTrackIds,
+      ).catch(() => undefined);
+    },
+    [commit, refreshQueue],
+  );
 
   const clearActiveMedia = useCallback(() => {
     activeAudioRef.current?.pause();
@@ -122,16 +182,20 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       audio.src = url;
       audio.load();
       if (position > 0) {
-        audio.addEventListener("loadedmetadata", () => {
-          try {
-            audio.currentTime = Math.min(
-              position,
-              Number.isFinite(audio.duration) ? audio.duration : position,
-            );
-          } catch {
-            // Wait until the browser exposes a seekable range.
-          }
-        }, { once: true });
+        audio.addEventListener(
+          "loadedmetadata",
+          () => {
+            try {
+              audio.currentTime = Math.min(
+                position,
+                Number.isFinite(audio.duration) ? audio.duration : position,
+              );
+            } catch {
+              // Wait until the browser exposes a seekable range.
+            }
+          },
+          { once: true },
+        );
       }
     }
     objectUrlRef.current = url;
@@ -143,12 +207,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setError("");
   }, []);
 
-  const prepareTrack = useCallback(async (id: string, position = 0) => {
-    const track = await getMusicTrack(id);
-    if (!track) throw new Error("ไม่พบเพลงในคลังเพลง");
-    prepareTrackRecord(track, position);
-    return track;
-  }, [prepareTrackRecord]);
+  const prepareTrack = useCallback(
+    async (id: string, position = 0) => {
+      const track = await getMusicTrack(id);
+      if (!track) throw new Error("ไม่พบเพลงในคลังเพลง");
+      prepareTrackRecord(track, position);
+      return track;
+    },
+    [prepareTrackRecord],
+  );
 
   const ensureGraph = useCallback((): Graph | null => {
     if (graphRef.current) return graphRef.current;
@@ -182,7 +249,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const play = useCallback(async () => {
     const saved = stateRef.current;
     const id = saved.currentTrackId ?? saved.queueTrackIds[0];
-    if (!id) { setError("เลือกเพลงจาก Music Library ก่อนเริ่มเล่น"); return; }
+    if (!id) {
+      setError("เลือกเพลงจาก Music Library ก่อนเริ่มเล่น");
+      return;
+    }
     try {
       if (!objectUrlRef.current || currentTrackRef.current?.id !== id) {
         const cachedTrack = currentTrackRef.current?.id === id ? currentTrackRef.current : null;
@@ -195,7 +265,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (graph) {
         try {
           // Resume and media.play are called together from the explicit Play action.
-          const resume = graph.context.state === "running" ? Promise.resolve() : graph.context.resume();
+          const resume =
+            graph.context.state === "running" ? Promise.resolve() : graph.context.resume();
           const start = primary.play();
           activeAudioRef.current = primary;
           setPlaybackPath("web-audio");
@@ -240,22 +311,21 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     commitDebounced({ ...stateRef.current, positionSeconds: position });
   }, [commitDebounced, currentTime]);
 
-  const selectAndPlay = useCallback(async (
-    id: string,
-    position = 0,
-    knownTrack?: MusicTrackRecord,
-  ) => {
-    manualPauseRef.current = false;
-    autoPausedRef.current = false;
-    commit({ ...stateRef.current, currentTrackId: id, positionSeconds: position });
-    try {
-      if (knownTrack) prepareTrackRecord(knownTrack, position);
-      else await prepareTrack(id, position);
-      await play();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "เปิดเพลงไม่สำเร็จ");
-    }
-  }, [commit, play, prepareTrack, prepareTrackRecord]);
+  const selectAndPlay = useCallback(
+    async (id: string, position = 0, knownTrack?: MusicTrackRecord) => {
+      manualPauseRef.current = false;
+      autoPausedRef.current = false;
+      commit({ ...stateRef.current, currentTrackId: id, positionSeconds: position });
+      try {
+        if (knownTrack) prepareTrackRecord(knownTrack, position);
+        else await prepareTrack(id, position);
+        await play();
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "เปิดเพลงไม่สำเร็จ");
+      }
+    },
+    [commit, play, prepareTrack, prepareTrackRecord],
+  );
 
   const next = useCallback(async () => {
     const id = getNextTrackId(stateRef.current);
@@ -268,11 +338,14 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       await selectAndPlay(id, 0, track);
     }
   }, [commit, duration, queueTracks, selectAndPlay]);
-  const playQueueTrack = useCallback(async (id: string) => {
-    if (!stateRef.current.queueTrackIds.includes(id)) return;
-    const track = queueTracks.find((item) => item.id === id);
-    await selectAndPlay(id, 0, track);
-  }, [queueTracks, selectAndPlay]);
+  const playQueueTrack = useCallback(
+    async (id: string) => {
+      if (!stateRef.current.queueTrackIds.includes(id)) return;
+      const track = queueTracks.find((item) => item.id === id);
+      await selectAndPlay(id, 0, track);
+    },
+    [queueTracks, selectAndPlay],
+  );
 
   const previous = useCallback(async () => {
     const elapsed = activeAudioRef.current?.currentTime ?? currentTime;
@@ -284,48 +357,59 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   }, [currentTime, queueTracks, selectAndPlay]);
   nextRef.current = next;
 
-  const startQueue = useCallback(async (
-    ids: string[],
-    trackId: string,
-    playlistId: string | null = null,
-    sourceTracks?: MusicTrackRecord[],
-  ) => {
-    // Library passes records it already loaded, so Audio.play() can run within the
-    // original tap gesture instead of waiting for another IndexedDB read.
-    const availableTracks = sourceTracks ?? await listMusicTracks();
-    const trackMap = new Map(
-      availableTracks.filter((track) => track.mediaKind === "audio").map((track) => [track.id, track]),
-    );
-    const queueTrackIds = uniqueTrackIds(ids).filter((id) => trackMap.has(id));
-    if (!queueTrackIds.length) {
-      setError("ยังไม่มีไฟล์ Audio ที่เล่นได้ในรายการนี้");
-      return;
-    }
-    const selected = queueTrackIds.includes(trackId) ? trackId : queueTrackIds[0];
-    const selectedTrack = trackMap.get(selected);
-    if (!selectedTrack) return;
-    const current = stateRef.current;
-    commitQueue({
-      ...current,
-      currentTrackId: selected,
-      positionSeconds: 0,
-      queueTrackIds,
-      shuffledOrder: current.shuffleEnabled
-        ? createShuffledUpcomingOrder(queueTrackIds, selected)
-        : queueTrackIds,
-      currentPlaylistId: playlistId,
-    });
-    await selectAndPlay(selected, 0, selectedTrack);
-  }, [commitQueue, selectAndPlay]);
+  const startQueue = useCallback(
+    async (
+      ids: string[],
+      trackId: string,
+      playlistId: string | null = null,
+      sourceTracks?: MusicTrackRecord[],
+    ) => {
+      // Library passes records it already loaded, so Audio.play() can run within the
+      // original tap gesture instead of waiting for another IndexedDB read.
+      const availableTracks = sourceTracks ?? (await listMusicTracks());
+      const trackMap = new Map(
+        availableTracks
+          .filter((track) => track.mediaKind === "audio")
+          .map((track) => [track.id, track]),
+      );
+      const queueTrackIds = uniqueTrackIds(ids).filter((id) => trackMap.has(id));
+      if (!queueTrackIds.length) {
+        setError("ยังไม่มีไฟล์ Audio ที่เล่นได้ในรายการนี้");
+        return;
+      }
+      const selected = queueTrackIds.includes(trackId) ? trackId : queueTrackIds[0];
+      const selectedTrack = trackMap.get(selected);
+      if (!selectedTrack) return;
+      const current = stateRef.current;
+      commitQueue({
+        ...current,
+        currentTrackId: selected,
+        positionSeconds: 0,
+        queueTrackIds,
+        shuffledOrder: current.shuffleEnabled
+          ? createShuffledUpcomingOrder(queueTrackIds, selected)
+          : queueTrackIds,
+        currentPlaylistId: playlistId,
+      });
+      await selectAndPlay(selected, 0, selectedTrack);
+    },
+    [commitQueue, selectAndPlay],
+  );
 
-  const seek = useCallback((seconds: number) => {
-    const audio = activeAudioRef.current;
-    if (!audio || !Number.isFinite(seconds)) return;
-    const position = Math.max(0, Math.min(seconds, Number.isFinite(audio.duration) ? audio.duration : seconds));
-    audio.currentTime = position;
-    setCurrentTime(position);
-    commit({ ...stateRef.current, positionSeconds: position });
-  }, [commit]);
+  const seek = useCallback(
+    (seconds: number) => {
+      const audio = activeAudioRef.current;
+      if (!audio || !Number.isFinite(seconds)) return;
+      const position = Math.max(
+        0,
+        Math.min(seconds, Number.isFinite(audio.duration) ? audio.duration : seconds),
+      );
+      audio.currentTime = position;
+      setCurrentTime(position);
+      commit({ ...stateRef.current, positionSeconds: position });
+    },
+    [commit],
+  );
 
   const toggleShuffle = useCallback(() => {
     const current = stateRef.current;
@@ -342,69 +426,93 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const cycleRepeat = useCallback(() => {
     const current = stateRef.current;
     const modes = ["off", "all", "one"] as const;
-    commit({ ...current, repeatMode: modes[(modes.indexOf(current.repeatMode) + 1) % modes.length]! });
+    commit({
+      ...current,
+      repeatMode: modes[(modes.indexOf(current.repeatMode) + 1) % modes.length]!,
+    });
   }, [commit]);
 
-  const addToQueue = useCallback((id: string) => {
-    const current = stateRef.current;
-    if (current.queueTrackIds.includes(id)) return;
-    commitQueue({
-      ...current, queueTrackIds: [...current.queueTrackIds, id],
-      shuffledOrder: current.shuffleEnabled ? [...current.shuffledOrder, id] : current.shuffledOrder,
-    });
-  }, [commitQueue]);
+  const addToQueue = useCallback(
+    (id: string) => {
+      const current = stateRef.current;
+      if (current.queueTrackIds.includes(id)) return;
+      commitQueue({
+        ...current,
+        queueTrackIds: [...current.queueTrackIds, id],
+        shuffledOrder: current.shuffleEnabled
+          ? [...current.shuffledOrder, id]
+          : current.shuffledOrder,
+      });
+    },
+    [commitQueue],
+  );
 
-  const playNext = useCallback((id: string) => {
-    const current = stateRef.current;
-    const queueTrackIds = insertTrackAfterCurrent(
-      current.queueTrackIds,
-      current.currentTrackId,
-      id,
-    );
-    const shuffledOrder = current.shuffleEnabled
-      ? insertTrackAfterCurrent(
-          current.shuffledOrder.length ? current.shuffledOrder : current.queueTrackIds,
-          current.currentTrackId,
+  const playNext = useCallback(
+    (id: string) => {
+      const current = stateRef.current;
+      const queueTrackIds = insertTrackAfterCurrent(
+        current.queueTrackIds,
+        current.currentTrackId,
+        id,
+      );
+      const shuffledOrder = current.shuffleEnabled
+        ? insertTrackAfterCurrent(
+            current.shuffledOrder.length ? current.shuffledOrder : current.queueTrackIds,
+            current.currentTrackId,
+            id,
+          )
+        : current.shuffledOrder;
+      commitQueue({ ...current, queueTrackIds, shuffledOrder });
+    },
+    [commitQueue],
+  );
+
+  const moveQueueTrack = useCallback(
+    (id: string, direction: "up" | "down") => {
+      const current = stateRef.current;
+      if (current.shuffleEnabled) {
+        const shuffledOrder = moveTrackWithinPlaybackOrder(
+          current.shuffledOrder,
           id,
-        )
-      : current.shuffledOrder;
-    commitQueue({ ...current, queueTrackIds, shuffledOrder });
-  }, [commitQueue]);
-
-  const moveQueueTrack = useCallback((id: string, direction: "up" | "down") => {
-    const current = stateRef.current;
-    if (current.shuffleEnabled) {
-      const shuffledOrder = moveTrackWithinPlaybackOrder(
-        current.shuffledOrder,
+          direction,
+          current.currentTrackId,
+        );
+        commitQueue({ ...current, shuffledOrder });
+        return;
+      }
+      const queueTrackIds = moveTrackWithinPlaybackOrder(
+        current.queueTrackIds,
         id,
         direction,
         current.currentTrackId,
       );
-      commitQueue({ ...current, shuffledOrder });
-      return;
-    }
-    const queueTrackIds = moveTrackWithinPlaybackOrder(
-      current.queueTrackIds,
-      id,
-      direction,
-      current.currentTrackId,
-    );
-    commitQueue({ ...current, queueTrackIds });
-  }, [commitQueue]);
+      commitQueue({ ...current, queueTrackIds });
+    },
+    [commitQueue],
+  );
 
-  const removeQueueTrack = useCallback((id: string) => {
-    const current = stateRef.current;
-    const queueTrackIds = current.queueTrackIds.filter((item) => item !== id);
-    const shuffledOrder = current.shuffledOrder.filter((item) => item !== id);
-    if (current.currentTrackId === id) {
-      clearActiveMedia();
-      setCurrentTrack(null);
-      setCurrentTime(0);
-      setDuration(0);
-      setIsPlaying(false);
-      commitQueue({ ...current, currentTrackId: null, positionSeconds: 0, queueTrackIds, shuffledOrder });
-    } else commitQueue({ ...current, queueTrackIds, shuffledOrder });
-  }, [clearActiveMedia, commitQueue]);
+  const removeQueueTrack = useCallback(
+    (id: string) => {
+      const current = stateRef.current;
+      const queueTrackIds = current.queueTrackIds.filter((item) => item !== id);
+      const shuffledOrder = current.shuffledOrder.filter((item) => item !== id);
+      if (current.currentTrackId === id) {
+        clearActiveMedia();
+        setCurrentTrack(null);
+        setCurrentTime(0);
+        setDuration(0);
+        setIsPlaying(false);
+        commitQueue({
+          ...current,
+          currentTrackId: null,
+          positionSeconds: 0,
+          queueTrackIds,
+          shuffledOrder,
+        });
+      } else commitQueue({ ...current, queueTrackIds, shuffledOrder });
+    },
+    [clearActiveMedia, commitQueue],
+  );
 
   const clearQueue = useCallback(() => {
     clearActiveMedia();
@@ -413,7 +521,14 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setCurrentTime(0);
     setDuration(0);
     setIsPlaying(false);
-    commit({ ...stateRef.current, currentTrackId: null, positionSeconds: 0, queueTrackIds: [], shuffledOrder: [], currentPlaylistId: null });
+    commit({
+      ...stateRef.current,
+      currentTrackId: null,
+      positionSeconds: 0,
+      queueTrackIds: [],
+      shuffledOrder: [],
+      currentPlaylistId: null,
+    });
   }, [clearActiveMedia, commit]);
 
   const toggleFavorite = useCallback(async () => {
@@ -424,97 +539,140 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     const updated = { ...track, isFavorite };
     currentTrackRef.current = updated;
     setCurrentTrack(updated);
-    setQueueTracks((items) => items.map((item) => item.id === updated.id ? updated : item));
+    setQueueTracks((items) => items.map((item) => (item.id === updated.id ? updated : item)));
     window.dispatchEvent(new CustomEvent("1z:music-library-changed"));
   }, []);
 
-  const setMusicVolume = useCallback((value: number) => {
-    const volume = clamp(value);
-    const graph = graphRef.current;
-    if (graph) graph.musicGain.gain.setTargetAtTime(volume, graph.context.currentTime, 0.025);
-    if (activeAudioRef.current === directAudioRef.current && directAudioRef.current) directAudioRef.current.volume = volume;
-    commitDebounced({ ...stateRef.current, musicVolume: volume });
-  }, [commitDebounced]);
-
-  const setGameSfxVolumeValue = useCallback((value: number) => {
-    const volume = clamp(value);
-    setGameSfxVolume(volume);
-    commitDebounced({ ...stateRef.current, gameSfxVolume: volume });
-  }, [commitDebounced]);
-
-  const setMixMode = useCallback((requestedMode: MusicPlayerState["mixMode"]) => {
-    const activeDirectMedia = activeAudioRef.current === directAudioRef.current;
-    if (requestedMode === "duck" && activeDirectMedia) {
-      setError("Duck ใช้ไม่ได้กับ Direct Media บนอุปกรณ์นี้ กรุณาเลือก Mix หรือ Pause");
-      return;
-    }
-    const mixMode = requestedMode;
-    const previousMode = stateRef.current.mixMode;
-    commitDebounced({ ...stateRef.current, mixMode });
-    if (graphRef.current) {
+  const setMusicVolume = useCallback(
+    (value: number) => {
+      const volume = clamp(value);
       const graph = graphRef.current;
-      const target = mixMode === "duck" && activityCountRef.current > 0
-        ? stateRef.current.duckMultiplier
-        : 1;
-      graph.duckGain.gain.setTargetAtTime(target, graph.context.currentTime, 0.04);
-    }
-    if (mixMode === "pause" && activityCountRef.current > 0 && isPlaying && !autoPausedRef.current) {
-      autoPausedRef.current = true;
-      activeAudioRef.current?.pause();
-    } else if (
-      previousMode === "pause" &&
-      mixMode !== "pause" &&
-      autoPausedRef.current &&
-      !manualPauseRef.current
-    ) {
-      autoPausedRef.current = false;
-      void play();
-    }
-  }, [commitDebounced, isPlaying, play]);
+      if (graph) graph.musicGain.gain.setTargetAtTime(volume, graph.context.currentTime, 0.025);
+      if (activeAudioRef.current === directAudioRef.current && directAudioRef.current)
+        directAudioRef.current.volume = volume;
+      commitDebounced({ ...stateRef.current, musicVolume: volume });
+    },
+    [commitDebounced],
+  );
 
-  const setDuckMultiplier = useCallback((value: number) => {
-    commitDebounced({ ...stateRef.current, duckMultiplier: clamp(value) });
-  }, [commitDebounced]);
+  const setGameSfxVolumeValue = useCallback(
+    (value: number) => {
+      const volume = clamp(value);
+      setGameSfxVolume(volume);
+      commitDebounced({ ...stateRef.current, gameSfxVolume: volume });
+    },
+    [commitDebounced],
+  );
 
-  const setVisualizer = useCallback((patch: Partial<MusicPlayerState["visualizer"]>) => {
-    commitDebounced({ ...stateRef.current, visualizer: { ...stateRef.current.visualizer, ...patch } });
-  }, [commitDebounced]);
+  const setMixMode = useCallback(
+    (requestedMode: MusicPlayerState["mixMode"]) => {
+      const activeDirectMedia = activeAudioRef.current === directAudioRef.current;
+      if (requestedMode === "duck" && activeDirectMedia) {
+        setError("Duck ใช้ไม่ได้กับ Direct Media บนอุปกรณ์นี้ กรุณาเลือก Mix หรือ Pause");
+        return;
+      }
+      const mixMode = requestedMode;
+      const previousMode = stateRef.current.mixMode;
+      commitDebounced({ ...stateRef.current, mixMode });
+      if (graphRef.current) {
+        const graph = graphRef.current;
+        const target =
+          mixMode === "duck" && activityCountRef.current > 0 ? stateRef.current.duckMultiplier : 1;
+        graph.duckGain.gain.setTargetAtTime(target, graph.context.currentTime, 0.04);
+      }
+      if (
+        mixMode === "pause" &&
+        activityCountRef.current > 0 &&
+        isPlaying &&
+        !autoPausedRef.current
+      ) {
+        autoPausedRef.current = true;
+        activeAudioRef.current?.pause();
+      } else if (
+        previousMode === "pause" &&
+        mixMode !== "pause" &&
+        autoPausedRef.current &&
+        !manualPauseRef.current
+      ) {
+        autoPausedRef.current = false;
+        void play();
+      }
+    },
+    [commitDebounced, isPlaying, play],
+  );
+
+  const setDuckMultiplier = useCallback(
+    (value: number) => {
+      commitDebounced({ ...stateRef.current, duckMultiplier: clamp(value) });
+    },
+    [commitDebounced],
+  );
+
+  const setVisualizer = useCallback(
+    (patch: Partial<MusicPlayerState["visualizer"]>) => {
+      commitDebounced({
+        ...stateRef.current,
+        visualizer: { ...stateRef.current.visualizer, ...patch },
+      });
+    },
+    [commitDebounced],
+  );
 
   const hidePlayer = useCallback(() => navigateMusic("/"), []);
 
   useEffect(() => {
     let mounted = true;
-    void Promise.all([getMusicPlayerState(), listMusicTracks()]).then(([saved, tracks]) => {
-      if (!mounted) return;
-      const valid = new Set(tracks.filter((track) => track.mediaKind === "audio").map((track) => track.id));
-      const combined = saved
-        ? { ...DEFAULT_MUSIC_PLAYER_STATE, ...saved, visualizer: { ...DEFAULT_MUSIC_PLAYER_STATE.visualizer, ...saved.visualizer } }
-        : DEFAULT_MUSIC_PLAYER_STATE;
-      const restored = sanitizeMusicPlayerState(combined, valid);
-      stateRef.current = restored;
-      setState(restored);
-      setCurrentTime(restored.positionSeconds);
-      setGameSfxVolume(restored.gameSfxVolume);
-      const restoredOrder = restored.shuffleEnabled ? restored.shuffledOrder : restored.queueTrackIds;
-      setQueueTracks(restoredOrder.map((id) => tracks.find((track) => track.id === id)).filter((track): track is MusicTrackRecord => Boolean(track)));
-      const active = tracks.find((track) => track.id === restored.currentTrackId);
-      if (active) {
-        currentTrackRef.current = active;
-        setCurrentTrack(active);
-        setDuration(active.durationSeconds ?? 0);
-      }
-    }).catch((cause: unknown) => {
-      if (mounted) setError(cause instanceof Error ? cause.message : "กู้คืน Music Player ไม่สำเร็จ");
-    });
-    return () => { mounted = false; };
+    void Promise.all([getMusicPlayerState(), listMusicTracks()])
+      .then(([saved, tracks]) => {
+        if (!mounted) return;
+        const valid = new Set(
+          tracks.filter((track) => track.mediaKind === "audio").map((track) => track.id),
+        );
+        const combined = saved
+          ? {
+              ...DEFAULT_MUSIC_PLAYER_STATE,
+              ...saved,
+              visualizer: { ...DEFAULT_MUSIC_PLAYER_STATE.visualizer, ...saved.visualizer },
+            }
+          : DEFAULT_MUSIC_PLAYER_STATE;
+        const restored = sanitizeMusicPlayerState(combined, valid);
+        stateRef.current = restored;
+        setState(restored);
+        setCurrentTime(restored.positionSeconds);
+        setGameSfxVolume(restored.gameSfxVolume);
+        const restoredOrder = restored.shuffleEnabled
+          ? restored.shuffledOrder
+          : restored.queueTrackIds;
+        setQueueTracks(
+          restoredOrder
+            .map((id) => tracks.find((track) => track.id === id))
+            .filter((track): track is MusicTrackRecord => Boolean(track)),
+        );
+        const active = tracks.find((track) => track.id === restored.currentTrackId);
+        if (active) {
+          currentTrackRef.current = active;
+          setCurrentTrack(active);
+          setDuration(active.durationSeconds ?? 0);
+        }
+      })
+      .catch((cause: unknown) => {
+        if (mounted) setError(cause instanceof Error ? cause.message : "กู้คืน Music Player ไม่สำเร็จ");
+      });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   useEffect(() => {
     const primary = webAudioRef.current;
     const fallback = directAudioRef.current;
     if (!primary || !fallback) return;
-    const onPlay = (event: Event) => { if (event.currentTarget === activeAudioRef.current) setIsPlaying(true); };
-    const onPause = (event: Event) => { if (event.currentTarget === activeAudioRef.current) setIsPlaying(false); };
+    const onPlay = (event: Event) => {
+      if (event.currentTarget === activeAudioRef.current) setIsPlaying(true);
+    };
+    const onPause = (event: Event) => {
+      if (event.currentTarget === activeAudioRef.current) setIsPlaying(false);
+    };
     const onTime = (event: Event) => {
       if (event.currentTarget !== activeAudioRef.current) return;
       const audio = event.currentTarget as HTMLAudioElement;
@@ -527,7 +685,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         if (Number.isFinite(audio.duration)) setDuration(audio.duration);
       }
     };
-    const onEnded = (event: Event) => { if (event.currentTarget === activeAudioRef.current) void nextRef.current(); };
+    const onEnded = (event: Event) => {
+      if (event.currentTarget === activeAudioRef.current) void nextRef.current();
+    };
     const onError = (event: Event) => {
       if (event.currentTarget === activeAudioRef.current) {
         setIsPlaying(false);
@@ -554,37 +714,42 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => subscribeToImportantGameSfxActivity((active) => {
-    activityCountRef.current = Math.max(0, activityCountRef.current + (active ? 1 : -1));
-    const busy = activityCountRef.current > 0;
-    const saved = stateRef.current;
-    if (
-      saved.mixMode === "duck" &&
-      graphRef.current &&
-      activeAudioRef.current === webAudioRef.current
-    ) {
-      const graph = graphRef.current;
-      const target = busy ? saved.duckMultiplier : 1;
-      const end = graph.context.currentTime + (busy ? 0.12 : 0.35);
-      graph.duckGain.gain.cancelScheduledValues(graph.context.currentTime);
-      graph.duckGain.gain.setValueAtTime(graph.duckGain.gain.value, graph.context.currentTime);
-      graph.duckGain.gain.linearRampToValueAtTime(target, end);
-    }
-    if (saved.mixMode === "pause") {
-      if (busy && isPlaying && !autoPausedRef.current) {
-        autoPausedRef.current = true;
-        activeAudioRef.current?.pause();
-      } else if (!busy && autoPausedRef.current && !manualPauseRef.current) {
-        autoPausedRef.current = false;
-        void play();
-      }
-    }
-  }), [isPlaying, play]);
+  useEffect(
+    () =>
+      subscribeToImportantGameSfxActivity((active) => {
+        activityCountRef.current = Math.max(0, activityCountRef.current + (active ? 1 : -1));
+        const busy = activityCountRef.current > 0;
+        const saved = stateRef.current;
+        if (
+          saved.mixMode === "duck" &&
+          graphRef.current &&
+          activeAudioRef.current === webAudioRef.current
+        ) {
+          const graph = graphRef.current;
+          const target = busy ? saved.duckMultiplier : 1;
+          const end = graph.context.currentTime + (busy ? 0.12 : 0.35);
+          graph.duckGain.gain.cancelScheduledValues(graph.context.currentTime);
+          graph.duckGain.gain.setValueAtTime(graph.duckGain.gain.value, graph.context.currentTime);
+          graph.duckGain.gain.linearRampToValueAtTime(target, end);
+        }
+        if (saved.mixMode === "pause") {
+          if (busy && isPlaying && !autoPausedRef.current) {
+            autoPausedRef.current = true;
+            activeAudioRef.current?.pause();
+          } else if (!busy && autoPausedRef.current && !manualPauseRef.current) {
+            autoPausedRef.current = false;
+            void play();
+          }
+        }
+      }),
+    [isPlaying, play],
+  );
 
   useEffect(() => {
     if (!graphRef.current) return;
     const graph = graphRef.current;
-    const target = state.mixMode === "duck" && activityCountRef.current > 0 ? state.duckMultiplier : 1;
+    const target =
+      state.mixMode === "duck" && activityCountRef.current > 0 ? state.duckMultiplier : 1;
     graph.duckGain.gain.setTargetAtTime(target, graph.context.currentTime, 0.04);
   }, [state.mixMode, state.duckMultiplier]);
 
@@ -605,10 +770,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const savePosition = () => {
       const audio = activeAudioRef.current;
-      if (audio) void saveMusicPlayerState({ ...stateRef.current, positionSeconds: audio.currentTime || 0 });
+      if (audio)
+        void saveMusicPlayerState({ ...stateRef.current, positionSeconds: audio.currentTime || 0 });
     };
     const interval = window.setInterval(savePosition, 5000);
-    const onVisibility = () => { if (document.visibilityState === "hidden") savePosition(); };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") savePosition();
+    };
     window.addEventListener("pagehide", savePosition);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -652,13 +820,31 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     session.playbackState = isPlaying ? "playing" : "paused";
     const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = currentTrack
       ? [
-          ["play", () => { void play(); }],
+          [
+            "play",
+            () => {
+              void play();
+            },
+          ],
           ["pause", pause],
-          ["previoustrack", () => { void previous(); }],
-          ["nexttrack", () => { void next(); }],
-          ["seekto", (details) => {
-            if (typeof details.seekTime === "number") seek(details.seekTime);
-          }],
+          [
+            "previoustrack",
+            () => {
+              void previous();
+            },
+          ],
+          [
+            "nexttrack",
+            () => {
+              void next();
+            },
+          ],
+          [
+            "seekto",
+            (details) => {
+              if (typeof details.seekTime === "number") seek(details.seekTime);
+            },
+          ],
         ]
       : [
           ["play", null],
@@ -668,17 +854,30 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           ["seekto", null],
         ];
     for (const [action, handler] of handlers) {
-      try { session.setActionHandler(action, handler); } catch { /* optional */ }
+      try {
+        session.setActionHandler(action, handler);
+      } catch {
+        /* optional */
+      }
     }
     return () => {
       for (const [action] of handlers) {
-        try { session.setActionHandler(action, null); } catch { /* optional */ }
+        try {
+          session.setActionHandler(action, null);
+        } catch {
+          /* optional */
+        }
       }
     };
   }, [currentTrack, isPlaying, next, pause, play, previous, seek]);
 
   useEffect(() => {
-    if (typeof navigator === "undefined" || !navigator.mediaSession?.setPositionState || duration <= 0) return;
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaSession?.setPositionState ||
+      duration <= 0
+    )
+      return;
     try {
       navigator.mediaSession.setPositionState({
         duration,
@@ -724,29 +923,87 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     };
   }, [clearActiveMedia, commitQueue, refreshQueue]);
 
-  useEffect(() => () => {
-    if (settingsSaveTimerRef.current !== null) {
-      window.clearTimeout(settingsSaveTimerRef.current);
-      void saveMusicPlayerState(stateRef.current).catch(() => undefined);
-    }
-    activeAudioRef.current?.pause();
-    webAudioRef.current?.pause();
-    directAudioRef.current?.pause();
-    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
-    if (graphRef.current) void graphRef.current.context.close().catch(() => undefined);
-  }, []);
+  useEffect(
+    () => () => {
+      if (settingsSaveTimerRef.current !== null) {
+        window.clearTimeout(settingsSaveTimerRef.current);
+        void saveMusicPlayerState(stateRef.current).catch(() => undefined);
+      }
+      activeAudioRef.current?.pause();
+      webAudioRef.current?.pause();
+      directAudioRef.current?.pause();
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+      if (graphRef.current) void graphRef.current.context.close().catch(() => undefined);
+    },
+    [],
+  );
 
-  const value = useMemo<PlayerContext>(() => ({
-    state, currentTrack, queueTracks, isPlaying, currentTime, duration, error, playbackPath, analyser,
-    startQueue, play, pause, next, previous, seek, toggleShuffle, cycleRepeat, addToQueue, playNext, playQueueTrack,
-    moveQueueTrack, removeQueueTrack, clearQueue, toggleFavorite, setMusicVolume,
-    setGameSfxVolumeValue, setMixMode, setDuckMultiplier, setVisualizer, hidePlayer,
-  }), [
-    state, currentTrack, queueTracks, isPlaying, currentTime, duration, error, playbackPath, analyser,
-    startQueue, play, pause, next, previous, seek, toggleShuffle, cycleRepeat, addToQueue, playNext, playQueueTrack,
-    moveQueueTrack, removeQueueTrack, clearQueue, toggleFavorite, setMusicVolume, setGameSfxVolumeValue,
-    setMixMode, setDuckMultiplier, setVisualizer, hidePlayer,
-  ]);
+  const value = useMemo<PlayerContext>(
+    () => ({
+      state,
+      currentTrack,
+      queueTracks,
+      isPlaying,
+      currentTime,
+      duration,
+      error,
+      playbackPath,
+      analyser,
+      startQueue,
+      play,
+      pause,
+      next,
+      previous,
+      seek,
+      toggleShuffle,
+      cycleRepeat,
+      addToQueue,
+      playNext,
+      playQueueTrack,
+      moveQueueTrack,
+      removeQueueTrack,
+      clearQueue,
+      toggleFavorite,
+      setMusicVolume,
+      setGameSfxVolumeValue,
+      setMixMode,
+      setDuckMultiplier,
+      setVisualizer,
+      hidePlayer,
+    }),
+    [
+      state,
+      currentTrack,
+      queueTracks,
+      isPlaying,
+      currentTime,
+      duration,
+      error,
+      playbackPath,
+      analyser,
+      startQueue,
+      play,
+      pause,
+      next,
+      previous,
+      seek,
+      toggleShuffle,
+      cycleRepeat,
+      addToQueue,
+      playNext,
+      playQueueTrack,
+      moveQueueTrack,
+      removeQueueTrack,
+      clearQueue,
+      toggleFavorite,
+      setMusicVolume,
+      setGameSfxVolumeValue,
+      setMixMode,
+      setDuckMultiplier,
+      setVisualizer,
+      hidePlayer,
+    ],
+  );
 
   return (
     <Context.Provider value={value}>
