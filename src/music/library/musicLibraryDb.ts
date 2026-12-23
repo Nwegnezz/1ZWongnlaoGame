@@ -66,7 +66,10 @@ export function openMusicLibraryDatabase(): Promise<IDBDatabase> {
   return databasePromise;
 }
 
-function requestResult<T>(request: IDBRequest<T>, transactionCompletion?: Promise<void>): Promise<T> {
+function requestResult<T>(
+  request: IDBRequest<T>,
+  transactionCompletion?: Promise<void>,
+): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => {
@@ -116,14 +119,24 @@ function transactionDone(transaction: IDBTransaction): Promise<void> {
 }
 
 function getErrorName(error: unknown): string {
-  if (typeof error === "object" && error !== null && "name" in error && typeof error.name === "string") {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    typeof error.name === "string"
+  ) {
     return error.name;
   }
   return "UnknownError";
 }
 
 function getErrorMessage(error: unknown): string {
-  if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
     return error.message;
   }
   return "ไม่ทราบรายละเอียดข้อผิดพลาด";
@@ -265,7 +278,12 @@ export async function upsertFolderPlaylist(
     );
     const now = Date.now();
     const playlist: MusicPlaylistRecord = existing
-      ? { ...existing, name: normalizedName, trackIds: Array.from(new Set(trackIds)), updatedAt: now }
+      ? {
+          ...existing,
+          name: normalizedName,
+          trackIds: Array.from(new Set(trackIds)),
+          updatedAt: now,
+        }
       : {
           id: createId(),
           name: normalizedName,

@@ -14,14 +14,24 @@ type FolderImportOptions = {
 };
 
 function getErrorName(error: unknown): string {
-  if (typeof error === "object" && error !== null && "name" in error && typeof error.name === "string") {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    typeof error.name === "string"
+  ) {
     return error.name;
   }
   return "UnknownError";
 }
 
 function getErrorMessage(error: unknown): string {
-  if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
     return error.message;
   }
   return "ไม่ทราบรายละเอียดข้อผิดพลาด";

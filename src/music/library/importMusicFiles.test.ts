@@ -21,19 +21,23 @@ afterEach(() => {
 
 describe("Music Library import", () => {
   it("maps IndexedDB write errors to actionable import messages", () => {
-    expect(getMusicImportErrorMessage(new DOMException("Quota reached", "QuotaExceededError"))).toContain(
-      "พื้นที่จัดเก็บ",
-    );
-    expect(getMusicImportErrorMessage(new DOMException("Cannot clone Blob", "DataCloneError"))).toContain(
-      "DataCloneError",
-    );
     expect(
-      getMusicImportErrorMessage(new DOMException("Transaction is inactive", "TransactionInactiveError")),
+      getMusicImportErrorMessage(new DOMException("Quota reached", "QuotaExceededError")),
+    ).toContain("พื้นที่จัดเก็บ");
+    expect(
+      getMusicImportErrorMessage(new DOMException("Cannot clone Blob", "DataCloneError")),
+    ).toContain("DataCloneError");
+    expect(
+      getMusicImportErrorMessage(
+        new DOMException("Transaction is inactive", "TransactionInactiveError"),
+      ),
     ).toContain("TransactionInactiveError");
-    expect(getMusicImportErrorMessage(new DOMException("Transaction aborted", "AbortError"))).toContain(
-      "AbortError",
+    expect(
+      getMusicImportErrorMessage(new DOMException("Transaction aborted", "AbortError")),
+    ).toContain("AbortError");
+    expect(getMusicImportErrorMessage(new Error("unexpected failure"))).toContain(
+      "unexpected failure",
     );
-    expect(getMusicImportErrorMessage(new Error("unexpected failure"))).toContain("unexpected failure");
   });
 
   it("rolls back only the failed import batch and preserves previously stored tracks", async () => {

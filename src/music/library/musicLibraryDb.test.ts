@@ -120,7 +120,9 @@ describe("Music Library IndexedDB", () => {
     });
 
     try {
-      await expect(createMusicPlaylist("Conflicting Playlist", ["existing-track"])).rejects.toMatchObject({
+      await expect(
+        createMusicPlaylist("Conflicting Playlist", ["existing-track"]),
+      ).rejects.toMatchObject({
         name: "ConstraintError",
       });
     } finally {
