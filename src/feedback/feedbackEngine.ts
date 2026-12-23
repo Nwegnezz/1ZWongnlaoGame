@@ -1,4 +1,5 @@
 type ToneOptions = {
+  activity?: boolean;
   frequency: number;
   endFrequency?: number;
   duration: number;
@@ -15,9 +16,11 @@ type ActiveVoice = {
   source: AudioScheduledSourceNode;
   filter: BiquadFilterNode;
   gain: GainNode;
+  importantActivity: boolean;
 };
 
 type NoiseBurstOptions = {
+  activity?: boolean;
   startDelay?: number;
   duration: number;
   filterType: BiquadFilterType;
@@ -41,6 +44,24 @@ let isMuted = false;
 let gameSfxMasterGain: GainNode | null = null;
 let gameSfxVolume = 1;
 const activeVoices = new Set<ActiveVoice>();
+let importantActivityVoiceCount = 0;
+const importantActivityListeners = new Set<(active: boolean) => void>();
+
+function emitImportantActivity(active: boolean): void {
+  for (const listener of importantActivityListeners) {
+    try {
+      listener(active);
+    } catch (error) {
+      logAudioWarning("music-activity.listener-failed", {}, error);
+    }
+  }
+}
+
+/** Subscribe to classified gameplay cue voice lifetimes without changing cue synthesis. */
+export function subscribeToImportantGameSfxActivity(listener: (active: boolean) => void): () => void {
+  importantActivityListeners.add(listener);
+  return () => importantActivityListeners.delete(listener);
+}
 let transientNoiseBufferContext: AudioContext | null = null;
 let transientNoiseBuffer: AudioBuffer | null = null;
 
@@ -188,11 +209,20 @@ function trackActiveVoice(
   source: AudioScheduledSourceNode,
   filter: BiquadFilterNode,
   gain: GainNode,
+  importantActivity = false,
 ): void {
-  const voice: ActiveVoice = { source, filter, gain };
+  const voice: ActiveVoice = { source, filter, gain, importantActivity };
   activeVoices.add(voice);
+  if (importantActivity) {
+    importantActivityVoiceCount += 1;
+    if (importantActivityVoiceCount === 1) emitImportantActivity(true);
+  }
   source.onended = () => {
     activeVoices.delete(voice);
+    if (voice.importantActivity) {
+      importantActivityVoiceCount = Math.max(0, importantActivityVoiceCount - 1);
+      if (importantActivityVoiceCount === 0) emitImportantActivity(false);
+    }
     try {
       source.disconnect();
       filter.disconnect();
@@ -273,7 +303,7 @@ function scheduleNoiseBurst(context: AudioContext, options: NoiseBurstOptions, c
     source.connect(filter);
     filter.connect(gain);
     gain.connect(getGameSfxMasterGain(context));
-    trackActiveVoice(source, filter, gain);
+    trackActiveVoice(source, filter, gain, options.activity);
 
     source.start(startAt, 0, options.duration);
     source.stop(endAt + 0.004);
@@ -323,7 +353,7 @@ function scheduleTone(context: AudioContext, options: ToneOptions, cue: string):
     filter.connect(gain);
     gain.connect(getGameSfxMasterGain(context));
 
-    trackActiveVoice(oscillator, filter, gain);
+    trackActiveVoice(oscillator, filter, gain, options.activity);
 
     oscillator.start(startAt);
     oscillator.stop(endAt + 0.004);
@@ -342,10 +372,10 @@ function scheduleTone(context: AudioContext, options: ToneOptions, cue: string):
   }
 }
 
-function scheduleCue(cue: string, notes: ToneOptions[]): void {
+function scheduleCue(cue: string, notes: ToneOptions[], importantActivity = false): void {
   logAudioInfo("cue.requested", { cue, noteCount: notes.length, muted: isMuted });
   withReadyContext(cue, (context) => {
-    for (const note of notes) scheduleTone(context, note, cue);
+    for (const note of notes) scheduleTone(context, { ...note, activity: importantActivity }, cue);
   });
 }
 
@@ -426,6 +456,7 @@ export function playWin(): void {
       peakGain: 0.16,
       attack: 0.012,
     })),
+    true,
   );
 }
 
@@ -455,7 +486,7 @@ export function playFingerPickerCountdownStart(): void {
       peakGain: 0.12,
       attack: 0.009,
     },
-  ]);
+  ], true);
 }
 
 /** Rising, increasingly bright count cues; the first number follows the start pulse. */
@@ -483,7 +514,7 @@ export function playFingerPickerCountdownTick(count: FingerPickerCountdownNumber
       attack: 0.003,
       resonance: 1.1,
     },
-  ]);
+  ], true);
 }
 
 /** A short, two-layer lock sound played only after a winner has been committed. */
@@ -512,7 +543,7 @@ export function playFingerPickerSelectionLock(): void {
       attack: 0.001,
       resonance: 1.05,
     },
-  ]);
+  ], true);
 }
 
 const DICE_RATTLE_NORMAL: DiceImpact[] = [
@@ -747,6 +778,7 @@ export function playDrinkingDiceRattle(reducedMotion = false): void {
         {
           startDelay: impact.startDelay,
           duration: impact.duration,
+          activity: true,
           filterType: "lowpass",
           filterFrequency: impact.centerFrequency,
           peakGain: impact.peakGain * 0.62,
@@ -762,6 +794,7 @@ export function playDrinkingDiceRattle(reducedMotion = false): void {
           endFrequency: impact.bodyFrequency * 0.62,
           startDelay: impact.startDelay,
           duration: impact.duration + 0.018,
+          activity: true,
           waveform: "triangle",
           filterType: "lowpass",
           filterFrequency: 880,
@@ -787,6 +820,7 @@ export function playDrinkingDiceSettle(): void {
       context,
       {
         duration: 0.09,
+          activity: true,
         filterType: "lowpass",
         filterFrequency: 760,
         peakGain: 0.105,
@@ -801,6 +835,7 @@ export function playDrinkingDiceSettle(): void {
         frequency: 150,
         endFrequency: 78,
         duration: 0.16,
+          activity: true,
         waveform: "sine",
         filterType: "lowpass",
         filterFrequency: 430,
@@ -852,7 +887,7 @@ export function playDrinkingDiceTriple(): void {
       attack: 0.002,
       resonance: 1.1,
     },
-  ]);
+  ], true);
 }
 
 /**
@@ -901,6 +936,7 @@ export function playCrocDentistJawSnap(): void {
       context,
       {
         duration: 0.105,
+          activity: true,
         filterType: "lowpass",
         filterFrequency: 1_150,
         peakGain: 0.17,
@@ -914,6 +950,7 @@ export function playCrocDentistJawSnap(): void {
       {
         startDelay: 0.055,
         duration: 0.065,
+          activity: true,
         filterType: "lowpass",
         filterFrequency: 1_850,
         peakGain: 0.13,
@@ -928,6 +965,7 @@ export function playCrocDentistJawSnap(): void {
         frequency: 118,
         endFrequency: 52,
         duration: 0.2,
+          activity: true,
         waveform: "sine",
         filterType: "lowpass",
         filterFrequency: 360,
@@ -943,6 +981,7 @@ export function playCrocDentistJawSnap(): void {
         frequency: 720,
         endFrequency: 330,
         duration: 0.07,
+          activity: true,
         startDelay: 0.045,
         waveform: "triangle",
         filterType: "lowpass",
