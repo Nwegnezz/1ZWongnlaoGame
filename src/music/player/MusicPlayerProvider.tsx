@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getMusicPlayerState, getMusicTrack, listMusicTracks, saveMusicPlayerState, setTrackFavorite } from "../library/musicLibraryDb";
 import type { MusicTrackRecord } from "../library/musicLibraryTypes";
-import { createShuffledOrder, getNextTrackId, getPreviousTrackId, sanitizeMusicPlayerState, uniqueTrackIds } from "./musicPlayerModel";
+import { createShuffledOrder, getNextTrackId, getPreviousTrackId, insertTrackAfterCurrent, moveTrackWithinPlaybackOrder, sanitizeMusicPlayerState, uniqueTrackIds } from "./musicPlayerModel";
 import { DEFAULT_MUSIC_PLAYER_STATE, type MusicPlayerState } from "./musicPlayerTypes";
 import { setGameSfxVolume, subscribeToImportantGameSfxActivity } from "../../feedback/feedbackEngine";
 
@@ -14,7 +14,7 @@ type PlayerContext = {
   startQueue: (ids: string[], currentId: string, playlistId?: string | null) => Promise<void>;
   play: () => Promise<void>; pause: () => void; next: () => Promise<void>; previous: () => Promise<void>;
   seek: (seconds: number) => void; toggleShuffle: () => void; cycleRepeat: () => void;
-  addToQueue: (id: string) => void; playNext: (id: string) => void;
+  addToQueue: (id: string) => void; playNext: (id: string) => void; playQueueTrack: (id: string) => Promise<void>;
   moveQueueTrack: (id: string, direction: "up" | "down") => void;
   removeQueueTrack: (id: string) => void; clearQueue: () => void; toggleFavorite: () => Promise<void>;
   setMusicVolume: (value: number) => void; setGameSfxVolumeValue: (value: number) => void;
@@ -68,10 +68,30 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const commitQueue = useCallback((next: MusicPlayerState) => {
     const ids = uniqueTrackIds(next.queueTrackIds);
-    const shuffled = next.shuffleEnabled ? uniqueTrackIds(next.shuffledOrder).filter((id) => ids.includes(id)) : next.shuffledOrder;
-    commit({ ...next, queueTrackIds: ids, shuffledOrder: shuffled });
-    void refreshQueue(ids).catch(() => undefined);
+    const shuffled = next.shuffleEnabled
+      ? uniqueTrackIds(next.shuffledOrder).filter((id) => ids.includes(id))
+      : next.shuffledOrder;
+    const normalized = { ...next, queueTrackIds: ids, shuffledOrder: shuffled };
+    commit(normalized);
+    void refreshQueue(normalized.shuffleEnabled ? normalized.shuffledOrder : normalized.queueTrackIds)
+      .catch(() => undefined);
   }, [commit, refreshQueue]);
+
+  const clearActiveMedia = useCallback(() => {
+    activeAudioRef.current?.pause();
+    activeAudioRef.current = null;
+    for (const audio of [webAudioRef.current, directAudioRef.current]) {
+      if (!audio) continue;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    }
+    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    objectUrlRef.current = null;
+    currentTrackRef.current = null;
+    setPlaybackPath(null);
+    setAnalyser(graphRef.current?.analyser ?? null);
+  }, []);
 
   const prepareTrack = useCallback(async (id: string, position = 0) => {
     const track = await getMusicTrack(id);
@@ -194,6 +214,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       commit({ ...stateRef.current, positionSeconds: duration });
     } else await selectAndPlay(id, 0);
   }, [commit, duration, selectAndPlay]);
+  const playQueueTrack = useCallback(async (id: string) => {
+    if (!stateRef.current.queueTrackIds.includes(id)) return;
+    await selectAndPlay(id, 0);
+  }, [selectAndPlay]);
+
   const previous = useCallback(async () => {
     const elapsed = activeAudioRef.current?.currentTime ?? currentTime;
     const id = getPreviousTrackId(stateRef.current, elapsed);
@@ -251,26 +276,44 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const playNext = useCallback((id: string) => {
     const current = stateRef.current;
-    const queueTrackIds = current.queueTrackIds.filter((item) => item !== id);
-    const index = current.currentTrackId ? queueTrackIds.indexOf(current.currentTrackId) : -1;
-    queueTrackIds.splice(Math.max(0, index + 1), 0, id);
+    if (!current.queueTrackIds.includes(id) && !current.currentTrackId) {
+      commitQueue({ ...current, queueTrackIds: [id], shuffledOrder: [id] });
+      return;
+    }
+    const queueTrackIds = insertTrackAfterCurrent(
+      current.queueTrackIds,
+      current.currentTrackId,
+      id,
+    );
     const shuffledOrder = current.shuffleEnabled
-      ? [...(current.currentTrackId ? [current.currentTrackId] : []), ...createShuffledOrder(queueTrackIds.filter((item) => item !== current.currentTrackId), null)]
+      ? insertTrackAfterCurrent(
+          current.shuffledOrder.length ? current.shuffledOrder : current.queueTrackIds,
+          current.currentTrackId,
+          id,
+        )
       : current.shuffledOrder;
     commitQueue({ ...current, queueTrackIds, shuffledOrder });
   }, [commitQueue]);
 
   const moveQueueTrack = useCallback((id: string, direction: "up" | "down") => {
     const current = stateRef.current;
-    const queueTrackIds = [...current.queueTrackIds];
-    const index = queueTrackIds.indexOf(id);
-    const target = index + (direction === "up" ? -1 : 1);
-    if (index < 0 || target < 0 || target >= queueTrackIds.length) return;
-    [queueTrackIds[index], queueTrackIds[target]] = [queueTrackIds[target]!, queueTrackIds[index]!];
-    commitQueue({
-      ...current, queueTrackIds,
-      shuffledOrder: current.shuffleEnabled ? createShuffledOrder(queueTrackIds, current.currentTrackId) : current.shuffledOrder,
-    });
+    if (current.shuffleEnabled) {
+      const shuffledOrder = moveTrackWithinPlaybackOrder(
+        current.shuffledOrder,
+        id,
+        direction,
+        current.currentTrackId,
+      );
+      commitQueue({ ...current, shuffledOrder });
+      return;
+    }
+    const queueTrackIds = moveTrackWithinPlaybackOrder(
+      current.queueTrackIds,
+      id,
+      direction,
+      current.currentTrackId,
+    );
+    commitQueue({ ...current, queueTrackIds });
   }, [commitQueue]);
 
   const removeQueueTrack = useCallback((id: string) => {
@@ -278,25 +321,23 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     const queueTrackIds = current.queueTrackIds.filter((item) => item !== id);
     const shuffledOrder = current.shuffledOrder.filter((item) => item !== id);
     if (current.currentTrackId === id) {
-      activeAudioRef.current?.pause();
-      currentTrackRef.current = null;
+      clearActiveMedia();
       setCurrentTrack(null);
       setCurrentTime(0);
       setDuration(0);
       setIsPlaying(false);
-      commit({ ...current, currentTrackId: null, positionSeconds: 0, queueTrackIds, shuffledOrder });
+      commitQueue({ ...current, currentTrackId: null, positionSeconds: 0, queueTrackIds, shuffledOrder });
     } else commitQueue({ ...current, queueTrackIds, shuffledOrder });
-  }, [commit, commitQueue]);
+  }, [clearActiveMedia, commitQueue]);
 
   const clearQueue = useCallback(() => {
-    activeAudioRef.current?.pause();
-    currentTrackRef.current = null;
+    clearActiveMedia();
     setCurrentTrack(null);
     setCurrentTime(0);
     setDuration(0);
     setIsPlaying(false);
     commit({ ...stateRef.current, currentTrackId: null, positionSeconds: 0, queueTrackIds: [], shuffledOrder: [], currentPlaylistId: null });
-  }, [commit]);
+  }, [clearActiveMedia, commit]);
 
   const toggleFavorite = useCallback(async () => {
     const track = currentTrackRef.current;
@@ -325,12 +366,28 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   }, [commit]);
 
   const setMixMode = useCallback((mixMode: MusicPlayerState["mixMode"]) => {
+    const previousMode = stateRef.current.mixMode;
     commit({ ...stateRef.current, mixMode });
-    if (mixMode === "mix" && graphRef.current) {
+    if (graphRef.current) {
       const graph = graphRef.current;
-      graph.duckGain.gain.setTargetAtTime(1, graph.context.currentTime, 0.04);
+      const target = mixMode === "duck" && activityCountRef.current > 0
+        ? stateRef.current.duckMultiplier
+        : 1;
+      graph.duckGain.gain.setTargetAtTime(target, graph.context.currentTime, 0.04);
     }
-  }, [commit]);
+    if (mixMode === "pause" && activityCountRef.current > 0 && isPlaying && !autoPausedRef.current) {
+      autoPausedRef.current = true;
+      activeAudioRef.current?.pause();
+    } else if (
+      previousMode === "pause" &&
+      mixMode !== "pause" &&
+      autoPausedRef.current &&
+      !manualPauseRef.current
+    ) {
+      autoPausedRef.current = false;
+      void play();
+    }
+  }, [commit, isPlaying, play]);
 
   const setDuckMultiplier = useCallback((value: number) => {
     commit({ ...stateRef.current, duckMultiplier: clamp(value) });
@@ -503,8 +560,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (!id) return;
       const saved = stateRef.current;
       if (saved.currentTrackId === id) {
-        activeAudioRef.current?.pause();
-        currentTrackRef.current = null;
+        clearActiveMedia();
         setCurrentTrack(null);
         setCurrentTime(0);
         setDuration(0);
@@ -528,7 +584,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("1z:music-library-track-deleted", onDeleted);
       window.removeEventListener("1z:music-library-changed", onLibraryChanged);
     };
-  }, [commit, refreshQueue]);
+  }, [clearActiveMedia, commit, refreshQueue]);
 
   useEffect(() => () => {
     activeAudioRef.current?.pause();
@@ -540,7 +596,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<PlayerContext>(() => ({
     state, currentTrack, queueTracks, isPlaying, currentTime, duration, error, playbackPath, analyser,
-    startQueue, play, pause, next, previous, seek, toggleShuffle, cycleRepeat, addToQueue, playNext,
+    startQueue, play, pause, next, previous, seek, toggleShuffle, cycleRepeat, addToQueue, playNext, playQueueTrack,
     moveQueueTrack, removeQueueTrack, clearQueue, toggleFavorite, setMusicVolume,
     setGameSfxVolumeValue, setMixMode, setDuckMultiplier, setVisualizer, hidePlayer,
   }), [
