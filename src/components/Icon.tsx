@@ -20,6 +20,8 @@ export type IconName =
   | "folder"
   | "list"
   | "heart"
+  | "chevron-up"
+  | "chevron-down"
   | "trash"
   | "video";
 
@@ -43,6 +45,12 @@ export function Icon({ name, size = 24, className, ...props }: IconProps) {
       break;
     case "heart":
       artwork = <path d="M20.8 8.7c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z" />;
+      break;
+    case "chevron-up":
+      artwork = <path d="m6 14 6-6 6 6" />;
+      break;
+    case "chevron-down":
+      artwork = <path d="m6 10 6 6 6-6" />;
       break;
     case "trash":
       artwork = <><path d="M4 7h16M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9 7V4h6v3" /></>;
