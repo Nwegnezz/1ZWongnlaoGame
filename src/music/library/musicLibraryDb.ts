@@ -329,6 +329,11 @@ export async function deleteMusicTrack(trackId: string): Promise<void> {
   };
 
   await done;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("1z:music-library-track-deleted", { detail: { trackId } }),
+    );
+  }
 }
 
 export async function getMusicStorageEstimate(): Promise<MusicStorageEstimate> {
