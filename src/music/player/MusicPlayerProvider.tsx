@@ -553,7 +553,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={value}>
       {children}
+      {/* biome-ignore lint/a11y/useMediaCaption: Local music files contain no dialogue; track metadata is exposed through the Player and Media Session. */}
       <audio ref={webAudioRef} preload="metadata" playsInline className="music-player-audio" />
+      {/* biome-ignore lint/a11y/useMediaCaption: Local music files contain no dialogue; track metadata is exposed through the Player and Media Session. */}
       <audio ref={directAudioRef} preload="metadata" playsInline className="music-player-audio" />
     </Context.Provider>
   );
