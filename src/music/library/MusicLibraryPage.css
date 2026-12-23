@@ -649,3 +649,56 @@
     gap: 6px;
   }
 }
+
+
+.music-library-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.music-library-header-actions .music-library-eyebrow {
+  margin: 22px 0 8px;
+}
+.music-library-player-open,
+.music-library-play-all {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--mustard);
+  border-radius: 7px;
+  padding: 0 13px;
+  color: var(--ink);
+  background: var(--mustard);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+.music-library-play-all-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 4px;
+  color: rgb(242 235 221 / 58%);
+  font-size: 11px;
+}
+.music-library-track-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 560px) {
+  .music-library-header-actions {
+    align-items: flex-start;
+  }
+  .music-library-header-actions .music-library-eyebrow {
+    flex-basis: 100%;
+  }
+  .music-library-track-actions {
+    grid-column: 2 / -1;
+    justify-content: flex-end;
+  }
+}
