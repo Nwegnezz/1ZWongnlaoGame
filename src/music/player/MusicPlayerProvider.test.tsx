@@ -1,11 +1,7 @@
 import "fake-indexeddb/auto";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  deleteMusicTrack,
-  listMusicTracks,
-  saveMusicTrack,
-} from "../library/musicLibraryDb";
+import { deleteMusicTrack, listMusicTracks, saveMusicTrack } from "../library/musicLibraryDb";
 import type { MusicTrackRecord } from "../library/musicLibraryTypes";
 import { MusicPlayerProvider, useMusicPlayer } from "./MusicPlayerProvider";
 
@@ -85,12 +81,12 @@ describe("Music Player queue and media lifecycle integration", () => {
       value: revokeObjectURL,
     });
 
-    const play = vi
-      .spyOn(HTMLMediaElement.prototype, "play")
-      .mockImplementation(function (this: HTMLMediaElement) {
-        this.dispatchEvent(new Event("play"));
-        return Promise.resolve();
-      });
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      this.dispatchEvent(new Event("play"));
+      return Promise.resolve();
+    });
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (
       this: HTMLMediaElement,
     ) {
