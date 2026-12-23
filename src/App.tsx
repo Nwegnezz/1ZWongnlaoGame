@@ -11,9 +11,9 @@ import { DrinkingDicePage } from "./games/drinking-dice/DrinkingDicePage";
 import { CrocDentistPage } from "./games/croc-dentist/CrocDentistPage";
 import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
-import { MusicAudioSpikePage } from "./spikes/MusicAudioSpikePage";
 import { MusicLibraryPage } from "./music/library/MusicLibraryPage";
-import { MusicAudioSpikeProvider } from "./spikes/MusicAudioSpikeProvider";
+import { MusicPlayerPage } from "./music/player/MusicPlayerPage";
+import { MusicPlayerProvider } from "./music/player/MusicPlayerProvider";
 import { gamePath, parseRoute, type AppRoute } from "./route";
 
 export default function App() {
@@ -53,14 +53,12 @@ export default function App() {
 
   return (
     <FeedbackProvider>
-      <MusicAudioSpikeProvider
-        isSpikePage={route.page === "music-spike" || route.page === "music-library"}
-      >
+      <MusicPlayerProvider>
         <div className="app-root">
           <RuntimeDiagnostics />
           <LandscapeNotice />
-          {route.page === "music-spike" ? (
-            <MusicAudioSpikePage />
+          {route.page === "music-player" ? (
+            <MusicPlayerPage />
           ) : route.page === "music-library" ? (
             <MusicLibraryPage />
           ) : activeGame?.id === "kings-cup" ? (
@@ -76,7 +74,7 @@ export default function App() {
           ) : activeGame ? (
             <GamePage game={activeGame} onBack={onBackToHome} />
           ) : (
-            <HomePage onOpenGame={openGame} />
+            <HomePage onOpenGame={openGame} onOpenMusicPlayer={() => { window.history.pushState({}, "", "/music/player"); setRoute(parseRoute("/music/player")); }} />
           )}
           {showExitConfirm && (
             <ConfirmDialog
@@ -89,7 +87,7 @@ export default function App() {
             />
           )}
         </div>
-      </MusicAudioSpikeProvider>
+      </MusicPlayerProvider>
     </FeedbackProvider>
   );
 }
