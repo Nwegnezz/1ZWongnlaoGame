@@ -372,11 +372,12 @@ export function MusicLibraryPage() {
             </label>
           </div>
 
-          <div className="music-library-tabs" role="group" aria-label="ประเภทคลังเพลง">
+          <fieldset className="music-library-tabs">
+            <legend>ประเภทคลังเพลง</legend>
             <button type="button" aria-pressed={tab === "all"} className={tab === "all" ? "is-active" : ""} onClick={() => { setTab("all"); setSelectedTrackIds([]); }}>เพลงทั้งหมด</button>
             <button type="button" aria-pressed={tab === "favorites"} className={tab === "favorites" ? "is-active" : ""} onClick={() => { setTab("favorites"); setSelectedTrackIds([]); }}>เพลงโปรด</button>
             <button type="button" aria-pressed={tab === "playlists"} className={tab === "playlists" ? "is-active" : ""} onClick={() => { setTab("playlists"); setSelectedTrackIds([]); }}>Playlist</button>
-          </div>
+          </fieldset>
 
           {tab === "playlists" && (
             <div className="music-library-playlists">

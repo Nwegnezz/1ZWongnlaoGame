@@ -73,7 +73,22 @@
 }
 .music-library-search input { width: min(260px, 34vw); }
 .music-library-search input::placeholder, .music-library-bulk-actions input::placeholder { color: rgb(242 235 221 / 43%); }
-.music-library-tabs { display: flex; gap: 6px; margin: 20px 0 0; border-bottom: 1px solid var(--line-dark); }
+.music-library-tabs {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  margin: 20px 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-dark);
+  padding: 0;
+}
+.music-library-tabs legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 5px;
+  color: rgb(242 235 221 / 45%);
+  font-size: 10px;
+}
 .music-library-tabs button {
   position: relative; min-height: 44px; border: 0; padding: 0 14px;
   color: rgb(242 235 221 / 56%); background: transparent; cursor: pointer; font-size: 13px; font-weight: 700;
