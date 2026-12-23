@@ -34,6 +34,22 @@ export function getPlaybackOrder(state: MusicPlayerState): string[] {
   return state.shuffleEnabled ? state.shuffledOrder : state.queueTrackIds;
 }
 
+export function createShuffledUpcomingOrder(
+  queueTrackIds: string[],
+  currentTrackId: string | null,
+  random: () => number = Math.random,
+): string[] {
+  const queue = uniqueTrackIds(queueTrackIds);
+  const currentIndex = currentTrackId ? queue.indexOf(currentTrackId) : -1;
+  const fixedPrefix = currentIndex >= 0 ? queue.slice(0, currentIndex + 1) : [];
+  const upcoming = currentIndex >= 0 ? queue.slice(currentIndex + 1) : queue;
+  for (let index = upcoming.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [upcoming[index], upcoming[swapIndex]] = [upcoming[swapIndex]!, upcoming[index]!];
+  }
+  return [...fixedPrefix, ...upcoming];
+}
+
 export function insertTrackAfterCurrent(
   order: string[],
   currentTrackId: string | null,
