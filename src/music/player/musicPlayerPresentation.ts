@@ -52,7 +52,7 @@ export function getDisplayAlbum(
 }
 
 export function formatTrackTitle(title: string): string {
-  return title.trim().replace(/\s+(W\/|feat\.?|ft\.?)\s+/giu, "$1\u00a0");
+  return title.trim().replace(/(\s+(?:W\/|feat\.?|ft\.?))\s+/giu, "$1\u00a0");
 }
 
 export function getTrackByline({
