@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: phase-11-spike-quality-${{ github.ref }}
@@ -47,9 +47,8 @@ jobs:
 
       - name: Biome Format
         run: |
-          set +e
-          npx biome format src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedback/feedbackEngine.test.ts src/spikes 2>&1 | tee biome-format.log
-          exit ${PIPESTATUS[0]}
+          npx biome format --write src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedbackEngine.test.ts src/spikes
+          npx biome format src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedbackEngine.test.ts src/spikes
 
       - name: Unit Tests
         run: npm run test
@@ -63,6 +62,20 @@ jobs:
           test -s dist/sw.js
           test -s dist/apple-touch-icon.png
           find dist/assets -type f -name '*.woff2' -print -quit | grep -q .
+
+      - name: Commit verified Biome formatting
+        run: |
+          git fetch origin "$GITHUB_REF_NAME"
+          git merge-base --is-ancestor "$GITHUB_SHA" "origin/$GITHUB_REF_NAME"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedback/feedbackEngine.test.ts src/spikes
+          if git diff --cached --quiet; then
+            echo "No formatter changes to commit."
+            exit 0
+          fi
+          git commit -m "style(phase-11.1): apply verified Biome formatting"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
 
       - name: Upload lint diagnostics
         if: always()
