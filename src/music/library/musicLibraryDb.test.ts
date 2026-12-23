@@ -1,4 +1,5 @@
 import "fake-indexeddb/auto";
+import { Blob as NodeBlob } from "node:buffer";
 import { describe, expect, it } from "vitest";
 import {
   addTracksToPlaylist,
@@ -24,7 +25,7 @@ function makeTrack(id: string, overrides: Partial<MusicTrackRecord> = {}): Music
     size: 3,
     lastModified: 1,
     importedAt: Date.now(),
-    blob: new Blob(["mp3"], { type: "audio/mpeg" }),
+    blob: new NodeBlob(["mp3"], { type: "audio/mpeg" }),
     title: id,
     artist: null,
     album: null,
