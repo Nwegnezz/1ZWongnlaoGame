@@ -152,3 +152,12 @@ The corrective implementation has passed this source-level Design Audit for stru
 A development-only diagnostic capture was added to \`TrackCover\` to investigate the Owner-reported iPhone rectangle-clipping failure. It is gated by both Vite development mode and the explicit \`?debug=vinyl\` query parameter. It reports element bounds, image natural dimensions, ancestor clipping/overflow/transform/mask properties and viewport metrics to the console and an opt-in diagnostic overlay.
 
 The overlay is absent from ordinary development URLs and production builds. No default Player layout, artwork, animation, playback, Music Library or IndexedDB behavior is changed. The report intentionally excludes track metadata, audio samples and media contents. Physical Safari clipping remains **OPEN** until the diagnostic evidence is reviewed and a corrective rendering change is separately verified.
+
+
+## 11. Owner-approved embedded Artwork crop correction — 2026-12-23
+
+The Owner's iPhone diagnostic identified a 500 × 500 embedded artwork canvas whose visible pixels occupy only the horizontal band at x=0, y=110, width=500, height=281; 43.8% of the source canvas is transparent. The static circular clip and rotating rotor CSS were present on the device, so the visible rectangular band came from the source image's transparent letterboxing inside a square canvas rather than a missing circular CSS clip.
+
+**Corrective source change:** TrackCover now creates a temporary display-only Artwork asset by detecting the alpha-visible bounds, cropping the transparent rows, and then passing the cropped image to the existing circular `object-fit: cover` Vinyl surface. Analysis is capped at 512 px per maximum dimension and source coordinates are restored for the crop. The original MusicTrackRecord Artwork Blob and IndexedDB record are not modified. Existing full-frame opaque artwork remains unchanged; processing failures fall back to the original image. The temporary object URL is revoked on track change/unmount.
+
+**Design Hard Gate:** Source review PASS for the crop algorithm and unchanged 1Z Vinyl hierarchy. Physical visual verification remains OPEN: confirm full circular coverage, subject crop, center spindle clearance, and stationary circular clipping while the rotor turns on iPhone Safari, Installed PWA and Desktop Chrome. No physical UAT PASS is inferred from source or CI.

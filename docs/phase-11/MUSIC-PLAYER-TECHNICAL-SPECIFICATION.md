@@ -436,3 +436,13 @@ Physical Owner UAT remains pending and is not inferred from CI.
 **Implementation authorization:** GRANTED by Owner — 2026-12-23.  
 **Source implementation:** Integrated on `feature/background-music-player`; Source-level Design Audit PASS; physical visual review and Owner UAT remain required.  
 **Merge / Deployment / Release:** Not authorized.
+
+
+## 10.1 Display-only embedded artwork crop
+
+- Some audio files may store a square Artwork canvas whose visible image occupies only a horizontal 16:9 band, with transparent rows above and below.
+- The Player derives a display-only crop from the alpha-visible pixel bounds before rendering the image into the circular Vinyl face. The visible crop then uses the existing `object-fit: cover` rule.
+- Pixel analysis is bounded to a maximum 512 px analysis dimension to avoid allocating a full-resolution analysis buffer for large embedded artwork. Crop coordinates are mapped back to the original image dimensions before creating the display asset.
+- The crop is held in a temporary object URL for the Player presentation only. The original embedded Artwork Blob, MusicTrackRecord, IndexedDB data, metadata and source audio file remain unchanged.
+- When the artwork is already opaque/full-frame, fully transparent, or browser canvas processing is unavailable, retain the original artwork display as a safe fallback. Do not block playback if display cropping fails.
+- Revoke temporary object URLs when the track artwork changes or the Player presentation unmounts.

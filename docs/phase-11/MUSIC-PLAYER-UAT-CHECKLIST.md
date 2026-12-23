@@ -295,3 +295,18 @@ The diagnostic output records:
 - Artwork load state and natural pixel dimensions, plus viewport dimensions and device pixel ratio.
 
 The same report is written to the browser console as **[1Z Vinyl diagnostics]**. This instrumentation is enabled only in Vite development mode and only when the query parameter is present. It does not change the normal Player layout, read audio data, or modify IndexedDB / Music Library records. Remove the query parameter to return to the normal Player view.
+
+
+## 22. Owner-approved embedded Artwork crop correction — 2026-12-23
+
+Source diagnostics identified a square 500 × 500 embedded Artwork canvas with visible image bounds 500 × 281 at y=110 and 43.8% transparent pixels. A display-only alpha-bound crop has been implemented. These physical checks remain **Pending** until completed by the Owner:
+
+- [ ] Re-import is not required: open the existing track already in the local Music Library and confirm the Player derives the visible image without changing the stored Artwork.
+- [ ] Confirm the derived artwork fills the complete circular Vinyl face; no transparent top/bottom bands or rectangular image panel remain.
+- [ ] Confirm the stationary circular clipping edge stays fixed while the inner rotor rotates; test both Playing and Paused.
+- [ ] Confirm central composition remains recognizable after the landscape-to-circle cover crop and the 3.5% spindle does not obscure a face or important detail.
+- [ ] Confirm an existing full-frame square artwork remains visually unchanged.
+- [ ] Confirm a track with no embedded artwork still uses the 1Z fallback.
+- [ ] Repeat on iPhone 17 Pro Max Safari, iPhone 17 Pro Max Installed PWA and Desktop Chrome.
+
+The algorithm runs only for display. It must not write the cropped image back to IndexedDB, rewrite track metadata, or change source audio. If canvas processing is unavailable, playback and the original artwork display must continue without an import or storage failure.

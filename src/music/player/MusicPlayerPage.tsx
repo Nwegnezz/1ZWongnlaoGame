@@ -3,6 +3,8 @@ import { Icon } from "../../components/Icon";
 import { navigateMusic, useMusicPlayer } from "./MusicPlayerProvider";
 import type { MusicTrackRecord } from "../library/musicLibraryTypes";
 import { formatTrackTitle, getTrackByline } from "./musicPlayerPresentation";
+import { createArtworkDisplayAsset } from "./musicPlayerArtwork";
+import type { ArtworkDisplayAsset } from "./musicPlayerArtwork";
 import "./MusicPlayerPage.css";
 
 const formatTime = (seconds: number) =>
@@ -61,8 +63,9 @@ function getVinylElementSnapshot(label: string, element: HTMLElement | null) {
 }
 
 function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playing: boolean }) {
-  const [url, setUrl] = useState<string | null>(null);
+  const [displayArtwork, setDisplayArtwork] = useState<ArtworkDisplayAsset | null>(null);
   const [diagnostics, setDiagnostics] = useState<string | null>(null);
+  const url = displayArtwork?.url ?? null;
   const recordRef = useRef<HTMLDivElement>(null);
   const vinylRef = useRef<HTMLDivElement>(null);
   const rotorRef = useRef<HTMLDivElement>(null);
@@ -72,12 +75,28 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
 
   useEffect(() => {
     if (!track?.artwork) {
-      setUrl(null);
+      setDisplayArtwork(null);
       return;
     }
-    const next = URL.createObjectURL(track.artwork);
-    setUrl(next);
-    return () => URL.revokeObjectURL(next);
+
+    let active = true;
+    let displayUrl: string | null = null;
+    setDisplayArtwork(null);
+
+    void createArtworkDisplayAsset(track.artwork).then((asset) => {
+      if (!active) {
+        URL.revokeObjectURL(asset.url);
+        return;
+      }
+
+      displayUrl = asset.url;
+      setDisplayArtwork(asset);
+    });
+
+    return () => {
+      active = false;
+      if (displayUrl) URL.revokeObjectURL(displayUrl);
+    };
   }, [track?.artwork]);
 
   const captureVinylDiagnostics = useCallback(() => {
@@ -173,6 +192,14 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
         naturalWidth: artwork?.naturalWidth ?? 0,
         naturalHeight: artwork?.naturalHeight ?? 0,
       },
+      artworkSource: displayArtwork
+        ? {
+            sourceWidth: displayArtwork.sourceWidth,
+            sourceHeight: displayArtwork.sourceHeight,
+            croppedForDisplay: displayArtwork.cropped,
+            cropBounds: displayArtwork.cropBounds,
+          }
+        : null,
       artworkPixelAnalysis,
       layers: [
         getVinylElementSnapshot("record", recordRef.current),
@@ -186,7 +213,7 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
     const formatted = JSON.stringify(report, null, 2);
     setDiagnostics(formatted);
     console.info("[1Z Vinyl diagnostics]", report);
-  }, [playing, showVinylDiagnostics]);
+  }, [displayArtwork, playing, showVinylDiagnostics]);
 
   useEffect(() => {
     if (!showVinylDiagnostics) return;
