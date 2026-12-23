@@ -255,3 +255,17 @@ These checks were added for the four approved revisions and remain **Pending** u
 
 Background audio remains best-effort browser behavior. Do not mark this feature PASS based on the Playing label or a successful fallback Promise alone; listen for actual audio. Force quit, browser termination and OS resource reclamation are not guaranteed background scenarios.
 
+## 19. Owner-approved Spotify-inspired + 1Z Vinyl revision checks
+
+These checks are **Pending** until physically exercised. Record results separately for iPhone 17 Pro Max Safari, Installed PWA and Desktop Chrome:
+
+- [ ] **Vertical balance:** confirm the gap between the Vinyl/Visualizer zone and track/controls zone feels balanced; no crowded lower controls or large accidental dead zone.
+- [ ] **Circular artwork:** confirm no square image corners escape the circular Vinyl mask while playing, paused and during rotation; inspect screenshots for clipping/compositing artifacts.
+- [ ] **Parental Advisory / artwork clarity:** confirm the embedded label and important cover details are not hidden by Spectrum, Waveform, particles or ambient effects.
+- [ ] **Visualizer placement:** confirm Circular Spectrum stays outside the visible artwork on the outer record rim and Waveform remains in its own row below the record.
+- [ ] **Metadata de-duplication:** use a track whose Artist and Album tags repeat the same artist/title string (including the reported GUZT case); confirm the byline does not repeat the artist/title while distinct album names remain visible.
+- [ ] **Long-title wrapping:** confirm W/ remains attached to the following collaborator name at narrow mobile widths and no title clips the primary controls.
+- [ ] **Hide action clarity:** confirm the top-right control visibly says “ซ่อน Player”; activate it and verify the Player UI disappears, Home opens and playback remains audible.
+- [ ] **Responsive composition:** verify iPhone portrait, iPhone landscape, Desktop Chrome 1366×768 and 1920×1080; record viewport screenshots and confirm no unintended page-level scroll or clipped controls.
+
+Do not mark any physical result PASS from source inspection or CI alone. Capture the actual screen and verify audible playback on the target device.
