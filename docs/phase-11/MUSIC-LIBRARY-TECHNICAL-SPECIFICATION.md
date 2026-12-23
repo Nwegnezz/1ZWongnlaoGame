@@ -139,7 +139,6 @@ Owner UAT: iPhone 17 Pro Max Safari and installed PWA, plus Desktop Chrome. Veri
 - Safari 18.4 folder selection via `webkitdirectory`: https://webkit.org/blog/16574/
 - Browser storage quota, persistence and eviction behavior: https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria
 
-
 ## 12. Automated Quality Result — 2026-12-23
 
 **Automated Quality Gate: PASS — GitHub Actions Run [#14](https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51231755225).**
@@ -153,4 +152,12 @@ Owner UAT: iPhone 17 Pro Max Safari and installed PWA, plus Desktop Chrome. Veri
 | Production Build | PASS |
 | PWA artifact verification | PASS |
 
-The result includes the Library implementation, IndexedDB tests, import tests, read-only metadata parser, route integration, and 44px selection touch-target adjustment. Physical Owner UAT remains pending; CI does not prove device file-picker behavior, actual persistence/eviction policy, or offline re-open on iPhone.
+The result includes the Library implementation, IndexedDB tests, import tests, read-only metadata parser, route integration, and 44px selection touch-target adjustment. CI does not prove physical device file-picker behavior, actual storage eviction policy, or offline re-open on a specific iPhone/browser installation.
+
+## 13. Owner UAT Result — 2026-12-23
+
+**Owner-reported Physical Owner UAT: PASS — all 8 functional checks listed in `MUSIC-LIBRARY-UAT-CHECKLIST.md`.**
+
+The Owner reported passing single/multiple MP3 import; nested-folder import and track ordering; read-only metadata and artwork display; manual and folder Playlist creation; Playlist reorder, Favorites and removal; safe deletion from the 1Z copy while retaining the device source file; Library/Playlist persistence after close and reopen; and Offline access to the local Library.
+
+The report did not specify separate per-environment outcomes or exact OS/browser versions. Those details remain unrecorded rather than inferred. This UAT verdict does not constitute explicit Owner Approval to close Phase 11.2 or proceed to Phase 11.3.
