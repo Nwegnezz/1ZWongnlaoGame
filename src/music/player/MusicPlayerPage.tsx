@@ -87,14 +87,8 @@ function SignalVisualizer({
           const angle = (i / bars) * Math.PI * 2 - Math.PI / 2;
           const outerRadius = Math.min(size * 0.498, innerRadius + 2 + energy * maxExtension);
           ctx.beginPath();
-          ctx.moveTo(
-            cx + Math.cos(angle) * innerRadius,
-            cy + Math.sin(angle) * innerRadius,
-          );
-          ctx.lineTo(
-            cx + Math.cos(angle) * outerRadius,
-            cy + Math.sin(angle) * outerRadius,
-          );
+          ctx.moveTo(cx + Math.cos(angle) * innerRadius, cy + Math.sin(angle) * innerRadius);
+          ctx.lineTo(cx + Math.cos(angle) * outerRadius, cy + Math.sin(angle) * outerRadius);
           ctx.strokeStyle = i % 4 === 0 ? "#B95740" : "#E4B64F";
           ctx.globalAlpha = 0.3 + energy * 0.65;
           ctx.lineWidth = 1.6;
@@ -270,9 +264,7 @@ export function MusicPlayerPage() {
                   {state.currentPlaylistId ? "PLAYLIST SESSION" : "LOCAL MUSIC"}
                 </p>
                 <h1>{formatTrackTitle(currentTrack.title)}</h1>
-                <p className="music-player-artist">
-                  {getTrackByline(currentTrack)}
-                </p>
+                <p className="music-player-artist">{getTrackByline(currentTrack)}</p>
                 <div className="music-player-seek">
                   <input
                     aria-label="ตำแหน่งเพลง"

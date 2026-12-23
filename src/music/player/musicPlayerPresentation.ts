@@ -13,7 +13,10 @@ function stripLeadingArtist(album: string, artist: string): string {
     return album;
   }
 
-  return album.slice(artist.length).replace(/^[\s\-–—:|·]+/u, "").trim();
+  return album
+    .slice(artist.length)
+    .replace(/^[\s\-–—:|·]+/u, "")
+    .trim();
 }
 
 /**
@@ -55,11 +58,7 @@ export function formatTrackTitle(title: string): string {
   return title.trim().replace(/(\s+(?:W\/|feat\.?|ft\.?))\s+/giu, "$1\u00a0");
 }
 
-export function getTrackByline({
-  title,
-  artist,
-  album,
-}: TrackDisplayMetadataInput): string {
+export function getTrackByline({ title, artist, album }: TrackDisplayMetadataInput): string {
   const displayArtist = artist?.trim() || "ไม่ทราบศิลปิน";
   const displayAlbum = getDisplayAlbum(album, title, artist);
   return displayAlbum ? `${displayArtist} · ${displayAlbum}` : displayArtist;

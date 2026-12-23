@@ -14,9 +14,7 @@ describe("music player presentation metadata", () => {
   });
 
   it("keeps a distinct album name", () => {
-    expect(getDisplayAlbum("Late Night Sessions", "Dirtytalk", "GUZT")).toBe(
-      "Late Night Sessions",
-    );
+    expect(getDisplayAlbum("Late Night Sessions", "Dirtytalk", "GUZT")).toBe("Late Night Sessions");
   });
 
   it("builds a concise artist-first byline without duplicate metadata", () => {
