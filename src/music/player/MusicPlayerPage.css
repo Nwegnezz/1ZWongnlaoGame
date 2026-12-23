@@ -419,6 +419,13 @@
   color: var(--paper);
   font-size: 12px;
 }
+
+.music-player-mode-description {
+  margin: -8px 2px 0;
+  color: rgb(242 235 221 / 58%);
+  font-size: 11px;
+  line-height: 1.55;
+}
 .music-player-settings input[type="checkbox"] {
   width: 20px;
   height: 20px;
