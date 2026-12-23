@@ -91,6 +91,66 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
       ancestor = ancestor.parentElement;
     }
 
+    let artworkPixelAnalysis:
+      | {
+          readable: true;
+          width: number;
+          height: number;
+          nonTransparentBounds: { x: number; y: number; width: number; height: number } | null;
+          transparentPixelPercent: number;
+        }
+      | { readable: false; reason: string }
+      | null = null;
+
+    if (artwork?.complete && artwork.naturalWidth > 0 && artwork.naturalHeight > 0) {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = artwork.naturalWidth;
+        canvas.height = artwork.naturalHeight;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context) throw new Error("2D canvas context unavailable");
+
+        context.drawImage(artwork, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        let minX = canvas.width;
+        let minY = canvas.height;
+        let maxX = -1;
+        let maxY = -1;
+        let transparentPixels = 0;
+
+        for (let y = 0; y < canvas.height; y += 1) {
+          for (let x = 0; x < canvas.width; x += 1) {
+            const alpha = pixels[(y * canvas.width + x) * 4 + 3];
+            if (alpha <= 16) {
+              transparentPixels += 1;
+            } else {
+              minX = Math.min(minX, x);
+              minY = Math.min(minY, y);
+              maxX = Math.max(maxX, x);
+              maxY = Math.max(maxY, y);
+            }
+          }
+        }
+
+        artworkPixelAnalysis = {
+          readable: true,
+          width: canvas.width,
+          height: canvas.height,
+          nonTransparentBounds:
+            maxX >= minX && maxY >= minY
+              ? { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 }
+              : null,
+          transparentPixelPercent:
+            Math.round((transparentPixels / (canvas.width * canvas.height)) * 1000) / 10,
+        };
+      } catch (error) {
+        artworkPixelAnalysis = {
+          readable: false,
+          reason: error instanceof Error ? error.message : String(error),
+        };
+      }
+    }
+
     const report = {
       capturedAt: new Date().toISOString(),
       route: window.location.pathname,
@@ -113,6 +173,7 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
         naturalWidth: artwork?.naturalWidth ?? 0,
         naturalHeight: artwork?.naturalHeight ?? 0,
       },
+      artworkPixelAnalysis,
       layers: [
         getVinylElementSnapshot("record", recordRef.current),
         getVinylElementSnapshot("vinyl-static-clip", vinylRef.current),
