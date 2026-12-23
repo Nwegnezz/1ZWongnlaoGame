@@ -196,7 +196,7 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
   useEffect(() => {
     if (state.stage !== "countdown" || state.countdownDeadline === null) return;
     return beginImportantGameSfxActivityGroup();
-  }, [state.countdownDeadline, state.round, state.stage]);
+  }, [state.countdownDeadline, state.stage]);
 
   useEffect(() => {
     if (state.stage !== "countdown" || state.countdownDeadline === null) {
