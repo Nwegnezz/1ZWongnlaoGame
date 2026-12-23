@@ -162,4 +162,20 @@ The Owner reported passing single/multiple MP3 import; nested-folder import and 
 
 The report did not specify separate per-environment outcomes or exact OS/browser versions. Those details remain unrecorded rather than inferred.
 
-**Owner Approval to close Phase 11.2: APPROVED — 2026-12-23. Phase 11.2 is CLOSED.** This approval applies to Phase 11.2 closure only. Owner Approval to start Phase 11.3, merge, deploy or release has not been granted.
+**Owner Approval to close Phase 11.2: APPROVED — 2026-12-23. Phase 11.2 is CLOSED.**
+
+## 14. Post-closure import defect report and corrective scope — 2026-12-23
+
+After the original Phase 11.2 closure, the Owner reported that importing through both the file picker and the folder picker failed with the same message: the database save failed and the current batch was cancelled. The device/browser where this follow-up occurred was not specified.
+
+Source review found that the transaction helper rejected on the bubbling `transaction.onerror` event rather than waiting for the transaction's terminal `abort` event. That path could report a generic fallback instead of the originating request's error. The import failure therefore could not be reliably classified as quota exhaustion from the displayed message alone.
+
+Corrective scope:
+- Wait for `complete` or `abort`; do not reject early on the bubbling transaction error event.
+- Capture the originating request error and preserve its name/message through the operation context.
+- Give QuotaExceededError, DataCloneError, TransactionInactiveError and AbortError distinct user-facing explanations.
+- Roll back only records created in the failing import batch.
+- Preserve the existing database name, version 2 schema, tracks, playlists, player state and all pre-existing Blobs. No database clear, recreation or re-import is permitted.
+
+The original 2026-12-23 Phase 11.2 closure record remains a historical record of the initial UAT. Import acceptance is reopened for this follow-up defect until the corrective automated checks and Owner retest are recorded.
+ This approval applies to Phase 11.2 closure only. Owner Approval to start Phase 11.3, merge, deploy or release has not been granted.

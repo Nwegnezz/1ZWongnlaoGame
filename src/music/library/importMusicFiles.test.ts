@@ -1,6 +1,12 @@
 import "fake-indexeddb/auto";
-import { describe, expect, it } from "vitest";
-import { importMusicFiles, getFolderImportRoot, getTrackFingerprint } from "./importMusicFiles";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  getMusicImportErrorMessage,
+  importMusicFiles,
+  getFolderImportRoot,
+  getTrackFingerprint,
+} from "./importMusicFiles";
+import * as musicLibraryDb from "./musicLibraryDb";
 import { listMusicPlaylists, listMusicTracks } from "./musicLibraryDb";
 
 function makeFile(name: string, relativePath: string, lastModified = 123): File {
@@ -9,7 +15,52 @@ function makeFile(name: string, relativePath: string, lastModified = 123): File 
   return file;
 }
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("Music Library import", () => {
+  it("maps IndexedDB write errors to actionable import messages", () => {
+    expect(getMusicImportErrorMessage(new DOMException("Quota reached", "QuotaExceededError"))).toContain(
+      "พื้นที่จัดเก็บ",
+    );
+    expect(getMusicImportErrorMessage(new DOMException("Cannot clone Blob", "DataCloneError"))).toContain(
+      "DataCloneError",
+    );
+    expect(
+      getMusicImportErrorMessage(new DOMException("Transaction is inactive", "TransactionInactiveError")),
+    ).toContain("TransactionInactiveError");
+    expect(getMusicImportErrorMessage(new DOMException("Transaction aborted", "AbortError"))).toContain(
+      "AbortError",
+    );
+    expect(getMusicImportErrorMessage(new Error("unexpected failure"))).toContain("unexpected failure");
+  });
+
+  it("rolls back only the failed import batch and preserves previously stored tracks", async () => {
+    await importMusicFiles([makeFile("already-kept.mp3", "already-kept.mp3")], null);
+    const existingIds = (await listMusicTracks()).map((track) => track.id).sort();
+    const saveTrack = musicLibraryDb.saveMusicTrack;
+
+    vi.spyOn(musicLibraryDb, "saveMusicTrack")
+      .mockImplementationOnce((track) => saveTrack(track))
+      .mockImplementationOnce(async () => {
+        throw new DOMException("Simulated storage quota", "QuotaExceededError");
+      });
+
+    await expect(
+      importMusicFiles(
+        [
+          makeFile("01-new-track.mp3", "01-new-track.mp3"),
+          makeFile("02-failing-track.mp3", "02-failing-track.mp3"),
+        ],
+        null,
+      ),
+    ).rejects.toThrow("พื้นที่จัดเก็บ");
+
+    const remainingIds = (await listMusicTracks()).map((track) => track.id).sort();
+    expect(remainingIds).toEqual(existingIds);
+  });
+
   it("keeps folder-relative paths and detects the selected folder root", () => {
     const files = [
       makeFile("song-b.mp3", "Road Mix/02/song-b.mp3"),

@@ -66,37 +66,99 @@ export function openMusicLibraryDatabase(): Promise<IDBDatabase> {
   return databasePromise;
 }
 
-function requestResult<T>(request: IDBRequest<T>): Promise<T> {
+function requestResult<T>(request: IDBRequest<T>, transactionCompletion?: Promise<void>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("อ่านฐานข้อมูลไม่สำเร็จ"));
+    request.onerror = () => {
+      const requestError = request.error ?? new Error("อ่านฐานข้อมูลไม่สำเร็จ");
+      if (!transactionCompletion) {
+        reject(requestError);
+        return;
+      }
+
+      // Let the transaction finish aborting before the import flow starts its rollback.
+      void transactionCompletion.then(
+        () => reject(requestError),
+        () => reject(requestError),
+      );
+    };
   });
 }
 
 function transactionDone(transaction: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error ?? new Error("บันทึกฐานข้อมูลไม่สำเร็จ"));
-    transaction.onabort = () => reject(transaction.error ?? new Error("ยกเลิกการบันทึกฐานข้อมูล"));
+    let requestError: DOMException | null = null;
+
+    // Request errors bubble through the transaction before it aborts. Capture the
+    // originating request error, but do not reject until the transaction is terminal.
+    const onError = (event: Event) => {
+      const request = event.target as IDBRequest<unknown> | null;
+      requestError ??= request?.error ?? null;
+    };
+    const cleanup = () => {
+      transaction.removeEventListener("error", onError);
+      transaction.removeEventListener("complete", onComplete);
+      transaction.removeEventListener("abort", onAbort);
+    };
+    const onComplete = () => {
+      cleanup();
+      resolve();
+    };
+    const onAbort = () => {
+      cleanup();
+      reject(requestError ?? transaction.error ?? new Error("ฐานข้อมูลยกเลิกการบันทึกโดยไม่ระบุสาเหตุ"));
+    };
+
+    transaction.addEventListener("error", onError);
+    transaction.addEventListener("complete", onComplete, { once: true });
+    transaction.addEventListener("abort", onAbort, { once: true });
   });
+}
+
+function getErrorName(error: unknown): string {
+  if (typeof error === "object" && error !== null && "name" in error && typeof error.name === "string") {
+    return error.name;
+  }
+  return "UnknownError";
+}
+
+function getErrorMessage(error: unknown): string {
+  if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
+    return error.message;
+  }
+  return "ไม่ทราบรายละเอียดข้อผิดพลาด";
+}
+
+function withOperationContext(operation: string, error: unknown): Error {
+  const contextualError = new Error(`${operation}: ${getErrorMessage(error)}`, { cause: error });
+  contextualError.name = getErrorName(error);
+  return contextualError;
 }
 
 export async function getMusicTrack(trackId: string): Promise<MusicTrackRecord | undefined> {
   const database = await openMusicLibraryDatabase();
   const transaction = database.transaction(TRACKS_STORE, "readonly");
-  return requestResult(
+  const done = transactionDone(transaction);
+  const track = await requestResult(
     transaction.objectStore(TRACKS_STORE).get(trackId) as IDBRequest<MusicTrackRecord | undefined>,
+    done,
   );
+  await done;
+  return track;
 }
 
 export async function getMusicPlayerState(): Promise<MusicPlayerState | undefined> {
   const database = await openMusicLibraryDatabase();
   const transaction = database.transaction(PLAYER_STATE_STORE, "readonly");
-  return requestResult(
+  const done = transactionDone(transaction);
+  const state = await requestResult(
     transaction.objectStore(PLAYER_STATE_STORE).get("current") as IDBRequest<
       MusicPlayerState | undefined
     >,
+    done,
   );
+  await done;
+  return state;
 }
 
 export async function saveMusicPlayerState(state: MusicPlayerState): Promise<void> {
@@ -110,18 +172,24 @@ export async function saveMusicPlayerState(state: MusicPlayerState): Promise<voi
 export async function listMusicTracks(): Promise<MusicTrackRecord[]> {
   const database = await openMusicLibraryDatabase();
   const transaction = database.transaction(TRACKS_STORE, "readonly");
+  const done = transactionDone(transaction);
   const tracks = await requestResult(
     transaction.objectStore(TRACKS_STORE).getAll() as IDBRequest<MusicTrackRecord[]>,
+    done,
   );
+  await done;
   return tracks.sort((a, b) => a.title.localeCompare(b.title, "th"));
 }
 
 export async function listMusicPlaylists(): Promise<MusicPlaylistRecord[]> {
   const database = await openMusicLibraryDatabase();
   const transaction = database.transaction(PLAYLISTS_STORE, "readonly");
+  const done = transactionDone(transaction);
   const playlists = await requestResult(
     transaction.objectStore(PLAYLISTS_STORE).getAll() as IDBRequest<MusicPlaylistRecord[]>,
+    done,
   );
+  await done;
   return playlists.sort((a, b) => a.name.localeCompare(b.name, "th"));
 }
 
@@ -130,19 +198,27 @@ export async function findTrackByFingerprint(
 ): Promise<MusicTrackRecord | undefined> {
   const database = await openMusicLibraryDatabase();
   const transaction = database.transaction(TRACKS_STORE, "readonly");
-  return requestResult(
+  const done = transactionDone(transaction);
+  const track = await requestResult(
     transaction.objectStore(TRACKS_STORE).index("fingerprint").get(fingerprint) as IDBRequest<
       MusicTrackRecord | undefined
     >,
+    done,
   );
+  await done;
+  return track;
 }
 
 export async function saveMusicTrack(track: MusicTrackRecord): Promise<void> {
-  const database = await openMusicLibraryDatabase();
-  const transaction = database.transaction(TRACKS_STORE, "readwrite");
-  const done = transactionDone(transaction);
-  transaction.objectStore(TRACKS_STORE).put(track);
-  await done;
+  try {
+    const database = await openMusicLibraryDatabase();
+    const transaction = database.transaction(TRACKS_STORE, "readwrite");
+    const done = transactionDone(transaction);
+    transaction.objectStore(TRACKS_STORE).put(track);
+    await done;
+  } catch (error) {
+    throw withOperationContext("บันทึกไฟล์เพลง", error);
+  }
 }
 
 export async function createMusicPlaylist(
@@ -177,30 +253,34 @@ export async function upsertFolderPlaylist(
   folderPath: string,
   trackIds: string[],
 ): Promise<MusicPlaylistRecord> {
-  const normalizedName = name.trim() || "เพลงจากโฟลเดอร์";
-  const database = await openMusicLibraryDatabase();
-  const transaction = database.transaction(PLAYLISTS_STORE, "readwrite");
-  const done = transactionDone(transaction);
-  const store = transaction.objectStore(PLAYLISTS_STORE);
-  const all = await requestResult(store.getAll() as IDBRequest<MusicPlaylistRecord[]>);
-  const existing = all.find(
-    (playlist) => playlist.kind === "folder" && playlist.folderPath === folderPath,
-  );
-  const now = Date.now();
-  const playlist: MusicPlaylistRecord = existing
-    ? { ...existing, name: normalizedName, trackIds: Array.from(new Set(trackIds)), updatedAt: now }
-    : {
-        id: createId(),
-        name: normalizedName,
-        kind: "folder",
-        folderPath,
-        trackIds: Array.from(new Set(trackIds)),
-        createdAt: now,
-        updatedAt: now,
-      };
-  store.put(playlist);
-  await done;
-  return playlist;
+  try {
+    const normalizedName = name.trim() || "เพลงจากโฟลเดอร์";
+    const database = await openMusicLibraryDatabase();
+    const transaction = database.transaction(PLAYLISTS_STORE, "readwrite");
+    const done = transactionDone(transaction);
+    const store = transaction.objectStore(PLAYLISTS_STORE);
+    const all = await requestResult(store.getAll() as IDBRequest<MusicPlaylistRecord[]>, done);
+    const existing = all.find(
+      (playlist) => playlist.kind === "folder" && playlist.folderPath === folderPath,
+    );
+    const now = Date.now();
+    const playlist: MusicPlaylistRecord = existing
+      ? { ...existing, name: normalizedName, trackIds: Array.from(new Set(trackIds)), updatedAt: now }
+      : {
+          id: createId(),
+          name: normalizedName,
+          kind: "folder",
+          folderPath,
+          trackIds: Array.from(new Set(trackIds)),
+          createdAt: now,
+          updatedAt: now,
+        };
+    store.put(playlist);
+    await done;
+    return playlist;
+  } catch (error) {
+    throw withOperationContext("บันทึก Playlist จากโฟลเดอร์", error);
+  }
 }
 
 export async function addTracksToPlaylist(playlistId: string, trackIds: string[]): Promise<void> {
@@ -210,6 +290,7 @@ export async function addTracksToPlaylist(playlistId: string, trackIds: string[]
   const store = transaction.objectStore(PLAYLISTS_STORE);
   const playlist = await requestResult(
     store.get(playlistId) as IDBRequest<MusicPlaylistRecord | undefined>,
+    done,
   );
   if (!playlist) {
     await done;
@@ -230,6 +311,7 @@ export async function removeTrackFromPlaylist(playlistId: string, trackId: strin
   const store = transaction.objectStore(PLAYLISTS_STORE);
   const playlist = await requestResult(
     store.get(playlistId) as IDBRequest<MusicPlaylistRecord | undefined>,
+    done,
   );
   if (playlist) {
     store.put({
@@ -252,6 +334,7 @@ export async function moveTrackInPlaylist(
   const store = transaction.objectStore(PLAYLISTS_STORE);
   const playlist = await requestResult(
     store.get(playlistId) as IDBRequest<MusicPlaylistRecord | undefined>,
+    done,
   );
   if (!playlist) {
     await done;
@@ -296,7 +379,10 @@ export async function setTrackFavorite(trackId: string, isFavorite: boolean): Pr
   const transaction = database.transaction(TRACKS_STORE, "readwrite");
   const done = transactionDone(transaction);
   const store = transaction.objectStore(TRACKS_STORE);
-  const track = await requestResult(store.get(trackId) as IDBRequest<MusicTrackRecord | undefined>);
+  const track = await requestResult(
+    store.get(trackId) as IDBRequest<MusicTrackRecord | undefined>,
+    done,
+  );
   if (track) store.put({ ...track, isFavorite });
   await done;
 }

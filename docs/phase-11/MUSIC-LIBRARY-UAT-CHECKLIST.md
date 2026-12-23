@@ -97,3 +97,33 @@ The Owner's report did not specify separate results for each device/browser envi
 **Owner UAT verdict:** PASS — Owner-reported 8/8 functional checks (2026-12-23).  
 **Phase 11.2 closure / Owner Approval:** APPROVED — 2026-12-23. Phase 11.2 CLOSED.  
 **Owner Approval to proceed to Phase 11.3:** Pending separate explicit approval.
+
+## Follow-up import defect — 2026-12-23
+
+**Status: Import acceptance REOPENED pending corrective build and Owner retest.**
+
+After the original 8/8 functional UAT report, the Owner reported that both of these actions failed with the same database-save error:
+- Selecting music files directly.
+- Selecting an entire folder.
+
+The report did not specify the browser/device used for this follow-up; no per-environment result is inferred. The earlier 8/8 report remains recorded as the initial UAT history, but it does not override this later defect report.
+
+### Corrective retest
+
+- [ ] Import one MP3 using the file picker.
+- [ ] Import multiple MP3 files in one file-picker selection.
+- [ ] Import a folder containing nested folders.
+- [ ] Confirm the Folder Playlist is created and track order is preserved.
+- [ ] Confirm a failed import rolls back only its own newly added records.
+- [ ] Confirm previously stored tracks, Playlists, Favorites and Player state remain intact.
+- [ ] Confirm the error shown distinguishes quota, clone, inactive-transaction and abort failures when those errors occur.
+- [ ] Close/reopen the Library and confirm the existing collection remains available.
+
+| Environment | File picker | Folder picker | Existing Library preserved | Result |
+|---|---|---|---|---|
+| iPhone 17 Pro Max Safari | Pending | Pending | Pending | Pending |
+| iPhone 17 Pro Max Installed PWA | Pending | Pending | Pending | Pending |
+| Desktop Chrome | Pending | Pending | Pending | Pending |
+
+Do not clear browser/PWA site data or IndexedDB as a troubleshooting step; the local Library contains Owner data.
+

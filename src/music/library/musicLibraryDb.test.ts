@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { Blob as NodeBlob } from "node:buffer";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   addTracksToPlaylist,
   createMusicPlaylist,
@@ -90,6 +90,46 @@ describe("Music Library IndexedDB", () => {
     expect(stored?.title).toBe(track.title);
     expect(stored?.blob.size).toBe(3);
     expect(stored?.blob.type).toBe("audio/mpeg");
+  });
+
+  it("waits for transaction abort and preserves the originating request error", async () => {
+    const database = await openMusicLibraryDatabase();
+    const conflictingId = "00000000000000000000000000000000";
+    const seededPlaylist: MusicPlaylistRecord = {
+      id: conflictingId,
+      name: "Existing Playlist",
+      kind: "manual",
+      folderPath: null,
+      trackIds: ["existing-track"],
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    const seedTransaction = database.transaction("playlists", "readwrite");
+    const seedDone = new Promise<void>((resolve, reject) => {
+      seedTransaction.oncomplete = () => resolve();
+      seedTransaction.onabort = () => reject(seedTransaction.error);
+      seedTransaction.onerror = () => reject(seedTransaction.error);
+    });
+    seedTransaction.objectStore("playlists").add(seededPlaylist);
+    await seedDone;
+
+    const randomValuesSpy = vi.spyOn(globalThis.crypto, "getRandomValues");
+    randomValuesSpy.mockImplementation((array) => {
+      (array as Uint8Array).fill(0);
+      return array;
+    });
+
+    try {
+      await expect(createMusicPlaylist("Conflicting Playlist", ["existing-track"])).rejects.toMatchObject({
+        name: "ConstraintError",
+      });
+    } finally {
+      randomValuesSpy.mockRestore();
+    }
+
+    expect((await listMusicPlaylists()).find((playlist) => playlist.id === conflictingId)).toEqual(
+      seededPlaylist,
+    );
   });
 
   it("creates playlists, adds tracks, and reorders tracks", async () => {

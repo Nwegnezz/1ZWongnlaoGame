@@ -34,3 +34,12 @@
 - No cloud/account UI.
 - No generic storage dashboard or unnecessary category badges.
 - No additional accent colors or artwork unrelated to the imported media.
+
+## Follow-up review — import failure feedback
+
+The corrective import flow keeps the existing Library layout and 1Z visual tokens. No new dashboard, badge, gradient, modal or decorative treatment is introduced. The existing error surface receives clearer, cause-specific copy for storage quota, uncloneable data, inactive transactions, aborted transactions and unclassified database failures. The message also retains the import-batch rollback notice.
+
+**UX principles applied:** System status visibility (report the actual failure category instead of a generic save message); error prevention and recovery (wait for the transaction to finish aborting before rollback begins); user control and data integrity (state that only the current batch is cancelled, while preserving existing Library records).
+
+This is a source-level content/behavior review only. Automated checks and Owner retest remain required; no physical UI result is inferred.
+

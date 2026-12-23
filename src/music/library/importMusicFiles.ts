@@ -13,6 +13,40 @@ type FolderImportOptions = {
   folderPath: string;
 };
 
+function getErrorName(error: unknown): string {
+  if (typeof error === "object" && error !== null && "name" in error && typeof error.name === "string") {
+    return error.name;
+  }
+  return "UnknownError";
+}
+
+function getErrorMessage(error: unknown): string {
+  if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
+    return error.message;
+  }
+  return "ไม่ทราบรายละเอียดข้อผิดพลาด";
+}
+
+export function getMusicImportErrorMessage(error: unknown): string {
+  const name = getErrorName(error);
+  const message = getErrorMessage(error);
+
+  switch (name) {
+    case "QuotaExceededError":
+      return "พื้นที่จัดเก็บของเบราว์เซอร์หรืออุปกรณ์ไม่เพียงพอ กรุณาตรวจสอบพื้นที่ว่างแล้วลองนำเข้าใหม่";
+    case "DataCloneError":
+      return `เบราว์เซอร์ไม่สามารถบันทึกข้อมูลไฟล์เพลงหรือภาพปกลงคลังได้ (DataCloneError): ${message}`;
+    case "TransactionInactiveError":
+      return `รายการบันทึกฐานข้อมูลหมดอายุระหว่างดำเนินการ (TransactionInactiveError): ${message}`;
+    case "AbortError":
+      return `เบราว์เซอร์ยกเลิกการบันทึกฐานข้อมูล (AbortError): ${message}`;
+    default: {
+      const errorName = name === "Error" || name === "UnknownError" ? "" : ` (${name})`;
+      return `บันทึกคลังเพลงไม่สำเร็จ${errorName}: ${message}`;
+    }
+  }
+}
+
 function createTrackId(): string {
   const bytes = new Uint8Array(16);
   globalThis.crypto.getRandomValues(bytes);
@@ -145,13 +179,8 @@ export async function importMusicFiles(
     return result;
   } catch (error) {
     await Promise.all(importedIds.map((id) => deleteMusicTrack(id).catch(() => undefined)));
-    const detail =
-      error instanceof DOMException && error.name === "QuotaExceededError"
-        ? "พื้นที่จัดเก็บไม่พอ ลองลบไฟล์ที่ไม่ใช้แล้วนำเข้าใหม่"
-        : error instanceof Error
-          ? error.message
-          : "บันทึกไฟล์ไม่สำเร็จ";
-    throw new Error(`${detail} — ยกเลิกไฟล์ที่เพิ่มในรอบนี้แล้ว`);
+    const detail = getMusicImportErrorMessage(error);
+    throw new Error(`${detail} — ยกเลิกไฟล์ที่เพิ่มในรอบนี้แล้ว`, { cause: error });
   }
 }
 
