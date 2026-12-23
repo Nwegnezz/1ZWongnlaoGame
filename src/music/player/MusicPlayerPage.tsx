@@ -106,6 +106,7 @@ export function MusicPlayerPage() {
   }, []);
 
   const { state, currentTrack, queueTracks } = player;
+  const currentQueueIndex = queueTracks.findIndex((track) => track.id === state.currentTrackId);
   const repeatLabel = state.repeatMode === "one" ? "เล่นเพลงนี้ซ้ำ" : state.repeatMode === "all" ? "เล่นคิวซ้ำทั้งหมด" : "ไม่เล่นซ้ำ";
   const openQueueTrack = (id: string) => {
     void player.playQueueTrack(id);
@@ -205,8 +206,8 @@ export function MusicPlayerPage() {
                       <button type="button" className="music-player-queue-track" onClick={() => openQueueTrack(track.id)}>
                         <strong>{track.title}</strong><small>{track.artist || track.fileName}</small>
                       </button>
-                      <button type="button" disabled={index === 0} onClick={() => player.moveQueueTrack(track.id, "up")} aria-label={`เลื่อน ${track.title} ขึ้น`}>↑</button>
-                      <button type="button" disabled={index === queueTracks.length - 1} onClick={() => player.moveQueueTrack(track.id, "down")} aria-label={`เลื่อน ${track.title} ลง`}>↓</button>
+                      <button type="button" disabled={index <= currentQueueIndex + 1} onClick={() => player.moveQueueTrack(track.id, "up")} aria-label={`เลื่อน ${track.title} ขึ้น`}>↑</button>
+                      <button type="button" disabled={index <= currentQueueIndex || index === queueTracks.length - 1} onClick={() => player.moveQueueTrack(track.id, "down")} aria-label={`เลื่อน ${track.title} ลง`}>↓</button>
                       <button type="button" onClick={() => player.removeQueueTrack(track.id)} aria-label={`นำ ${track.title} ออกจากคิว`}>นำออก</button>
                     </li>
                   ))}
