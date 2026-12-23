@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { navigateMusic, useMusicPlayer } from "./MusicPlayerProvider";
 import type { MusicTrackRecord } from "../library/musicLibraryTypes";
+import { formatTrackTitle, getTrackByline } from "./musicPlayerPresentation";
 import "./MusicPlayerPage.css";
 
 const formatTime = (seconds: number) =>
@@ -26,7 +27,9 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
     <div className="music-player-record" role="img" aria-label="แผ่นเสียงพร้อมปกอัลบั้ม">
       <div className="music-player-vinyl" data-playing={playing}>
         {url ? (
-          <img className="music-player-vinyl-artwork" src={url} alt="" />
+          <div className="music-player-vinyl-artwork-clip">
+            <img className="music-player-vinyl-artwork" src={url} alt="" />
+          </div>
         ) : (
           <div className="music-player-vinyl-fallback">1Z</div>
         )}
@@ -40,78 +43,83 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
 function SignalVisualizer({
   analyser,
   playing,
-  spectrum,
-  waveform,
+  mode,
 }: {
   analyser: AnalyserNode | null;
   playing: boolean;
-  spectrum: boolean;
-  waveform: boolean;
+  mode: "spectrum" | "waveform";
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
-    if (
-      !canvas ||
-      !analyser ||
-      !playing ||
-      (!spectrum && !waveform) ||
-      document.visibilityState !== "visible"
-    )
-      return;
+    if (!canvas || !analyser || !playing || document.visibilityState !== "visible") return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const freq = new Uint8Array(analyser.frequencyBinCount);
     const wave = new Uint8Array(analyser.fftSize);
     let frame = 0;
     const draw = () => {
-      const w = canvas.clientWidth,
-        h = canvas.clientHeight,
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      analyser.getByteFrequencyData(freq);
-      analyser.getByteTimeDomainData(wave);
-      if (spectrum) {
-        const cx = w / 2,
-          cy = h * 0.48,
-          radius = Math.min(w, h) * 0.22,
-          bars = 56;
+
+      if (mode === "spectrum") {
+        analyser.getByteFrequencyData(freq);
+        const cx = w / 2;
+        const cy = h / 2;
+        const size = Math.min(w, h);
+        const innerRadius = size * 0.482;
+        const maxExtension = Math.min(7, size * 0.016);
+        const bars = 56;
+
         for (let i = 0; i < bars; i += 1) {
           const energy = (freq[Math.floor((i / bars) * freq.length)] ?? 0) / 255;
           const angle = (i / bars) * Math.PI * 2 - Math.PI / 2;
-          const outer = radius + 5 + energy * Math.min(30, h * 0.13);
+          const outerRadius = Math.min(size * 0.498, innerRadius + 2 + energy * maxExtension);
           ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
-          ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+          ctx.moveTo(
+            cx + Math.cos(angle) * innerRadius,
+            cy + Math.sin(angle) * innerRadius,
+          );
+          ctx.lineTo(
+            cx + Math.cos(angle) * outerRadius,
+            cy + Math.sin(angle) * outerRadius,
+          );
           ctx.strokeStyle = i % 4 === 0 ? "#B95740" : "#E4B64F";
-          ctx.globalAlpha = 0.32 + energy * 0.68;
-          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.3 + energy * 0.65;
+          ctx.lineWidth = 1.6;
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
-      }
-      if (waveform) {
+      } else {
+        analyser.getByteTimeDomainData(wave);
         ctx.beginPath();
-        const left = w * 0.12,
-          width = w * 0.76,
-          baseline = h * 0.88;
+        const left = w * 0.015;
+        const width = w * 0.97;
+        const baseline = h * 0.5;
         for (let i = 0; i < wave.length; i += 1) {
           const x = left + (i / Math.max(1, wave.length - 1)) * width;
-          const y = baseline + ((wave[i] ?? 128) - 128) * 0.09;
+          const y = baseline + ((wave[i] ?? 128) - 128) * 0.16;
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = "#F2EBDD";
-        ctx.globalAlpha = 0.8;
-        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = "#E4B64F";
+        ctx.globalAlpha = 0.76;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
+
       frame = requestAnimationFrame(draw);
     };
     const visibility = () => {
@@ -124,13 +132,14 @@ function SignalVisualizer({
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [analyser, playing, spectrum, waveform]);
+  }, [analyser, playing, mode]);
+
   return (
     <canvas
       ref={ref}
-      className="music-player-visualizer"
+      className={`music-player-visualizer music-player-visualizer--${mode}`}
       role="img"
-      aria-label="ภาพสัญญาณเสียงเพลง"
+      aria-label={mode === "spectrum" ? "สเปกตรัมเสียงรอบแผ่นเสียง" : "คลื่นเสียงเพลง"}
     />
   );
 }
@@ -178,12 +187,13 @@ export function MusicPlayerPage() {
           <span>1Z / MUSIC PLAYER</span>
           <button
             type="button"
-            className="music-player-icon-button music-player-topbar-button"
-            aria-label="ซ่อน Player"
-            title="ซ่อน Player"
+            className="music-player-hide-button"
+            aria-label="ซ่อน Player และกลับหน้า Home เพลงจะเล่นต่อ"
+            title="ซ่อน Player — เพลงจะเล่นต่อ"
             onClick={player.hidePlayer}
           >
-            <Icon name="eye-off" size={21} />
+            <Icon name="eye-off" size={19} />
+            <span>ซ่อน Player</span>
           </button>
         </header>
 
@@ -211,44 +221,57 @@ export function MusicPlayerPage() {
           <>
             <section className="music-player-main">
               <div className="music-player-art-column">
-                <TrackCover track={currentTrack} playing={player.isPlaying && !reducedMotion} />
-                {state.visualizer.particles && player.isPlaying && !reducedMotion && (
-                  <div
-                    className="music-player-particles"
-                    style={{ opacity: state.visualizer.particleIntensity }}
-                    aria-hidden="true"
-                  >
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                )}
-                {state.visualizer.ambient && player.isPlaying && !reducedMotion && (
-                  <div
-                    className="music-player-ambient"
-                    style={{ opacity: state.visualizer.ambientIntensity }}
-                    aria-hidden="true"
-                  />
-                )}
-                <SignalVisualizer
-                  analyser={player.playbackPath === "web-audio" ? player.analyser : null}
-                  playing={player.isPlaying && !reducedMotion}
-                  spectrum={state.visualizer.spectrum}
-                  waveform={state.visualizer.waveform}
-                />
+                <div className="music-player-art-stage">
+                  {state.visualizer.ambient && player.isPlaying && !reducedMotion && (
+                    <div
+                      className="music-player-ambient"
+                      style={{ opacity: state.visualizer.ambientIntensity }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  {state.visualizer.particles && player.isPlaying && !reducedMotion && (
+                    <div
+                      className="music-player-particles"
+                      style={{ opacity: state.visualizer.particleIntensity }}
+                      aria-hidden="true"
+                    >
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </div>
+                  )}
+                  <TrackCover track={currentTrack} playing={player.isPlaying && !reducedMotion} />
+                  {player.playbackPath === "web-audio" &&
+                    state.visualizer.spectrum &&
+                    player.analyser && (
+                      <SignalVisualizer
+                        analyser={player.analyser}
+                        playing={player.isPlaying && !reducedMotion}
+                        mode="spectrum"
+                      />
+                    )}
+                </div>
+                {player.playbackPath === "web-audio" &&
+                  state.visualizer.waveform &&
+                  player.analyser && (
+                    <SignalVisualizer
+                      analyser={player.analyser}
+                      playing={player.isPlaying && !reducedMotion}
+                      mode="waveform"
+                    />
+                  )}
               </div>
 
               <div className="music-player-controls">
                 <p className="music-player-kicker">
                   {state.currentPlaylistId ? "PLAYLIST SESSION" : "LOCAL MUSIC"}
                 </p>
-                <h1>{currentTrack.title}</h1>
+                <h1>{formatTrackTitle(currentTrack.title)}</h1>
                 <p className="music-player-artist">
-                  {currentTrack.artist || "ไม่ทราบศิลปิน"}
-                  {currentTrack.album ? ` · ${currentTrack.album}` : ""}
+                  {getTrackByline(currentTrack)}
                 </p>
                 <div className="music-player-seek">
                   <input
