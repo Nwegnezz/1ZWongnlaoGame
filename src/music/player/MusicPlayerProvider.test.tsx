@@ -209,5 +209,4 @@ describe("Music Player queue and media lifecycle integration", () => {
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:1z-music-2");
     expect(revokeObjectURL).toHaveBeenCalledTimes(2);
   });
-
 });
