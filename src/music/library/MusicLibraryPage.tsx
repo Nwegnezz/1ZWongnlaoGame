@@ -302,6 +302,7 @@ export function MusicLibraryPage() {
       sourceTracks.map((item) => item.id),
       track.id,
       tab === "playlists" ? activePlaylist?.id ?? null : null,
+      sourceTracks,
     );
     navigateMusic("/music/player");
   };
@@ -316,6 +317,7 @@ export function MusicLibraryPage() {
       sourceTracks.map((item) => item.id),
       sourceTracks[0].id,
       tab === "playlists" ? activePlaylist?.id ?? null : null,
+      sourceTracks,
     );
     navigateMusic("/music/player");
   };
