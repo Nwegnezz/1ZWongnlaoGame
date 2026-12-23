@@ -386,6 +386,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const clearQueue = useCallback(() => {
     clearActiveMedia();
     setCurrentTrack(null);
+    setQueueTracks([]);
     setCurrentTime(0);
     setDuration(0);
     setIsPlaying(false);
@@ -553,6 +554,20 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     const target = state.mixMode === "duck" && activityCountRef.current > 0 ? state.duckMultiplier : 1;
     graph.duckGain.gain.setTargetAtTime(target, graph.context.currentTime, 0.04);
   }, [state.mixMode, state.duckMultiplier]);
+
+  useEffect(() => {
+    const recoverAudioContext = () => {
+      if (document.visibilityState !== "visible") return;
+      const graph = graphRef.current;
+      const activeAudio = activeAudioRef.current;
+      if (!graph || !activeAudio || activeAudio.paused || graph.context.state === "running") return;
+      void graph.context.resume().catch(() => {
+        setError("เสียงอาจถูกพักโดยระบบปฏิบัติการ แตะ Play เพื่อพยายามเล่นต่อ");
+      });
+    };
+    document.addEventListener("visibilitychange", recoverAudioContext);
+    return () => document.removeEventListener("visibilitychange", recoverAudioContext);
+  }, []);
 
   useEffect(() => {
     const savePosition = () => {
