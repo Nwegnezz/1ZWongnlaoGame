@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Icon } from "../../components/Icon";
+import { navigateMusic, useMusicPlayer } from "../player/MusicPlayerProvider";
 import {
   addTracksToPlaylist,
   createMusicPlaylist,
@@ -79,6 +80,7 @@ function navigateHome(): void {
 }
 
 export function MusicLibraryPage() {
+  const { startQueue, addToQueue, playNext } = useMusicPlayer();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const isMountedRef = useRef(false);
@@ -290,6 +292,34 @@ export function MusicLibraryPage() {
     await refresh();
   };
 
+  const playTrack = async (track: MusicTrackRecord) => {
+    if (track.mediaKind !== "audio") {
+      setError("Phase นี้รองรับการเล่นไฟล์ Audio เท่านั้น");
+      return;
+    }
+    const sourceTracks = visibleTracks.filter((item) => item.mediaKind === "audio");
+    await startQueue(
+      sourceTracks.map((item) => item.id),
+      track.id,
+      tab === "playlists" ? activePlaylist?.id ?? null : null,
+    );
+    navigateMusic("/music/player");
+  };
+
+  const playVisibleTracks = async () => {
+    const sourceTracks = visibleTracks.filter((item) => item.mediaKind === "audio");
+    if (sourceTracks.length === 0) {
+      setError("ไม่มีเพลง Audio ในรายการที่เลือก");
+      return;
+    }
+    await startQueue(
+      sourceTracks.map((item) => item.id),
+      sourceTracks[0].id,
+      tab === "playlists" ? activePlaylist?.id ?? null : null,
+    );
+    navigateMusic("/music/player");
+  };
+
   const storagePercent =
     storage?.usage !== null && storage?.usage !== undefined && storage?.quota
       ? Math.min(100, Math.round((storage.usage / storage.quota) * 100))
@@ -303,7 +333,16 @@ export function MusicLibraryPage() {
             <Icon name="arrow-left" size={18} />
             หน้าแรก
           </button>
-          <p className="music-library-eyebrow">1Z / PHASE 11.2 · MUSIC LIBRARY</p>
+          <div className="music-library-header-actions">
+            <p className="music-library-eyebrow">1Z / PHASE 11.2 · MUSIC LIBRARY</p>
+            <button
+              className="music-library-player-open"
+              type="button"
+              onClick={() => navigateMusic("/music/player")}
+            >
+              <Icon name="music" size={17} /> เปิด Music Player
+            </button>
+          </div>
           <h1>คลังเพลงของเรา</h1>
           <p className="music-library-intro">
             เพิ่มเพลงจากเครื่อง จัด Playlist และเก็บคลังเพลงส่วนตัวไว้ใน 1Z บนอุปกรณ์นี้
@@ -440,6 +479,19 @@ export function MusicLibraryPage() {
               />
             </label>
           </div>
+
+          {visibleTracks.some((track) => track.mediaKind === "audio") && (
+            <div className="music-library-play-all-row">
+              <span>{visibleTracks.filter((track) => track.mediaKind === "audio").length} เพลงที่เล่นได้</span>
+              <button
+                type="button"
+                className="music-library-play-all"
+                onClick={() => void playVisibleTracks()}
+              >
+                <Icon name="music" size={16} /> เล่นรายการนี้
+              </button>
+            </div>
+          )}
 
           <fieldset className="music-library-tabs">
             <legend>ประเภทคลังเพลง</legend>
@@ -657,6 +709,31 @@ export function MusicLibraryPage() {
                       </span>
                     </div>
                     <div className="music-library-track-actions">
+                      {track.mediaKind === "audio" && (
+                        <>
+                          <button
+                            type="button"
+                            aria-label={`เล่น ${track.title}`}
+                            onClick={() => void playTrack(track)}
+                          >
+                            เล่น
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`เพิ่ม ${track.title} ลงคิว`}
+                            onClick={() => addToQueue(track.id)}
+                          >
+                            +คิว
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`เล่น ${track.title} ถัดไป`}
+                            onClick={() => playNext(track.id)}
+                          >
+                            ถัดไป
+                          </button>
+                        </>
+                      )}
                       <button
                         type="button"
                         className={track.isFavorite ? "is-favorite" : ""}
