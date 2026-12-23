@@ -108,7 +108,7 @@ export function MusicPlayerPage() {
   const { state, currentTrack, queueTracks } = player;
   const repeatLabel = state.repeatMode === "one" ? "เล่นเพลงนี้ซ้ำ" : state.repeatMode === "all" ? "เล่นคิวซ้ำทั้งหมด" : "ไม่เล่นซ้ำ";
   const openQueueTrack = (id: string) => {
-    void player.startQueue(queueTracks.map((track) => track.id), id, state.currentPlaylistId);
+    void player.playQueueTrack(id);
   };
 
   return (
@@ -144,7 +144,7 @@ export function MusicPlayerPage() {
                   <div className="music-player-ambient" style={{ opacity: state.visualizer.ambientIntensity }} aria-hidden="true" />
                 )}
                 <SignalVisualizer
-                  analyser={player.analyser}
+                  analyser={player.playbackPath === "web-audio" ? player.analyser : null}
                   playing={player.isPlaying && !reducedMotion}
                   spectrum={state.visualizer.spectrum}
                   waveform={state.visualizer.waveform}
@@ -190,7 +190,7 @@ export function MusicPlayerPage() {
                 </div>
                 <p className="music-player-status" role="status">
                   {player.error || (player.isPlaying ? "กำลังเล่น" : "หยุดเล่น")}
-                  {player.playbackPath === "direct" ? " · Direct Media สำรอง" : player.playbackPath === "web-audio" ? " · Web Audio" : ""}
+                  {player.playbackPath === "direct" ? " · Direct Media สำรอง — Visualizer และ Duck อาจไม่พร้อมใช้" : player.playbackPath === "web-audio" ? " · Web Audio" : ""}
                 </p>
               </div>
             </section>
