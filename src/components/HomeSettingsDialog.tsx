@@ -6,12 +6,13 @@ import "./HomeSettingsDialog.css";
 type HomeSettingsDialogProps = {
   onClose: () => void;
   restoreFocus: () => void;
+  onOpenMusicPlayer: () => void;
 };
 
 const FOCUSABLE_ELEMENTS =
   'button:not([disabled]):not([tabindex="-1"]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function HomeSettingsDialog({ onClose, restoreFocus }: HomeSettingsDialogProps) {
+export function HomeSettingsDialog({ onClose, restoreFocus, onOpenMusicPlayer }: HomeSettingsDialogProps) {
   const { soundEnabled, hapticsEnabled, hapticsSupported, toggleSound, toggleHaptics } =
     useGameFeedback();
   const dialogRef = useRef<HTMLElement>(null);
@@ -158,6 +159,26 @@ export function HomeSettingsDialog({ onClose, restoreFocus }: HomeSettingsDialog
               </span>
             )}
           </div>
+        </div>
+
+        <div className="home-settings-row">
+          <div className="home-settings-row-heading">
+            <span className="home-settings-icon" aria-hidden="true">
+              <Icon name="music" size={21} />
+            </span>
+            <div className="home-settings-row-copy">
+              <h3 id="home-settings-player-title">Music Player</h3>
+              <p id="home-settings-player-description">เปิดเพลงจากคลังเพลงในอุปกรณ์นี้</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="home-settings-open-player"
+            aria-labelledby="home-settings-player-title"
+            onClick={onOpenMusicPlayer}
+          >
+            เปิด Player
+          </button>
         </div>
 
         <p className="home-settings-footer">เปลี่ยนแล้วบันทึกอัตโนมัติ</p>
