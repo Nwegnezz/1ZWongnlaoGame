@@ -6,7 +6,7 @@ import { HeroGameCarousel } from "../components/HeroGameCarousel";
 import { HomeSettingsDialog } from "../components/HomeSettingsDialog";
 import { useGameFeedback } from "../feedback/FeedbackProvider";
 
-type HomePageProps = { onOpenGame: (gameId: GameId) => void };
+type HomePageProps = { onOpenGame: (gameId: GameId) => void; onOpenMusicPlayer: () => void };
 
 const AUDIO_DIAGNOSTICS_ENABLED = import.meta.env.DEV && import.meta.env.MODE !== "test";
 
@@ -16,7 +16,7 @@ function logFingerPickerHomeAudio(event: string, details: Record<string, unknown
   }
 }
 
-export function HomePage({ onOpenGame }: HomePageProps) {
+export function HomePage({ onOpenGame, onOpenMusicPlayer }: HomePageProps) {
   const { unlockAudio } = useGameFeedback();
   const [activeHeroGame, setActiveHeroGame] = useState<GameDefinition>(games[0]);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -131,7 +131,7 @@ export function HomePage({ onOpenGame }: HomePageProps) {
       </footer>
 
       {settingsOpen && (
-        <HomeSettingsDialog onClose={closeSettings} restoreFocus={restoreSettingsFocus} />
+        <HomeSettingsDialog onClose={closeSettings} restoreFocus={restoreSettingsFocus} onOpenMusicPlayer={onOpenMusicPlayer} />
       )}
     </main>
   );
