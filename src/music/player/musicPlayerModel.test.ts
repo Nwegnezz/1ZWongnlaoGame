@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_MUSIC_PLAYER_STATE } from "./musicPlayerTypes";
 import {
   createShuffledOrder,
+  createShuffledUpcomingOrder,
   getNextTrackId,
   getPlaybackOrder,
   insertTrackAfterCurrent,
@@ -14,6 +15,12 @@ describe("music player queue model", () => {
   it("keeps the current track first when generating a shuffled order", () => {
     const order = createShuffledOrder(["a", "b", "c", "d"], "b", () => 0);
     expect(order[0]).toBe("b");
+    expect(new Set(order)).toEqual(new Set(["a", "b", "c", "d"]));
+  });
+
+  it("keeps played queue history fixed and shuffles only upcoming tracks", () => {
+    const order = createShuffledUpcomingOrder(["a", "b", "c", "d"], "b", () => 0);
+    expect(order.slice(0, 2)).toEqual(["a", "b"]);
     expect(new Set(order)).toEqual(new Set(["a", "b", "c", "d"]));
   });
 
