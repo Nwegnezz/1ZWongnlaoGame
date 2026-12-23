@@ -54,35 +54,35 @@ export default function App() {
     <FeedbackProvider>
       <MusicAudioSpikeProvider isSpikePage={route.page === "music-spike"}>
         <div className="app-root">
-        <RuntimeDiagnostics />
-        <LandscapeNotice />
-        {route.page === "music-spike" ? (
-          <MusicAudioSpikePage />
-        ) : activeGame?.id === "kings-cup" ? (
-          <KingsCupPage onBack={onBackToHome} />
-        ) : activeGame?.id === "spin-wheel" ? (
-          <SpinWheelPage onBack={onBackToHome} />
-        ) : activeGame?.id === "finger-picker" ? (
-          <FingerPickerPage onBack={onBackToHome} />
-        ) : activeGame?.id === "drinking-dice" ? (
-          <DrinkingDicePage onBack={onBackToHome} />
-        ) : activeGame?.id === "croc-dentist" ? (
-          <CrocDentistPage onBack={onBackToHome} />
-        ) : activeGame ? (
-          <GamePage game={activeGame} onBack={onBackToHome} />
-        ) : (
-          <HomePage onOpenGame={openGame} />
-        )}
-        {showExitConfirm && (
-          <ConfirmDialog
-            title="กลับหน้าแรกไหม?"
-            description="ออกจากเกมนี้แล้วกลับไปเลือกเกมอื่นกัน"
-            confirmLabel="กลับหน้าแรก"
-            cancelLabel="อยู่ต่อ"
-            onConfirm={confirmHome}
-            onCancel={() => setShowExitConfirm(false)}
-          />
-        )}
+          <RuntimeDiagnostics />
+          <LandscapeNotice />
+          {route.page === "music-spike" ? (
+            <MusicAudioSpikePage />
+          ) : activeGame?.id === "kings-cup" ? (
+            <KingsCupPage onBack={onBackToHome} />
+          ) : activeGame?.id === "spin-wheel" ? (
+            <SpinWheelPage onBack={onBackToHome} />
+          ) : activeGame?.id === "finger-picker" ? (
+            <FingerPickerPage onBack={onBackToHome} />
+          ) : activeGame?.id === "drinking-dice" ? (
+            <DrinkingDicePage onBack={onBackToHome} />
+          ) : activeGame?.id === "croc-dentist" ? (
+            <CrocDentistPage onBack={onBackToHome} />
+          ) : activeGame ? (
+            <GamePage game={activeGame} onBack={onBackToHome} />
+          ) : (
+            <HomePage onOpenGame={openGame} />
+          )}
+          {showExitConfirm && (
+            <ConfirmDialog
+              title="กลับหน้าแรกไหม?"
+              description="ออกจากเกมนี้แล้วกลับไปเลือกเกมอื่นกัน"
+              confirmLabel="กลับหน้าแรก"
+              cancelLabel="อยู่ต่อ"
+              onConfirm={confirmHome}
+              onCancel={() => setShowExitConfirm(false)}
+            />
+          )}
         </div>
       </MusicAudioSpikeProvider>
     </FeedbackProvider>
