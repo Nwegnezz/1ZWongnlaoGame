@@ -224,7 +224,7 @@ Record exact steps, expected result, actual audible outcome and screenshots/vide
 
 ## 17. Phase 11.3 closure record
 
-- Automated Quality Gate: **PASS — GitHub Actions Run #98** on tested source HEAD 0a2e88375b22b47ed8217831fd130dff26c99e92 (26 test files / 193 unit tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA artifact verification all passed). See https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51246581228. Latest branch HEAD is 86471683f2e3d54b9b2bb233fc1c019644f43374, a formatting-only commit created by that workflow.
+- Latest Automated Quality Gate: **PASS — GitHub Actions Run #101** on exact branch HEAD `1091d9f03a3fe0a66554c7323e4da8b99580a4ec` (26 test files / 193 unit tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA artifact verification all passed; 41 PWA precache entries). Provider-level regression coverage verifies Queue display/playback order with Shuffle and Play Next, and Blob URL release on Library deletion, Clear Queue, track switch and Provider unmount. See https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51246824909.
 - Source-level Design Audit: **PASS** — see MUSIC-PLAYER-DESIGN-AUDIT.md.
 - Physical visual review: **OPEN** — iPhone Safari, Installed PWA and Desktop screenshots/viewport results are not yet recorded.
 - Physical Owner UAT: **PENDING** — complete this checklist separately for all three environments and record OS/browser versions and actual audible results.
