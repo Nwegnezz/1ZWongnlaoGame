@@ -412,19 +412,19 @@ External API references:
 
 ## Automated Quality Result — 2026-12-23
 
-**GitHub Actions Run #94: PASS — tested source HEAD 85fdf3d787c79d97d12e1d46c76feca96b2d6f66.**  
-Run: https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51246203819
+**GitHub Actions Run #98: PASS — tested source HEAD 0a2e88375b22b47ed8217831fd130dff26c99e92.**  
+Run: https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51246581228
 
 | Check | Result |
 |---|---|
 | TypeScript | PASS |
 | Biome Lint | PASS |
 | Biome Format | PASS |
-| Unit Tests | PASS — 26 test files / 192 tests |
+| Unit Tests | PASS — 26 test files / 193 tests |
 | Production Build | PASS |
 | PWA artifact verification | PASS — manifest, service worker and Apple touch icon present; 41 precache entries |
 
-Run #94 includes Player route tests, Queue playback-order integration coverage, Play Next under Shuffle, current-track deletion and Blob URL cleanup. After the passing workflow, Biome created formatting-only commit 8a557508f5c97909ee781af1555cfa98d6949fbb (only import/function formatting in MusicPlayerProvider.test.tsx). Latest branch HEAD is therefore 8a557508f5c97909ee781af1555cfa98d6949fbb; the functional source tested by Run #94 is unchanged by that formatting-only commit.
+Run #98 includes integration coverage for Queue playback order, Play Next with Shuffle, current-track deletion, switching tracks and Blob URL cleanup on queue clear/provider unmount. The successful workflow created formatting-only commit 86471683f2e3d54b9b2bb233fc1c019644f43374. Latest branch HEAD is therefore 86471683f2e3d54b9b2bb233fc1c019644f43374; no functional changes were made by that formatting-only commit.
 
 Physical Owner UAT remains pending and is not inferred from CI.
 
