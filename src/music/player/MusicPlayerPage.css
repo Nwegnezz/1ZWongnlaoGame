@@ -192,6 +192,7 @@
 }
 .music-player-seek input {
   width: 100%;
+  min-height: 44px;
   accent-color: var(--mustard);
 }
 .music-player-seek > div {
@@ -326,7 +327,7 @@
 }
 .music-player-queue li {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) 38px 38px auto;
+  grid-template-columns: 22px minmax(0, 1fr) 44px 44px auto;
   gap: 6px;
   align-items: center;
   min-height: 56px;
@@ -362,6 +363,7 @@
   font-size: 10px;
 }
 .music-player-queue li > button:not(.music-player-queue-track) {
+  min-width: 44px;
   min-height: 44px;
   border: 1px solid var(--line-dark);
   border-radius: 5px;
@@ -419,6 +421,7 @@
   accent-color: var(--mustard);
 }
 .music-player-settings input[type="range"] {
+  min-height: 44px;
   accent-color: var(--mustard);
 }
 .music-player-slider {
