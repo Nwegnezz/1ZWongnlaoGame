@@ -253,11 +253,14 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const toggleShuffle = useCallback(() => {
     const current = stateRef.current;
     const enabled = !current.shuffleEnabled;
-    commit({
-      ...current, shuffleEnabled: enabled,
-      shuffledOrder: enabled ? createShuffledOrder(current.queueTrackIds, current.currentTrackId) : current.queueTrackIds,
+    commitQueue({
+      ...current,
+      shuffleEnabled: enabled,
+      shuffledOrder: enabled
+        ? createShuffledOrder(current.queueTrackIds, current.currentTrackId)
+        : current.queueTrackIds,
     });
-  }, [commit]);
+  }, [commitQueue]);
 
   const cycleRepeat = useCallback(() => {
     const current = stateRef.current;
@@ -276,10 +279,6 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const playNext = useCallback((id: string) => {
     const current = stateRef.current;
-    if (!current.queueTrackIds.includes(id) && !current.currentTrackId) {
-      commitQueue({ ...current, queueTrackIds: [id], shuffledOrder: [id] });
-      return;
-    }
     const queueTrackIds = insertTrackAfterCurrent(
       current.queueTrackIds,
       current.currentTrackId,
@@ -412,7 +411,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       setState(restored);
       setCurrentTime(restored.positionSeconds);
       setGameSfxVolume(restored.gameSfxVolume);
-      setQueueTracks(restored.queueTrackIds.map((id) => tracks.find((track) => track.id === id)).filter((track): track is MusicTrackRecord => Boolean(track)));
+      const restoredOrder = restored.shuffleEnabled ? restored.shuffledOrder : restored.queueTrackIds;
+      setQueueTracks(restoredOrder.map((id) => tracks.find((track) => track.id === id)).filter((track): track is MusicTrackRecord => Boolean(track)));
       const active = tracks.find((track) => track.id === restored.currentTrackId);
       if (active) {
         currentTrackRef.current = active;
@@ -533,26 +533,60 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           album: currentTrack.album ?? "",
           artwork,
         });
-      } else session.metadata = null;
-      session.playbackState = isPlaying ? "playing" : "paused";
-      const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
-        ["play", () => { void play(); }],
-        ["pause", pause],
-        ["previoustrack", () => { void previous(); }],
-        ["nexttrack", () => { void next(); }],
-        ["seekto", (details) => { if (typeof details.seekTime === "number") seek(details.seekTime); }],
-      ];
-      for (const [action, handler] of handlers) {
-        try { session.setActionHandler(action, handler); } catch { /* optional */ }
-      }
-      if (typeof session.setPositionState === "function" && duration > 0) {
-        try { session.setPositionState({ duration, playbackRate: 1, position: Math.min(currentTime, duration) }); } catch { /* optional */ }
+      } else {
+        session.metadata = null;
       }
     } catch {
-      setError((old) => old || "Media Session บางความสามารถไม่รองรับบนเบราว์เซอร์นี้");
+      setError((old) => old || "Media Metadata ไม่รองรับบนเบราว์เซอร์นี้");
     }
-    return () => { if (artworkUrl) URL.revokeObjectURL(artworkUrl); };
-  }, [currentTrack, currentTime, duration, isPlaying, next, pause, play, previous, seek]);
+    return () => {
+      if (artworkUrl) URL.revokeObjectURL(artworkUrl);
+    };
+  }, [currentTrack]);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.mediaSession) return;
+    const session = navigator.mediaSession;
+    session.playbackState = isPlaying ? "playing" : "paused";
+    const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = currentTrack
+      ? [
+          ["play", () => { void play(); }],
+          ["pause", pause],
+          ["previoustrack", () => { void previous(); }],
+          ["nexttrack", () => { void next(); }],
+          ["seekto", (details) => {
+            if (typeof details.seekTime === "number") seek(details.seekTime);
+          }],
+        ]
+      : [
+          ["play", null],
+          ["pause", null],
+          ["previoustrack", null],
+          ["nexttrack", null],
+          ["seekto", null],
+        ];
+    for (const [action, handler] of handlers) {
+      try { session.setActionHandler(action, handler); } catch { /* optional */ }
+    }
+    return () => {
+      for (const [action] of handlers) {
+        try { session.setActionHandler(action, null); } catch { /* optional */ }
+      }
+    };
+  }, [currentTrack, isPlaying, next, pause, play, previous, seek]);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.mediaSession?.setPositionState || duration <= 0) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration,
+        playbackRate: 1,
+        position: Math.min(currentTime, duration),
+      });
+    } catch {
+      // The browser may not support position state for this media session.
+    }
+  }, [currentTime, duration]);
 
   useEffect(() => {
     const onDeleted = (event: Event) => {
@@ -568,23 +602,25 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       }
       const queueTrackIds = saved.queueTrackIds.filter((trackId) => trackId !== id);
       const shuffledOrder = saved.shuffledOrder.filter((trackId) => trackId !== id);
-      commit({
+      commitQueue({
         ...saved,
         currentTrackId: saved.currentTrackId === id ? null : saved.currentTrackId,
         positionSeconds: saved.currentTrackId === id ? 0 : saved.positionSeconds,
         queueTrackIds,
         shuffledOrder,
       });
-      void refreshQueue(queueTrackIds);
     };
-    const onLibraryChanged = () => { void refreshQueue(stateRef.current.queueTrackIds); };
+    const onLibraryChanged = () => {
+      const current = stateRef.current;
+      void refreshQueue(current.shuffleEnabled ? current.shuffledOrder : current.queueTrackIds);
+    };
     window.addEventListener("1z:music-library-track-deleted", onDeleted);
     window.addEventListener("1z:music-library-changed", onLibraryChanged);
     return () => {
       window.removeEventListener("1z:music-library-track-deleted", onDeleted);
       window.removeEventListener("1z:music-library-changed", onLibraryChanged);
     };
-  }, [clearActiveMedia, commit, refreshQueue]);
+  }, [clearActiveMedia, commitQueue, refreshQueue]);
 
   useEffect(() => () => {
     activeAudioRef.current?.pause();
