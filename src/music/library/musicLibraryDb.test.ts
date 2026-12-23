@@ -86,6 +86,8 @@ describe("Music Library IndexedDB", () => {
     await removeTrackFromPlaylist(playlist.id, track.id);
 
     expect((await listMusicTracks()).some((item) => item.id === track.id)).toBe(true);
-    expect((await listMusicPlaylists()).find((item) => item.id === playlist.id)?.trackIds).toEqual([]);
+    expect((await listMusicPlaylists()).find((item) => item.id === playlist.id)?.trackIds).toEqual(
+      [],
+    );
   });
 });

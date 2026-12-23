@@ -24,7 +24,10 @@ describe("Music Library import", () => {
       makeFile("song-b.mp3", "Road Mix/02/song-b.mp3"),
       makeFile("song-a.mp3", "Road Mix/01/song-a.mp3"),
     ];
-    const result = await importMusicFiles(files, { folderName: "Road Mix", folderPath: "Road Mix" });
+    const result = await importMusicFiles(files, {
+      folderName: "Road Mix",
+      folderPath: "Road Mix",
+    });
 
     const tracks = await listMusicTracks();
     const playlist = (await listMusicPlaylists()).find((item) => item.id === result.playlistId);
@@ -35,20 +38,30 @@ describe("Music Library import", () => {
     expect(playlist?.name).toBe("Road Mix");
     expect(playlist?.kind).toBe("folder");
     expect(playlist?.trackIds).toHaveLength(2);
-    const orderedTitles = playlist?.trackIds.map((id) => tracks.find((track) => track.id === id)?.title);
+    const orderedTitles = playlist?.trackIds.map(
+      (id) => tracks.find((track) => track.id === id)?.title,
+    );
     expect(orderedTitles).toEqual(["song-a", "song-b"]);
   });
 
   it("reuses an already imported file and updates the same folder playlist", async () => {
     const firstSelection = [makeFile("same.mp3", "One Folder/same.mp3")];
-    const first = await importMusicFiles(firstSelection, { folderName: "One Folder", folderPath: "One Folder" });
-    const second = await importMusicFiles(firstSelection, { folderName: "One Folder", folderPath: "One Folder" });
+    const first = await importMusicFiles(firstSelection, {
+      folderName: "One Folder",
+      folderPath: "One Folder",
+    });
+    const second = await importMusicFiles(firstSelection, {
+      folderName: "One Folder",
+      folderPath: "One Folder",
+    });
 
     expect(first.imported).toBe(1);
     expect(second.imported).toBe(0);
     expect(second.reused).toBe(1);
     expect(second.playlistId).toBe(first.playlistId);
-    expect((await listMusicTracks()).filter((track) => track.relativePath === "One Folder/same.mp3")).toHaveLength(1);
+    expect(
+      (await listMusicTracks()).filter((track) => track.relativePath === "One Folder/same.mp3"),
+    ).toHaveLength(1);
   });
 
   it("skips unsupported files without failing supported imports", async () => {

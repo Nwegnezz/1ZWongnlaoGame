@@ -1,4 +1,8 @@
-import type { MusicPlaylistRecord, MusicStorageEstimate, MusicTrackRecord } from "./musicLibraryTypes";
+import type {
+  MusicPlaylistRecord,
+  MusicStorageEstimate,
+  MusicTrackRecord,
+} from "./musicLibraryTypes";
 
 export const MUSIC_LIBRARY_DB_NAME = "1z.music.library.v1";
 const MUSIC_LIBRARY_DB_VERSION = 1;
@@ -225,7 +229,10 @@ export async function moveTrackInPlaylist(
   const currentIndex = trackIds.indexOf(trackId);
   const targetIndex = currentIndex + (direction === "up" ? -1 : 1);
   if (currentIndex >= 0 && targetIndex >= 0 && targetIndex < trackIds.length) {
-    [trackIds[currentIndex], trackIds[targetIndex]] = [trackIds[targetIndex], trackIds[currentIndex]];
+    [trackIds[currentIndex], trackIds[targetIndex]] = [
+      trackIds[targetIndex],
+      trackIds[currentIndex],
+    ];
     store.put({ ...playlist, trackIds, updatedAt: Date.now() });
   }
   await done;
@@ -276,7 +283,7 @@ export async function getMusicStorageEstimate(): Promise<MusicStorageEstimate> {
   }
   const storage = navigator.storage;
   const [estimate, persisted] = await Promise.all([
-    storage.estimate().catch(() => ({} as StorageEstimate)),
+    storage.estimate().catch(() => ({}) as StorageEstimate),
     storage.persisted?.().catch(() => null) ?? Promise.resolve(null),
   ]);
   return {

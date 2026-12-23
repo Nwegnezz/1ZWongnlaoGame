@@ -2,7 +2,16 @@ import { parseBlob, selectCover } from "music-metadata";
 import type { MusicMediaKind } from "./musicLibraryTypes";
 
 const AUDIO_EXTENSIONS = new Set([
-  ".mp3", ".m4a", ".aac", ".wav", ".ogg", ".oga", ".opus", ".flac", ".aif", ".aiff",
+  ".mp3",
+  ".m4a",
+  ".aac",
+  ".wav",
+  ".ogg",
+  ".oga",
+  ".opus",
+  ".flac",
+  ".aif",
+  ".aiff",
 ]);
 const VIDEO_EXTENSIONS = new Set([".mp4"]);
 
@@ -74,10 +83,12 @@ export async function readMusicMetadata(file: File): Promise<ParsedMusicMetadata
     const picture = selectCover(metadata.common.picture);
     const artwork = picture
       ? new Blob(
-          [picture.data.buffer.slice(
-            picture.data.byteOffset,
-            picture.data.byteOffset + picture.data.byteLength,
-          ) as ArrayBuffer],
+          [
+            picture.data.buffer.slice(
+              picture.data.byteOffset,
+              picture.data.byteOffset + picture.data.byteLength,
+            ) as ArrayBuffer,
+          ],
           { type: picture.format },
         )
       : null;

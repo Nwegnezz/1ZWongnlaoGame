@@ -1,7 +1,10 @@
 import type { GameId } from "./data/games";
 
 export type AppRoute =
-  { page: "home" } | { page: "music-spike" } | { page: "music-library" } | { page: "game"; gameId: GameId };
+  | { page: "home" }
+  | { page: "music-spike" }
+  | { page: "music-library" }
+  | { page: "game"; gameId: GameId };
 
 export function parseRoute(pathname: string): AppRoute {
   if (pathname === "/__spikes/music-audio" || pathname === "/__spikes/music-audio/") {

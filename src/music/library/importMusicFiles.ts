@@ -6,11 +6,7 @@ import {
   upsertFolderPlaylist,
 } from "./musicLibraryDb";
 import { getMusicMediaKind, getMusicMimeType, readMusicMetadata } from "./musicMetadata";
-import type {
-  MusicImportProgress,
-  MusicImportResult,
-  MusicTrackRecord,
-} from "./musicLibraryTypes";
+import type { MusicImportProgress, MusicImportResult, MusicTrackRecord } from "./musicLibraryTypes";
 
 type FolderImportOptions = {
   folderName: string;
@@ -29,9 +25,7 @@ function getRelativePath(file: File): string {
 }
 
 export function getFolderImportRoot(files: File[]): string | null {
-  const firstPath = files
-    .map(getRelativePath)
-    .find((path) => path.includes("/"));
+  const firstPath = files.map(getRelativePath).find((path) => path.includes("/"));
   return firstPath?.split("/")[0] || null;
 }
 
@@ -71,7 +65,9 @@ export async function importMusicFiles(
   folder: FolderImportOptions | null,
   onProgress?: (progress: MusicImportProgress) => void,
 ): Promise<MusicImportResult> {
-  const orderedFiles = [...files].sort((a, b) => getRelativePath(a).localeCompare(getRelativePath(b)));
+  const orderedFiles = [...files].sort((a, b) =>
+    getRelativePath(a).localeCompare(getRelativePath(b)),
+  );
   const result: MusicImportResult = {
     imported: 0,
     reused: 0,

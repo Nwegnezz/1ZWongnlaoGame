@@ -53,7 +53,9 @@ export default function App() {
 
   return (
     <FeedbackProvider>
-      <MusicAudioSpikeProvider isSpikePage={route.page === "music-spike" || route.page === "music-library"}>
+      <MusicAudioSpikeProvider
+        isSpikePage={route.page === "music-spike" || route.page === "music-library"}
+      >
         <div className="app-root">
           <RuntimeDiagnostics />
           <LandscapeNotice />

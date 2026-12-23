@@ -1,14 +1,38 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Icon } from "../../components/Icon";
-import { addTracksToPlaylist, createMusicPlaylist, deleteMusicPlaylist, deleteMusicTrack, getMusicStorageEstimate, listMusicPlaylists, listMusicTracks, moveTrackInPlaylist, removeTrackFromPlaylist, setTrackFavorite } from "./musicLibraryDb";
+import {
+  addTracksToPlaylist,
+  createMusicPlaylist,
+  deleteMusicPlaylist,
+  deleteMusicTrack,
+  getMusicStorageEstimate,
+  listMusicPlaylists,
+  listMusicTracks,
+  moveTrackInPlaylist,
+  removeTrackFromPlaylist,
+  setTrackFavorite,
+} from "./musicLibraryDb";
 import { getFolderImportRoot, importMusicFiles } from "./importMusicFiles";
-import type { MusicImportProgress, MusicPlaylistRecord, MusicStorageEstimate, MusicTrackRecord } from "./musicLibraryTypes";
+import type {
+  MusicImportProgress,
+  MusicPlaylistRecord,
+  MusicStorageEstimate,
+  MusicTrackRecord,
+} from "./musicLibraryTypes";
 import "./MusicLibraryPage.css";
 
 type LibraryTab = "all" | "favorites" | "playlists";
-type DeleteTarget = { kind: "track"; id: string; label: string } | { kind: "playlist"; id: string; label: string };
-
+type DeleteTarget =
+  { kind: "track"; id: string; label: string } | { kind: "playlist"; id: string; label: string };
 
 function TrackArtwork({ track }: { track: MusicTrackRecord }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -24,7 +48,11 @@ function TrackArtwork({ track }: { track: MusicTrackRecord }) {
 
   return (
     <div className="music-library-artwork">
-      {url ? <img src={url} alt="" /> : <Icon name={track.mediaKind === "video" ? "video" : "music"} size={22} />}
+      {url ? (
+        <img src={url} alt="" />
+      ) : (
+        <Icon name={track.mediaKind === "video" ? "video" : "music"} size={22} />
+      )}
     </div>
   );
 }
@@ -39,7 +67,9 @@ function formatBytes(bytes: number | null): string {
 function formatDuration(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds) || seconds < 0) return "--:--";
   const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${Math.floor(seconds % 60).toString().padStart(2, "0")}`;
+  return `${minutes}:${Math.floor(seconds % 60)
+    .toString()
+    .padStart(2, "0")}`;
 }
 
 function navigateHome(): void {
@@ -75,11 +105,13 @@ export function MusicLibraryPage() {
     setTracks(nextTracks);
     setPlaylists(nextPlaylists);
     setStorage(nextStorage);
-    setSelectedTrackIds((current) => current.filter((id) => nextTracks.some((track) => track.id === id)));
+    setSelectedTrackIds((current) =>
+      current.filter((id) => nextTracks.some((track) => track.id === id)),
+    );
     setActivePlaylistId((current) =>
       current && nextPlaylists.some((playlist) => playlist.id === current)
         ? current
-        : nextPlaylists[0]?.id ?? "",
+        : (nextPlaylists[0]?.id ?? ""),
     );
   }, []);
 
@@ -103,7 +135,9 @@ export function MusicLibraryPage() {
     if (tab === "favorites") source = source.filter((track) => track.isFavorite);
     if (tab === "playlists") {
       source = activePlaylist
-        ? activePlaylist.trackIds.map((id) => trackMap.get(id)).filter((track): track is MusicTrackRecord => Boolean(track))
+        ? activePlaylist.trackIds
+            .map((id) => trackMap.get(id))
+            .filter((track): track is MusicTrackRecord => Boolean(track))
         : [];
     }
     if (!normalizedSearch) return source;
@@ -134,7 +168,8 @@ export function MusicLibraryPage() {
       setNotice(
         `นำเข้าใหม่ ${result.imported} รายการ · พบของเดิม ${result.reused} รายการ · ข้าม ${result.skipped} รายการ`,
       );
-      if (result.messages.length > 0) setNotice((current) => `${current} — ${result.messages.slice(0, 2).join(" / ")}`);
+      if (result.messages.length > 0)
+        setNotice((current) => `${current} — ${result.messages.slice(0, 2).join(" / ")}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "นำเข้าไฟล์ไม่สำเร็จ");
       await refresh().catch(() => undefined);
@@ -169,7 +204,8 @@ export function MusicLibraryPage() {
 
   const toggleSelectAll = () => {
     const allVisibleSelected =
-      visibleTracks.length > 0 && visibleTracks.every((track) => selectedTrackIds.includes(track.id));
+      visibleTracks.length > 0 &&
+      visibleTracks.every((track) => selectedTrackIds.includes(track.id));
     setSelectedTrackIds((current) =>
       allVisibleSelected
         ? current.filter((id) => !visibleTracks.some((track) => track.id === id))
@@ -266,7 +302,10 @@ export function MusicLibraryPage() {
           </p>
         </header>
 
-        <section className="music-library-import-panel" aria-labelledby="music-library-import-title">
+        <section
+          className="music-library-import-panel"
+          aria-labelledby="music-library-import-title"
+        >
           <div className="music-library-import-copy">
             <p className="music-library-kicker">LOCAL COLLECTION</p>
             <h2 id="music-library-import-title">เพิ่มเพลงเข้าคลัง</h2>
@@ -313,7 +352,9 @@ export function MusicLibraryPage() {
           {importing && progress && (
             <div className="music-library-progress" role="status" aria-live="polite">
               <div className="music-library-progress-copy">
-                <span>กำลังนำเข้า {Math.min(progress.completed + 1, progress.total)} / {progress.total}</span>
+                <span>
+                  กำลังนำเข้า {Math.min(progress.completed + 1, progress.total)} / {progress.total}
+                </span>
                 <span>{progress.currentFileName}</span>
               </div>
               <progress max={progress.total} value={progress.completed} />
@@ -334,7 +375,9 @@ export function MusicLibraryPage() {
           </div>
           <div className="music-library-storage-foot">
             <span>
-              {storage?.quota ? `จากพื้นที่ประมาณ ${formatBytes(storage.quota)}` : "เบราว์เซอร์ไม่รายงานขนาดพื้นที่"}
+              {storage?.quota
+                ? `จากพื้นที่ประมาณ ${formatBytes(storage.quota)}`
+                : "เบราว์เซอร์ไม่รายงานขนาดพื้นที่"}
             </span>
             <span>
               {storage?.persisted === true
@@ -344,13 +387,27 @@ export function MusicLibraryPage() {
                   : "สถานะพื้นที่จัดเก็บยังไม่พร้อม"}
             </span>
           </div>
-          <p className="music-library-storage-disclaimer">ตัวเลขเป็นค่าประมาณของ 1Z ทั้ง Origin รวมไฟล์แอปและข้อมูลเว็บไซต์ ไม่ใช่เฉพาะเพลง</p>
+          <p className="music-library-storage-disclaimer">
+            ตัวเลขเป็นค่าประมาณของ 1Z ทั้ง Origin รวมไฟล์แอปและข้อมูลเว็บไซต์ ไม่ใช่เฉพาะเพลง
+          </p>
         </section>
 
         {(notice || error) && (
-          <div className={error ? "music-library-feedback is-error" : "music-library-feedback"} role={error ? "alert" : "status"}>
+          <div
+            className={error ? "music-library-feedback is-error" : "music-library-feedback"}
+            role={error ? "alert" : "status"}
+          >
             {error || notice}
-            <button type="button" aria-label="ปิดข้อความ" onClick={() => { setNotice(""); setError(""); }}>ปิด</button>
+            <button
+              type="button"
+              aria-label="ปิดข้อความ"
+              onClick={() => {
+                setNotice("");
+                setError("");
+              }}
+            >
+              ปิด
+            </button>
           </div>
         )}
 
@@ -358,8 +415,12 @@ export function MusicLibraryPage() {
           <div className="music-library-collection-heading">
             <div>
               <p className="music-library-kicker">YOUR MUSIC</p>
-              <h2>{tab === "playlists" ? "Playlist" : tab === "favorites" ? "เพลงโปรด" : "เพลงทั้งหมด"}</h2>
-              <p>{tracks.length} รายการในคลัง · {playlists.length} Playlist</p>
+              <h2>
+                {tab === "playlists" ? "Playlist" : tab === "favorites" ? "เพลงโปรด" : "เพลงทั้งหมด"}
+              </h2>
+              <p>
+                {tracks.length} รายการในคลัง · {playlists.length} Playlist
+              </p>
             </div>
             <label className="music-library-search">
               <span className="music-library-visually-hidden">ค้นหาเพลง</span>
@@ -374,30 +435,98 @@ export function MusicLibraryPage() {
 
           <fieldset className="music-library-tabs">
             <legend>ประเภทคลังเพลง</legend>
-            <button type="button" aria-pressed={tab === "all"} className={tab === "all" ? "is-active" : ""} onClick={() => { setTab("all"); setSelectedTrackIds([]); }}>เพลงทั้งหมด</button>
-            <button type="button" aria-pressed={tab === "favorites"} className={tab === "favorites" ? "is-active" : ""} onClick={() => { setTab("favorites"); setSelectedTrackIds([]); }}>เพลงโปรด</button>
-            <button type="button" aria-pressed={tab === "playlists"} className={tab === "playlists" ? "is-active" : ""} onClick={() => { setTab("playlists"); setSelectedTrackIds([]); }}>Playlist</button>
+            <button
+              type="button"
+              aria-pressed={tab === "all"}
+              className={tab === "all" ? "is-active" : ""}
+              onClick={() => {
+                setTab("all");
+                setSelectedTrackIds([]);
+              }}
+            >
+              เพลงทั้งหมด
+            </button>
+            <button
+              type="button"
+              aria-pressed={tab === "favorites"}
+              className={tab === "favorites" ? "is-active" : ""}
+              onClick={() => {
+                setTab("favorites");
+                setSelectedTrackIds([]);
+              }}
+            >
+              เพลงโปรด
+            </button>
+            <button
+              type="button"
+              aria-pressed={tab === "playlists"}
+              className={tab === "playlists" ? "is-active" : ""}
+              onClick={() => {
+                setTab("playlists");
+                setSelectedTrackIds([]);
+              }}
+            >
+              Playlist
+            </button>
           </fieldset>
 
           {tab === "playlists" && (
             <div className="music-library-playlists">
               {playlists.length === 0 ? (
-                <p className="music-library-empty-inline">ยังไม่มี Playlist เลือกเพลงด้านล่างแล้วสร้าง Playlist ได้เลย</p>
-              ) : playlists.map((playlist) => (
-                <div className={activePlaylistId === playlist.id ? "music-library-playlist is-active" : "music-library-playlist"} key={playlist.id}>
-                  <button type="button" onClick={() => setActivePlaylistId(playlist.id)}>
-                    <span className="music-library-playlist-icon"><Icon name={playlist.kind === "folder" ? "folder" : "list"} size={19} /></span>
-                    <span><strong>{playlist.name}</strong><small>{playlist.trackIds.length} เพลง · {playlist.kind === "folder" ? "จากโฟลเดอร์" : "สร้างเอง"}</small></span>
-                  </button>
-                  <button className="music-library-playlist-delete" type="button" aria-label={`ลบ Playlist ${playlist.name}`} onClick={() => setDeleteTarget({ kind: "playlist", id: playlist.id, label: playlist.name })}>ลบ</button>
-                </div>
-              ))}
+                <p className="music-library-empty-inline">
+                  ยังไม่มี Playlist เลือกเพลงด้านล่างแล้วสร้าง Playlist ได้เลย
+                </p>
+              ) : (
+                playlists.map((playlist) => (
+                  <div
+                    className={
+                      activePlaylistId === playlist.id
+                        ? "music-library-playlist is-active"
+                        : "music-library-playlist"
+                    }
+                    key={playlist.id}
+                  >
+                    <button type="button" onClick={() => setActivePlaylistId(playlist.id)}>
+                      <span className="music-library-playlist-icon">
+                        <Icon name={playlist.kind === "folder" ? "folder" : "list"} size={19} />
+                      </span>
+                      <span>
+                        <strong>{playlist.name}</strong>
+                        <small>
+                          {playlist.trackIds.length} เพลง ·{" "}
+                          {playlist.kind === "folder" ? "จากโฟลเดอร์" : "สร้างเอง"}
+                        </small>
+                      </span>
+                    </button>
+                    <button
+                      className="music-library-playlist-delete"
+                      type="button"
+                      aria-label={`ลบ Playlist ${playlist.name}`}
+                      onClick={() =>
+                        setDeleteTarget({ kind: "playlist", id: playlist.id, label: playlist.name })
+                      }
+                    >
+                      ลบ
+                    </button>
+                  </div>
+                ))
+              )}
             </div>
           )}
 
           {tab !== "playlists" && tracks.length > 0 && (
             <div className="music-library-selection">
-              <label><input type="checkbox" checked={visibleTracks.length > 0 && visibleTracks.every((track) => selectedTrackIds.includes(track.id))} onChange={toggleSelectAll} /> เลือกทั้งหมดที่แสดง</label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={
+                    visibleTracks.length > 0 &&
+                    visibleTracks.every((track) => selectedTrackIds.includes(track.id))
+                  }
+                  onChange={toggleSelectAll}
+                />{" "}
+                เลือกทั้งหมดที่แสดง
+              </label>
               {selectedTrackIds.length > 0 && <span>เลือก {selectedTrackIds.length} เพลง</span>}
             </div>
           )}
@@ -405,16 +534,38 @@ export function MusicLibraryPage() {
           {tab !== "playlists" && selectedTrackIds.length > 0 && (
             <div className="music-library-bulk-actions">
               <form onSubmit={handleCreatePlaylist}>
-                <input value={playlistName} onChange={(event) => setPlaylistName(event.currentTarget.value)} placeholder="ชื่อ Playlist ใหม่" aria-label="ชื่อ Playlist ใหม่" maxLength={60} />
-                <button type="submit" disabled={!playlistName.trim()}>สร้างจากเพลงที่เลือก</button>
+                <input
+                  value={playlistName}
+                  onChange={(event) => setPlaylistName(event.currentTarget.value)}
+                  placeholder="ชื่อ Playlist ใหม่"
+                  aria-label="ชื่อ Playlist ใหม่"
+                  maxLength={60}
+                />
+                <button type="submit" disabled={!playlistName.trim()}>
+                  สร้างจากเพลงที่เลือก
+                </button>
               </form>
               {playlists.length > 0 && (
                 <div className="music-library-add-existing">
-                  <select value={playlistTargetId} onChange={(event) => setPlaylistTargetId(event.currentTarget.value)} aria-label="เลือก Playlist ที่ต้องการเพิ่มเพลง">
+                  <select
+                    value={playlistTargetId}
+                    onChange={(event) => setPlaylistTargetId(event.currentTarget.value)}
+                    aria-label="เลือก Playlist ที่ต้องการเพิ่มเพลง"
+                  >
                     <option value="">เพิ่มลง Playlist เดิม...</option>
-                    {playlists.map((playlist) => <option value={playlist.id} key={playlist.id}>{playlist.name}</option>)}
+                    {playlists.map((playlist) => (
+                      <option value={playlist.id} key={playlist.id}>
+                        {playlist.name}
+                      </option>
+                    ))}
                   </select>
-                  <button type="button" disabled={!playlistTargetId} onClick={() => void handleAddToPlaylist()}>เพิ่มเพลง</button>
+                  <button
+                    type="button"
+                    disabled={!playlistTargetId}
+                    onClick={() => void handleAddToPlaylist()}
+                  >
+                    เพิ่มเพลง
+                  </button>
                 </div>
               )}
             </div>
@@ -422,13 +573,18 @@ export function MusicLibraryPage() {
 
           {tab === "playlists" && activePlaylist && (
             <div className="music-library-active-playlist">
-              <div><strong>{activePlaylist.name}</strong><span>{activePlaylist.trackIds.length} เพลง</span></div>
+              <div>
+                <strong>{activePlaylist.name}</strong>
+                <span>{activePlaylist.trackIds.length} เพลง</span>
+              </div>
             </div>
           )}
 
           {visibleTracks.length === 0 ? (
             <div className="music-library-empty">
-              <span className="music-library-empty-mark"><Icon name={tab === "playlists" ? "list" : "music"} size={30} /></span>
+              <span className="music-library-empty-mark">
+                <Icon name={tab === "playlists" ? "list" : "music"} size={30} />
+              </span>
               <h3>
                 {tab === "playlists" && !activePlaylist
                   ? "เลือก Playlist เพื่อดูเพลง"
@@ -448,7 +604,11 @@ export function MusicLibraryPage() {
                     : "เพลงที่นำเข้าจะอยู่ในอุปกรณ์นี้และพร้อมใช้ในขั้น Music Player"}
               </p>
               {tracks.length === 0 && (
-                <button className="music-library-primary" type="button" onClick={() => fileInputRef.current?.click()}>
+                <button
+                  className="music-library-primary"
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                >
                   <Icon name="plus" size={18} /> เพิ่มเพลงแรก
                 </button>
               )}
@@ -458,9 +618,19 @@ export function MusicLibraryPage() {
               {visibleTracks.map((track, index) => {
                 const inPlaylist = tab === "playlists" && activePlaylist;
                 return (
-                  <article className={inPlaylist ? "music-library-track is-in-playlist" : "music-library-track"} key={track.id}>
+                  <article
+                    className={
+                      inPlaylist ? "music-library-track is-in-playlist" : "music-library-track"
+                    }
+                    key={track.id}
+                  >
                     {tab !== "playlists" && (
-                      <input type="checkbox" aria-label={`เลือกเพลง ${track.title}`} checked={selectedTrackIds.includes(track.id)} onChange={() => toggleSelected(track.id)} />
+                      <input
+                        type="checkbox"
+                        aria-label={`เลือกเพลง ${track.title}`}
+                        checked={selectedTrackIds.includes(track.id)}
+                        onChange={() => toggleSelected(track.id)}
+                      />
                     )}
                     <TrackArtwork track={track} />
                     <div className="music-library-track-copy">
@@ -469,21 +639,62 @@ export function MusicLibraryPage() {
                       <small>{track.relativePath}</small>
                     </div>
                     <div className="music-library-track-meta">
-                      <span>{track.mediaKind === "video" ? "MP4" : track.mimeType.replace("audio/", "").toUpperCase()}</span>
-                      <span>{formatDuration(track.durationSeconds)} · {formatBytes(track.size)}</span>
+                      <span>
+                        {track.mediaKind === "video"
+                          ? "MP4"
+                          : track.mimeType.replace("audio/", "").toUpperCase()}
+                      </span>
+                      <span>
+                        {formatDuration(track.durationSeconds)} · {formatBytes(track.size)}
+                      </span>
                     </div>
                     <div className="music-library-track-actions">
-                      <button type="button" className={track.isFavorite ? "is-favorite" : ""} aria-label={track.isFavorite ? `นำ ${track.title} ออกจากเพลงโปรด` : `เพิ่ม ${track.title} เป็นเพลงโปรด`} onClick={() => void handleFavorite(track)}>
+                      <button
+                        type="button"
+                        className={track.isFavorite ? "is-favorite" : ""}
+                        aria-label={
+                          track.isFavorite
+                            ? `นำ ${track.title} ออกจากเพลงโปรด`
+                            : `เพิ่ม ${track.title} เป็นเพลงโปรด`
+                        }
+                        onClick={() => void handleFavorite(track)}
+                      >
                         <Icon name="heart" size={18} />
                       </button>
                       {inPlaylist ? (
                         <>
-                          <button type="button" aria-label={`เลื่อน ${track.title} ขึ้น`} disabled={index === 0} onClick={() => void handleMoveTrack(track.id, "up")}>↑</button>
-                          <button type="button" aria-label={`เลื่อน ${track.title} ลง`} disabled={index === visibleTracks.length - 1} onClick={() => void handleMoveTrack(track.id, "down")}>↓</button>
-                          <button type="button" aria-label={`นำ ${track.title} ออกจาก Playlist`} onClick={() => void handleRemoveFromPlaylist(track.id)}>นำออก</button>
+                          <button
+                            type="button"
+                            aria-label={`เลื่อน ${track.title} ขึ้น`}
+                            disabled={index === 0}
+                            onClick={() => void handleMoveTrack(track.id, "up")}
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`เลื่อน ${track.title} ลง`}
+                            disabled={index === visibleTracks.length - 1}
+                            onClick={() => void handleMoveTrack(track.id, "down")}
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`นำ ${track.title} ออกจาก Playlist`}
+                            onClick={() => void handleRemoveFromPlaylist(track.id)}
+                          >
+                            นำออก
+                          </button>
                         </>
                       ) : (
-                        <button type="button" aria-label={`ลบ ${track.title} ออกจากคลัง`} onClick={() => setDeleteTarget({ kind: "track", id: track.id, label: track.title })}>
+                        <button
+                          type="button"
+                          aria-label={`ลบ ${track.title} ออกจากคลัง`}
+                          onClick={() =>
+                            setDeleteTarget({ kind: "track", id: track.id, label: track.title })
+                          }
+                        >
                           <Icon name="trash" size={18} />
                         </button>
                       )}
@@ -493,7 +704,9 @@ export function MusicLibraryPage() {
               })}
             </div>
           )}
-          <p className="music-library-readonly-note">ข้อมูลเพลงและไฟล์ต้นฉบับเป็นแบบอ่านอย่างเดียว · 1Z จะไม่เขียน Tag กลับเข้าไฟล์</p>
+          <p className="music-library-readonly-note">
+            ข้อมูลเพลงและไฟล์ต้นฉบับเป็นแบบอ่านอย่างเดียว · 1Z จะไม่เขียน Tag กลับเข้าไฟล์
+          </p>
         </section>
 
         <footer className="music-library-footer">
