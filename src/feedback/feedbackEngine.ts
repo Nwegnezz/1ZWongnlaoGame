@@ -45,11 +45,11 @@ let gameSfxMasterGain: GainNode | null = null;
 let gameSfxVolume = 1;
 const activeVoices = new Set<ActiveVoice>();
 let importantActivityVoiceCount = 0;
-let importantActivityGroupCount = 0;
+const importantActivityGroups = new Set<object>();
 const importantActivityListeners = new Set<(active: boolean) => void>();
 
 function importantActivityCount(): number {
-  return importantActivityVoiceCount + importantActivityGroupCount;
+  return importantActivityVoiceCount + importantActivityGroups.size;
 }
 
 /**
@@ -59,13 +59,12 @@ function importantActivityCount(): number {
 export function beginImportantGameSfxActivityGroup(): () => void {
   if (isMuted) return () => undefined;
   const wasActive = importantActivityCount() > 0;
-  importantActivityGroupCount += 1;
+  const group = {};
+  importantActivityGroups.add(group);
   if (!wasActive) emitImportantActivity(true);
-  let released = false;
   return () => {
-    if (released) return;
-    released = true;
-    importantActivityGroupCount = Math.max(0, importantActivityGroupCount - 1);
+    // A mute operation may already have canceled this group.
+    if (!importantActivityGroups.delete(group)) return;
     if (importantActivityCount() === 0) emitImportantActivity(false);
   };
 }
@@ -1085,7 +1084,12 @@ export function stopGameSounds(): void {
 export function setMuted(muted: boolean): void {
   isMuted = muted;
   logAudioInfo("mute.changed", { muted });
-  if (muted) stopGameSounds();
+  if (muted) {
+    const hadGroups = importantActivityGroups.size > 0;
+    importantActivityGroups.clear();
+    stopGameSounds();
+    if (hadGroups && importantActivityCount() === 0) emitImportantActivity(false);
+  }
 }
 
 export function isGameHapticsSupported(): boolean {
