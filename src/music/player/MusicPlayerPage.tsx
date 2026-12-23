@@ -18,7 +18,7 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
     return () => URL.revokeObjectURL(next);
   }, [track?.artwork]);
   return (
-    <div className="music-player-record" aria-label="แผ่นเสียง 1Z">
+    <div className="music-player-record" role="img" aria-label="แผ่นเสียง 1Z">
       <div className="music-player-vinyl" data-playing={playing}>
         <div className="music-player-label">{url ? <img src={url} alt="" /> : <span>1Z</span>}</div>
       </div>
