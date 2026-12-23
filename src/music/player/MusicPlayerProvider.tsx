@@ -429,7 +429,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (busy && isPlaying && !autoPausedRef.current) {
         autoPausedRef.current = true;
         activeAudioRef.current?.pause();
-      } else if (!busy && autoPausedRef.current && !manuallyPausedRef.current) {
+      } else if (!busy && autoPausedRef.current && !manualPauseRef.current) {
         autoPausedRef.current = false;
         void play();
       }
