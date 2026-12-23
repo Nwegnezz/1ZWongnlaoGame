@@ -322,7 +322,11 @@ export function MusicPlayerPage() {
                   <legend className="music-player-visually-hidden">การจัดการเพลง</legend>
                   <button
                     type="button"
-                    className={currentTrack.isFavorite ? "is-favorite" : ""}
+                    className={
+                      currentTrack.isFavorite
+                        ? "music-player-icon-button is-favorite"
+                        : "music-player-icon-button"
+                    }
                     aria-label={currentTrack.isFavorite ? "นำออกจากเพลงโปรด" : "เพิ่มเพลงโปรด"}
                     title={currentTrack.isFavorite ? "เพลงโปรด" : "เพิ่มเพลงโปรด"}
                     aria-pressed={currentTrack.isFavorite}
