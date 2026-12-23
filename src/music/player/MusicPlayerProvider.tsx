@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getMusicPlayerState, getMusicTrack, listMusicTracks, saveMusicPlayerState, setTrackFavorite } from "../library/musicLibraryDb";
 import type { MusicTrackRecord } from "../library/musicLibraryTypes";
-import { createShuffledOrder, createShuffledUpcomingOrder, getNextTrackId, getPreviousTrackId, insertTrackAfterCurrent, moveTrackWithinPlaybackOrder, sanitizeMusicPlayerState, uniqueTrackIds } from "./musicPlayerModel";
+import { createShuffledUpcomingOrder, getNextTrackId, getPreviousTrackId, insertTrackAfterCurrent, moveTrackWithinPlaybackOrder, sanitizeMusicPlayerState, uniqueTrackIds } from "./musicPlayerModel";
 import { DEFAULT_MUSIC_PLAYER_STATE, type MusicPlayerState } from "./musicPlayerTypes";
 import { setGameSfxVolume, subscribeToImportantGameSfxActivity } from "../../feedback/feedbackEngine";
 
