@@ -110,3 +110,22 @@ The following source changes were made on `feature/background-music-player` afte
 - **Full-disc artwork:** Album Art fills the circular Vinyl face, is cropped with `object-fit: cover`, and rotates with the disc. Grooves and a center spindle stay layered above the image; the no-artwork fallback remains local to 1Z.
 
 **Source-level verdict for these four revisions: PASS.** This verdict covers source structure and design consistency only. Real device screenshot review, full-screen scrolling/tap checks and audible background recovery must still be performed by the Owner on iPhone Safari and Installed PWA; Desktop Chrome remains a separate visual/function check.
+
+## 8. Owner-approved Spotify-inspired + 1Z Vinyl revision — 2026-12-23
+
+**Owner direction:** Preserve the recognizable circular 1Z Vinyl object while adapting the player hierarchy and spacing to the simplicity and familiarity of a mainstream Now Playing interface. This is a pattern adaptation, not a Spotify brand or layout copy.
+
+Source-level review of this revision:
+
+| Area | Source result | Implementation rationale |
+|---|---|---|
+| Mobile vertical rhythm | PASS — source review | The Mobile Player now allocates a dedicated Vinyl/Visualizer zone and a separate Controls zone, with a responsive vertical gap rather than the previous 2px grid gap. Compact-height and landscape rules remain explicit. |
+| Circular artwork | PASS — source review | Artwork is placed inside a dedicated circular clipping wrapper with overflow hidden, circular clip-path, and centered object-fit: cover. The existing Vinyl boundary, grooves and spindle remain separate visual layers. |
+| Visualizer separation | PASS — source review | Circular Spectrum is constrained to the outer Vinyl rim and no longer draws through the central cover. Waveform renders on its own row below the record. Both continue to use the real Web Audio Analyser; neither is a decorative fake signal. |
+| Track metadata | PASS — source review | A presentation-only formatter suppresses an Album value when it repeats the Title, Artist, or the Artist + Title pattern. It does not update MusicTrackRecord, import metadata, Blob data or IndexedDB. Collaboration markers (W/, feat., ft.) retain a non-breaking space before the following name. |
+| Hide action | PASS — source review | The top-right control now visibly reads “ซ่อน Player”; its accessible name and title clarify that the Player UI returns to Home while audio continues. Reduced Motion disables its transition/press transform. |
+| Existing behavior boundaries | PASS — scope review | Queue, playback engine, background recovery, local Library records, Game SFX isolation and Hidden Player semantics are unchanged. |
+
+**Design principles applied:** Fitts's Law (clear, forgiving Hide and transport targets); Hick's Law (track identity and primary transport remain dominant); Recognition over Recall (visible Hide wording and familiar Now Playing control order); Cognitive Load (separate Artwork, Metadata and Controls); Object over Ornament (Visualizer confined to the record perimeter); Reduced Motion and viewport discipline.
+
+**Design Hard Gate verdict:** Source-level review PASS for the changes above. This does not claim physical screenshot validation. Artwork compositing, Parental Advisory legibility, Thai wrapping, vertical balance, touch reach and no-scroll behavior remain OPEN for Owner UAT on iPhone Safari, Installed PWA and Desktop Chrome.
