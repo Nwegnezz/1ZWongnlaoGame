@@ -2,6 +2,7 @@ import type { GameId } from "./data/games";
 
 export type AppRoute =
   | { page: "home" }
+  | { page: "music-player" }
   | { page: "music-library" }
   | { page: "game"; gameId: GameId };
 

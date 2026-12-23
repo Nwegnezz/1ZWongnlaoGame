@@ -27,7 +27,7 @@ describe("HomePage Finger Picker audio activation", () => {
     });
     const onOpenGame = vi.fn(() => eventOrder.push("navigate"));
 
-    render(<HomePage onOpenGame={onOpenGame} />);
+    render(<HomePage onOpenGame={onOpenGame} onOpenMusicPlayer={vi.fn()} />);
 
     expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
 
@@ -46,7 +46,7 @@ describe("HomePage Finger Picker audio activation", () => {
     });
     const onOpenGame = vi.fn(() => eventOrder.push("navigate"));
 
-    render(<HomePage onOpenGame={onOpenGame} />);
+    render(<HomePage onOpenGame={onOpenGame} onOpenMusicPlayer={vi.fn()} />);
     const hero = screen.getByRole("region", { name: "เลือกเกม" });
     const launchButton = within(hero).getByRole("button", { name: "เปิดเกม Finger Picker" });
 
@@ -60,7 +60,7 @@ describe("HomePage Finger Picker audio activation", () => {
   it("does not request audio unlock when launching a different game", () => {
     const onOpenGame = vi.fn();
 
-    render(<HomePage onOpenGame={onOpenGame} />);
+    render(<HomePage onOpenGame={onOpenGame} onOpenMusicPlayer={vi.fn()} />);
     fireEvent.click(within(getGameSection()).getByRole("button", { name: "เปิดเกม Spin Wheel" }));
 
     expect(feedbackMocks.unlockAudio).not.toHaveBeenCalled();
