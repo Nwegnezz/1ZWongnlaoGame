@@ -46,6 +46,41 @@ function makeTrack(id: string, overrides: Partial<MusicTrackRecord> = {}): Music
 }
 
 describe("Music Library IndexedDB", () => {
+  it("upgrades the Phase 11.2 v1 database additively and preserves tracks and playlists", async () => {
+    const track = makeTrack("db-v1-migration");
+    const playlist: MusicPlaylistRecord = {
+      id: "legacy-playlist",
+      name: "Legacy Playlist",
+      kind: "manual",
+      folderPath: null,
+      trackIds: [track.id],
+      createdAt: 1,
+      updatedAt: 2,
+    };
+    await seedVersionOneLibrary(track, playlist);
+
+    const migratedTrack = await getMusicTrack(track.id);
+    const migratedPlaylists = await listMusicPlaylists();
+    const database = await openMusicLibraryDatabase();
+
+    expect(database.version).toBe(2);
+    expect(database.objectStoreNames.contains("tracks")).toBe(true);
+    expect(database.objectStoreNames.contains("playlists")).toBe(true);
+    expect(database.objectStoreNames.contains("playerState")).toBe(true);
+    expect(migratedTrack?.blob.size).toBe(track.blob.size);
+    expect(migratedTrack?.title).toBe(track.title);
+    expect(migratedPlaylists).toEqual([playlist]);
+
+    const playerState = {
+      ...DEFAULT_MUSIC_PLAYER_STATE,
+      currentTrackId: track.id,
+      queueTrackIds: [track.id],
+      shuffledOrder: [track.id],
+      positionSeconds: 12,
+    };
+    await saveMusicPlayerState(playerState);
+    expect(await getMusicPlayerState()).toMatchObject(playerState);
+  });
   it("stores media and artwork bytes as ArrayBuffer and restores Blob values for consumers", async () => {
     const track = makeTrack("db-array-buffer-roundtrip", {
       blob: new NodeBlob(["original-mp3-bytes"], { type: "audio/mpeg" }) as unknown as Blob,
@@ -55,8 +90,8 @@ describe("Music Library IndexedDB", () => {
     await saveMusicTrack(track);
 
     const stored = await readStoredTrack(track.id);
-    expect(stored.blob).toBeInstanceOf(ArrayBuffer);
-    expect(stored.artwork).toBeInstanceOf(ArrayBuffer);
+    expect(Object.prototype.toString.call(stored.blob)).toBe("[object ArrayBuffer]");
+    expect(Object.prototype.toString.call(stored.artwork)).toBe("[object ArrayBuffer]");
     expect(stored.artworkMimeType).toBe("image/jpeg");
     expect(new TextDecoder().decode(stored.blob as ArrayBuffer)).toBe("original-mp3-bytes");
     expect(new TextDecoder().decode(stored.artwork as ArrayBuffer)).toBe("original-cover-bytes");
@@ -103,41 +138,6 @@ describe("Music Library IndexedDB", () => {
     expect(stored.artwork).toBeInstanceOf(NodeBlob);
   });
 
-  it("upgrades the Phase 11.2 v1 database additively and preserves tracks and playlists", async () => {
-    const track = makeTrack("db-v1-migration");
-    const playlist: MusicPlaylistRecord = {
-      id: "legacy-playlist",
-      name: "Legacy Playlist",
-      kind: "manual",
-      folderPath: null,
-      trackIds: [track.id],
-      createdAt: 1,
-      updatedAt: 2,
-    };
-    await seedVersionOneLibrary(track, playlist);
-
-    const migratedTrack = await getMusicTrack(track.id);
-    const migratedPlaylists = await listMusicPlaylists();
-    const database = await openMusicLibraryDatabase();
-
-    expect(database.version).toBe(2);
-    expect(database.objectStoreNames.contains("tracks")).toBe(true);
-    expect(database.objectStoreNames.contains("playlists")).toBe(true);
-    expect(database.objectStoreNames.contains("playerState")).toBe(true);
-    expect(migratedTrack?.blob.size).toBe(track.blob.size);
-    expect(migratedTrack?.title).toBe(track.title);
-    expect(migratedPlaylists).toEqual([playlist]);
-
-    const playerState = {
-      ...DEFAULT_MUSIC_PLAYER_STATE,
-      currentTrackId: track.id,
-      queueTrackIds: [track.id],
-      shuffledOrder: [track.id],
-      positionSeconds: 12,
-    };
-    await saveMusicPlayerState(playerState);
-    expect(await getMusicPlayerState()).toMatchObject(playerState);
-  });
   it("restores the original Blob and read-only metadata from IndexedDB", async () => {
     const track = makeTrack("db-store-roundtrip");
     await saveMusicTrack(track);
