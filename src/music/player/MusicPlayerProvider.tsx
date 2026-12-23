@@ -42,6 +42,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const manualPauseRef = useRef(false);
   const activityCountRef = useRef(0);
   const nextRef = useRef<() => Promise<void>>(async () => undefined);
+  const settingsSaveTimerRef = useRef<number | null>(null);
 
   const [state, setState] = useState(DEFAULT_MUSIC_PLAYER_STATE);
   const [currentTrack, setCurrentTrack] = useState<MusicTrackRecord | null>(null);
@@ -57,7 +58,24 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     const value = { ...next, id: "current" as const };
     stateRef.current = value;
     setState(value);
+    if (settingsSaveTimerRef.current !== null) {
+      window.clearTimeout(settingsSaveTimerRef.current);
+      settingsSaveTimerRef.current = null;
+    }
     void saveMusicPlayerState(value).catch(() => setError("บันทึกสถานะ Music Player ไม่สำเร็จ"));
+  }, []);
+
+  const commitDebounced = useCallback((next: MusicPlayerState) => {
+    const value = { ...next, id: "current" as const };
+    stateRef.current = value;
+    setState(value);
+    if (settingsSaveTimerRef.current !== null) {
+      window.clearTimeout(settingsSaveTimerRef.current);
+    }
+    settingsSaveTimerRef.current = window.setTimeout(() => {
+      settingsSaveTimerRef.current = null;
+      void saveMusicPlayerState(value).catch(() => setError("บันทึกสถานะ Music Player ไม่สำเร็จ"));
+    }, 220);
   }, []);
 
   const refreshQueue = useCallback(async (ids: string[]) => {
@@ -200,12 +218,17 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       await start;
       manualPauseRef.current = false;
       autoPausedRef.current = false;
-      setError("กำลังใช้ Direct Media สำรอง; Volume และ Visualizer อาจมีข้อจำกัด");
+      if (stateRef.current.mixMode === "duck") {
+        commitDebounced({ ...stateRef.current, mixMode: "mix" });
+        setError("กำลังใช้ Direct Media สำรอง; Duck ไม่รองรับในเส้นทางนี้ จึงเปลี่ยนเป็น Mix");
+      } else {
+        setError("กำลังใช้ Direct Media สำรอง; Visualizer อาจมีข้อจำกัด");
+      }
     } catch (cause) {
       setIsPlaying(false);
       setError(cause instanceof Error ? cause.message : "เริ่มเล่นเพลงไม่สำเร็จ");
     }
-  }, [ensureGraph, prepareTrack, prepareTrackRecord]);
+  }, [commitDebounced, ensureGraph, prepareTrack, prepareTrackRecord]);
 
   const pause = useCallback(() => {
     manualPauseRef.current = true;
@@ -214,8 +237,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     audio?.pause();
     const position = audio?.currentTime ?? currentTime;
     setCurrentTime(position);
-    commit({ ...stateRef.current, positionSeconds: position });
-  }, [commit, currentTime]);
+    commitDebounced({ ...stateRef.current, positionSeconds: position });
+  }, [commitDebounced, currentTime]);
 
   const selectAndPlay = useCallback(async (
     id: string,
@@ -410,18 +433,24 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     const graph = graphRef.current;
     if (graph) graph.musicGain.gain.setTargetAtTime(volume, graph.context.currentTime, 0.025);
     if (activeAudioRef.current === directAudioRef.current && directAudioRef.current) directAudioRef.current.volume = volume;
-    commit({ ...stateRef.current, musicVolume: volume });
-  }, [commit]);
+    commitDebounced({ ...stateRef.current, musicVolume: volume });
+  }, [commitDebounced]);
 
   const setGameSfxVolumeValue = useCallback((value: number) => {
     const volume = clamp(value);
     setGameSfxVolume(volume);
-    commit({ ...stateRef.current, gameSfxVolume: volume });
-  }, [commit]);
+    commitDebounced({ ...stateRef.current, gameSfxVolume: volume });
+  }, [commitDebounced]);
 
-  const setMixMode = useCallback((mixMode: MusicPlayerState["mixMode"]) => {
+  const setMixMode = useCallback((requestedMode: MusicPlayerState["mixMode"]) => {
+    const activeDirectMedia = activeAudioRef.current === directAudioRef.current;
+    if (requestedMode === "duck" && activeDirectMedia) {
+      setError("Duck ใช้ไม่ได้กับ Direct Media บนอุปกรณ์นี้ กรุณาเลือก Mix หรือ Pause");
+      return;
+    }
+    const mixMode = requestedMode;
     const previousMode = stateRef.current.mixMode;
-    commit({ ...stateRef.current, mixMode });
+    commitDebounced({ ...stateRef.current, mixMode });
     if (graphRef.current) {
       const graph = graphRef.current;
       const target = mixMode === "duck" && activityCountRef.current > 0
@@ -441,15 +470,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       autoPausedRef.current = false;
       void play();
     }
-  }, [commit, isPlaying, play]);
+  }, [commitDebounced, isPlaying, play]);
 
   const setDuckMultiplier = useCallback((value: number) => {
-    commit({ ...stateRef.current, duckMultiplier: clamp(value) });
-  }, [commit]);
+    commitDebounced({ ...stateRef.current, duckMultiplier: clamp(value) });
+  }, [commitDebounced]);
 
   const setVisualizer = useCallback((patch: Partial<MusicPlayerState["visualizer"]>) => {
-    commit({ ...stateRef.current, visualizer: { ...stateRef.current.visualizer, ...patch } });
-  }, [commit]);
+    commitDebounced({ ...stateRef.current, visualizer: { ...stateRef.current.visualizer, ...patch } });
+  }, [commitDebounced]);
 
   const hidePlayer = useCallback(() => navigateMusic("/"), []);
 
@@ -529,7 +558,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     activityCountRef.current = Math.max(0, activityCountRef.current + (active ? 1 : -1));
     const busy = activityCountRef.current > 0;
     const saved = stateRef.current;
-    if (saved.mixMode === "duck" && graphRef.current) {
+    if (
+      saved.mixMode === "duck" &&
+      graphRef.current &&
+      activeAudioRef.current === webAudioRef.current
+    ) {
       const graph = graphRef.current;
       const target = busy ? saved.duckMultiplier : 1;
       const end = graph.context.currentTime + (busy ? 0.12 : 0.35);
@@ -692,6 +725,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   }, [clearActiveMedia, commitQueue, refreshQueue]);
 
   useEffect(() => () => {
+    if (settingsSaveTimerRef.current !== null) {
+      window.clearTimeout(settingsSaveTimerRef.current);
+      void saveMusicPlayerState(stateRef.current).catch(() => undefined);
+    }
     activeAudioRef.current?.pause();
     webAudioRef.current?.pause();
     directAudioRef.current?.pause();
