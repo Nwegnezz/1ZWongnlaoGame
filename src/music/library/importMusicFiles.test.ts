@@ -89,7 +89,11 @@ describe("Music Library import", () => {
 
     expect(result.imported).toBe(2);
     expect(result.playlistId).toBeTruthy();
-    expect(tracks.some((track) => track.relativePath === "Road Mix/01/song-a.mp3")).toBe(true);
+    const importedSong = tracks.find((track) => track.relativePath === "Road Mix/01/song-a.mp3");
+    expect(importedSong).toBeTruthy();
+    expect(importedSong?.blob).toBeInstanceOf(Blob);
+    expect(await importedSong?.blob.text()).toBe("music bytes");
+    expect(importedSong?.artwork).toBeNull();
     expect(playlist?.name).toBe("Road Mix");
     expect(playlist?.kind).toBe("folder");
     expect(playlist?.trackIds).toHaveLength(2);

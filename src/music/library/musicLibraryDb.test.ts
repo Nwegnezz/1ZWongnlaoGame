@@ -6,6 +6,7 @@ import {
   createMusicPlaylist,
   deleteMusicTrack,
   deleteMusicPlaylist,
+  findTrackByFingerprint,
   getMusicPlayerState,
   getMusicTrack,
   listMusicPlaylists,
@@ -45,6 +46,63 @@ function makeTrack(id: string, overrides: Partial<MusicTrackRecord> = {}): Music
 }
 
 describe("Music Library IndexedDB", () => {
+  it("stores media and artwork bytes as ArrayBuffer and restores Blob values for consumers", async () => {
+    const track = makeTrack("db-array-buffer-roundtrip", {
+      blob: new NodeBlob(["original-mp3-bytes"], { type: "audio/mpeg" }) as unknown as Blob,
+      artwork: new NodeBlob(["original-cover-bytes"], { type: "image/jpeg" }) as unknown as Blob,
+    });
+
+    await saveMusicTrack(track);
+
+    const stored = await readStoredTrack(track.id);
+    expect(stored.blob).toBeInstanceOf(ArrayBuffer);
+    expect(stored.artwork).toBeInstanceOf(ArrayBuffer);
+    expect(stored.artworkMimeType).toBe("image/jpeg");
+    expect(new TextDecoder().decode(stored.blob as ArrayBuffer)).toBe("original-mp3-bytes");
+    expect(new TextDecoder().decode(stored.artwork as ArrayBuffer)).toBe("original-cover-bytes");
+
+    const loaded = await getMusicTrack(track.id);
+    expect(loaded?.blob).toBeInstanceOf(Blob);
+    expect(loaded?.blob.type).toBe("audio/mpeg");
+    expect(await loaded?.blob.text()).toBe("original-mp3-bytes");
+    expect(loaded?.artwork).toBeInstanceOf(Blob);
+    expect(loaded?.artwork?.type).toBe("image/jpeg");
+    expect(await loaded?.artwork?.text()).toBe("original-cover-bytes");
+
+    const listed = (await listMusicTracks()).find((item) => item.id === track.id);
+    expect(listed?.blob).toBeInstanceOf(Blob);
+    expect(await listed?.blob.text()).toBe("original-mp3-bytes");
+
+    const found = await findTrackByFingerprint(track.fingerprint);
+    expect(found?.blob).toBeInstanceOf(Blob);
+    expect(await found?.blob.text()).toBe("original-mp3-bytes");
+  });
+
+  it("reads legacy Blob-backed records without rewriting or migrating them", async () => {
+    const track = makeTrack("db-legacy-blob", {
+      artwork: new NodeBlob(["legacy-cover"], { type: "image/png" }) as unknown as Blob,
+    });
+    const database = await openMusicLibraryDatabase();
+    const transaction = database.transaction("tracks", "readwrite");
+    const completed = new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = () => reject(transaction.error);
+    });
+    transaction.objectStore("tracks").put(track);
+    await completed;
+
+    const loaded = await getMusicTrack(track.id);
+    expect(loaded?.blob).toBeInstanceOf(Blob);
+    expect(await loaded?.blob.text()).toBe("mp3");
+    expect(loaded?.artwork).toBeInstanceOf(Blob);
+    expect(loaded?.artwork?.type).toBe("image/png");
+    expect(await loaded?.artwork?.text()).toBe("legacy-cover");
+
+    const stored = await readStoredTrack(track.id);
+    expect(stored.blob).toBeInstanceOf(Blob);
+    expect(stored.artwork).toBeInstanceOf(Blob);
+  });
+
   it("upgrades the Phase 11.2 v1 database additively and preserves tracks and playlists", async () => {
     const track = makeTrack("db-v1-migration");
     const playlist: MusicPlaylistRecord = {
@@ -80,7 +138,7 @@ describe("Music Library IndexedDB", () => {
     await saveMusicPlayerState(playerState);
     expect(await getMusicPlayerState()).toMatchObject(playerState);
   });
-  it("stores the original Blob and read-only metadata in IndexedDB", async () => {
+  it("restores the original Blob and read-only metadata from IndexedDB", async () => {
     const track = makeTrack("db-store-roundtrip");
     await saveMusicTrack(track);
 
@@ -211,6 +269,24 @@ describe("Music Library IndexedDB", () => {
     );
   });
 });
+async function readStoredTrack(trackId: string): Promise<Record<string, unknown>> {
+  const database = await openMusicLibraryDatabase();
+  const transaction = database.transaction("tracks", "readonly");
+  return new Promise((resolve, reject) => {
+    const request = transaction.objectStore("tracks").get(trackId) as IDBRequest<
+      Record<string, unknown> | undefined
+    >;
+    request.onsuccess = () => {
+      if (!request.result) {
+        reject(new Error(`Stored track not found: ${trackId}`));
+        return;
+      }
+      resolve(request.result);
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
 async function seedVersionOneLibrary(track: MusicTrackRecord, playlist: MusicPlaylistRecord) {
   const database = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(MUSIC_LIBRARY_DB_NAME, 1);

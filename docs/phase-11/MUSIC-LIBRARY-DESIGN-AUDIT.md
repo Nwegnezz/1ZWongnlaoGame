@@ -43,3 +43,12 @@ The corrective import flow keeps the existing Library layout and 1Z visual token
 
 This is a source-level content/behavior review only. Automated checks and Owner retest remain required; no physical UI result is inferred.
 
+
+
+## Follow-up source audit — WebKit media storage representation
+
+The approved correction changes only the IndexedDB persistence boundary. New media and artwork payloads are stored as ArrayBuffer values; the existing Music Library and Player continue to consume Blob-backed `MusicTrackRecord` objects reconstructed by the data-access layer. Legacy Blob-backed records are read without rewriting them. The route, Library layout, touch targets, track presentation, Player UI and 1Z visual tokens are unchanged.
+
+**UX/product principles applied:** Preserve Recognition over Recall and Consistency by retaining the same consumer-facing record shape; protect user control and data integrity by avoiding a bulk migration; keep the implementation invisible to the interaction layer rather than adding a new setting or UI affordance.
+
+This is a source-level compatibility review only. Automated verification and physical Owner UAT remain pending.

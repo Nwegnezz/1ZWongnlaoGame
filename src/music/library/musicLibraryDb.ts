@@ -11,6 +11,12 @@ const TRACKS_STORE = "tracks";
 const PLAYLISTS_STORE = "playlists";
 const PLAYER_STATE_STORE = "playerState";
 
+type StoredMusicTrackRecord = Omit<MusicTrackRecord, "blob" | "artwork"> & {
+  blob: ArrayBuffer | Blob;
+  artwork: ArrayBuffer | Blob | null;
+  artworkMimeType?: string;
+};
+
 function createId(): string {
   const bytes = new Uint8Array(16);
   globalThis.crypto.getRandomValues(bytes);
@@ -118,6 +124,38 @@ function transactionDone(transaction: IDBTransaction): Promise<void> {
   });
 }
 
+async function serializeMusicTrack(track: MusicTrackRecord): Promise<StoredMusicTrackRecord> {
+  const [blob, artwork] = await Promise.all([
+    track.blob.arrayBuffer(),
+    track.artwork ? track.artwork.arrayBuffer() : Promise.resolve(null),
+  ]);
+
+  return {
+    ...track,
+    blob,
+    artwork,
+    ...(track.artwork ? { artworkMimeType: track.artwork.type } : {}),
+  };
+}
+
+function isBlob(value: ArrayBuffer | Blob): value is Blob {
+  return typeof Blob !== "undefined" && value instanceof Blob;
+}
+
+function restoreMusicTrack(track: StoredMusicTrackRecord): MusicTrackRecord {
+  const { blob: storedBlob, artwork: storedArtwork, artworkMimeType, ...metadata } = track;
+  const blob = isBlob(storedBlob)
+    ? storedBlob
+    : new Blob([storedBlob], { type: track.mimeType });
+  const artwork = storedArtwork
+    ? isBlob(storedArtwork)
+      ? storedArtwork
+      : new Blob([storedArtwork], { type: artworkMimeType ?? "" })
+    : null;
+
+  return { ...metadata, blob, artwork };
+}
+
 function getErrorName(error: unknown): string {
   if (
     typeof error === "object" &&
@@ -153,11 +191,13 @@ export async function getMusicTrack(trackId: string): Promise<MusicTrackRecord |
   const transaction = database.transaction(TRACKS_STORE, "readonly");
   const done = transactionDone(transaction);
   const track = await requestResult(
-    transaction.objectStore(TRACKS_STORE).get(trackId) as IDBRequest<MusicTrackRecord | undefined>,
+    transaction.objectStore(TRACKS_STORE).get(trackId) as IDBRequest<
+      StoredMusicTrackRecord | undefined
+    >,
     done,
   );
   await done;
-  return track;
+  return track ? restoreMusicTrack(track) : undefined;
 }
 
 export async function getMusicPlayerState(): Promise<MusicPlayerState | undefined> {
@@ -187,11 +227,13 @@ export async function listMusicTracks(): Promise<MusicTrackRecord[]> {
   const transaction = database.transaction(TRACKS_STORE, "readonly");
   const done = transactionDone(transaction);
   const tracks = await requestResult(
-    transaction.objectStore(TRACKS_STORE).getAll() as IDBRequest<MusicTrackRecord[]>,
+    transaction.objectStore(TRACKS_STORE).getAll() as IDBRequest<StoredMusicTrackRecord[]>,
     done,
   );
   await done;
-  return tracks.sort((a, b) => a.title.localeCompare(b.title, "th"));
+  return tracks
+    .map(restoreMusicTrack)
+    .sort((a, b) => a.title.localeCompare(b.title, "th"));
 }
 
 export async function listMusicPlaylists(): Promise<MusicPlaylistRecord[]> {
@@ -214,20 +256,23 @@ export async function findTrackByFingerprint(
   const done = transactionDone(transaction);
   const track = await requestResult(
     transaction.objectStore(TRACKS_STORE).index("fingerprint").get(fingerprint) as IDBRequest<
-      MusicTrackRecord | undefined
+      StoredMusicTrackRecord | undefined
     >,
     done,
   );
   await done;
-  return track;
+  return track ? restoreMusicTrack(track) : undefined;
 }
 
 export async function saveMusicTrack(track: MusicTrackRecord): Promise<void> {
   try {
+    // Convert Blob/File payloads before opening the transaction. IndexedDB receives
+    // only ArrayBuffer values, avoiding WebKit's Blob/File structured-clone path.
+    const storedTrack = await serializeMusicTrack(track);
     const database = await openMusicLibraryDatabase();
     const transaction = database.transaction(TRACKS_STORE, "readwrite");
     const done = transactionDone(transaction);
-    transaction.objectStore(TRACKS_STORE).put(track);
+    transaction.objectStore(TRACKS_STORE).put(storedTrack);
     await done;
   } catch (error) {
     throw withOperationContext("บันทึกไฟล์เพลง", error);
@@ -398,7 +443,7 @@ export async function setTrackFavorite(trackId: string, isFavorite: boolean): Pr
   const done = transactionDone(transaction);
   const store = transaction.objectStore(TRACKS_STORE);
   const track = await requestResult(
-    store.get(trackId) as IDBRequest<MusicTrackRecord | undefined>,
+    store.get(trackId) as IDBRequest<StoredMusicTrackRecord | undefined>,
     done,
   );
   if (track) store.put({ ...track, isFavorite });

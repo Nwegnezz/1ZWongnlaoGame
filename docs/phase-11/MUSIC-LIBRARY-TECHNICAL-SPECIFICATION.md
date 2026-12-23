@@ -13,7 +13,7 @@ Provide the private 1Z Music Library for the single Owner/device. Import local a
 Included:
 - Multi-file import from the device.
 - Folder import, including nested folders when the browser returns their relative paths.
-- Store the original media bytes in IndexedDB as Blob records.
+- Store the original media bytes in IndexedDB as ArrayBuffer records. Convert source Blob/File values before opening the write transaction; reconstruct Blob values when records are read for the Library and Player.
 - Read audio metadata and embedded artwork without writing anything back to the source file.
 - Fallback to the filename when metadata is absent or malformed.
 - Create a Folder Playlist when a folder is imported; preserve a stable path-sorted order.
@@ -22,7 +22,7 @@ Included:
 - Delete tracks from the 1Z library, removing their references from Playlists, without deleting the source file on the device.
 - Delete a Playlist without deleting its tracks.
 - Show estimated storage use/quota and whether the origin currently has persistent storage.
-- Offline persistence of locally imported Blob files, subject to browser storage policy.
+- Offline persistence of locally imported media bytes, subject to browser storage policy.
 - Owner-facing Library UI at `/music/library`, accessible from the temporary Spike page. No permanent Home card or public App Shell music entry is added in this phase.
 
 Excluded:
@@ -46,9 +46,9 @@ Use IndexedDB database `1z.music.library.v1` with two object stores:
 | fileName / relativePath | Original name and folder-relative location |
 | mimeType / mediaKind | Browser media classification |
 | size / lastModified / importedAt | File/storage information |
-| blob | Original media bytes, stored without re-encoding |
+| blob | Original media bytes as ArrayBuffer for new records, stored without re-encoding; existing Blob-backed records remain readable |
 | title / artist / album / year / durationSeconds | Read-only normalized metadata |
-| artwork | Optional embedded cover image Blob |
+| artwork | Optional embedded cover image bytes as ArrayBuffer for new records; `artworkMimeType` preserves the image MIME type; existing Blob-backed artwork remains readable |
 | isFavorite | 1Z library preference; does not modify the file |
 
 ### playlists
@@ -85,7 +85,7 @@ If tags are missing or malformed, retain the original media and use the filename
 
 ## 6. Storage availability and user messaging
 
-- Store the media Blob directly in IndexedDB; do not put personal library files into Workbox precache.
+- Store media bytes as ArrayBuffer in IndexedDB; reconstruct Blob values at the read boundary. Do not put personal library files into Workbox precache.
 - Call `navigator.storage.estimate()` for approximate origin usage and quota.
 - Request `navigator.storage.persist()` in the user-initiated import flow when available.
 - Persistent storage may be denied. The UI must not imply that permission was granted unless the API returns true.
@@ -120,7 +120,7 @@ If tags are missing or malformed, retain the original media and use the filename
 - Folder path and stable order are preserved; folder import is represented by a Folder Playlist.
 - MP3 tags and embedded cover art are read when present; missing tags fall back to filename without blocking import.
 - The source File is never modified.
-- Original Blob bytes and library records survive a normal PWA close/reopen and an offline reopen after the PWA shell has loaded successfully, subject to browser storage rules.
+- Original media bytes and library records survive a normal PWA close/reopen and an offline reopen after the PWA shell has loaded successfully, subject to browser storage rules.
 - Duplicate re-import of the same path/name/size/lastModified reuses the record.
 - Playlists, favorites, track order and removal behavior work as specified.
 - Deleting a library track does not alter the original device file.
@@ -179,3 +179,20 @@ Corrective scope:
 
 The original 2026-12-23 Phase 11.2 closure record remains a historical record of the initial UAT. Import acceptance is reopened for this follow-up defect until the corrective automated checks and Owner retest are recorded.
  This approval applies to Phase 11.2 closure only. Owner Approval to start Phase 11.3, merge, deploy or release has not been granted.
+
+
+## 15. WebKit Blob/File IndexedDB compatibility correction — 2026-12-23
+
+After the transaction-error correction, the Owner tested through `npm run dev` on a phone and reported the exact runtime error:
+
+`Error preparing Blob/File data to be stored in object store`
+
+This points to WebKit's Blob/File structured-clone preparation during IndexedDB storage rather than the file-picker mode. The approved correction changes the persistence boundary without changing the consumer-facing Library/Player model:
+
+- New track media bytes are converted with `Blob.arrayBuffer()` before opening the IndexedDB readwrite transaction and stored in the existing `tracks.blob` field as an `ArrayBuffer`.
+- Embedded artwork bytes are stored as `ArrayBuffer` in the existing `tracks.artwork` field. The stored `artworkMimeType` property retains the original image MIME type.
+- Reads from `getMusicTrack`, `listMusicTracks` and `findTrackByFingerprint` reconstruct `Blob` values, retaining the public `MusicTrackRecord` shape consumed by the UI and Player.
+- Existing Blob-backed records are detected and returned unchanged. They are not bulk migrated or rewritten.
+- The database name `1z.music.library.v1`, object stores and database version 2 remain unchanged. No destructive migration, clear, re-import or overwrite is performed.
+
+The source correction is not considered Owner-verified until the automated checks and the pending physical file/folder import retest pass.

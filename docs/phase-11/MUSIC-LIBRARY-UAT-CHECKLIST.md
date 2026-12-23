@@ -127,3 +127,12 @@ The report did not specify the browser/device used for this follow-up; no per-en
 
 Do not clear browser/PWA site data or IndexedDB as a troubleshooting step; the local Library contains Owner data.
 
+
+
+### ArrayBuffer persistence compatibility retest
+
+- [ ] New audio records are stored as ArrayBuffer values while the app-facing `MusicTrackRecord.blob` is restored as a playable Blob.
+- [ ] Embedded artwork bytes are stored as ArrayBuffer and restored with the original image MIME type.
+- [ ] Existing Blob-backed tracks and artwork remain readable without automatic migration or rewrite.
+- [ ] Player can load and play a track read from an ArrayBuffer-backed Library record.
+- [ ] Favorite and Playlist actions continue to work for both new ArrayBuffer-backed and legacy Blob-backed records.
