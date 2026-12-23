@@ -23,7 +23,22 @@ export type IconName =
   | "chevron-up"
   | "chevron-down"
   | "trash"
-  | "video";
+  | "video"
+  | "play"
+  | "pause"
+  | "pause-circle"
+  | "skip-back"
+  | "skip-forward"
+  | "shuffle"
+  | "repeat"
+  | "repeat-one"
+  | "eye-off"
+  | "sliders"
+  | "list-music"
+  | "trash-2"
+  | "x"
+  | "layers"
+  | "volume-1";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   name: IconName;
@@ -57,6 +72,51 @@ export function Icon({ name, size = 24, className, ...props }: IconProps) {
       break;
     case "video":
       artwork = <><rect x="3" y="5" width="13" height="14" rx="2" /><path d="m16 10 5-3v10l-5-3" /></>;
+      break;
+    case "play":
+      artwork = <path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none" />;
+      break;
+    case "pause":
+      artwork = <><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none" /><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none" /></>;
+      break;
+    case "pause-circle":
+      artwork = <><circle cx="12" cy="12" r="9" /><path d="M9.5 8.5v7M14.5 8.5v7" /></>;
+      break;
+    case "skip-back":
+      artwork = <><path d="M5 5v14" /><path d="m19 5-10 7 10 7V5Z" /></>;
+      break;
+    case "skip-forward":
+      artwork = <><path d="M19 5v14" /><path d="m5 5 10 7-10 7V5Z" /></>;
+      break;
+    case "shuffle":
+      artwork = <><path d="m18 14 3 3-3 3" /><path d="m18 4 3 3-3 3" /><path d="M3 7h2c5 0 7 10 12 10h4" /><path d="M3 17h2c2.3 0 3.6-2.5 5.1-5" /><path d="M14 7h3c1.5 0 2.8.8 4 2" /></>;
+      break;
+    case "repeat":
+      artwork = <><path d="m17 2 4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15" /><path d="m7 22-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" /></>;
+      break;
+    case "repeat-one":
+      artwork = <><path d="m17 2 4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15" /><path d="m7 22-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" /><path d="M11 10h2v5" /></>;
+      break;
+    case "eye-off":
+      artwork = <><path d="m3 3 18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.5 0 9 7 9 7a17 17 0 0 1-3 3.7" /><path d="M6.2 6.2C3.9 7.8 3 12 3 12s3.5 7 9 7a9.7 9.7 0 0 0 3.1-.5" /></>;
+      break;
+    case "sliders":
+      artwork = <><path d="M4 6h16M4 12h16M4 18h16" /><circle cx="8" cy="6" r="2" fill="var(--ink)" /><circle cx="15" cy="12" r="2" fill="var(--ink)" /><circle cx="10" cy="18" r="2" fill="var(--ink)" /></>;
+      break;
+    case "list-music":
+      artwork = <><path d="M4 6h10M4 12h10M4 18h6" /><path d="M18 5v10.5a2.5 2.5 0 1 1-2-2.45V7l6-1.5v8a2.5 2.5 0 1 1-2-2.45V5" /></>;
+      break;
+    case "trash-2":
+      artwork = <><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6" /></>;
+      break;
+    case "x":
+      artwork = <path d="m18 6-12 12M6 6l12 12" />;
+      break;
+    case "layers":
+      artwork = <><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></>;
+      break;
+    case "volume-1":
+      artwork = <><path d="M3.5 9v6h4l5 4V5l-5 4h-4Z" /><path d="M16 9a4.5 4.5 0 0 1 0 6" /></>;
       break;
     case "settings":
       artwork = (

@@ -63,6 +63,7 @@ function PlayerControls() {
       </button>
       <output data-testid="queue">{player.queueTracks.map((track) => track.id).join(",")}</output>
       <output data-testid="current">{player.state.currentTrackId ?? "none"}</output>
+      <output data-testid="path">{player.playbackPath ?? "none"}</output>
     </>
   );
 }
@@ -208,5 +209,131 @@ describe("Music Player queue and media lifecycle integration", () => {
     unmount();
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:1z-music-2");
     expect(revokeObjectURL).toHaveBeenCalledTimes(2);
+  });
+  it("switches an interrupted background Web Audio session to Direct Media without overlapping output", async () => {
+    const previousAudioContext = Object.getOwnPropertyDescriptor(window, "AudioContext");
+    const previousVisibility = Object.getOwnPropertyDescriptor(document, "visibilityState");
+    let activeContext: TestAudioContext | null = null;
+
+    class TestAudioContext extends EventTarget {
+      state: AudioContextState = "suspended";
+      currentTime = 0;
+      destination = {};
+      createMediaElementSource = vi.fn(() => ({ connect: vi.fn() }));
+      createGain = vi.fn(() => ({
+        gain: { value: 1, setTargetAtTime: vi.fn() },
+        connect: vi.fn(),
+      }));
+      createAnalyser = vi.fn(() => ({
+        fftSize: 1024,
+        smoothingTimeConstant: 0.78,
+        frequencyBinCount: 512,
+        connect: vi.fn(),
+      }));
+      resume = vi.fn(async () => {
+        this.state = "running";
+        this.dispatchEvent(new Event("statechange"));
+      });
+      close = vi.fn(async () => {
+        this.state = "closed";
+        this.dispatchEvent(new Event("statechange"));
+      });
+
+      constructor() {
+        super();
+        activeContext = this;
+      }
+    }
+
+    Object.defineProperty(window, "AudioContext", {
+      configurable: true,
+      writable: true,
+      value: TestAudioContext,
+    });
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      value: "visible",
+    });
+
+    const createObjectURL = vi.fn(() => "blob:1z-background");
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      writable: true,
+      value: createObjectURL,
+    });
+    Object.defineProperty(URL, "revokeObjectURL", {
+      configurable: true,
+      writable: true,
+      value: revokeObjectURL,
+    });
+
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      Object.defineProperty(this, "paused", { configurable: true, value: false });
+      this.dispatchEvent(new Event("play"));
+      return Promise.resolve();
+    });
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      Object.defineProperty(this, "paused", { configurable: true, value: true });
+      this.dispatchEvent(new Event("pause"));
+    });
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => undefined);
+
+    for (const id of QUEUE_IDS) await saveMusicTrack(makeTrack(id));
+
+    const { unmount } = render(
+      <MusicPlayerProvider>
+        <PlayerControls />
+      </MusicPlayerProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Start queue" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("current").textContent).toBe("track-b");
+      expect(screen.getByTestId("path").textContent).toBe("web-audio");
+    });
+    expect(activeContext).not.toBeNull();
+
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      value: "hidden",
+    });
+    if (!activeContext) throw new Error("AudioContext was not created");
+    activeContext.state = "suspended";
+    activeContext.dispatchEvent(new Event("statechange"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("path").textContent).toBe("direct");
+      expect(screen.getByTestId("current").textContent).toBe("track-b");
+    });
+    expect(play).toHaveBeenCalledTimes(2);
+
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      value: "visible",
+    });
+    fireEvent(document, new Event("visibilitychange"));
+    await waitFor(() => {
+      expect(screen.getByTestId("path").textContent).toBe("direct");
+    });
+
+    unmount();
+    if (previousAudioContext) {
+      Object.defineProperty(window, "AudioContext", previousAudioContext);
+    } else {
+      Reflect.deleteProperty(window, "AudioContext");
+    }
+    if (previousVisibility) {
+      Object.defineProperty(document, "visibilityState", previousVisibility);
+    } else {
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        value: "visible",
+      });
+    }
   });
 });

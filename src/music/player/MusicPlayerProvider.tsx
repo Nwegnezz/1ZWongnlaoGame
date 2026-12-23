@@ -94,6 +94,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const stateRef = useRef<MusicPlayerState>(DEFAULT_MUSIC_PLAYER_STATE);
   const autoPausedRef = useRef(false);
   const manualPauseRef = useRef(false);
+  const playbackIntentRef = useRef(false);
   const activityCountRef = useRef(0);
   const nextRef = useRef<() => Promise<void>>(async () => undefined);
   const settingsSaveTimerRef = useRef<number | null>(null);
@@ -217,6 +218,68 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     [prepareTrackRecord],
   );
 
+  const switchToDirectMedia = useCallback(
+    async (reason: "background" | "recovery", allowPaused = false): Promise<boolean> => {
+      const primary = webAudioRef.current;
+      const fallback = directAudioRef.current;
+      if (!primary || !fallback || activeAudioRef.current !== primary) return false;
+      if (!playbackIntentRef.current || (primary.paused && !allowPaused)) return false;
+
+      const position = Number.isFinite(primary.currentTime)
+        ? primary.currentTime
+        : stateRef.current.positionSeconds;
+
+      // Mute the routed element while Direct Media starts so the two paths never overlap audibly.
+      primary.muted = true;
+      fallback.muted = false;
+      fallback.volume = stateRef.current.musicVolume;
+      try {
+        try {
+          fallback.currentTime = Math.max(0, position);
+        } catch {
+          fallback.addEventListener(
+            "loadedmetadata",
+            () => {
+              try {
+                fallback.currentTime = Math.max(0, position);
+              } catch {
+                // The browser may not expose a seekable range yet.
+              }
+            },
+            { once: true },
+          );
+        }
+
+        await fallback.play();
+        if (fallback.paused) throw new Error("Direct Media did not start");
+
+        primary.pause();
+        primary.muted = false;
+        activeAudioRef.current = fallback;
+        setPlaybackPath("direct");
+        setCurrentTime(fallback.currentTime || position);
+        setIsPlaying(true);
+
+        if (stateRef.current.mixMode === "duck") {
+          commitDebounced({ ...stateRef.current, mixMode: "mix" });
+        }
+        setError(
+          reason === "background"
+            ? "สลับเป็น Direct Media เพื่อช่วยเล่นเพลงต่อเมื่อแอปอยู่เบื้องหลัง · Visualizer และ Duck อาจไม่พร้อมใช้"
+            : "กลับมาเล่นผ่าน Direct Media เนื่องจาก Web Audio ถูกพัก · Visualizer และ Duck อาจไม่พร้อมใช้",
+        );
+        return true;
+      } catch {
+        primary.muted = false;
+        fallback.pause();
+        fallback.muted = false;
+        setError("เบราว์เซอร์ยังไม่อนุญาตให้กู้คืนเสียงอัตโนมัติ แตะ Play เพื่อเริ่มเพลงต่อ");
+        return false;
+      }
+    },
+    [commitDebounced],
+  );
+
   const ensureGraph = useCallback((): Graph | null => {
     if (graphRef.current) return graphRef.current;
     const media = webAudioRef.current;
@@ -239,12 +302,23 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       analyserNode.connect(duckGain);
       duckGain.connect(context.destination);
       graphRef.current = { context, musicGain, analyser: analyserNode, duckGain };
+      context.addEventListener("statechange", () => {
+        if (
+          context.state !== "running" &&
+          document.visibilityState === "hidden" &&
+          playbackIntentRef.current &&
+          !autoPausedRef.current &&
+          activityCountRef.current === 0
+        ) {
+          void switchToDirectMedia("background", true);
+        }
+      });
       setAnalyser(analyserNode);
       return graphRef.current;
     } catch {
       return null;
     }
-  }, []);
+  }, [switchToDirectMedia]);
 
   const play = useCallback(async () => {
     const saved = stateRef.current;
@@ -253,34 +327,55 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       setError("เลือกเพลงจาก Music Library ก่อนเริ่มเล่น");
       return;
     }
+    playbackIntentRef.current = true;
     try {
       if (!objectUrlRef.current || currentTrackRef.current?.id !== id) {
         const cachedTrack = currentTrackRef.current?.id === id ? currentTrackRef.current : null;
         if (cachedTrack) prepareTrackRecord(cachedTrack, saved.positionSeconds);
         else await prepareTrack(id, saved.positionSeconds);
       }
+
       const primary = webAudioRef.current;
-      if (!primary) throw new Error("ไม่พบตัวเล่นเสียง");
+      const fallback = directAudioRef.current;
+      if (!primary || !fallback) throw new Error("ไม่พบตัวเล่นเสียง");
+
+      // Once background recovery has moved playback to Direct Media, keep that same
+      // element for subsequent Play/Pause actions to avoid creating a second audible path.
+      if (activeAudioRef.current === fallback && playbackPath === "direct") {
+        fallback.muted = false;
+        fallback.volume = stateRef.current.musicVolume;
+        const start = fallback.play();
+        await start;
+        activeAudioRef.current = fallback;
+        setPlaybackPath("direct");
+        setIsPlaying(true);
+        manualPauseRef.current = false;
+        autoPausedRef.current = false;
+        setError("กำลังเล่นผ่าน Direct Media สำรอง · Visualizer และ Duck อาจมีข้อจำกัด");
+        return;
+      }
+
       const graph = ensureGraph();
       if (graph) {
         try {
-          // Resume and media.play are called together from the explicit Play action.
           const resume =
             graph.context.state === "running" ? Promise.resolve() : graph.context.resume();
           const start = primary.play();
           activeAudioRef.current = primary;
           setPlaybackPath("web-audio");
           await Promise.all([resume, start]);
+          if (graph.context.state !== "running") throw new Error("AudioContext is not running");
           manualPauseRef.current = false;
           autoPausedRef.current = false;
+          setIsPlaying(true);
           setError("");
           return;
         } catch {
           primary.pause();
         }
       }
-      const fallback = directAudioRef.current;
-      if (!fallback) throw new Error("ไม่พบตัวเล่นเสียงสำรอง");
+
+      fallback.muted = false;
       fallback.volume = stateRef.current.musicVolume;
       fallback.currentTime = primary.currentTime || stateRef.current.positionSeconds;
       const start = fallback.play();
@@ -289,6 +384,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       await start;
       manualPauseRef.current = false;
       autoPausedRef.current = false;
+      setIsPlaying(true);
       if (stateRef.current.mixMode === "duck") {
         commitDebounced({ ...stateRef.current, mixMode: "mix" });
         setError("กำลังใช้ Direct Media สำรอง; Duck ไม่รองรับในเส้นทางนี้ จึงเปลี่ยนเป็น Mix");
@@ -296,13 +392,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         setError("กำลังใช้ Direct Media สำรอง; Visualizer อาจมีข้อจำกัด");
       }
     } catch (cause) {
+      playbackIntentRef.current = false;
       setIsPlaying(false);
       setError(cause instanceof Error ? cause.message : "เริ่มเล่นเพลงไม่สำเร็จ");
     }
-  }, [commitDebounced, ensureGraph, prepareTrack, prepareTrackRecord]);
+  }, [commitDebounced, ensureGraph, playbackPath, prepareTrack, prepareTrackRecord]);
 
   const pause = useCallback(() => {
     manualPauseRef.current = true;
+    playbackIntentRef.current = false;
     autoPausedRef.current = false;
     const audio = activeAudioRef.current;
     audio?.pause();
@@ -313,6 +411,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const selectAndPlay = useCallback(
     async (id: string, position = 0, knownTrack?: MusicTrackRecord) => {
+      playbackIntentRef.current = true;
       manualPauseRef.current = false;
       autoPausedRef.current = false;
       commit({ ...stateRef.current, currentTrackId: id, positionSeconds: position });
@@ -330,6 +429,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const next = useCallback(async () => {
     const id = getNextTrackId(stateRef.current);
     if (!id) {
+      playbackIntentRef.current = false;
       activeAudioRef.current?.pause();
       setIsPlaying(false);
       commit({ ...stateRef.current, positionSeconds: duration });
@@ -497,6 +597,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       const queueTrackIds = current.queueTrackIds.filter((item) => item !== id);
       const shuffledOrder = current.shuffledOrder.filter((item) => item !== id);
       if (current.currentTrackId === id) {
+        playbackIntentRef.current = false;
         clearActiveMedia();
         setCurrentTrack(null);
         setCurrentTime(0);
@@ -515,6 +616,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const clearQueue = useCallback(() => {
+    playbackIntentRef.current = false;
     clearActiveMedia();
     setCurrentTrack(null);
     setQueueTracks([]);
@@ -754,18 +856,80 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   }, [state.mixMode, state.duckMultiplier]);
 
   useEffect(() => {
-    const recoverAudioContext = () => {
-      if (document.visibilityState !== "visible") return;
-      const graph = graphRef.current;
+    const recoverAudioContext = async () => {
+      if (document.visibilityState !== "visible" || !playbackIntentRef.current) return;
+      if (autoPausedRef.current || (stateRef.current.mixMode === "pause" && activityCountRef.current > 0)) {
+        return;
+      }
+
       const activeAudio = activeAudioRef.current;
-      if (!graph || !activeAudio || activeAudio.paused || graph.context.state === "running") return;
-      void graph.context.resume().catch(() => {
-        setError("เสียงอาจถูกพักโดยระบบปฏิบัติการ แตะ Play เพื่อพยายามเล่นต่อ");
-      });
+      const fallback = directAudioRef.current;
+      const primary = webAudioRef.current;
+
+      if (activeAudio === fallback && fallback) {
+        if (fallback.paused) {
+          try {
+            await fallback.play();
+            setIsPlaying(true);
+            setError("กลับมาเล่นผ่าน Direct Media สำรอง · Visualizer และ Duck อาจมีข้อจำกัด");
+          } catch {
+            setError("เพลงถูกพักโดยระบบ แตะ Play เพื่อเล่นต่อ");
+          }
+        }
+        return;
+      }
+
+      if (!primary || activeAudio !== primary) return;
+      const graph = graphRef.current;
+      if (graph && graph.context.state !== "running") {
+        try {
+          await graph.context.resume();
+        } catch {
+          // Continue to the Direct Media fallback below.
+        }
+        if (graph.context.state !== "running") {
+          const switched = await switchToDirectMedia("recovery", true);
+          if (!switched) setError("เสียงถูกพักโดยระบบ แตะ Play เพื่อเริ่มเพลงต่อ");
+          return;
+        }
+      }
+
+      if (primary.paused) {
+        try {
+          await primary.play();
+          setIsPlaying(true);
+          setError("");
+        } catch {
+          const switched = await switchToDirectMedia("recovery", true);
+          if (!switched) setError("เสียงถูกพักโดยระบบ แตะ Play เพื่อเริ่มเพลงต่อ");
+        }
+      }
     };
-    document.addEventListener("visibilitychange", recoverAudioContext);
-    return () => document.removeEventListener("visibilitychange", recoverAudioContext);
-  }, []);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void recoverAudioContext();
+        return;
+      }
+
+      const graph = graphRef.current;
+      const primary = webAudioRef.current;
+      if (
+        graph &&
+        primary &&
+        activeAudioRef.current === primary &&
+        graph.context.state !== "running" &&
+        playbackIntentRef.current &&
+        !autoPausedRef.current &&
+        activityCountRef.current === 0
+      ) {
+        void switchToDirectMedia("background", true);
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, [switchToDirectMedia]);
 
   useEffect(() => {
     const savePosition = () => {
@@ -895,6 +1059,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (!id) return;
       const saved = stateRef.current;
       if (saved.currentTrackId === id) {
+        playbackIntentRef.current = false;
         clearActiveMedia();
         setCurrentTrack(null);
         setCurrentTime(0);
