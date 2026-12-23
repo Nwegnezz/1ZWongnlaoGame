@@ -872,7 +872,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const recoverAudioContext = async () => {
       if (document.visibilityState !== "visible" || !playbackIntentRef.current) return;
-      if (autoPausedRef.current || (stateRef.current.mixMode === "pause" && activityCountRef.current > 0)) {
+      if (
+        autoPausedRef.current ||
+        (stateRef.current.mixMode === "pause" && activityCountRef.current > 0)
+      ) {
         return;
       }
 

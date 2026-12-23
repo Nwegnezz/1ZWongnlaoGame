@@ -342,7 +342,9 @@ export function MusicPlayerPage() {
                     }}
                   >
                     <Icon name="list-music" size={22} />
-                    <span className="music-player-icon-count" aria-hidden="true">{queueTracks.length}</span>
+                    <span className="music-player-icon-count" aria-hidden="true">
+                      {queueTracks.length}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -377,7 +379,12 @@ export function MusicPlayerPage() {
                   aria-label="ปิดคิวเพลง"
                   onClick={() => setQueueOpen(false)}
                 />
-                <section className="music-player-panel music-player-queue-panel" role="dialog" aria-modal="true" aria-labelledby="music-player-queue-title">
+                <section
+                  className="music-player-panel music-player-queue-panel"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="music-player-queue-title"
+                >
                   <header>
                     <h2 id="music-player-queue-title">คิวเพลง</h2>
                     <div className="music-player-panel-actions">
@@ -461,7 +468,12 @@ export function MusicPlayerPage() {
                   aria-label="ปิดการตั้งค่าเสียงและภาพ"
                   onClick={() => setSettingsOpen(false)}
                 />
-                <section className="music-player-panel music-player-settings" role="dialog" aria-modal="true" aria-labelledby="music-player-settings-title">
+                <section
+                  className="music-player-panel music-player-settings"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="music-player-settings-title"
+                >
                   <header>
                     <h2 id="music-player-settings-title">เสียงและ Visualizer</h2>
                     <button
@@ -509,14 +521,29 @@ export function MusicPlayerPage() {
                         key={mode}
                         type="button"
                         className="music-player-icon-button"
-                        aria-label={mode === "mix" ? "Mix เล่นพร้อมกัน" : mode === "duck" ? "Duck ลดเสียงเพลง" : "Pause พักเพลง"}
+                        aria-label={
+                          mode === "mix"
+                            ? "Mix เล่นพร้อมกัน"
+                            : mode === "duck"
+                              ? "Duck ลดเสียงเพลง"
+                              : "Pause พักเพลง"
+                        }
                         title={mode === "mix" ? "Mix" : mode === "duck" ? "Duck" : "Pause"}
                         aria-pressed={state.mixMode === mode}
                         data-active={state.mixMode === mode}
                         disabled={mode === "duck" && player.playbackPath === "direct"}
                         onClick={() => player.setMixMode(mode)}
                       >
-                        <Icon name={mode === "mix" ? "layers" : mode === "duck" ? "volume-1" : "pause-circle"} size={22} />
+                        <Icon
+                          name={
+                            mode === "mix"
+                              ? "layers"
+                              : mode === "duck"
+                                ? "volume-1"
+                                : "pause-circle"
+                          }
+                          size={22}
+                        />
                       </button>
                     ))}
                   </fieldset>
@@ -529,7 +556,8 @@ export function MusicPlayerPage() {
                   </p>
                   {player.playbackPath === "direct" && (
                     <p className="music-player-status">
-                      เส้นทาง Direct Media สำรองอาจมีข้อจำกัดด้านการควบคุมระดับเสียงและ Visualizer; Duck ไม่พร้อมใช้
+                      เส้นทาง Direct Media สำรองอาจมีข้อจำกัดด้านการควบคุมระดับเสียงและ Visualizer; Duck
+                      ไม่พร้อมใช้
                     </p>
                   )}
                   {state.mixMode === "duck" && (
@@ -615,7 +643,8 @@ export function MusicPlayerPage() {
                     </label>
                     <label className="music-player-slider">
                       <span>
-                        ความเข้มแสง <output>{Math.round(state.visualizer.ambientIntensity * 100)}%</output>
+                        ความเข้มแสง{" "}
+                        <output>{Math.round(state.visualizer.ambientIntensity * 100)}%</output>
                       </span>
                       <input
                         type="range"
