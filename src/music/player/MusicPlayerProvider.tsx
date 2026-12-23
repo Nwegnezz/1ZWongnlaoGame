@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getMusicPlayerState, getMusicTrack, listMusicTracks, saveMusicPlayerState, setTrackFavorite } from "../library/musicLibraryDb";
 import type { MusicTrackRecord } from "../library/musicLibraryTypes";
-import { createShuffledOrder, getNextTrackId, getPreviousTrackId, insertTrackAfterCurrent, moveTrackWithinPlaybackOrder, sanitizeMusicPlayerState, uniqueTrackIds } from "./musicPlayerModel";
+import { createShuffledOrder, createShuffledUpcomingOrder, getNextTrackId, getPreviousTrackId, insertTrackAfterCurrent, moveTrackWithinPlaybackOrder, sanitizeMusicPlayerState, uniqueTrackIds } from "./musicPlayerModel";
 import { DEFAULT_MUSIC_PLAYER_STATE, type MusicPlayerState } from "./musicPlayerTypes";
 import { setGameSfxVolume, subscribeToImportantGameSfxActivity } from "../../feedback/feedbackEngine";
 
@@ -235,7 +235,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     const current = stateRef.current;
     commitQueue({
       ...current, currentTrackId: selected, positionSeconds: 0, queueTrackIds,
-      shuffledOrder: current.shuffleEnabled ? createShuffledOrder(queueTrackIds, selected) : queueTrackIds,
+      shuffledOrder: current.shuffleEnabled ? createShuffledUpcomingOrder(queueTrackIds, selected) : queueTrackIds,
       currentPlaylistId: playlistId,
     });
     await selectAndPlay(selected, 0);
