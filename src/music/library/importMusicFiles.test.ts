@@ -9,6 +9,24 @@ import {
 import * as musicLibraryDb from "./musicLibraryDb";
 import { listMusicPlaylists, listMusicTracks } from "./musicLibraryDb";
 
+async function readBlobText(blob: Blob | null | undefined): Promise<string | null> {
+  if (!blob) return null;
+  if ("text" in blob && typeof blob.text === "function") return blob.text();
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (reader.result instanceof ArrayBuffer) {
+        resolve(new TextDecoder().decode(reader.result));
+      } else {
+        reject(new Error("Blob text read did not return an ArrayBuffer"));
+      }
+    };
+    reader.onerror = () => reject(reader.error ?? new Error("Blob text read failed"));
+    reader.readAsArrayBuffer(blob);
+  });
+}
+
 function makeFile(name: string, relativePath: string, lastModified = 123): File {
   const file = new File(["music bytes"], name, { type: "audio/mpeg", lastModified });
   Object.defineProperty(file, "webkitRelativePath", { configurable: true, value: relativePath });
@@ -92,7 +110,7 @@ describe("Music Library import", () => {
     const importedSong = tracks.find((track) => track.relativePath === "Road Mix/01/song-a.mp3");
     expect(importedSong).toBeTruthy();
     expect(importedSong?.blob).toBeInstanceOf(Blob);
-    expect(await importedSong?.blob.text()).toBe("music bytes");
+    expect(await readBlobText(importedSong?.blob)).toBe("music bytes");
     expect(importedSong?.artwork).toBeNull();
     expect(playlist?.name).toBe("Road Mix");
     expect(playlist?.kind).toBe("folder");

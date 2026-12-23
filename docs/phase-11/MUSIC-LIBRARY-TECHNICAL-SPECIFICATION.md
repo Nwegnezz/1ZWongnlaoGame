@@ -189,7 +189,7 @@ After the transaction-error correction, the Owner tested through `npm run dev` o
 
 This points to WebKit's Blob/File structured-clone preparation during IndexedDB storage rather than the file-picker mode. The approved correction changes the persistence boundary without changing the consumer-facing Library/Player model:
 
-- New track media bytes are converted with `Blob.arrayBuffer()` before opening the IndexedDB readwrite transaction and stored in the existing `tracks.blob` field as an `ArrayBuffer`.
+- New track media bytes are converted to an `ArrayBuffer` before opening the IndexedDB readwrite transaction and stored in the existing `tracks.blob` field. Use `Blob.arrayBuffer()` when available, with `FileReader.readAsArrayBuffer()` as a compatibility fallback.
 - Embedded artwork bytes are stored as `ArrayBuffer` in the existing `tracks.artwork` field. The stored `artworkMimeType` property retains the original image MIME type.
 - Reads from `getMusicTrack`, `listMusicTracks` and `findTrackByFingerprint` reconstruct `Blob` values, retaining the public `MusicTrackRecord` shape consumed by the UI and Player.
 - Existing Blob-backed records are detected and returned unchanged. They are not bulk migrated or rewritten.

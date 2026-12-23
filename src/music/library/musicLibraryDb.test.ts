@@ -64,18 +64,18 @@ describe("Music Library IndexedDB", () => {
     const loaded = await getMusicTrack(track.id);
     expect(loaded?.blob).toBeInstanceOf(Blob);
     expect(loaded?.blob.type).toBe("audio/mpeg");
-    expect(await loaded?.blob.text()).toBe("original-mp3-bytes");
+    expect(await readBlobText(loaded?.blob)).toBe("original-mp3-bytes");
     expect(loaded?.artwork).toBeInstanceOf(Blob);
     expect(loaded?.artwork?.type).toBe("image/jpeg");
-    expect(await loaded?.artwork?.text()).toBe("original-cover-bytes");
+    expect(await readBlobText(loaded?.artwork)).toBe("original-cover-bytes");
 
     const listed = (await listMusicTracks()).find((item) => item.id === track.id);
     expect(listed?.blob).toBeInstanceOf(Blob);
-    expect(await listed?.blob.text()).toBe("original-mp3-bytes");
+    expect(await readBlobText(listed?.blob)).toBe("original-mp3-bytes");
 
     const found = await findTrackByFingerprint(track.fingerprint);
     expect(found?.blob).toBeInstanceOf(Blob);
-    expect(await found?.blob.text()).toBe("original-mp3-bytes");
+    expect(await readBlobText(found?.blob)).toBe("original-mp3-bytes");
   });
 
   it("reads legacy Blob-backed records without rewriting or migrating them", async () => {
@@ -92,15 +92,15 @@ describe("Music Library IndexedDB", () => {
     await completed;
 
     const loaded = await getMusicTrack(track.id);
-    expect(loaded?.blob).toBeInstanceOf(Blob);
-    expect(await loaded?.blob.text()).toBe("mp3");
-    expect(loaded?.artwork).toBeInstanceOf(Blob);
+    expect(loaded?.blob).toBeInstanceOf(NodeBlob);
+    expect(await readBlobText(loaded?.blob)).toBe("mp3");
+    expect(loaded?.artwork).toBeInstanceOf(NodeBlob);
     expect(loaded?.artwork?.type).toBe("image/png");
-    expect(await loaded?.artwork?.text()).toBe("legacy-cover");
+    expect(await readBlobText(loaded?.artwork)).toBe("legacy-cover");
 
     const stored = await readStoredTrack(track.id);
-    expect(stored.blob).toBeInstanceOf(Blob);
-    expect(stored.artwork).toBeInstanceOf(Blob);
+    expect(stored.blob).toBeInstanceOf(NodeBlob);
+    expect(stored.artwork).toBeInstanceOf(NodeBlob);
   });
 
   it("upgrades the Phase 11.2 v1 database additively and preserves tracks and playlists", async () => {
@@ -269,6 +269,24 @@ describe("Music Library IndexedDB", () => {
     );
   });
 });
+async function readBlobText(blob: Blob | null | undefined): Promise<string | null> {
+  if (!blob) return null;
+  if ("text" in blob && typeof blob.text === "function") return blob.text();
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (reader.result instanceof ArrayBuffer) {
+        resolve(new TextDecoder().decode(reader.result));
+      } else {
+        reject(new Error("Blob text read did not return an ArrayBuffer"));
+      }
+    };
+    reader.onerror = () => reject(reader.error ?? new Error("Blob text read failed"));
+    reader.readAsArrayBuffer(blob);
+  });
+}
+
 async function readStoredTrack(trackId: string): Promise<Record<string, unknown>> {
   const database = await openMusicLibraryDatabase();
   const transaction = database.transaction("tracks", "readonly");

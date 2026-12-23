@@ -124,10 +124,31 @@ function transactionDone(transaction: IDBTransaction): Promise<void> {
   });
 }
 
+function readBlobAsArrayBuffer(blob: Blob): Promise<ArrayBuffer> {
+  if (typeof blob.arrayBuffer === "function") return blob.arrayBuffer();
+  if (typeof FileReader === "undefined") {
+    return Promise.reject(new Error("เบราว์เซอร์ไม่สามารถอ่านข้อมูล Blob เป็น ArrayBuffer ได้"));
+  }
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (reader.result instanceof ArrayBuffer) {
+        resolve(reader.result);
+      } else {
+        reject(new Error("อ่านข้อมูลไฟล์เพลงเป็น ArrayBuffer ไม่สำเร็จ"));
+      }
+    };
+    reader.onerror = () => reject(reader.error ?? new Error("อ่านข้อมูลไฟล์เพลงไม่สำเร็จ"));
+    reader.onabort = () => reject(new Error("การอ่านข้อมูลไฟล์เพลงถูกยกเลิก"));
+    reader.readAsArrayBuffer(blob);
+  });
+}
+
 async function serializeMusicTrack(track: MusicTrackRecord): Promise<StoredMusicTrackRecord> {
   const [blob, artwork] = await Promise.all([
-    track.blob.arrayBuffer(),
-    track.artwork ? track.artwork.arrayBuffer() : Promise.resolve(null),
+    readBlobAsArrayBuffer(track.blob),
+    track.artwork ? readBlobAsArrayBuffer(track.artwork) : Promise.resolve(null),
   ]);
 
   return {
@@ -139,7 +160,16 @@ async function serializeMusicTrack(track: MusicTrackRecord): Promise<StoredMusic
 }
 
 function isBlob(value: ArrayBuffer | Blob): value is Blob {
-  return typeof Blob !== "undefined" && value instanceof Blob;
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "size" in value &&
+    typeof value.size === "number" &&
+    "type" in value &&
+    typeof value.type === "string" &&
+    "slice" in value &&
+    typeof value.slice === "function"
+  );
 }
 
 function restoreMusicTrack(track: StoredMusicTrackRecord): MusicTrackRecord {
