@@ -213,7 +213,7 @@ describe("Music Player queue and media lifecycle integration", () => {
   it("switches an interrupted background Web Audio session to Direct Media without overlapping output", async () => {
     const previousAudioContext = Object.getOwnPropertyDescriptor(window, "AudioContext");
     const previousVisibility = Object.getOwnPropertyDescriptor(document, "visibilityState");
-    let activeContext: TestAudioContext | null = null;
+    const createdContexts: TestAudioContext[] = [];
 
     class TestAudioContext extends EventTarget {
       state: AudioContextState = "suspended";
@@ -241,7 +241,7 @@ describe("Music Player queue and media lifecycle integration", () => {
 
       constructor() {
         super();
-        activeContext = this;
+        createdContexts.push(this);
       }
     }
 
@@ -302,6 +302,7 @@ describe("Music Player queue and media lifecycle integration", () => {
       configurable: true,
       value: "hidden",
     });
+    const activeContext = createdContexts[0];
     if (!activeContext) throw new Error("AudioContext was not created");
     activeContext.state = "suspended";
     activeContext.dispatchEvent(new Event("statechange"));

@@ -38,6 +38,10 @@ type Graph = {
   analyser: AnalyserNode;
   duckGain: GainNode;
 };
+
+function isAudioContextRunning(context: AudioContext): boolean {
+  return context.state === "running";
+}
 type PlayerContext = {
   state: MusicPlayerState;
   currentTrack: MusicTrackRecord | null;
@@ -304,7 +308,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       graphRef.current = { context, musicGain, analyser: analyserNode, duckGain };
       context.addEventListener("statechange", () => {
         if (
-          context.state !== "running" &&
+          !isAudioContextRunning(context) &&
           document.visibilityState === "hidden" &&
           playbackIntentRef.current &&
           !autoPausedRef.current &&
@@ -364,7 +368,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           activeAudioRef.current = primary;
           setPlaybackPath("web-audio");
           await Promise.all([resume, start]);
-          if (graph.context.state !== "running") throw new Error("AudioContext is not running");
+          if (!isAudioContextRunning(graph.context)) throw new Error("AudioContext is not running");
           manualPauseRef.current = false;
           autoPausedRef.current = false;
           setIsPlaying(true);
@@ -881,13 +885,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
       if (!primary || activeAudio !== primary) return;
       const graph = graphRef.current;
-      if (graph && graph.context.state !== "running") {
+      if (graph && !isAudioContextRunning(graph.context)) {
         try {
           await graph.context.resume();
         } catch {
           // Continue to the Direct Media fallback below.
         }
-        if (graph.context.state !== "running") {
+        if (!isAudioContextRunning(graph.context)) {
           const switched = await switchToDirectMedia("recovery", true);
           if (!switched) setError("เสียงถูกพักโดยระบบ แตะ Play เพื่อเริ่มเพลงต่อ");
           return;
@@ -918,7 +922,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         graph &&
         primary &&
         activeAudioRef.current === primary &&
-        graph.context.state !== "running" &&
+        graph.!isAudioContextRunning(context) &&
         playbackIntentRef.current &&
         !autoPausedRef.current &&
         activityCountRef.current === 0
