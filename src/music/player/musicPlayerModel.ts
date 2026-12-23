@@ -57,7 +57,9 @@ export function sanitizeMusicPlayerState(
   state: MusicPlayerState,
   availableTrackIds: Set<string>,
 ): MusicPlayerState {
-  const queueTrackIds = uniqueTrackIds(state.queueTrackIds).filter((id) => availableTrackIds.has(id));
+  const queueTrackIds = uniqueTrackIds(state.queueTrackIds).filter((id) =>
+    availableTrackIds.has(id),
+  );
   const shuffledOrder = uniqueTrackIds(state.shuffledOrder).filter(
     (id) => availableTrackIds.has(id) && queueTrackIds.includes(id),
   );
@@ -81,8 +83,17 @@ export function sanitizeMusicPlayerState(
         : 0,
     queueTrackIds,
     shuffledOrder: normalizedShuffle,
-    musicVolume: Math.min(1, Math.max(0, Number.isFinite(state.musicVolume) ? state.musicVolume : 1)),
-    gameSfxVolume: Math.min(1, Math.max(0, Number.isFinite(state.gameSfxVolume) ? state.gameSfxVolume : 1)),
-    duckMultiplier: Math.min(1, Math.max(0, Number.isFinite(state.duckMultiplier) ? state.duckMultiplier : 0.35)),
+    musicVolume: Math.min(
+      1,
+      Math.max(0, Number.isFinite(state.musicVolume) ? state.musicVolume : 1),
+    ),
+    gameSfxVolume: Math.min(
+      1,
+      Math.max(0, Number.isFinite(state.gameSfxVolume) ? state.gameSfxVolume : 1),
+    ),
+    duckMultiplier: Math.min(
+      1,
+      Math.max(0, Number.isFinite(state.duckMultiplier) ? state.duckMultiplier : 0.35),
+    ),
   };
 }
