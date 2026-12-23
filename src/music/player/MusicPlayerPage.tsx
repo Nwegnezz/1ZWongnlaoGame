@@ -266,7 +266,8 @@ export function MusicPlayerPage() {
                     <span>{formatTime(player.duration)}</span>
                   </div>
                 </div>
-                <div className="music-player-transport" role="group" aria-label="ควบคุมเพลง">
+                <fieldset className="music-player-transport">
+                  <legend className="music-player-visually-hidden">ควบคุมเพลง</legend>
                   <button
                     type="button"
                     className="music-player-icon-button"
@@ -316,8 +317,9 @@ export function MusicPlayerPage() {
                   >
                     <Icon name={state.repeatMode === "one" ? "repeat-one" : "repeat"} size={21} />
                   </button>
-                </div>
-                <div className="music-player-secondary-actions" role="group" aria-label="การจัดการเพลง">
+                </fieldset>
+                <fieldset className="music-player-secondary-actions">
+                  <legend className="music-player-visually-hidden">การจัดการเพลง</legend>
                   <button
                     type="button"
                     className={currentTrack.isFavorite ? "is-favorite" : ""}
@@ -355,7 +357,7 @@ export function MusicPlayerPage() {
                   >
                     <Icon name="sliders" size={22} />
                   </button>
-                </div>
+                </fieldset>
                 <p className="music-player-status" role="status">
                   {player.error || (player.isPlaying ? "กำลังเล่น" : "หยุดเล่น")}
                   {player.playbackPath === "direct"
