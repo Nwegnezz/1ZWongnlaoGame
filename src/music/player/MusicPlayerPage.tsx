@@ -266,7 +266,7 @@ export function MusicPlayerPage() {
                     <span>{formatTime(player.duration)}</span>
                   </div>
                 </div>
-                <div className="music-player-transport" aria-label="ควบคุมเพลง">
+                <div className="music-player-transport" role="group" aria-label="ควบคุมเพลง">
                   <button
                     type="button"
                     className="music-player-icon-button"
@@ -317,7 +317,7 @@ export function MusicPlayerPage() {
                     <Icon name={state.repeatMode === "one" ? "repeat-one" : "repeat"} size={21} />
                   </button>
                 </div>
-                <div className="music-player-secondary-actions" aria-label="การจัดการเพลง">
+                <div className="music-player-secondary-actions" role="group" aria-label="การจัดการเพลง">
                   <button
                     type="button"
                     className={currentTrack.isFavorite ? "is-favorite" : ""}
