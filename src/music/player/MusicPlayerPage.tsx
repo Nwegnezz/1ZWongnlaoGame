@@ -416,6 +416,13 @@ export function MusicPlayerPage() {
                     </button>
                   ))}
                 </fieldset>
+                <p className="music-player-mode-description">
+                  {state.mixMode === "mix"
+                    ? "เล่นเพลงและเสียงเกมพร้อมกันตามระดับเสียงที่ตั้งไว้"
+                    : state.mixMode === "duck"
+                      ? "ลดเสียงเพลงชั่วคราวระหว่างเสียงเกมสำคัญ แล้วคืนระดับเดิมเมื่อเสียงจบ"
+                      : "พักเพลงระหว่างเสียงเกมสำคัญ และเล่นต่อเมื่อเสียงจบ หากคุณไม่ได้กดหยุดเอง"}
+                </p>
                 {player.playbackPath === "direct" && (
                   <p className="music-player-status">
                     เส้นทาง Direct Media ไม่รองรับ Duck บนอุปกรณ์นี้ แต่ยังใช้ Mix และ Pause ได้
