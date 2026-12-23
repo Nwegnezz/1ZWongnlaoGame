@@ -291,9 +291,11 @@ export function MusicPlayerPage() {
                   <button
                     type="button"
                     className={currentTrack.isFavorite ? "is-favorite" : ""}
+                    aria-pressed={currentTrack.isFavorite}
                     onClick={() => void player.toggleFavorite()}
                   >
-                    {currentTrack.isFavorite ? "♥ เพลงโปรด" : "♡ เพิ่มเพลงโปรด"}
+                    <Icon name="heart" size={16} />
+                    {currentTrack.isFavorite ? "เพลงโปรด" : "เพิ่มเพลงโปรด"}
                   </button>
                   <button type="button" onClick={() => setQueueOpen((open) => !open)}>
                     คิวเพลง ({queueTracks.length})
@@ -342,7 +344,7 @@ export function MusicPlayerPage() {
                         onClick={() => player.moveQueueTrack(track.id, "up")}
                         aria-label={`เลื่อน ${track.title} ขึ้น`}
                       >
-                        ↑
+                        <Icon name="chevron-up" size={18} />
                       </button>
                       <button
                         type="button"
@@ -350,7 +352,7 @@ export function MusicPlayerPage() {
                         onClick={() => player.moveQueueTrack(track.id, "down")}
                         aria-label={`เลื่อน ${track.title} ลง`}
                       >
-                        ↓
+                        <Icon name="chevron-down" size={18} />
                       </button>
                       <button
                         type="button"
