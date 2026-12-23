@@ -282,4 +282,4 @@ The Owner reported the following results from the latest visual review. The test
 - **FAIL:** Circular artwork still appeared as a rectangular 16:9 image; center spindle obscured the character's face/mouth.
 - **FAIL:** Filename-derived title still included the duplicated Artist prefix and was truncated with an ellipsis.
 
-The two failed areas are reopened for corrective implementation and a fresh physical UAT. Do not infer a device-specific or cross-environment pass from these observations.
+The two failed areas have received corrective implementation; their fresh physical UAT remains pending. Do not infer a device-specific or cross-environment pass from these observations.
