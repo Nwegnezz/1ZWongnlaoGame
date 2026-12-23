@@ -228,11 +228,23 @@ export function MusicPlayerPage() {
                 </label>
                 <fieldset><legend>เสียงเกมกับเพลง</legend>
                   {(["mix", "duck", "pause"] as const).map((mode) => (
-                    <button key={mode} type="button" className={state.mixMode === mode ? "is-selected" : ""} aria-pressed={state.mixMode === mode} onClick={() => player.setMixMode(mode)}>
+                    <button
+                      key={mode}
+                      type="button"
+                      className={state.mixMode === mode ? "is-selected" : ""}
+                      aria-pressed={state.mixMode === mode}
+                      disabled={mode === "duck" && player.playbackPath === "direct"}
+                      onClick={() => player.setMixMode(mode)}
+                    >
                       {mode === "mix" ? "Mix" : mode === "duck" ? "Duck" : "Pause"}
                     </button>
                   ))}
                 </fieldset>
+                {player.playbackPath === "direct" && (
+                  <p className="music-player-status">
+                    เส้นทาง Direct Media ไม่รองรับ Duck บนอุปกรณ์นี้ แต่ยังใช้ Mix และ Pause ได้
+                  </p>
+                )}
                 {state.mixMode === "duck" && (
                   <label className="music-player-slider">
                     <span>ระดับเพลงระหว่างเสียงเกม <output>{Math.round(state.duckMultiplier * 100)}%</output></span>
