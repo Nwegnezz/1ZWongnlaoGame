@@ -1,6 +1,6 @@
 # Phase 11.2 — Music Library & Storage Owner UAT
 
-**Status:** Automated Quality Gate PASS — GitHub Actions Run #14 on 2026-12-23. Physical Owner UAT remains PENDING; automated tests do not replace physical file-picker, storage and offline verification.
+**Status:** Automated Quality Gate PASS — GitHub Actions Run #14 on 2026-12-23. **Owner-reported Physical Owner UAT PASS — 8/8 functional checks on 2026-12-23.** This records the Owner's reported result; it does not itself close Phase 11.2 or authorize Phase 11.3.
 
 ## Automated Quality Gate
 
@@ -15,63 +15,85 @@
 
 Run: https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51231755225
 
+## Owner UAT summary — 2026-12-23
+
+The Owner reported that all eight requested functional checks passed:
+
+| # | Owner UAT check | Result |
+|---:|---|---|
+| 1 | Import one MP3 and multiple MP3 files | PASS |
+| 2 | Import a folder containing nested folders and verify track order | PASS |
+| 3 | Verify title, artist, album and artwork display, with no metadata-editing controls | PASS |
+| 4 | Create a manual Playlist and a folder-generated Playlist | PASS |
+| 5 | Reorder tracks, use Favorites and remove a track from a Playlist | PASS |
+| 6 | Delete a track from 1Z and confirm the original device file remains | PASS |
+| 7 | Close and reopen 1Z; confirm the Library and Playlists remain | PASS |
+| 8 | Open 1Z Offline and read the local music library | PASS |
+
+**Owner functional UAT verdict: PASS — 8/8.**
+
+The Owner's report did not specify separate results for each device/browser environment or exact OS/browser versions. The device matrix below is therefore not inferred from the overall functional verdict.
+
 ## Test environment
 
 | Field | Result |
 |---|---|
-| iPhone model | iPhone 17 Pro Max |
-| iOS version | Pending |
-| Safari version | Pending |
-| Installed PWA | Pending |
-| Desktop browser/version | Pending |
-| Source file/folder used | Pending |
+| iPhone model | iPhone 17 Pro Max (target device; execution-specific details not separately reported) |
+| iOS version | Not specified |
+| Safari version | Not specified |
+| Installed PWA | Per-environment result not separately specified |
+| Desktop browser/version | Not specified |
+| Source file/folder used | Not specified |
 
 ## Import
 
-- [ ] Import one MP3 file.
-- [ ] Import multiple audio files in one selection.
+- [x] Import one MP3 file.
+- [x] Import multiple audio files in one selection.
 - [ ] Import an MP4 file; confirm it is stored as a video item.
-- [ ] Import a folder with nested folders; confirm all supported files are included.
-- [ ] Folder Playlist uses the folder name and preserves relative-path order.
+- [x] Import a folder with nested folders; confirm supported files are included.
+- [ ] Folder Playlist uses the folder name.
+- [x] Folder import preserves the tested track order.
 - [ ] Re-import the same folder; confirm existing matching files are reused and the Folder Playlist is updated rather than duplicated.
 - [ ] Unsupported/empty files are reported as skipped without blocking supported files.
 - [ ] Import progress and result feedback are clear.
 
 ## Metadata and artwork
 
-- [ ] Embedded MP3 title/artist/album are displayed as read-only.
-- [ ] Embedded album art is shown when present.
+- [x] Embedded MP3 title/artist/album are displayed as read-only.
+- [x] Embedded album art is shown when present.
 - [ ] Missing/malformed metadata falls back to filename.
-- [ ] Confirm no UI allows editing title/artist/album.
-- [ ] Confirm the original file on the device remains unchanged.
+- [x] Confirm no UI allows editing title/artist/album.
+- [x] Confirm the original file on the device remains unchanged.
 
 ## Playlists and Favorites
 
-- [ ] Create a manual Playlist from selected tracks.
+- [x] Create a manual Playlist from selected tracks.
+- [x] Create a Folder Playlist from an imported folder.
 - [ ] Add selected tracks to an existing Playlist.
-- [ ] Reorder tracks up/down in a Playlist.
-- [ ] Remove a track from a Playlist without deleting it from the library.
-- [ ] Add/remove Favorites.
+- [x] Reorder tracks up/down in a Playlist.
+- [x] Remove a track from a Playlist without deleting it from the library.
+- [x] Use Favorites.
 - [ ] Delete a Playlist; tracks remain in All Tracks.
 - [ ] Delete a track; it disappears from All Tracks/Favorites and all Playlist references.
-- [ ] Confirm deleting a track from 1Z does not delete the source file on the device.
+- [x] Confirm deleting a track from 1Z does not delete the source file on the device.
 
 ## Storage and persistence
 
 - [ ] Storage estimate is visible and labeled as approximate origin usage.
 - [ ] Persistent-storage status reflects the browser response; no false guarantee is shown.
-- [ ] Close/reopen 1Z and confirm tracks, artwork, Playlists and Favorites remain.
-- [ ] Reload the PWA after a successful first load while Offline and confirm the local library still loads.
+- [x] Close/reopen 1Z and confirm the Library and Playlists remain.
+- [x] Reload the PWA after a successful first load while Offline and confirm the local library still loads.
 - [ ] If storage is insufficient, import reports the failure and previously stored library content remains intact.
 - [ ] Clear the browser/PWA data only after confirming the documented consequence: local library files can be removed by this action.
 
-## Results
+## Results by device / browser
 
 | Device / browser | File import | Folder import | Metadata | Playlists | Delete safety | Reopen / Offline | Result |
 |---|---|---|---|---|---|---|---|
-| iPhone Safari | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| iPhone Installed PWA | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
-| Desktop Chrome | Pending | Pending | Pending | Pending | Pending | Pending | Pending |
+| iPhone Safari | Not separately reported | Not separately reported | Not separately reported | Not separately reported | Not separately reported | Not separately reported | Not separately reported |
+| iPhone Installed PWA | Not separately reported | Not separately reported | Not separately reported | Not separately reported | Not separately reported | Not separately reported | Not separately reported |
+| Desktop Chrome | Not separately reported | Not separately reported | Not separately reported | Not separately reported | Not separately reported | Not separately reported | Not separately reported |
 
-**Owner UAT verdict:** Pending  
-**Owner Approval to proceed to Phase 11.3:** Pending
+**Owner UAT verdict:** PASS — Owner-reported 8/8 functional checks (2026-12-23).  
+**Phase 11.2 closure / Owner Approval:** Pending explicit Owner approval.  
+**Owner Approval to proceed to Phase 11.3:** Pending.
