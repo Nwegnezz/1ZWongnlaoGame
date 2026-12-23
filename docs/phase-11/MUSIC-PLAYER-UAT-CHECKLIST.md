@@ -1,6 +1,6 @@
 # Phase 11.3 — Production Local Music Player Owner UAT Checklist
 
-**Status:** Source implementation is integrated on `feature/background-music-player`. Physical Owner UAT has not yet been performed. Use this checklist for the separate iPhone Safari, Installed PWA and Desktop Chrome sessions after final Quality Gate and Design Audit review.  
+**Status:** Owner-approved Player revisions are implemented on `feature/background-music-player`; automated Quality Gate is PASS. Physical Owner UAT has not yet been performed. Use this checklist for the separate iPhone Safari, Installed PWA and Desktop Chrome sessions after final Quality Gate and Design Audit review.  
 **Branch:** `feature/background-music-player`  
 **Target environments:** iPhone 17 Pro Max Safari, iPhone 17 Pro Max Installed PWA, Desktop Chrome.
 
@@ -83,6 +83,9 @@ Record exact steps, expected result, actual audible outcome and screenshots/vide
 
 - [ ] Full Player opens at `/music/player`.
 - [ ] Vinyl/Artwork, metadata, Seek and transport render correctly.
+- [ ] Artwork fills the entire circular Vinyl face and is cropped intentionally rather than shown only in a small center label.
+- [ ] Vinyl grooves and center spindle remain visible above the artwork.
+- [ ] Artwork remains visible in a device screenshot/screen capture while the disc is playing and paused.
 - [ ] Hide removes every Player UI element.
 - [ ] Hide removes Mini Player (none is shown anywhere).
 - [ ] Hide stops Visualizer, particle and ambient rendering work.
@@ -166,9 +169,13 @@ Record exact steps, expected result, actual audible outcome and screenshots/vide
 - [ ] Navigate to each game route; playback continues without route-related restart.
 - [ ] Navigate to Player; playback state is still current.
 - [ ] Hide Player; playback continues.
-- [ ] Switch to another app and verify audible playback where supported.
-- [ ] Lock screen and verify audible playback where supported.
+- [ ] Switch to another app and verify audible playback where supported; record Safari tab and Installed PWA separately.
+- [ ] Lock screen and verify audible playback where supported; record Safari tab and Installed PWA separately.
 - [ ] Return to 1Z and verify current time, audible outcome and AudioContext state.
+- [ ] Simulate/observe Web Audio AudioContext suspension while hidden; confirm the app attempts Direct Media handover when playback intent is still active.
+- [ ] Observe OS/media-element pause while hidden; confirm the Direct Media fallback is attempted without double-audible playback.
+- [ ] Confirm fallback keeps the same track and current position, and that the fallback state reports Visualizer/Duck limitations.
+- [ ] If the browser rejects background fallback playback, confirm a clear message appears and a user Play gesture resumes from the saved position.
 - [ ] Recover from an interrupted AudioContext using the documented recovery path.
 - [ ] Test direct fallback if Web Audio is unavailable/fails.
 - [ ] Confirm force quit/explicit close is not represented as a guaranteed background use case.
@@ -186,7 +193,11 @@ Record exact steps, expected result, actual audible outcome and screenshots/vide
 ## 14. Visual / Accessibility / Layout
 
 - [ ] iPhone 17 Pro Max portrait: safe areas, Thai typography, thumb reach, no clipped primary controls.
-- [ ] iPhone 17 Pro Max landscape: no overlapping/clipped Player controls.
+- [ ] iPhone 17 Pro Max portrait: Player page itself has no vertical or horizontal scroll while all icons, Seek and transport remain tappable.
+- [ ] iPhone 17 Pro Max landscape: no overlapping/clipped Player controls and no page-level scrolling.
+- [ ] Every Player action button is icon-only (track titles in Queue rows are intentionally readable text).
+- [ ] Icon-only actions expose useful accessible names and visible pressed/focus states.
+- [ ] Artwork fills the circular Vinyl face and remains visible in screenshots.
 - [ ] Installed PWA: standalone launch and route behavior are correct.
 - [ ] Desktop Chrome 1366×768: all primary controls visible and composition balanced.
 - [ ] Desktop Chrome 1920×1080: layout remains intentional, not stretched dashboard UI.
@@ -224,9 +235,23 @@ Record exact steps, expected result, actual audible outcome and screenshots/vide
 
 ## 17. Phase 11.3 closure record
 
-- Latest Automated Quality Gate: **PASS — GitHub Actions Run #102** on exact branch HEAD `2e8caf8c8e6c8ba5fbbc6606e650ad86b0d6012d` (26 test files / 193 unit tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA artifact verification all passed; 41 PWA precache entries). Provider-level regression coverage verifies Queue display/playback order with Shuffle and Play Next, and Blob URL release on Library deletion, Clear Queue, track switch and Provider unmount. This follow-up run also validates the synchronized UAT and Design Audit records. See https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51247103519.
+- Latest Automated Quality Gate: **PASS — GitHub Actions Run #110**. 26 test files / 194 unit tests; TypeScript, Biome Lint, Biome Format, Production Build and PWA artifact verification all passed; PWA precache 41 entries (951.33 KiB). The checks ran after Biome formatted the Player source; the formatter's output was committed as `e213c904222daded64031e6006eceef669d251c4`. Run: https://github.com/Nwegnezz/1ZWongnlaoGame/actions/runs/51267567580.
 - Source-level Design Audit: **PASS** — see MUSIC-PLAYER-DESIGN-AUDIT.md.
 - Physical visual review: **OPEN** — iPhone Safari, Installed PWA and Desktop screenshots/viewport results are not yet recorded.
 - Physical Owner UAT: **PENDING** — complete this checklist separately for all three environments and record OS/browser versions and actual audible results.
 - Owner Approval to close Phase 11.3: Pending explicit approval after all required gates and UAT pass.
 - Merge / deployment authorization: separate and not granted.
+
+
+## 18. Owner-requested Player revision checks
+
+These checks were added for the four approved revisions and remain **Pending** until physically exercised:
+
+- [ ] **Background recovery:** on iPhone Safari and Installed PWA, switch apps and lock the device; record actual audible outcome, elapsed-time progression and whether Direct Media fallback was used.
+- [ ] **No double output:** during a Web Audio → Direct Media handover, confirm that only one path is audible.
+- [ ] **Icon-first controls:** confirm all Player action buttons are icons, not text labels inside framed buttons; Queue track names remain readable.
+- [ ] **Viewport fit:** confirm the Player page does not scroll vertically/horizontally and every control remains tappable on iPhone portrait and landscape.
+- [ ] **Full Vinyl artwork:** confirm the embedded Album Art fills the entire rotating Vinyl face and remains visible in screenshots/screen captures.
+
+Background audio remains best-effort browser behavior. Do not mark this feature PASS based on the Playing label or a successful fallback Promise alone; listen for actual audio. Force quit, browser termination and OS resource reclamation are not guaranteed background scenarios.
+
