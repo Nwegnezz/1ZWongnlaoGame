@@ -85,7 +85,7 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
     let ancestor: HTMLElement | null = artwork;
     while (ancestor && parentChain.length < 6) {
       parentChain.push(
-        getVinylElementSnapshot("ancestor-" + parentChain.length, ancestor),
+        getVinylElementSnapshot(`ancestor-${parentChain.length}`, ancestor),
       );
       ancestor = ancestor.parentElement;
     }
@@ -130,7 +130,7 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
     if (!showVinylDiagnostics) return;
     const frameId = window.requestAnimationFrame(captureVinylDiagnostics);
     return () => window.cancelAnimationFrame(frameId);
-  }, [captureVinylDiagnostics, showVinylDiagnostics, url]);
+  }, [captureVinylDiagnostics, showVinylDiagnostics]);
 
   return (
     <>
@@ -155,7 +155,7 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
         </div>
       </div>
       {diagnostics ? (
-        <pre className="music-player-vinyl-diagnostics" aria-label="Vinyl diagnostics">
+        <pre className="music-player-vinyl-diagnostics">
           {diagnostics}
         </pre>
       ) : null}
