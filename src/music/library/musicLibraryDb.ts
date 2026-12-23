@@ -272,10 +272,25 @@ export async function moveTrackInPlaylist(
 
 export async function deleteMusicPlaylist(playlistId: string): Promise<void> {
   const database = await openMusicLibraryDatabase();
-  const transaction = database.transaction(PLAYLISTS_STORE, "readwrite");
+  const transaction = database.transaction([PLAYLISTS_STORE, PLAYER_STATE_STORE], "readwrite");
   const done = transactionDone(transaction);
   transaction.objectStore(PLAYLISTS_STORE).delete(playlistId);
+
+  const playerStateStore = transaction.objectStore(PLAYER_STATE_STORE);
+  const stateRequest = playerStateStore.get("current") as IDBRequest<
+    MusicPlayerState | undefined
+  >;
+  stateRequest.onsuccess = () => {
+    const state = stateRequest.result;
+    if (state?.currentPlaylistId === playlistId) {
+      playerStateStore.put({ ...state, currentPlaylistId: null });
+    }
+  };
+
   await done;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("1z:music-library-changed"));
+  }
 }
 
 export async function setTrackFavorite(trackId: string, isFavorite: boolean): Promise<void> {
