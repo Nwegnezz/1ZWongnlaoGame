@@ -63,10 +63,7 @@ export function formatTrackTitle(title: string, artist?: string | null): string 
     const remainder = displayTitle.slice(displayArtist.length);
     const separator = remainder.match(/^\s*[-–—:|·]\s*/u);
 
-    if (
-      normalizeMetadataText(titleArtist) === normalizeMetadataText(displayArtist) &&
-      separator
-    ) {
+    if (normalizeMetadataText(titleArtist) === normalizeMetadataText(displayArtist) && separator) {
       displayTitle = remainder.slice(separator[0].length);
     }
   }
