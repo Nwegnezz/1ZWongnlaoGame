@@ -1,0 +1,256 @@
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "../../components/Icon";
+import { navigateMusic, useMusicPlayer } from "./MusicPlayerProvider";
+import type { MusicTrackRecord } from "../library/musicLibraryTypes";
+import "./MusicPlayerPage.css";
+
+const formatTime = (seconds: number) =>
+  Number.isFinite(seconds) && seconds >= 0
+    ? `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60).toString().padStart(2, "0")}`
+    : "0:00";
+
+function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playing: boolean }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!track?.artwork) { setUrl(null); return; }
+    const next = URL.createObjectURL(track.artwork);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [track?.artwork]);
+  return (
+    <div className="music-player-record" aria-label="แผ่นเสียง 1Z">
+      <div className="music-player-vinyl" data-playing={playing}>
+        <div className="music-player-label">{url ? <img src={url} alt="" /> : <span>1Z</span>}</div>
+      </div>
+    </div>
+  );
+}
+
+function SignalVisualizer({ analyser, playing, spectrum, waveform }: {
+  analyser: AnalyserNode | null; playing: boolean; spectrum: boolean; waveform: boolean;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas || !analyser || !playing || (!spectrum && !waveform) || document.visibilityState !== "visible") return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const freq = new Uint8Array(analyser.frequencyBinCount);
+    const wave = new Uint8Array(analyser.fftSize);
+    let frame = 0;
+    const draw = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      analyser.getByteFrequencyData(freq);
+      analyser.getByteTimeDomainData(wave);
+      if (spectrum) {
+        const cx = w / 2, cy = h * .48, radius = Math.min(w, h) * .22, bars = 56;
+        for (let i = 0; i < bars; i += 1) {
+          const energy = (freq[Math.floor(i / bars * freq.length)] ?? 0) / 255;
+          const angle = i / bars * Math.PI * 2 - Math.PI / 2;
+          const outer = radius + 5 + energy * Math.min(30, h * .13);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+          ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+          ctx.strokeStyle = i % 4 === 0 ? "#B95740" : "#E4B64F";
+          ctx.globalAlpha = .32 + energy * .68;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (waveform) {
+        ctx.beginPath();
+        const left = w * .12, width = w * .76, baseline = h * .88;
+        for (let i = 0; i < wave.length; i += 1) {
+          const x = left + i / Math.max(1, wave.length - 1) * width;
+          const y = baseline + ((wave[i] ?? 128) - 128) * .09;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "#F2EBDD";
+        ctx.globalAlpha = .8;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    const visibility = () => {
+      cancelAnimationFrame(frame);
+      if (document.visibilityState === "visible") frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    document.addEventListener("visibilitychange", visibility);
+    return () => { cancelAnimationFrame(frame); document.removeEventListener("visibilitychange", visibility); };
+  }, [analyser, playing, spectrum, waveform]);
+  return <canvas ref={ref} className="music-player-visualizer" role="img" aria-label="ภาพสัญญาณเสียงเพลง" />;
+}
+
+export function MusicPlayerPage() {
+  const player = useMusicPlayer();
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
+  );
+  const [queueOpen, setQueueOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!media) return;
+    const update = () => setReducedMotion(media.matches);
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, []);
+
+  const { state, currentTrack, queueTracks } = player;
+  const repeatLabel = state.repeatMode === "one" ? "เล่นเพลงนี้ซ้ำ" : state.repeatMode === "all" ? "เล่นคิวซ้ำทั้งหมด" : "ไม่เล่นซ้ำ";
+  const openQueueTrack = (id: string) => {
+    void player.startQueue(queueTracks.map((track) => track.id), id, state.currentPlaylistId);
+  };
+
+  return (
+    <main className={state.visualizer.ambient && player.isPlaying && !reducedMotion ? "music-player-page has-ambient" : "music-player-page"}>
+      <div className="music-player-shell">
+        <header className="music-player-topbar">
+          <button type="button" className="music-player-quiet" onClick={() => navigateMusic("/music/library")}>
+            <Icon name="arrow-left" size={18} /> คลังเพลง
+          </button>
+          <span>1Z / MUSIC PLAYER</span>
+          <button type="button" className="music-player-quiet" onClick={player.hidePlayer}>ซ่อน Player</button>
+        </header>
+
+        {!currentTrack ? (
+          <section className="music-player-empty">
+            <div className="music-player-empty-record">1Z</div>
+            <h1>พร้อมเปิดเพลงหรือยัง?</h1>
+            <p>เลือกเพลงจากคลังเพลงในอุปกรณ์นี้เพื่อเริ่มฟัง</p>
+            <button type="button" className="music-player-primary" onClick={() => navigateMusic("/music/library")}>เปิด Music Library</button>
+            {player.error && <p className="music-player-status" role="alert">{player.error}</p>}
+          </section>
+        ) : (
+          <>
+            <section className="music-player-main">
+              <div className="music-player-art-column">
+                <TrackCover track={currentTrack} playing={player.isPlaying && !reducedMotion} />
+                {state.visualizer.particles && player.isPlaying && !reducedMotion && (
+                  <div className="music-player-particles" style={{ opacity: state.visualizer.particleIntensity }} aria-hidden="true">
+                    <i /><i /><i /><i /><i /><i />
+                  </div>
+                )}
+                {state.visualizer.ambient && player.isPlaying && !reducedMotion && (
+                  <div className="music-player-ambient" style={{ opacity: state.visualizer.ambientIntensity }} aria-hidden="true" />
+                )}
+                <SignalVisualizer
+                  analyser={player.analyser}
+                  playing={player.isPlaying && !reducedMotion}
+                  spectrum={state.visualizer.spectrum}
+                  waveform={state.visualizer.waveform}
+                />
+              </div>
+
+              <div className="music-player-controls">
+                <p className="music-player-kicker">{state.currentPlaylistId ? "PLAYLIST SESSION" : "LOCAL MUSIC"}</p>
+                <h1>{currentTrack.title}</h1>
+                <p className="music-player-artist">
+                  {currentTrack.artist || "ไม่ทราบศิลปิน"}{currentTrack.album ? ` · ${currentTrack.album}` : ""}
+                </p>
+                <div className="music-player-seek">
+                  <input
+                    aria-label="ตำแหน่งเพลง"
+                    type="range"
+                    min="0"
+                    max={Math.max(player.duration, 0.1)}
+                    step="0.1"
+                    value={Math.min(player.currentTime, player.duration || 0)}
+                    disabled={!player.duration}
+                    onChange={(event) => player.seek(Number(event.currentTarget.value))}
+                  />
+                  <div><span>{formatTime(player.currentTime)}</span><span>{formatTime(player.duration)}</span></div>
+                </div>
+                <div className="music-player-transport">
+                  <button type="button" aria-label="สลับเพลง" aria-pressed={state.shuffleEnabled} className={state.shuffleEnabled ? "is-active" : ""} onClick={player.toggleShuffle}>สุ่ม</button>
+                  <button type="button" aria-label="เพลงก่อนหน้า" onClick={() => void player.previous()}>ก่อนหน้า</button>
+                  <button type="button" className="music-player-play" onClick={() => void (player.isPlaying ? player.pause() : player.play())}>
+                    {player.isPlaying ? "หยุด" : "เล่น"}
+                  </button>
+                  <button type="button" aria-label="เพลงถัดไป" onClick={() => void player.next()}>ถัดไป</button>
+                  <button type="button" aria-label={repeatLabel} aria-pressed={state.repeatMode !== "off"} className={state.repeatMode !== "off" ? "is-active" : ""} onClick={player.cycleRepeat}>
+                    {state.repeatMode === "one" ? "ซ้ำ 1" : "ซ้ำ"}
+                  </button>
+                </div>
+                <div className="music-player-secondary-actions">
+                  <button type="button" className={currentTrack.isFavorite ? "is-favorite" : ""} onClick={() => void player.toggleFavorite()}>
+                    {currentTrack.isFavorite ? "♥ เพลงโปรด" : "♡ เพิ่มเพลงโปรด"}
+                  </button>
+                  <button type="button" onClick={() => setQueueOpen((open) => !open)}>คิวเพลง ({queueTracks.length})</button>
+                  <button type="button" onClick={() => setSettingsOpen((open) => !open)}>ตั้งค่าเสียงและภาพ</button>
+                </div>
+                <p className="music-player-status" role="status">
+                  {player.error || (player.isPlaying ? "กำลังเล่น" : "หยุดเล่น")}
+                  {player.playbackPath === "direct" ? " · Direct Media สำรอง" : player.playbackPath === "web-audio" ? " · Web Audio" : ""}
+                </p>
+              </div>
+            </section>
+
+            {queueOpen && (
+              <section className="music-player-panel">
+                <header><h2>คิวเพลง</h2><button type="button" onClick={player.clearQueue}>ล้างคิว</button></header>
+                <ol className="music-player-queue">
+                  {queueTracks.map((track, index) => (
+                    <li key={track.id} className={track.id === state.currentTrackId ? "is-current" : ""}>
+                      <span>{index + 1}</span>
+                      <button type="button" className="music-player-queue-track" onClick={() => openQueueTrack(track.id)}>
+                        <strong>{track.title}</strong><small>{track.artist || track.fileName}</small>
+                      </button>
+                      <button type="button" disabled={index === 0} onClick={() => player.moveQueueTrack(track.id, "up")} aria-label={`เลื่อน ${track.title} ขึ้น`}>↑</button>
+                      <button type="button" disabled={index === queueTracks.length - 1} onClick={() => player.moveQueueTrack(track.id, "down")} aria-label={`เลื่อน ${track.title} ลง`}>↓</button>
+                      <button type="button" onClick={() => player.removeQueueTrack(track.id)} aria-label={`นำ ${track.title} ออกจากคิว`}>นำออก</button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {settingsOpen && (
+              <section className="music-player-panel music-player-settings">
+                <header><h2>เสียงและ Visualizer</h2><span>{reducedMotion ? "ลดการเคลื่อนไหวจากระบบ" : "ปรับได้ตามต้องการ"}</span></header>
+                <label className="music-player-slider">
+                  <span>Music Volume <output>{Math.round(state.musicVolume * 100)}%</output></span>
+                  <input type="range" min="0" max="1" step="0.01" value={state.musicVolume} onChange={(event) => player.setMusicVolume(Number(event.currentTarget.value))} />
+                </label>
+                <label className="music-player-slider">
+                  <span>Game SFX Volume <output>{Math.round(state.gameSfxVolume * 100)}%</output></span>
+                  <input type="range" min="0" max="1" step="0.01" value={state.gameSfxVolume} onChange={(event) => player.setGameSfxVolumeValue(Number(event.currentTarget.value))} />
+                </label>
+                <fieldset><legend>เสียงเกมกับเพลง</legend>
+                  {(["mix", "duck", "pause"] as const).map((mode) => (
+                    <button key={mode} type="button" className={state.mixMode === mode ? "is-selected" : ""} aria-pressed={state.mixMode === mode} onClick={() => player.setMixMode(mode)}>
+                      {mode === "mix" ? "Mix" : mode === "duck" ? "Duck" : "Pause"}
+                    </button>
+                  ))}
+                </fieldset>
+                {state.mixMode === "duck" && (
+                  <label className="music-player-slider">
+                    <span>ระดับเพลงระหว่างเสียงเกม <output>{Math.round(state.duckMultiplier * 100)}%</output></span>
+                    <input type="range" min="0.15" max="0.7" step="0.05" value={state.duckMultiplier} onChange={(event) => player.setDuckMultiplier(Number(event.currentTarget.value))} />
+                  </label>
+                )}
+                <fieldset><legend>Visualizer</legend>
+                  <label><input type="checkbox" checked={state.visualizer.spectrum} onChange={(event) => player.setVisualizer({ spectrum: event.currentTarget.checked })} /> Circular Spectrum</label>
+                  <label><input type="checkbox" checked={state.visualizer.waveform} onChange={(event) => player.setVisualizer({ waveform: event.currentTarget.checked })} /> Waveform</label>
+                  <label><input type="checkbox" checked={state.visualizer.particles} disabled={reducedMotion} onChange={(event) => player.setVisualizer({ particles: event.currentTarget.checked })} /> Particle Effects</label>
+                  <label className="music-player-slider"><span>ความเข้ม Particle <output>{Math.round(state.visualizer.particleIntensity * 100)}%</output></span><input type="range" min="0" max="1" step="0.05" value={state.visualizer.particleIntensity} disabled={reducedMotion || !state.visualizer.particles} onChange={(event) => player.setVisualizer({ particleIntensity: Number(event.currentTarget.value) })} /></label>
+                  <label><input type="checkbox" checked={state.visualizer.ambient} disabled={reducedMotion} onChange={(event) => player.setVisualizer({ ambient: event.currentTarget.checked })} /> Ambient Lighting</label>
+                  <label className="music-player-slider"><span>ความเข้มแสง <output>{Math.round(state.visualizer.ambientIntensity * 100)}%</output></span><input type="range" min="0" max="1" step="0.05" value={state.visualizer.ambientIntensity} disabled={reducedMotion || !state.visualizer.ambient} onChange={(event) => player.setVisualizer({ ambientIntensity: Number(event.currentTarget.value) })} /></label>
+                </fieldset>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
