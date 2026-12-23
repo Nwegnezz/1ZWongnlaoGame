@@ -151,6 +151,20 @@ describe("synthesized game feedback engine", () => {
     unsubscribe();
   });
 
+  it("cancels an active gameplay group when Game SFX are muted", async () => {
+    const { beginImportantGameSfxActivityGroup, setMuted, subscribeToImportantGameSfxActivity } =
+      await import("./feedbackEngine");
+    const events: boolean[] = [];
+    const unsubscribe = subscribeToImportantGameSfxActivity((active) => events.push(active));
+    const release = beginImportantGameSfxActivityGroup();
+
+    setMuted(true);
+    release();
+
+    expect(events).toEqual([true, false]);
+    unsubscribe();
+  });
+
   it("does not mark important activity when Game SFX are muted", async () => {
     const { beginImportantGameSfxActivityGroup, setMuted, subscribeToImportantGameSfxActivity } =
       await import("./feedbackEngine");
