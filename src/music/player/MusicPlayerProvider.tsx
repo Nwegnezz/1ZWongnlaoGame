@@ -637,7 +637,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setGameSfxVolumeValue, setMixMode, setDuckMultiplier, setVisualizer, hidePlayer,
   }), [
     state, currentTrack, queueTracks, isPlaying, currentTime, duration, error, playbackPath, analyser,
-    startQueue, play, pause, next, previous, seek, toggleShuffle, cycleRepeat, addToQueue, playNext,
+    startQueue, play, pause, next, previous, seek, toggleShuffle, cycleRepeat, addToQueue, playNext, playQueueTrack,
     moveQueueTrack, removeQueueTrack, clearQueue, toggleFavorite, setMusicVolume, setGameSfxVolumeValue,
     setMixMode, setDuckMultiplier, setVisualizer, hidePlayer,
   ]);
