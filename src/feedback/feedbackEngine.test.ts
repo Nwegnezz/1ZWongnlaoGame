@@ -116,6 +116,21 @@ afterEach(() => {
 });
 
 describe("synthesized game feedback engine", () => {
+  it("keeps a gameplay activity group active until its idempotent release", async () => {
+    const { beginImportantGameSfxActivityGroup, subscribeToImportantGameSfxActivity } =
+      await import("./feedbackEngine");
+    const events: boolean[] = [];
+    const unsubscribe = subscribeToImportantGameSfxActivity((active) => events.push(active));
+
+    const release = beginImportantGameSfxActivityGroup();
+    expect(events).toEqual([true]);
+    release();
+    release();
+
+    expect(events).toEqual([true, false]);
+    unsubscribe();
+  });
+
   it("synthesizes UI clicks through oscillator, filter and gain nodes", async () => {
     const ContextMock = stubAudioContext();
     const { playClick } = await import("./feedbackEngine");

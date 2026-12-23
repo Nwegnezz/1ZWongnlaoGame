@@ -45,7 +45,29 @@ let gameSfxMasterGain: GainNode | null = null;
 let gameSfxVolume = 1;
 const activeVoices = new Set<ActiveVoice>();
 let importantActivityVoiceCount = 0;
+let importantActivityGroupCount = 0;
 const importantActivityListeners = new Set<(active: boolean) => void>();
+
+function importantActivityCount(): number {
+  return importantActivityVoiceCount + importantActivityGroupCount;
+}
+
+/**
+ * Hold the Music Mix/Duck/Pause activity state for a complete gameplay sequence.
+ * The returned release function is idempotent and does not schedule or alter audio.
+ */
+export function beginImportantGameSfxActivityGroup(): () => void {
+  const wasActive = importantActivityCount() > 0;
+  importantActivityGroupCount += 1;
+  if (!wasActive) emitImportantActivity(true);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    importantActivityGroupCount = Math.max(0, importantActivityGroupCount - 1);
+    if (importantActivityCount() === 0) emitImportantActivity(false);
+  };
+}
 
 function emitImportantActivity(active: boolean): void {
   for (const listener of importantActivityListeners) {
@@ -216,14 +238,15 @@ function trackActiveVoice(
   const voice: ActiveVoice = { source, filter, gain, importantActivity };
   activeVoices.add(voice);
   if (importantActivity) {
+    const wasActive = importantActivityCount() > 0;
     importantActivityVoiceCount += 1;
-    if (importantActivityVoiceCount === 1) emitImportantActivity(true);
+    if (!wasActive) emitImportantActivity(true);
   }
   source.onended = () => {
     activeVoices.delete(voice);
     if (voice.importantActivity) {
       importantActivityVoiceCount = Math.max(0, importantActivityVoiceCount - 1);
-      if (importantActivityVoiceCount === 0) emitImportantActivity(false);
+      if (importantActivityCount() === 0) emitImportantActivity(false);
     }
     try {
       source.disconnect();

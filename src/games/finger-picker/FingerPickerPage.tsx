@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "../../components/Icon";
 import { useGameFeedback } from "../../feedback/FeedbackProvider";
+import { beginImportantGameSfxActivityGroup } from "../../feedback/feedbackEngine";
 import { getFingerPickerTask } from "./tasks";
 import {
   findNearestContactWithinRadius,
@@ -191,6 +192,11 @@ export function FingerPickerPage({ onBack }: FingerPickerPageProps) {
     },
     [unlockAudio],
   );
+
+  useEffect(() => {
+    if (state.stage !== "countdown" || state.countdownDeadline === null) return;
+    return beginImportantGameSfxActivityGroup();
+  }, [state.countdownDeadline, state.round, state.stage]);
 
   useEffect(() => {
     if (state.stage !== "countdown" || state.countdownDeadline === null) {
