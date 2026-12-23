@@ -145,3 +145,10 @@ The Owner reported the following visual observations after testing the prior rev
 **Latest Owner art direction:** Full Circular Artwork (option 2). Artwork covers the full circular Vinyl face; the static outer clip remains stationary while the inner record rotor turns. The center spindle is reduced to a small hole marker so it does not dominate or obscure the artwork.
 
 The corrective implementation has passed this source-level Design Audit for structure, presentation logic and 1Z design consistency. This is not a physical UAT PASS. Re-run screenshot/device review on iPhone Safari, Installed PWA and Desktop Chrome after the new build; artwork clipping, center-hole subject clearance and full-title fit remain OPEN. No Library metadata or IndexedDB record may be rewritten to achieve the presentation result.
+
+
+## 10. Temporary Vinyl diagnostics — source review
+
+A development-only diagnostic capture was added to \`TrackCover\` to investigate the Owner-reported iPhone rectangle-clipping failure. It is gated by both Vite development mode and the explicit \`?debug=vinyl\` query parameter. It reports element bounds, image natural dimensions, ancestor clipping/overflow/transform/mask properties and viewport metrics to the console and an opt-in diagnostic overlay.
+
+The overlay is absent from ordinary development URLs and production builds. No default Player layout, artwork, animation, playback, Music Library or IndexedDB behavior is changed. The report intentionally excludes track metadata, audio samples and media contents. Physical Safari clipping remains **OPEN** until the diagnostic evidence is reviewed and a corrective rendering change is separately verified.

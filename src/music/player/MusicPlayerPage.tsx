@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { navigateMusic, useMusicPlayer } from "./MusicPlayerProvider";
 import type { MusicTrackRecord } from "../library/musicLibraryTypes";
@@ -12,8 +12,61 @@ const formatTime = (seconds: number) =>
         .padStart(2, "0")}`
     : "0:00";
 
+function getVinylElementSnapshot(label: string, element: HTMLElement | null) {
+  if (!element) return { label, present: false };
+
+  const style = window.getComputedStyle(element);
+  const rect = element.getBoundingClientRect();
+  const properties = [
+    "display",
+    "position",
+    "width",
+    "height",
+    "overflow",
+    "overflow-x",
+    "overflow-y",
+    "border-radius",
+    "clip-path",
+    "-webkit-clip-path",
+    "transform",
+    "transform-origin",
+    "object-fit",
+    "object-position",
+    "contain",
+    "isolation",
+    "mask-image",
+    "-webkit-mask-image",
+    "animation-name",
+    "will-change",
+  ];
+
+  return {
+    label,
+    present: true,
+    tagName: element.tagName,
+    className: element.className,
+    rect: {
+      x: Math.round(rect.x * 10) / 10,
+      y: Math.round(rect.y * 10) / 10,
+      width: Math.round(rect.width * 10) / 10,
+      height: Math.round(rect.height * 10) / 10,
+    },
+    computed: Object.fromEntries(
+      properties.map((property) => [property, style.getPropertyValue(property).trim() || "(empty)"]),
+    ),
+  };
+}
+
 function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playing: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
+  const [diagnostics, setDiagnostics] = useState<string | null>(null);
+  const recordRef = useRef<HTMLDivElement>(null);
+  const vinylRef = useRef<HTMLDivElement>(null);
+  const rotorRef = useRef<HTMLDivElement>(null);
+  const artworkRef = useRef<HTMLImageElement>(null);
+  const showVinylDiagnostics =
+    import.meta.env.DEV && new URLSearchParams(window.location.search).get("debug") === "vinyl";
+
   useEffect(() => {
     if (!track?.artwork) {
       setUrl(null);
@@ -23,20 +76,90 @@ function TrackCover({ track, playing }: { track: MusicTrackRecord | null; playin
     setUrl(next);
     return () => URL.revokeObjectURL(next);
   }, [track?.artwork]);
+
+  const captureVinylDiagnostics = useCallback(() => {
+    if (!showVinylDiagnostics) return;
+
+    const artwork = artworkRef.current;
+    const parentChain: ReturnType<typeof getVinylElementSnapshot>[] = [];
+    let ancestor: HTMLElement | null = artwork;
+    while (ancestor && parentChain.length < 6) {
+      parentChain.push(
+        getVinylElementSnapshot("ancestor-" + parentChain.length, ancestor),
+      );
+      ancestor = ancestor.parentElement;
+    }
+
+    const report = {
+      capturedAt: new Date().toISOString(),
+      route: window.location.pathname,
+      userAgent: navigator.userAgent,
+      viewport: {
+        innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
+        devicePixelRatio: window.devicePixelRatio,
+        visualViewport: window.visualViewport
+          ? {
+              width: Math.round(window.visualViewport.width * 10) / 10,
+              height: Math.round(window.visualViewport.height * 10) / 10,
+              scale: window.visualViewport.scale,
+            }
+          : null,
+      },
+      state: {
+        playing,
+        artworkLoaded: artwork?.complete ?? false,
+        naturalWidth: artwork?.naturalWidth ?? 0,
+        naturalHeight: artwork?.naturalHeight ?? 0,
+      },
+      layers: [
+        getVinylElementSnapshot("record", recordRef.current),
+        getVinylElementSnapshot("vinyl-static-clip", vinylRef.current),
+        getVinylElementSnapshot("rotating-inner-rotor", rotorRef.current),
+        getVinylElementSnapshot("artwork-img", artwork),
+      ],
+      artworkAncestorChain: parentChain,
+    };
+
+    const formatted = JSON.stringify(report, null, 2);
+    setDiagnostics(formatted);
+    console.info("[1Z Vinyl diagnostics]", report);
+  }, [playing, showVinylDiagnostics]);
+
+  useEffect(() => {
+    if (!showVinylDiagnostics) return;
+    const frameId = window.requestAnimationFrame(captureVinylDiagnostics);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [captureVinylDiagnostics, showVinylDiagnostics, url]);
+
   return (
-    <div className="music-player-record" role="img" aria-label="แผ่นเสียงพร้อมปกอัลบั้ม">
-      <div className="music-player-vinyl">
-        <div className="music-player-vinyl-rotor" data-playing={playing}>
-          {url ? (
-            <img className="music-player-vinyl-artwork" src={url} alt="" />
-          ) : (
-            <div className="music-player-vinyl-fallback">1Z</div>
-          )}
-          <div className="music-player-vinyl-grooves" aria-hidden="true" />
-          <div className="music-player-vinyl-spindle" aria-hidden="true" />
+    <>
+      <div ref={recordRef} className="music-player-record" role="img" aria-label="แผ่นเสียงพร้อมปกอัลบั้ม">
+        <div ref={vinylRef} className="music-player-vinyl">
+          <div ref={rotorRef} className="music-player-vinyl-rotor" data-playing={playing}>
+            {url ? (
+              <img
+                ref={artworkRef}
+                className="music-player-vinyl-artwork"
+                src={url}
+                alt=""
+                onLoad={captureVinylDiagnostics}
+                onError={captureVinylDiagnostics}
+              />
+            ) : (
+              <div className="music-player-vinyl-fallback">1Z</div>
+            )}
+            <div className="music-player-vinyl-grooves" aria-hidden="true" />
+            <div className="music-player-vinyl-spindle" aria-hidden="true" />
+          </div>
         </div>
       </div>
-    </div>
+      {diagnostics ? (
+        <pre className="music-player-vinyl-diagnostics" aria-label="Vinyl diagnostics">
+          {diagnostics}
+        </pre>
+      ) : null}
+    </>
   );
 }
 

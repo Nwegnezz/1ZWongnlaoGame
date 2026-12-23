@@ -283,3 +283,15 @@ The Owner reported the following results from the latest visual review. The test
 - **FAIL:** Filename-derived title still included the duplicated Artist prefix and was truncated with an ellipsis.
 
 The two failed areas have received corrective implementation; their fresh physical UAT remains pending. Do not infer a device-specific or cross-environment pass from these observations.
+
+
+## 21. Temporary Vinyl clipping diagnostics
+
+For a development-only capture when the iPhone still renders Album Art as a rectangle, open the Player with the query parameter \`?debug=vinyl\`, for example \`/music/player?debug=vinyl\`.
+
+The diagnostic output records:
+- The record, static circular clipping shell, rotating rotor and artwork image bounds.
+- Computed \`overflow\`, \`border-radius\`, \`clip-path\`, \`-webkit-clip-path\`, transforms, masks and related compositing properties for those layers and their ancestors.
+- Artwork load state and natural pixel dimensions, plus viewport dimensions and device pixel ratio.
+
+The same report is written to the browser console as **[1Z Vinyl diagnostics]**. This instrumentation is enabled only in Vite development mode and only when the query parameter is present. It does not change the normal Player layout, read audio data, or modify IndexedDB / Music Library records. Remove the query parameter to return to the normal Player view.
