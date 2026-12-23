@@ -4,6 +4,8 @@ import {
   createShuffledOrder,
   getNextTrackId,
   getPlaybackOrder,
+  insertTrackAfterCurrent,
+  moveTrackWithinPlaybackOrder,
   getPreviousTrackId,
   sanitizeMusicPlayerState,
 } from "./musicPlayerModel";
@@ -37,6 +39,20 @@ describe("music player queue model", () => {
     };
     expect(getPlaybackOrder(state)).toEqual(["a", "c", "b"]);
     expect(getPlaybackOrder({ ...state, shuffleEnabled: false })).toEqual(["a", "b", "c"]);
+  });
+
+  it("inserts Play Next immediately after the current track", () => {
+    expect(insertTrackAfterCurrent(["a", "b", "c"], "a", "c")).toEqual(["a", "c", "b"]);
+    expect(insertTrackAfterCurrent(["a", "b"], "a", "a")).toEqual(["a", "b"]);
+  });
+
+  it("reorders only upcoming tracks while keeping the current track fixed", () => {
+    expect(moveTrackWithinPlaybackOrder(["a", "b", "c"], "c", "up", "a")).toEqual([
+      "a", "c", "b",
+    ]);
+    expect(moveTrackWithinPlaybackOrder(["a", "b", "c"], "a", "down", "a")).toEqual([
+      "a", "b", "c",
+    ]);
   });
 
   it("removes stale IDs and repairs the current track on restore", () => {
