@@ -161,3 +161,10 @@ The Owner's iPhone diagnostic identified a 500 × 500 embedded artwork canvas wh
 **Corrective source change:** TrackCover now creates a temporary display-only Artwork asset by detecting the alpha-visible bounds, cropping the transparent rows, and then passing the cropped image to the existing circular `object-fit: cover` Vinyl surface. Analysis is capped at 512 px per maximum dimension and source coordinates are restored for the crop. The original MusicTrackRecord Artwork Blob and IndexedDB record are not modified. Existing full-frame opaque artwork remains unchanged; processing failures fall back to the original image. The temporary object URL is revoked on track change/unmount.
 
 **Design Hard Gate:** Source review PASS for the crop algorithm and unchanged 1Z Vinyl hierarchy. Physical visual verification remains OPEN: confirm full circular coverage, subject crop, center spindle clearance, and stationary circular clipping while the rotor turns on iPhone Safari, Installed PWA and Desktop Chrome. No physical UAT PASS is inferred from source or CI.
+
+
+## 12. Owner-reported Artwork crop visual result — 2026-12-23
+
+The Owner reports that the corrected landscape artwork is now enlarged to fill the Vinyl face on iPhone Safari. The supplied diagnostic confirms the display asset is 500 × 281 px with crop bounds x=0, y=110, width=500, height=281 and 0% transparent pixels. Record this as an Owner-reported visual PASS for the crop/fill result only.
+
+The diagnostic was captured while paused at a 440 × 501 CSS px viewport. It does not establish that the rotor is rotating correctly, that the circular edge remains stationary during rotation, that the center hole clears all important subject detail, or that the compact-height composition fits. Installed PWA and Desktop Chrome remain unverified. Overall Phase 11.3 physical UAT remains OPEN.

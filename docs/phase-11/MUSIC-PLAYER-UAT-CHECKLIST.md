@@ -302,7 +302,7 @@ The same report is written to the browser console as **[1Z Vinyl diagnostics]**.
 Source diagnostics identified a square 500 × 500 embedded Artwork canvas with visible image bounds 500 × 281 at y=110 and 43.8% transparent pixels. A display-only alpha-bound crop has been implemented. These physical checks remain **Pending** until completed by the Owner:
 
 - [ ] Re-import is not required: open the existing track already in the local Music Library and confirm the Player derives the visible image without changing the stored Artwork.
-- [ ] Confirm the derived artwork fills the complete circular Vinyl face; no transparent top/bottom bands or rectangular image panel remain.
+- [x] **Owner-reported PASS — iPhone 17 Pro Max Safari:** Confirmed the derived artwork fills the complete circular Vinyl face; no transparent top/bottom bands or rectangular image panel remain.
 - [ ] Confirm the stationary circular clipping edge stays fixed while the inner rotor rotates; test both Playing and Paused.
 - [ ] Confirm central composition remains recognizable after the landscape-to-circle cover crop and the 3.5% spindle does not obscure a face or important detail.
 - [ ] Confirm an existing full-frame square artwork remains visually unchanged.
@@ -310,3 +310,10 @@ Source diagnostics identified a square 500 × 500 embedded Artwork canvas with v
 - [ ] Repeat on iPhone 17 Pro Max Safari, iPhone 17 Pro Max Installed PWA and Desktop Chrome.
 
 The algorithm runs only for display. It must not write the cropped image back to IndexedDB, rewrite track metadata, or change source audio. If canvas processing is unavailable, playback and the original artwork display must continue without an import or storage failure.
+
+
+## 23. Owner-reported Artwork crop visual result — 2026-12-23
+
+- **PASS (Owner-reported, iPhone Safari):** The previously letterboxed landscape artwork is now enlarged to fill the complete Vinyl face after the display-only crop.
+- The accompanying iPhone diagnostic reports the derived display image as 500 × 281 px, crop bounds `{ x: 0, y: 110, width: 500, height: 281 }`, and 0% transparent pixels.
+- This pass is limited to the artwork crop/fill appearance in the observed Safari session. The diagnostic captured `playing: false` at viewport 440 × 501 CSS px. Rotor motion while playing, clipping-edge stability during rotation, center-hole subject clearance, short-height layout fit, Installed PWA and Desktop Chrome remain **Pending**.
