@@ -1,0 +1,89 @@
+name: Phase 11.1 Music Audio Spike Quality
+
+on:
+  push:
+    branches:
+      - feature/background-music-player
+    paths:
+      - "src/**"
+      - "docs/phase-11/**"
+      - "package.json"
+      - "vite.config.ts"
+      - ".github/workflows/phase-11-spike-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phase-11-spike-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Automated Quality Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Biome Lint
+        run: |
+          set +e
+          npx biome lint . --max-diagnostics=100 2>&1 | tee biome-lint.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Biome Format
+        run: |
+          npx biome format --write src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedback/feedbackEngine.test.ts src/spikes src/music src/music
+          npx biome format src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedback/feedbackEngine.test.ts src/spikes src/music src/music
+
+      - name: Unit Tests
+        run: npm run test
+
+      - name: Production Build
+        run: npm run build
+
+      - name: Verify PWA output
+        run: |
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -s dist/apple-touch-icon.png
+          find dist/assets -type f -name '*.woff2' -print -quit | grep -q .
+
+      - name: Commit verified Biome formatting
+        run: |
+          git fetch origin "$GITHUB_REF_NAME"
+          git merge-base --is-ancestor "$GITHUB_SHA" "origin/$GITHUB_REF_NAME"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/App.tsx src/route.ts src/feedback/feedbackEngine.ts src/feedback/feedbackEngine.test.ts src/spikes src/music src/music
+          if git diff --cached --quiet; then
+            echo "No formatter changes to commit."
+            exit 0
+          fi
+          git commit -m "style(phase-11.1): apply verified Biome formatting"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+
+      - name: Upload lint diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-11.1-lint-diagnostics-${{ github.run_id }}
+          path: |
+            biome-lint.log
+            biome-format.log
+          if-no-files-found: ignore
+          retention-days: 7

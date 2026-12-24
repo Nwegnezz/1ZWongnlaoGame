@@ -1,0 +1,90 @@
+name: 1Z Game Feel Pilot Quality Checks
+
+on:
+  push:
+    branches:
+      - feature/game-feel-shared-engine-spin-wheel
+      - feature/home-settings-entry
+      - feature/phase-8-cc0-sound-effects
+      - feature/phase-8-finger-picker-sound
+      - feature/phase-9-drinking-dice-sound
+      - feature/phase-10-croc-dentist-jaw-snap
+      - fix/phase-8-spin-wheel-15s-decay
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: game-feel-quality-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Automated Quality Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Biome lint
+        run: npx biome lint . --max-diagnostics=100
+
+      # SpinWheelPage.tsx and its existing stylesheet predate this pilot and are not
+      # Biome-format-clean at baseline; keep their diff focused and lint them without
+      # reformatting unrelated historical code.
+      - name: Biome format
+        run: >
+          npx biome format
+          src/feedback
+          src/games/finger-picker/FingerPickerPage.tsx
+          src/games/finger-picker/FingerPickerPage.test.tsx
+          src/games/spin-wheel/model.ts
+          src/games/spin-wheel/model.test.ts
+          src/components/FeedbackControls.tsx
+          src/components/HomeSettingsDialog.tsx
+          src/components/HomeSettingsDialog.css
+          src/pages/HomePage.tsx
+          src/App.test.tsx
+          src/pages/HomePage.test.tsx
+          src/games/drinking-dice/DrinkingDicePage.tsx
+          src/games/drinking-dice/DrinkingDicePage.test.tsx
+          src/games/croc-dentist/CrocDentistPage.tsx
+          src/games/croc-dentist/CrocDentistPage.test.tsx
+          src/games/croc-dentist/croc-dentist.css
+          src/components/FeedbackControls.test.tsx
+          src/components/Icon.tsx
+          src/components/FeedbackControls.css
+          src/App.tsx
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify PWA output
+        run: |
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -s dist/apple-touch-icon.png
+          test ! -d dist/audio/spin-wheel
+          test ! -d dist/audio/croc-dentist
+          ! grep -q 'audio/spin-wheel/' dist/sw.js
+          ! grep -R -E 'new Audio\(|HTMLAudioElement|\.ogg|\.mp3|\.wav' src/feedback
+          find dist/assets -type f -name '*.woff2' -print -quit | grep -q .

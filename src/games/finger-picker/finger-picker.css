@@ -1,0 +1,635 @@
+.finger-picker-screen {
+  padding-top: calc(16px + var(--safe-top));
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+
+.finger-picker-topbar {
+  flex: none;
+}
+
+.finger-picker-topbar .game-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.finger-picker-content {
+  display: grid;
+  width: min(1320px, 100%);
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-self: center;
+  gap: 24px;
+  padding: 16px 0 8px;
+}
+
+.finger-picker-main {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.finger-picker-mobile-status {
+  display: none;
+}
+
+.finger-picker-surface-wrap {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+.finger-picker-surface {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid rgb(242 235 221 / 20%);
+  border-radius: 8px;
+  background-color: var(--ink-soft);
+  background-image: radial-gradient(rgb(242 235 221 / 4%) 0.75px, transparent 0.75px);
+  background-size: 8px 8px;
+  box-shadow: inset 0 0 0 5px rgb(25 24 20 / 35%);
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.finger-picker-surface-registration {
+  position: absolute;
+  inset: 16px;
+  border: 1px dashed rgb(242 235 221 / 11%);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.finger-picker-surface-registration span {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgb(228 182 79 / 65%);
+  border-radius: 50%;
+}
+
+.finger-picker-marker {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.finger-picker-marker-ring {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid var(--marker-color, var(--paper));
+  border-radius: 50%;
+  background: rgb(25 24 20 / 34%);
+}
+
+.finger-picker-marker-ring svg {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  overflow: visible;
+  fill: none;
+  stroke: var(--marker-color, var(--paper));
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.finger-picker-marker-center {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--marker-color, var(--paper));
+  box-shadow: 0 0 0 2px var(--ink-soft);
+}
+
+.finger-picker-marker--tone-0 {
+  --marker-color: var(--mustard);
+}
+.finger-picker-marker--tone-1 {
+  --marker-color: var(--paper);
+}
+.finger-picker-marker--tone-2 {
+  --marker-color: var(--brick);
+}
+.finger-picker-marker--tone-3 {
+  --marker-color: var(--olive);
+}
+
+.finger-picker-marker.is-dimmed {
+  opacity: 0.28;
+}
+
+.finger-picker-marker.is-selected {
+  z-index: 4;
+  width: 68px;
+  height: 68px;
+}
+
+.finger-picker-marker.is-selected .finger-picker-marker-ring {
+  width: 68px;
+  height: 68px;
+  border: 3px double var(--paper);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 5px var(--mustard);
+}
+
+.finger-picker-marker.is-selected .finger-picker-marker-center {
+  width: 13px;
+  height: 13px;
+  border-radius: 1px;
+  background: var(--mustard);
+  transform: rotate(45deg);
+}
+
+.finger-picker-marker-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  border: 1px solid var(--paper);
+  border-radius: 3px;
+  padding: 4px 8px;
+  color: var(--ink);
+  background: var(--mustard);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.finger-picker-marker.is-selected--label-top .finger-picker-marker-label {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.finger-picker-mobile-instruction {
+  display: none;
+}
+
+.finger-picker-mobile-notice {
+  margin: 0 8px 8px;
+  border-left: 3px solid var(--mustard);
+  padding: 4px 0 4px 8px;
+  color: var(--mustard);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.finger-picker-side-rail {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid rgb(242 235 221 / 16%);
+  border-radius: 8px;
+  padding: 20px;
+  color: var(--paper);
+  background: var(--ink-soft);
+}
+
+.finger-picker-side-status .eyebrow {
+  margin-bottom: 12px;
+  color: var(--mustard);
+}
+
+.finger-picker-status-copy {
+  margin: 0;
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.finger-picker-countdown {
+  display: block;
+  margin-top: 4px;
+  color: var(--mustard);
+  font-family: var(--font-display);
+  font-size: clamp(56px, 5.5vw, 72px);
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.finger-picker-quiet-track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  margin-top: 16px;
+  background: rgb(242 235 221 / 14%);
+}
+
+@keyframes finger-picker-quiet-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.finger-picker-side-instruction {
+  margin: 16px 0 0;
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.finger-picker-notice {
+  margin: 16px 0 0;
+  border-left: 3px solid var(--mustard);
+  padding: 8px 0 8px 12px;
+  color: var(--mustard);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.finger-picker-input-support {
+  margin: 12px 0 0;
+  border-left: 3px solid var(--brick);
+  padding: 8px 0 8px 12px;
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.finger-picker-keyboard-controls {
+  min-height: 0;
+  margin-top: auto;
+  border-top: 1px solid rgb(242 235 221 / 15%);
+  padding-top: 16px;
+}
+
+.finger-picker-rail-kicker {
+  margin: 0 0 8px;
+  color: rgb(242 235 221 / 65%);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.finger-picker-add-marker-button {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgb(228 182 79 / 65%);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--mustard);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.finger-picker-add-marker-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.finger-picker-mouse-hint {
+  margin: 12px 0 0;
+  color: rgb(242 235 221 / 55%);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.finger-picker-marker-list {
+  display: flex;
+  max-height: 180px;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  margin: 12px 0 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.finger-picker-marker-list::-webkit-scrollbar {
+  display: none;
+}
+
+.finger-picker-marker-list li {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgb(242 235 221 / 9%);
+  color: rgb(242 235 221 / 75%);
+  font-size: 12px;
+}
+
+.finger-picker-marker-list button {
+  min-width: 56px;
+  min-height: 44px;
+  border: 1px solid rgb(185 87 64 / 65%);
+  border-radius: 5px;
+  color: var(--paper);
+  background: transparent;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.finger-picker-task-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--paper-deep);
+  border-radius: 6px;
+  padding: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 22%);
+}
+
+.finger-picker-task-panel--mobile {
+  display: none;
+  position: absolute;
+  z-index: 6;
+  right: 16px;
+  left: 16px;
+  max-height: none;
+  overflow: visible;
+}
+
+.finger-picker-task-panel--top {
+  top: 16px;
+}
+.finger-picker-task-panel--bottom {
+  bottom: 16px;
+}
+
+.finger-picker-task-panel--desktop {
+  max-height: none;
+  overflow: visible;
+  margin-top: auto;
+}
+
+.finger-picker-task-kicker {
+  margin: 0;
+  color: var(--brick);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.finger-picker-task-copy {
+  margin: 8px 0 16px;
+  color: var(--text-dark);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.finger-picker-replay-button {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 16px;
+  color: var(--ink);
+  background: var(--mustard);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.finger-picker-screen .finger-picker-mobile-replay {
+  display: none;
+}
+
+.finger-picker-replay-button:active {
+  transform: translateY(1px);
+}
+
+.finger-picker-topbar .back-button:focus-visible,
+.finger-picker-add-marker-button:focus-visible,
+.finger-picker-marker-list button:focus-visible,
+.finger-picker-replay-button:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.finger-picker-add-marker-button:hover:not(:disabled),
+.finger-picker-replay-button:hover {
+  filter: brightness(1.06);
+}
+
+.finger-picker-marker-list button:hover:not(:disabled) {
+  border-color: var(--brick);
+  color: var(--paper);
+  background: rgb(185 87 64 / 18%);
+}
+
+.finger-picker-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 900px) {
+  .finger-picker-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  .finger-picker-mobile-status {
+    display: flex;
+    min-height: 56px;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 8px 8px;
+  }
+
+  .finger-picker-mobile-status .finger-picker-status-copy {
+    font-size: 14px;
+  }
+
+  .finger-picker-mobile-status .finger-picker-countdown {
+    margin: 0 4px 0 auto;
+    font-size: 56px;
+  }
+
+  .finger-picker-mobile-status .finger-picker-quiet-track {
+    width: 32%;
+    flex: none;
+    margin: 0 0 0 auto;
+  }
+
+  .finger-picker-mobile-instruction {
+    display: block;
+    flex: none;
+    padding: 0 8px 8px;
+  }
+
+  .finger-picker-mobile-status + .finger-picker-input-support {
+    margin: 0 8px 8px;
+    padding: 4px 0 4px 8px;
+    font-size: 12px;
+  }
+
+  .finger-picker-mobile-instruction p {
+    margin: 0 0 3px;
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .finger-picker-mobile-instruction span {
+    color: rgb(242 235 221 / 58%);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .finger-picker-main {
+    flex: 1;
+  }
+
+  .finger-picker-surface-wrap {
+    flex: 1;
+  }
+
+  .finger-picker-surface {
+    min-height: 280px;
+  }
+
+  .finger-picker-side-rail {
+    display: none;
+  }
+
+  .finger-picker-task-panel--mobile {
+    display: flex;
+    padding: 8px 12px;
+  }
+
+  .finger-picker-screen .finger-picker-mobile-replay {
+    display: flex;
+    flex: none;
+    margin-top: 8px;
+  }
+
+  .finger-picker-desktop-replay {
+    margin-top: 12px;
+  }
+
+  .finger-picker-task-copy {
+    margin: 4px 0 8px;
+    font-size: 18px;
+    line-height: 1.32;
+  }
+}
+
+@media (max-width: 390px) {
+  .finger-picker-content {
+    gap: 8px;
+  }
+  .finger-picker-mobile-status {
+    min-height: 48px;
+  }
+  .finger-picker-mobile-status .finger-picker-status-copy {
+    font-size: 13px;
+  }
+  .finger-picker-task-panel--mobile {
+    right: 12px;
+    left: 12px;
+    padding: 12px;
+  }
+  .finger-picker-task-copy {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finger-picker-screen .finger-picker-marker,
+  .finger-picker-screen .finger-picker-quiet-track span,
+  .finger-picker-screen .finger-picker-replay-button {
+    animation: none;
+    transition: none;
+  }
+
+  .finger-picker-screen .finger-picker-quiet-track span {
+    transform: scaleX(1);
+  }
+}
+
+/* Keep higher-specificity marker and control rules after the general selectors. */
+.finger-picker-quiet-track span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--mustard);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: finger-picker-quiet-fill 1500ms linear forwards;
+}
+
+.finger-picker-side-instruction span {
+  display: block;
+  margin-top: 8px;
+  color: rgb(242 235 221 / 60%);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.finger-picker-add-marker-button svg,
+.finger-picker-replay-button svg {
+  flex: none;
+}
+
+.finger-picker-surface-registration span:nth-child(1) {
+  top: -4px;
+  left: -4px;
+}
+.finger-picker-surface-registration span:nth-child(2) {
+  top: -4px;
+  right: -4px;
+}
+.finger-picker-surface-registration span:nth-child(3) {
+  right: -4px;
+  bottom: -4px;
+}
+.finger-picker-surface-registration span:nth-child(4) {
+  bottom: -4px;
+  left: -4px;
+}
+
+.finger-picker-marker.is-selected .finger-picker-marker-ring svg {
+  stroke: var(--paper);
+  stroke-width: 2.2;
+}

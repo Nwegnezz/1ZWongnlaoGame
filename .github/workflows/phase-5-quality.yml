@@ -1,0 +1,76 @@
+name: 1Z Phase 5 Automated Quality Checks
+
+on:
+  push:
+    branches:
+      - feature/phase-5-finger-picker-implementation
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-5-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Automated Quality Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Biome lint
+        run: npx biome lint . --max-diagnostics=100
+
+      - name: Biome format
+        run: >-
+          npx biome format
+          src/data/games.ts
+          src/route.ts
+          src/App.tsx
+          src/App.test.tsx
+          src/components/Icon.tsx
+          src/components/GameCoverArtwork.tsx
+          src/games/finger-picker/model.ts
+          src/games/finger-picker/model.test.ts
+          src/games/finger-picker/tasks.ts
+          src/games/finger-picker/tasks.test.ts
+          src/games/finger-picker/pointerInput.ts
+          src/games/finger-picker/pointerInput.test.ts
+          src/games/finger-picker/useFingerPickerGame.ts
+          src/games/finger-picker/useFingerPickerGame.test.ts
+          src/games/finger-picker/FingerPickerPage.tsx
+          src/games/finger-picker/FingerPickerPage.test.tsx
+          src/games/finger-picker/finger-picker.css
+          e2e/app-shell.spec.ts
+          e2e/finger-picker.spec.ts
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify PWA output
+        run: |
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -s dist/apple-touch-icon.png
+          find dist/assets -type f -name '*.woff2' -print -quit | grep -q .

@@ -1,0 +1,543 @@
+.kings-cup-screen {
+  --game-accent: var(--mustard);
+}
+
+.kings-cup-progress {
+  width: min(1040px, 100%);
+  margin: 18px auto 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.kings-cup-progress-copy {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: rgb(242 235 221 / 72%);
+  font-size: 11px;
+}
+
+.kings-cup-progress-copy strong {
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.kings-cup-remaining {
+  color: rgb(242 235 221 / 42%);
+}
+
+.kings-cup-progress-track {
+  grid-column: 1;
+  grid-row: 2;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(242 235 221 / 16%);
+}
+
+.kings-cup-progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--mustard);
+  transition: width 260ms ease;
+}
+
+.kings-cup-king-counter {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-items: center;
+  gap: 5px;
+  color: rgb(242 235 221 / 35%);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.kings-cup-king-counter svg {
+  color: rgb(242 235 221 / 25%);
+}
+
+.kings-cup-king-counter svg.is-collected {
+  color: var(--mustard);
+}
+
+.kings-cup-main {
+  display: grid;
+  width: min(1040px, 100%);
+  flex: 1;
+  grid-template-columns: minmax(210px, .9fr) minmax(300px, 1.1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  margin: 12px auto;
+}
+
+.kings-cup-card-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.playing-card-stack {
+  position: relative;
+  width: clamp(174px, 30vh, 226px);
+  aspect-ratio: 0.69;
+  -webkit-perspective: 1100px;
+  perspective: 1100px;
+}
+
+.playing-card-stack::before,
+.playing-card-stack::after {
+  position: absolute;
+  inset: 4px -5px -4px 5px;
+  z-index: 0;
+  border: 1px solid rgb(242 235 221 / 17%);
+  border-radius: 14px;
+  background: var(--paper-deep);
+  content: "";
+}
+
+.playing-card-stack::after {
+  inset: 2px -2px -2px 2px;
+  background: #eae1d0;
+  box-shadow: 8px 10px 0 rgb(0 0 0 / 22%);
+}
+
+.playing-card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  border: 0;
+  border-radius: 14px;
+  padding: 0;
+  color: var(--paper);
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-x pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.playing-card:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: 7px;
+}
+
+.playing-card:disabled {
+  cursor: default;
+}
+
+.playing-card-inner {
+  position: absolute;
+  inset: 0;
+  display: block;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(.2, .76, .22, 1);
+}
+
+.playing-card.is-flipped .playing-card-inner {
+  -webkit-transform: rotateY(180deg);
+  transform: rotateY(180deg);
+}
+
+.playing-card-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgb(25 24 20 / 20%);
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.playing-card-face--back {
+  color: var(--mustard);
+  background-color: #292720;
+  background-image:
+    radial-gradient(rgb(242 235 221 / 5%) .65px, transparent .65px),
+    linear-gradient(145deg, rgb(255 255 255 / 3%), transparent 52%);
+  background-size: 6px 6px, 100% 100%;
+}
+
+.card-back-ornament {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 7%;
+  color: var(--paper-deep);
+}
+
+.card-back-medallion {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  border: 1px solid var(--mustard);
+  border-radius: 50%;
+  color: var(--mustard);
+  background: #292720;
+  font-family: var(--font-display);
+  font-size: 29px;
+  transform: translate(-50%, -50%) rotate(-7deg);
+}
+
+.card-back-caption {
+  position: absolute;
+  right: 0;
+  bottom: 42px;
+  left: 0;
+  color: var(--paper-deep);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-align: center;
+}
+
+.card-back-prompt {
+  position: absolute;
+  right: 0;
+  bottom: 19px;
+  left: 0;
+  color: rgb(242 235 221 / 48%);
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-align: center;
+}
+
+.playing-card-face--front {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #24221d;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgb(25 24 20 / 5%) .55px, transparent .55px),
+    linear-gradient(120deg, rgb(255 255 255 / 55%), transparent 48%);
+  background-size: 5px 5px, 100% 100%;
+  -webkit-transform: rotateY(180deg);
+  transform: rotateY(180deg);
+}
+
+.playing-card-face--front.is-red {
+  color: var(--brick);
+}
+
+.card-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.card-corner--top {
+  top: 13px;
+  left: 13px;
+}
+
+.card-corner--bottom {
+  right: 13px;
+  bottom: 13px;
+  transform: rotate(180deg);
+}
+
+.card-center-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  color: currentcolor;
+}
+
+.card-rank-main {
+  font-family: var(--font-display);
+  font-size: clamp(54px, 9vh, 76px);
+  line-height: 1;
+}
+
+.card-ace-label {
+  font-family: var(--font-display);
+  font-size: 78px;
+  line-height: 1;
+}
+
+.card-suit {
+  display: block;
+  flex: none;
+}
+
+.card-suit--hearts,
+.card-suit--diamonds {
+  color: var(--brick);
+}
+
+.card-print-index {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  color: rgb(36 34 29 / 37%);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-align: center;
+}
+
+.card-front-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 28px;
+}
+
+.kings-cup-card-hint {
+  min-height: 18px;
+  margin: 0;
+  color: rgb(242 235 221 / 55%);
+  font-size: 11px;
+  text-align: center;
+}
+
+.kings-cup-rule-column {
+  width: 100%;
+  max-width: 470px;
+  justify-self: start;
+}
+
+.kings-cup-rule-eyebrow {
+  margin-bottom: 12px;
+  color: var(--mustard);
+}
+
+.kings-cup-rule-title {
+  margin: 0 0 13px;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: clamp(25px, 3.1vw, 39px);
+  font-weight: 400;
+  line-height: 1.22;
+}
+
+.kings-cup-rule-instruction {
+  margin: 0;
+  color: var(--paper);
+  font-size: clamp(15px, 1.4vw, 18px);
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+.kings-cup-rule-detail {
+  margin: 12px 0 0;
+  color: rgb(242 235 221 / 60%);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.kings-cup-active-rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px 13px;
+  margin-top: 25px;
+  border-top: 1px solid var(--line-dark);
+  padding-top: 12px;
+  color: var(--mustard);
+  font-size: 10px;
+}
+
+.kings-cup-active-heading {
+  color: rgb(242 235 221 / 48%);
+  font-weight: 700;
+}
+
+.kings-cup-active-rule::before {
+  margin-right: 6px;
+  color: var(--brick);
+  content: "•";
+}
+
+.kings-cup-finish-panel {
+  margin-top: 22px;
+  border-top: 1px solid rgb(228 182 79 / 35%);
+  padding-top: 16px;
+  animation: kings-cup-finish-in 360ms ease-out both;
+}
+
+.kings-cup-finish-mark {
+  display: inline-flex;
+  color: var(--mustard);
+}
+
+.kings-cup-finish-panel h2 {
+  margin: 8px 0 6px;
+  color: var(--mustard);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.kings-cup-finish-panel p {
+  margin: 0;
+  color: rgb(242 235 221 / 68%);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.kings-cup-restart-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  border: 1px solid var(--mustard);
+  border-radius: 7px;
+  padding: 0 16px;
+  color: var(--ink);
+  background: var(--mustard);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.kings-cup-restart-button:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 4px;
+}
+
+.kings-cup-restart-button svg {
+  flex: none;
+}
+
+.kings-cup-footer {
+  width: 100%;
+}
+
+@keyframes kings-cup-finish-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+  .kings-cup-progress {
+    margin-top: 12px;
+    gap: 7px 12px;
+  }
+
+  .kings-cup-main {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: clamp(12px, 2.2vh, 20px);
+    margin: 8px auto;
+  }
+
+  .playing-card-stack {
+    width: clamp(154px, 41vw, 194px);
+  }
+
+  .kings-cup-card-column {
+    gap: 9px;
+  }
+
+  .kings-cup-rule-column {
+    max-width: 520px;
+    justify-self: center;
+    text-align: center;
+  }
+
+  .kings-cup-rule-eyebrow {
+    margin-bottom: 7px;
+  }
+
+  .kings-cup-rule-title {
+    margin-bottom: 7px;
+    font-size: clamp(22px, 5.4vw, 29px);
+  }
+
+  .kings-cup-rule-instruction {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .kings-cup-rule-detail {
+    margin-top: 6px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .kings-cup-active-rules {
+    justify-content: center;
+    margin-top: 12px;
+    padding-top: 8px;
+  }
+
+  .kings-cup-finish-panel {
+    margin-top: 12px;
+    padding-top: 9px;
+  }
+
+  .kings-cup-finish-panel h2 {
+    margin: 4px 0;
+    font-size: 21px;
+  }
+
+  .kings-cup-finish-panel p {
+    font-size: 11px;
+  }
+
+  .kings-cup-restart-button {
+    min-height: 44px;
+    margin-top: 10px;
+  }
+}
+
+@media (max-height: 720px) and (min-width: 701px) {
+  .playing-card-stack {
+    width: clamp(160px, 28vh, 200px);
+  }
+
+  .kings-cup-rule-title {
+    font-size: 28px;
+  }
+
+  .kings-cup-rule-detail {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing-card-inner { transition: opacity 120ms ease; }
+  .playing-card.is-flipped .playing-card-inner { transform: none; }
+  .playing-card-face--back { opacity: 1; transition: opacity 120ms ease; }
+  .playing-card.is-flipped .playing-card-face--back { opacity: 0; }
+  .playing-card-face--front {
+    opacity: 0;
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+  .playing-card.is-flipped .playing-card-face--front { opacity: 1; }
+  .kings-cup-finish-panel { animation: none; }
+  .kings-cup-progress-track span { transition: none; }
+}
