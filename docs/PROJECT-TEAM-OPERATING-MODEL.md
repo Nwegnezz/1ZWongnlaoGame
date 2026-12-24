@@ -1,6 +1,6 @@
 # 1Z — Project Team Operating Model
 
-**Document status:** Initial operating model proposed for Owner review  
+**Document status:** APPROVED — Product Owner accepted this operating model on 2026-12-24  
 **Prepared:** 2026-12-24  
 **Repository:** `Nwegnezz/1ZWongnlaoGame`  
 **Baseline branch:** `feature/background-music-player`  
@@ -436,8 +436,8 @@ The following were observed while preparing this first version and are prompts f
 
 ## 12. Change control for this operating model
 
-This document is a working governance proposal until the Product Owner explicitly accepts it. It does not supersede existing Phase specifications or Owner amendments. If accepted, changes to the role structure, mandatory gates, or approval authority should be made as a versioned documentation change with a rationale and explicit Owner approval.
+This operating model is approved by the Product Owner as the standard responsibility and hand-off framework for 1Z as of 2026-12-24. It does not supersede existing Phase specifications or Owner amendments. Changes to the role structure, mandatory gates, or approval authority must be made as a versioned documentation change with a rationale and explicit Owner approval.
 
 ---
 
-**Prepared for Owner review. No source-code, gameplay, music, database, branch-protection, merge, or deployment changes are authorized by this document.**
+**Owner Approval:** APPROVED — 2026-12-24. This document is the accepted 1Z team operating model. No source-code, gameplay, music, database, branch-protection, merge, or deployment changes are authorized by this approval.
